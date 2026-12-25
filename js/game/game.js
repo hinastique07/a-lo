@@ -40,6 +40,8 @@ function show(html, time) {
   view = {};
   screenEl.innerHTML = html;
   screenEl.scrollTop = 0;
+  // Mở app nào thì đồng hồ cũng phải khớp giờ trong game. Màn gọi điện thì tự đặt giờ của nó
+  if (!time && run?.game && !run.scene && !run.intro && html.includes('class="app')) time = hhmm(clockOf(run.game));
   if (time) clockEl.textContent = time;
   // mode quyết định khung bên ngoài: trang đầu, tờ giấy kể chuyện, hay điện thoại
   document.body.dataset.mode = screenEl.querySelector(".title") ? "title" : screenEl.querySelector(".page") ? "page" : "phone";

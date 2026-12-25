@@ -168,7 +168,9 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
 html[lang="en"] .freed #hud::after { content: "Click an empty spot to look around again"; }
 .legend { display: flex; align-items: flex-end; gap: 16px; width: max-content; font-size: 0.9375rem; color: #f6efe5; }
 .legend b { font-weight: 600; }
-@media (max-height: 700px) { .title .legend { display: none; } }
+@media (max-height: 760px) { .title .legend { display: none; } }
+@media (max-height: 700px) and (min-width: 761px) { body #screen > .title { gap: 10px; padding-block: 12px; } .title .wordmark { max-width: 170px; } }
+@media (max-width: 760px), (max-height: 520px) { .pocket { display: none; } } /* màn nhỏ thì xem trong Ngân hàng */
 
 /* Điện thoại trong túi, thò lên ở góc màn hình */
 #take { position: absolute; right: 26px; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 0 0 12px; border: 0; background: none; transition: transform 0.2s; }
@@ -700,6 +702,8 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
 .say { font-size: 1.1875rem; line-height: 1.42; font-weight: 600; text-wrap: pretty; }
 .hint { font-size: 1.0625rem; font-weight: 600; }
 /* Lời nhắc giữ nút nguồn */
+.call:has(.hold-hint) .say { font-size: 1.0625rem; line-height: 1.35; }
+@media (max-height: 520px) { .call:has(.hold-hint) :is(h1, .note) { display: none; } .call .hold-hint { font-size: 0.9375rem; padding: 8px 12px; } }
 .hold-hint { position: sticky; bottom: 14px; padding: 12px 15px; border-radius: 11px; background: var(--den); color: var(--muc); }
 .call .btn { min-height: 52px; }
 /* Cao trào: nút bỏ qua luôn nằm trên đầu, mấy nút trả lời luôn nằm dưới đáy, chữ ở giữa thì cuộn */
