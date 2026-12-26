@@ -12,7 +12,8 @@ const People = (() => {
     mat.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
-        "outgoingLight += (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse * 0.4) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5) * 0.9;\n#include <opaque_fragment>"
+        // Nắng lọt qua da: chỗ sáng tối gặp nhau ửng ấm lên, mặt đỡ bị chia hai nửa trắng đen
+        "#if NUM_DIR_LIGHTS > 0\n{ float turn = dot(normal, directionalLights[0].direction); outgoingLight += diffuseColor.rgb * directionalLights[0].color * vec3(0.3, 0.19, 0.15) * smoothstep(-0.65, 0.1, turn) * (1.0 - smoothstep(0.05, 0.7, turn)) * 0.32; }\n#endif\noutgoingLight += (reflectedLight.indirectDiffuse + reflectedLight.directDiffuse * 0.4) * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.5) * 0.9;\n#include <opaque_fragment>"
       );
     };
     return mat;

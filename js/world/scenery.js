@@ -82,14 +82,14 @@ const Scenery = (() => {
       // Mảng vôi bong, lộ lớp xi măng
       const x = R(w - 80, 80), y = R(h - 60, 60), r = R(19, 9);
       const edge = Array.from({ length: 22 }, (_, k) => [Math.cos(k * 0.2856) * r * R(1.15, 0.7), Math.sin(k * 0.2856) * r * R(0.9, 0.5)]);
-      for (const [cc, fill, grow] of [[c, "#dcd6c6", 1.16], [c, "#c2bcac", 1], [b, "#686868", 1]]) {
+      for (const [cc, fill, grow] of [[c, "#fbf8f0", 1.14], [c, "#d3cdbf", 1], [b, "#787878", 1]]) {
         cc.fillStyle = fill;
         cc.beginPath();
         for (const [a, z] of edge) cc.lineTo(x + a * grow, y + z * grow);
         cc.fill();
       }
     }
-    for (let i = 0; i < peel; i++) crack(c, paint() * w, paint() * h, 16, 9, "rgb(60 50 40 / 0.35)", 1);
+    for (let i = 0; i < peel; i++) crack(c, paint() * w, paint() * h, 16, 7, "rgb(60 50 40 / 0.2)", 0.9);
     grain(c, w, h, 5000, 0.05);
     grain(b, w, h, 9000, 0.16, 3);
   });
@@ -104,7 +104,7 @@ const Scenery = (() => {
     grain(b, w, h, 14000, 0.25, 3);
     for (let i = 0; i < 4; i++) {
       const [x, y] = [paint() * w, paint() * h];
-      crack(c, x, y, 22, 10, "rgb(25 22 18 / 0.5)", 1.6);
+      crack(c, x, y, 22, 6, "rgb(25 22 18 / 0.3)", 1.1);
     }
   });
 
@@ -121,16 +121,16 @@ const Scenery = (() => {
     grain(c, w, h, 42000, 0.13, 3);
     grain(b, w, h, 42000, 0.28, 3);
     for (const cc of [c, b]) {
-      cc.fillStyle = cc === c ? "rgb(28 25 22 / 0.62)" : "#202020";
+      cc.fillStyle = cc === c ? "rgb(38 34 28 / 0.42)" : "#303030";
       for (let i = 0; i < 4; i++) {
-        cc.fillRect(0, i * 256, w, 5);
-        cc.fillRect(i * 256, 0, 5, h);
+        cc.fillRect(0, i * 256, w, 3);
+        cc.fillRect(i * 256, 0, 3, h);
       }
     }
     for (let i = 0; i < 6; i++) {
       const [x, y] = [paint() * w, paint() * h];
-      crack(c, x, y, 26, 14, "rgb(22 19 16 / 0.6)", 2);
-      crack(b, x, y, 26, 14, "#303030", 2);
+      crack(c, x, y, 26, 7, "rgb(22 19 16 / 0.3)", 1.2);
+      crack(b, x, y, 26, 7, "#303030", 1.2);
     }
   });
   // Chỗ trũng đọng nước khi mưa: xanh lá càng tối thì mặt càng bóng
@@ -408,6 +408,84 @@ const Scenery = (() => {
     }
   });
 
+  // ---------- Thêm nét cho chất liệu ngay trong thẻ đồ họa ----------
+
+  // Ảnh loang lổ mềm, lặp không thấy mép. Dùng số ngẫu nhiên riêng để không xô lệch thứ tự xếp đồ trong xóm
+  const loang = (() => {
+    const n = 256, rnd = makeRandom(4170), cv = canvasOf(n, n), c = cv.getContext("2d"), image = c.createImageData(n, n), sum = new Float32Array(n * n);
+    for (let size = 4, a = 0.5; size <= 64; size *= 2, a *= 0.55) {
+      const g = Array.from({ length: size * size }, rnd), s = (t) => t * t * (3 - 2 * t);
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        const u = (x / n) * size, v = (y / n) * size, i = Math.floor(u), j = Math.floor(v), p = s(u - i), q = s(v - j), at = (a, b) => g[(b % size) * size + (a % size)];
+        sum[y * n + x] += a * ((at(i, j) * (1 - p) + at(i + 1, j) * p) * (1 - q) + (at(i, j + 1) * (1 - p) + at(i + 1, j + 1) * p) * q);
+      }
+    }
+    sum.forEach((v, i) => image.data.set([(v / 1.03) * 255, (v / 1.03) * 255, (v / 1.03) * 255, 255], i * 4));
+    c.putImageData(image, 0, 0);
+    return toMap(cv, false);
+  })();
+  const NOTHING = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  NOTHING.needsUpdate = true;
+  const MIRROR = { level: null, map: { value: NOTHING }, matrix: { value: new THREE.Matrix4() }, wet: { value: 0 }, water: { value: 0 } };
+  const CLOCK = { value: 0 }, LOANG = { value: loang }, PUDDLES = { value: puddles };
+
+  // Chèn thêm vài dòng vào chất liệu của three.js. at: vị trí thật trong xóm, up: mặt đang ngửa lên cỡ nào
+  function extend(mat, name, { vertex = "", color = "", last = "", head = "" }) {
+    const before = mat.onBeforeCompile;
+    mat.onBeforeCompile = (s, r) => {
+      before.call(mat, s, r);
+      Object.assign(s.uniforms, { loang: LOANG, puddle: PUDDLES, clock: CLOCK, mirrorMap: MIRROR.map, mirrorMatrix: MIRROR.matrix, wetness: MIRROR.wet, waterPower: MIRROR.water });
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt, vUp; uniform float clock;")
+        .replace("#include <begin_vertex>", `#include <begin_vertex>\n${vertex}\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vUp = mat3(modelMatrix) * normal;`);
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt, vUp; uniform sampler2D loang, puddle, mirrorMap; uniform mat4 mirrorMatrix; uniform float clock, wetness, waterPower;\n" + head)
+        .replace("#include <color_fragment>", "#include <color_fragment>\n" + color)
+        .replace("#include <opaque_fragment>", last + "\n#include <opaque_fragment>");
+    };
+    mat.customProgramCacheKey = () => name;
+    return mat;
+  }
+  // Tường ngoài trời: chân tường ám bụi đất, vệt nước chảy, mảng đậm nhạt lớn. Tường hai mét đầu mới dơ, lên cao thì sạch
+  const aged = (mat, name, power) => extend(mat, name, { color: `{
+    vec2 q = abs(vUp.y) > 0.7 ? vAt.xz : vec2(vAt.x + vAt.z, vAt.y);
+    float big = texture2D(loang, q * 0.045).r, mid = texture2D(loang, q * 0.31 + 0.37).r;
+    float run = texture2D(loang, vec2(q.x * 0.55, q.y * 0.025)).r, side = 1.0 - smoothstep(0.5, 0.8, abs(vUp.y));
+    float foot = side * smoothstep(1.15, 0.0, vAt.y + (mid - 0.5) * 1.3) * step(-0.4, vAt.y);
+    diffuseColor.rgb *= 1.0 + ${power} * ((big - 0.5) * 0.75 + (mid - 0.5) * 0.3 - side * smoothstep(0.52, 0.8, run) * 0.34);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.56, 0.5, 0.42), foot * ${power} * 0.8);
+  }` });
+  // Đường, vỉa hè: loang đậm nhạt, mưa xuống thì sẫm lại, chỗ trũng thành vũng soi bóng nhà
+  const paved = (mat, name) => extend(mat, name, {
+    head: `vec3 mirrorAt(vec2 bend) { vec4 p = mirrorMatrix * vec4(vAt, 1.0); return texture2D(mirrorMap, p.xy / p.w + bend).rgb; }`,
+    color: `float flatness = smoothstep(0.85, 0.97, vUp.y) * smoothstep(0.35, 0.1, abs(vAt.y));
+    {
+      float big = texture2D(loang, vAt.xz * 0.052).r, mid = texture2D(loang, vAt.xz * 0.27 + 0.2).r;
+      diffuseColor.rgb *= 1.0 + (big - 0.5) * 0.5 + (mid - 0.5) * 0.28;
+      diffuseColor.rgb *= 1.0 - wetness * 0.45;
+    }`,
+    last: `if (wetness > 0.01 && flatness > 0.0) {
+      vec3 look = normalize(cameraPosition - vAt);
+      float pool = 1.0 - smoothstep(0.25, 0.72, texture2D(puddle, vAt.xz * 0.125).g + (texture2D(loang, vAt.xz * 0.6).r - 0.5) * 0.3);
+      vec2 ring = (vec2(texture2D(loang, vAt.xz * 1.3 + clock * 0.05).r, texture2D(loang, vAt.zx * 1.3 - clock * 0.05).r) - 0.5) * mix(0.05, 0.016, pool);
+      vec3 seen = (mirrorAt(ring) * 2.0 + mirrorAt(ring + vec2(0.0, 0.012)) + mirrorAt(ring - vec2(0.0, 0.012))) * 0.25;
+      float shine = mix(0.1, 1.0, pow(1.0 - max(look.y, 0.0), 3.0)) * mix(0.38, 0.95, pool);
+      outgoingLight = mix(outgoingLight, seen, clamp(shine, 0.0, 0.92) * wetness * flatness);
+    }`,
+  });
+  // Lá: gió lay nhẹ, và nắng chiếu ngược thì lá sáng lên như đèn lồng
+  // Vỏ cây: rãnh chạy dọc thân, đậm nhạt không đều
+  const bark = (mat) => extend(mat, "vocay", { color: `{
+    float a = vAt.x * 1.7 + vAt.z * 1.3;
+    float rib = texture2D(loang, vec2(a * 1.6, vAt.y * 0.16)).r, spot = texture2D(loang, vec2(a, vAt.y) * 0.5).r;
+    diffuseColor.rgb *= 0.62 + smoothstep(0.3, 0.68, rib) * 0.62 + (spot - 0.5) * 0.5;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.17, 0.07), smoothstep(0.58, 0.78, spot) * 0.5);
+  }` });
+  const leafy = (mat, name) => extend(mat, name, {
+    vertex: `{ float w = clock * 1.5 + position.x * 0.8 + position.z * 0.6; transformed += vec3(sin(w), sin(w * 1.7) * 0.4, cos(w * 1.23)) * 0.018 + vec3(sin(clock * 4.1 + position.y * 7.0 + position.x * 5.0)) * 0.004; }`,
+    last: `#if NUM_DIR_LIGHTS > 0
+      outgoingLight += diffuseColor.rgb * vec3(1.05, 1.1, 0.5) * directionalLights[0].color * pow(max(dot(-normalize(vViewPosition), directionalLights[0].direction), 0.0), 3.0) * 0.16;
+    #endif`,
+  });
+
   const rough = (s, extra) => new THREE.MeshLambertMaterial({ map: s.map, bumpMap: s.bumpMap, bumpScale: 1.6, vertexColors: true, ...extra });
   const shiny = (s, roughness, extra) => new THREE.MeshStandardMaterial({ map: s?.map ?? null, bumpMap: s?.bumpMap ?? null, bumpScale: 0.8, vertexColors: true, roughness, envMapIntensity: 0.8, ...extra });
   // Lá mỏng nhìn mặt nào cũng sáng như nhau, không thì lật mặt sau lại là đen thui
@@ -418,20 +496,19 @@ const Scenery = (() => {
   const BASE = {
     matte: new THREE.MeshLambertMaterial({ vertexColors: true }),
     cloth: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    bark: bark(new THREE.MeshLambertMaterial({ vertexColors: true })),
     gloss: shiny(null, 0.32),
     metal: shiny(null, 0.34, { metalness: 0.8, envMapIntensity: 1.2 }),
     glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, transparent: true, opacity: 0.26, envMapIntensity: 1.1, depthWrite: false }),
     pane: new THREE.MeshStandardMaterial({ map: pane, vertexColors: true, roughness: 0.06, transparent: true, envMapIntensity: 1.2, depthWrite: false }),
-    plaster: rough(plaster), smooth: rough(smooth, { bumpScale: 0.7 }), concrete: rough(concrete), wood: rough(wood), tin: shiny(tin, 0.55, { metalness: 0.35 }),
-    ground: shiny(ground, 0.95), road: rough(concrete), cementTile: shiny(cementTile, 0.34), floorTile: shiny(floorTile, 0.3), wallTile: shiny(wallTile, 0.4),
+    plaster: aged(rough(plaster), "tuong", "1.0"), smooth: rough(smooth, { bumpScale: 0.7 }), concrete: aged(rough(concrete), "betong", "0.8"), wood: rough(wood), tin: shiny(tin, 0.55, { metalness: 0.35 }),
+    ground: paved(shiny(ground, 0.95), "hem"), road: paved(rough(concrete), "duong"), paving: paved(rough(floorTile), "viahe"), cementTile: shiny(cementTile, 0.34), floorTile: shiny(floorTile, 0.3), wallTile: aged(shiny(wallTile, 0.4), "gach", "0.7"),
     shutter: shiny(shutter, 0.5, { metalness: 0.35 }), louver: new THREE.MeshLambertMaterial({ map: louver, vertexColors: true }), door: new THREE.MeshLambertMaterial({ map: panelDoor, vertexColors: true }),
-    blade: thin(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })),
-    leaf: thin(new THREE.MeshLambertMaterial({ map: clump(["#4f8f3c", "#3b7a35", "#69a748", "#5b9a41"], 1.15, 46), alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true })),
-    petal: thin(new THREE.MeshLambertMaterial({ map: blooms, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true })),
+    blade: leafy(thin(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), "la1"),
+    leaf: leafy(thin(new THREE.MeshLambertMaterial({ map: clump(["#4f8f3c", "#3b7a35", "#69a748", "#5b9a41"], 1.15, 46), alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true })), "la2"),
+    petal: leafy(thin(new THREE.MeshLambertMaterial({ map: blooms, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true })), "hoa"),
     lamp: new THREE.MeshLambertMaterial({ vertexColors: true, emissive: "#ffd48a", emissiveIntensity: 0 }),
   };
-  // Trời khô (roughness 0,95) thì mặt đường lì đều. Càng ướt, chỗ trũng càng bóng
-  BASE.ground.onBeforeCompile = (s) => (s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness * mix(1.0, texture2D(roughnessMap, vRoughnessMapUv).g, smoothstep(0.95, 0.5, roughness));"));
   const dye = (base, color = "#ffffff", size = 0) => ({ base: BASE[base] ?? base, color, size });
   const flat = (c) => dye("matte", c);
   const M = {
@@ -442,7 +519,7 @@ const Scenery = (() => {
     ton: dye("tin", "#ffffff", 0.7), tonDo: dye("tin", "#c4573d", 0.7), tonXanh: dye("tin", "#4f8f86", 0.7),
     gachBong: dye("cementTile", "#ffffff", 0.5), gach: dye("floorTile", "#ffffff", 0.45), gachOp: dye("wallTile", "#7fb5a6", 0.7), gachDo: dye("wallTile", "#b06a4e", 0.75), gachTrang: dye("wallTile", "#f3f0e6", 0.55),
     cuaCuon: dye("shutter", "#ffffff", 1.6), cuaCuonXanh: dye("shutter", "#7fb0d8", 1.6), cua: dye("door", "#2f8071"), cuaNau: dye("door", "#94603c"), sach: dye("louver", "#3c8a78"), sachVang: dye("louver", "#e8c98a"),
-    la: dye("leaf"), hoaGiay: dye("petal"), kinh: dye("glass", "#cfe6ea"), canhKinh: dye("pane"), voCay: dye("matte", "#6f5138"), den1: dye("lamp", "#fff3cf"),
+    la: dye("leaf"), hoaGiay: dye("petal"), kinh: dye("glass", "#cfe6ea"), canhKinh: dye("pane"), voCay: dye("bark", "#8a7058"), den1: dye("lamp", "#fff3cf"),
     inox: dye("metal", "#d4dadc"), sat: dye("metal", "#6e757a"), dong: dye("metal", "#d0a24a"),
     do: dye("gloss", "#c2353c"), xanhNhua: dye("gloss", "#2f6ac0"), vangTuoi: dye("gloss", "#eab63a"), trang: dye("gloss", "#f3f1ea"), den: dye("gloss", "#25272a"), xanhLa: dye("gloss", "#3f9152"), cam: dye("gloss", "#e07b35"),
     xam: flat("#83888b"), nau: flat("#57331f"), datNung: flat("#a8603c"), vai: flat("#d995a4"), vaiXanh: flat("#7aa3cc"), vaiTrang: flat("#f4f0e6"), giay: flat("#f7f1dc"), than: flat("#2b2d30"), banhMi: flat("#d99c4e"),
@@ -597,5 +674,5 @@ const Scenery = (() => {
     return batch;
   }
 
-  return { paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, ground, puddles };
+  return { MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, ground, puddles };
 })();

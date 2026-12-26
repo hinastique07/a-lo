@@ -22,7 +22,7 @@ const World = (() => {
 
   const alley = buildAlley(scene);
   const { solids } = alley;
-  const { BASE, WINDOWS, puddles, paint, R } = Scenery;
+  const { BASE, WINDOWS, MIRROR, CLOCK, paint, R } = Scenery;
 
   // ---------- Bầu trời: màu, mây trôi, mặt trời đều tính trong thẻ đồ họa ----------
 
@@ -42,10 +42,11 @@ const World = (() => {
       color += sun * smoothstep(0.9988, 0.9994, near) * 7.0 * disc;
       if (star > 0.0) { vec2 g = d.xz / (d.y + 0.35) * 46.0; float s = hash(floor(g)); vec2 q = fract(g) - 0.5; color += star * step(0.972, s) * smoothstep(0.13, 0.0, length(q)) * (0.5 + 0.5 * sin(time * 2.0 + s * 900.0)) * smoothstep(0.05, 0.4, d.y); }
       if (d.y > 0.0) {
-        vec2 p = d.xz / (d.y + 0.16) * 1.15 + time * 0.006;
-        float n = puff(p), c = smoothstep(1.0 - cover, 1.32 - cover, n);
-        vec3 lit = cloud * mix(1.0, 0.72, smoothstep(0.5, 0.95, n)) + sun * pow(near, 5.0) * 0.35 * disc;
-        color = mix(color, lit, c * smoothstep(0.0, 0.2, d.y) * 0.92);
+        // Mây: chỗ dày thì đục, mép tơi ra. Dò thêm một bước về phía nắng để biết mặt nào sáng, mặt nào tối
+        vec2 p = d.xz / (d.y + 0.2) * 1.35 + time * 0.006, s = normalize(dir.xz + 0.001) * 0.16;
+        float n = puff(p + puff(p * 0.7) * 0.35), c = smoothstep(1.0 - cover, 1.17 - cover, n), thick = clamp((puff(p + s + puff((p + s) * 0.7) * 0.35) - n) * 3.2 + (n - 1.0 + cover) * 1.1, 0.0, 1.0);
+        vec3 lit = mix(cloud * 1.12 + sun * 0.12 * disc, mix(cloud, top, 0.42) * 0.82, thick) + sun * pow(near, 5.0) * 0.45 * disc * (1.0 - thick);
+        color = mix(color, lit, c * smoothstep(0.0, 0.16, d.y) * 0.95);
       }
       gl_FragColor = vec4(color, 1.0);
     }`,
@@ -70,11 +71,11 @@ const World = (() => {
   // sun: hướng nắng tính từ giữa hẻm. lamp: đèn đường. indoor: đèn trong nhà. win: cửa sổ sáng đèn.
 
   const TIMES = {
-    sang: { top: "#2f7fc9", low: "#c4e0ea", cloud: "#ffffff", sun: "#ffe6bd", ground: "#b8a07c", air: "#dbe6ea", fog: "#d5e3e0", tint: "#fff6e8", power: 3.9, dir: [9, 13, 8], cover: 0.52, disc: 1, star: 0, hemi: 2.1, lamp: 0, indoor: 0.7, win: 0, near: 24, far: 135, exposure: 1.0, bloom: 0.5, dust: 0.5, ray: 1 },
-    chieu: { top: "#456fae", low: "#ffb26b", cloud: "#ffcfa0", sun: "#ffa862", ground: "#96785c", air: "#e6cdbb", fog: "#f3bd8c", tint: "#fff1e2", power: 4.6, dir: [-6, 8.5, 22], cover: 0.56, disc: 1, star: 0, hemi: 1.65, lamp: 0.22, indoor: 0.6, win: 0.25, near: 16, far: 105, exposure: 1.04, bloom: 0.75, dust: 0.65, ray: 0 },
-    toi: { top: "#16204a", low: "#d8857c", cloud: "#8a6688", sun: "#8f8cd8", ground: "#5a4c55", air: "#8f93c4", fog: "#5f4d70", tint: "#fff4f2", power: 0.45, dir: [-6, 8.5, 22], cover: 0.5, disc: 0.12, star: 0.35, hemi: 1.3, lamp: 1, indoor: 1, win: 0.85, near: 14, far: 90, exposure: 1.12, bloom: 1.05, dust: 0.1, ray: 0 },
-    khuya: { top: "#040a1c", low: "#17305c", cloud: "#1d2c4c", sun: "#a9c0f5", ground: "#333c50", air: "#5f7cbc", fog: "#0e1a30", tint: "#f1f6ff", power: 0.55, dir: [7, 14, -9], cover: 0.4, disc: 0.45, star: 1, hemi: 1.15, lamp: 1, indoor: 0.9, win: 0.42, near: 12, far: 80, exposure: 1.15, bloom: 1.1, dust: 0.05, ray: 0 },
-    tat: { top: "#02040c", low: "#101c36", cloud: "#0a1120", sun: "#6f88c0", ground: "#090b10", air: "#35508c", fog: "#060b16", tint: "#dfe9ff", power: 0.4, dir: [7, 14, -9], cover: 0.6, disc: 0.1, star: 0.4, hemi: 1.05, lamp: 0, indoor: 0, win: 0, near: 6, far: 50, exposure: 1.1, bloom: 0.8, dust: 0, ray: 0 },
+    sang: { top: "#2f7fc9", low: "#c4e0ea", cloud: "#ffffff", sun: "#ffe6bd", ground: "#b8a07c", air: "#d3e3f8", fog: "#cfe2ec", tint: "#fff6e8", shaft: 0.35, power: 3.9, dir: [9, 13, 8], cover: 0.52, disc: 1, star: 0, hemi: 2.1, lamp: 0, indoor: 0.7, win: 0, near: 24, far: 135, exposure: 1.0, bloom: 0.5, dust: 0.5, ray: 1 },
+    chieu: { top: "#3f74c2", low: "#ffc48c", cloud: "#ffdcc0", sun: "#ffb070", ground: "#957f74", air: "#c9cdf0", fog: "#f2cbaa", tint: "#fff6ee", shaft: 0.5, power: 4.3, dir: [-6, 8.5, 22], cover: 0.56, disc: 1, star: 0, hemi: 1.65, lamp: 0.22, indoor: 0.6, win: 0.25, near: 16, far: 105, exposure: 1.02, bloom: 0.62, dust: 0.65, ray: 0 },
+    toi: { top: "#122a68", low: "#f2a184", cloud: "#7d78ac", sun: "#8f9ae8", ground: "#6b5a62", air: "#8aa0e6", fog: "#6a6f9e", tint: "#fffaf6", shaft: 0, power: 0.45, dir: [-6, 8.5, 22], cover: 0.5, disc: 0.12, star: 0.35, hemi: 1.3, lamp: 1.35, indoor: 1.1, win: 1.1, near: 18, far: 120, exposure: 1.12, bloom: 1.1, dust: 0.1, ray: 0 },
+    khuya: { top: "#040a1c", low: "#17305c", cloud: "#1d2c4c", sun: "#a9c0f5", ground: "#3a4258", air: "#6d8fe0", fog: "#14264a", tint: "#fafbff", shaft: 0, power: 0.55, dir: [7, 14, -9], cover: 0.4, disc: 0.45, star: 1, hemi: 1.2, lamp: 1.4, indoor: 1, win: 0.75, near: 14, far: 100, exposure: 1.15, bloom: 1.1, dust: 0.05, ray: 0 },
+    tat: { top: "#02040c", low: "#101c36", cloud: "#0a1120", sun: "#6f88c0", ground: "#090b10", air: "#35508c", fog: "#060b16", tint: "#dfe9ff", shaft: 0, power: 0.4, dir: [7, 14, -9], cover: 0.6, disc: 0.1, star: 0.4, hemi: 1.05, lamp: 0, indoor: 0, win: 0, near: 6, far: 50, exposure: 1.1, bloom: 0.8, dust: 0, ray: 0 },
   };
   const COLORS = ["top", "low", "cloud", "sun", "ground", "air", "fog", "tint"];
   const read = (t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, COLORS.includes(k) ? new THREE.Color(v) : k === "dir" ? new THREE.Vector3(...v).normalize() : v]));
@@ -148,6 +149,25 @@ const World = (() => {
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(x, 0.025, z);
     scene.add(pool);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(wide * 0.2, y, 36, 1, true), coneMat);
+    cone.position.set(x, y / 2, z);
+    scene.add(cone);
+  }
+  // Đèn xe ban đêm: bóng trước vàng, đèn hậu đỏ, vệt sáng quét trên đường. Gắn vào xe nên xe chạy đâu đèn theo đó
+  const headMat = new THREE.SpriteMaterial({ map: puffMap, color: "#fff0c8", blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
+  const tailMat = new THREE.SpriteMaterial({ map: puffMap, color: "#ff3a24", blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
+  for (const c of alley.street.cars) {
+    const big = c.side > 0.6, y = big ? 0.72 : 0.98, glow = (mat, x, z, s) => {
+      const halo = new THREE.Sprite(mat);
+      halo.position.set(x, y, z);
+      halo.scale.setScalar(s);
+      c.g.add(halo);
+    };
+    for (const x of big ? [-c.side * 0.7, c.side * 0.7] : [0]) glow(headMat, x, big ? c.half + 0.1 : 0.62, big ? 1.1 : 0.9), glow(tailMat, x, -c.half - 0.1, 0.55);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(big ? 4.4 : 2.6, 7), poolMat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(0, 0.06, c.half + 3);
+    c.g.add(pool);
   }
   // Vệt nắng xiên qua song cửa phòng buổi sáng
   const rayMat = new THREE.MeshBasicMaterial({ color: "#ffe2ad", vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -216,7 +236,6 @@ const World = (() => {
   // ---------- Đổi giờ, đổi thời tiết: ánh sáng trôi từ từ ----------
 
   let now = "chieu", from = MOODS.chieu, state = MOODS.chieu, glide = 1;
-  BASE.ground.roughnessMap = puddles; // gắn sẵn chỗ đọng nước, đợi mưa mới gắn thì phải dịch lại hiệu ứng, khựng một nhịp
   let rain = false, wet = 0, stage = -1; // stage: cao trào đã tắt đèn tới bước nào
   const lampOn = lamps.map(() => 1);
 
@@ -271,6 +290,7 @@ const World = (() => {
       const flicker = lampOn[i] > 0.05 && lampOn[i] < 0.95 ? 0.5 + 0.5 * Math.sin(t * 60 + i) : 1;
       lampOn[i] += ((stage >= l.off ? 0 : 1) - lampOn[i]) * Math.min(1, dt * 2.6);
       l.light.intensity = l.power * state[l.kind] * lampOn[i] * flicker;
+      if (l.roam && (inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
     });
     sky.uniforms.time.value = t;
     if (!moving && !drying && stage < 0) return;
@@ -299,11 +319,16 @@ const World = (() => {
     WINDOWS.forEach((m, i) => (m.emissiveIntensity = s.win * 1.25 * (stage > 0 && i < stage * 1.5 ? 0 : 1)));
     alley.glow.forEach((m) => (m.emissiveIntensity = s.lamp * (stage >= 1 ? 0 : 0.85)));
     haloMat.opacity = s.lamp * 0.34 * (stage >= 2 ? 0 : 1);
-    poolMat.opacity = s.lamp * 0.3 * (stage >= 1 ? 0 : 1);
+    headMat.opacity = tailMat.opacity = Math.min(1, s.lamp * 0.85) * (stage >= 1 ? 0 : 1);
+    poolMat.opacity = s.lamp * 0.36 * (stage >= 1 ? 0 : 1);
     coneMat.uniforms.power.value = s.lamp * (0.11 + wet * 0.1) * (stage >= 1 ? 0.2 : 1);
     rayMat.opacity = s.ray * 0.34 * (1 - wet);
-    BASE.ground.roughness = 0.95 - wet * 0.68;
-    BASE.ground.color.setScalar(1 - wet * 0.42);
+    lens.sun.copy(u.dir.value);
+    lens.sunColor.copy(s.sun).multiplyScalar(s.shaft * (1 - wet));
+    // Lúc không soi gương thì mặt đường ướt ăn theo màu chân trời
+    const { low } = u;
+    Scenery.NOTHING.image.data.set([low.value.r, low.value.g, low.value.b].map((v) => Math.min(1, v) * 80));
+    Scenery.NOTHING.needsUpdate = true;
     glow.intensity = now === "tat" ? 2.4 : 0;
     dust.material.uniforms.power.value = s.dust * (1 - wet);
     drops.material.uniforms.power.value = splashes.material.uniforms.power.value = wet;
@@ -1014,6 +1039,13 @@ const World = (() => {
 
     follow();
     weather(dt, t);
+    CLOCK.value = t;
+    // Soi gương tốn công vẽ gấp đôi nên chỉ làm lúc cần: đứng gần kênh, hoặc trời mưa mà đang ở ngoài. Máy yếu thì thôi
+    const { x: ex, z: ez } = camera.position, nearWater = ez < 5, rich = !touch && scale >= 0.8;
+    const soaked = wet > 0.01 && !inStore(ex, ez) && !roomAt(ex, ez) && !(ez > 8 && ez < 23 && Math.abs(ex) > HEDGE);
+    MIRROR.water.value += ((rich && nearWater ? 1 : 0) - MIRROR.water.value) * Math.min(1, calm * 5);
+    MIRROR.level = !rich ? null : nearWater ? -1.35 : soaked ? 0 : null;
+    MIRROR.wet.value = wet * (MIRROR.level === 0 ? 1 : 0.8);
     glow.position.copy(camera.position);
     dome.position.copy(camera.position);
     for (const it of [drops, splashes, dust]) {

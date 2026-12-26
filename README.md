@@ -117,7 +117,7 @@ test/                   kiểm tra luật và độ cân bằng
 | | `fun.js` | Lúc nào thì hiện danh hiệu, câu nói, quảng cáo rởm |
 | | `sound.js` | Tiếng ting, mưa, tiếng xóm, nhạc đàn, giọng nói líu lo |
 | `js/world` | `world.js` | Máy quay, thời tiết, vòng lặp khung hình, va chạm |
-| | `scenery.js`, `lens.js` | Chất liệu, cách gom khối, hiệu ứng ống kính |
+| | `scenery.js`, `lens.js` | Chất liệu, cách gom khối, hiệu ứng ống kính, nước và đường ướt soi bóng |
 | | `alley.js`, `nest.js` | Con hẻm, và đồ đạc trong phòng của nhân vật chính |
 | | `street.js`, `town.js` | Phố, bờ kênh, tiệm 11/7 và mấy xe hàng rong |
 | | `campus.js`, `rooms.js`, `houses.js` | Trường đại học, bên trong các tiệm, bộ món ghép nhà |

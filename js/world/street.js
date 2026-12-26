@@ -70,7 +70,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   // ---------- Phố ----------
 
   function pho() {
-    const near = 38.7, far = PHO.z1, tile = dye("floorTile", "#d8c6b0", 0.6);
+    const near = 38.7, far = PHO.z1, tile = dye("paving", "#d8c6b0", 0.6);
     box(tile, 20, -0.204, 39.45, 190, 0.2, 3.1); // thấp hơn nền hẻm một chút xíu để hai mặt chồng nhau không bị nhấp nháy
     box(tile, 20, -0.2, 49.8, 190, 0.2, 3.6);
     box(dye("road", "#a3a2a4", 5), 20, -0.13, PHO.road, 190, 0.1, 7);
@@ -219,7 +219,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     return g;
   }
   function kenh() {
-    const rail = KENH.rail, level = -1.35, tile = dye("floorTile", "#c9b7a4", 0.6);
+    const rail = KENH.rail, level = -1.35, tile = dye("paving", "#c9b7a4", 0.6);
     box(tile, 10, -0.204, (rail + 2.3) / 2, 150, 0.2, 2.3 - rail);
     box(M.beTong, 10, -2.4, rail - 0.15, 150, 2.46, 0.5);
     // Nhà quay mặt ra kênh
@@ -270,6 +270,16 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     map.repeat.set(23, 2.7);
     const mat = new THREE.MeshStandardMaterial({ color: "#47685a", roughness: 0.13, metalness: 0, normalMap: map, envMapIntensity: 1.25 });
     mat.normalScale.set(0.2, 0.2);
+    // Mặt kênh soi bóng dãy nhà bên kia. Nhìn xa thì như gương, nhìn thẳng xuống thì thấy màu nước
+    Scenery.extend(mat, "nuoc", { last: `if (waterPower > 0.0) {
+      vec4 p = mirrorMatrix * vec4(vAt, 1.0);
+      vec3 look = cameraPosition - vAt; float away = length(look); look /= away;
+      vec2 a = texture2D(normalMap, vAt.xz * 0.11 + clock * vec2(0.012, 0.02)).xy + texture2D(normalMap, vAt.xz * vec2(0.19, 0.23) - clock * vec2(0.017, 0.011)).xy - 1.0;
+      vec3 seen = texture2D(mirrorMap, p.xy / p.w + a * vec2(0.05, 0.12) / (1.0 + away * 0.1)).rgb;
+      float f = 0.05 + 0.95 * pow(1.0 - clamp(look.y + (a.x + a.y) * 0.16, 0.0, 1.0), 3.2);
+      vec3 deep = vec3(0.1, 0.2, 0.17) * (irradiance_sum);
+      outgoingLight = mix(outgoingLight, mix(deep, seen * vec3(0.86, 0.95, 0.92), clamp(f, 0.0, 0.94)), waterPower);
+    }`.replace("irradiance_sum", "ambientLightColor + hemisphereLights[0].skyColor * 0.5 + directionalLights[0].color * 0.25") });
     water = new THREE.Mesh(new THREE.PlaneGeometry(200, 24), mat);
     water.rotation.x = -PI / 2;
     water.position.set(14, level, rail - 12.3);
