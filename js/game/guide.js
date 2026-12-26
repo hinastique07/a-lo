@@ -25,19 +25,16 @@ const Guide = (() => {
 
   const moved = (s) => Math.hypot(World.me.x - s.x, World.me.z - s.z);
   const opened = () => phoneIsOn() && !!screenEl.querySelector(".app, .home");
-  const touched = (d) => { const c = run.game.cases[d.id]; return c.outcome || c.accepted || c.guess || c.proofAsked || c.postponed || c.asked || c.checked?.length; };
+  const touched = (d) => { const c = run.game.cases[d.id]; return c.outcome || c.accepted || c.asked.length || c.checked.length; };
   // skip: chuyện đã qua rồi thì khỏi dạy. hold: chưa tới lúc thì đợi. later: chỉ hiện sau đêm đầu tiên. last: hiện chừng đó giây rồi tự cất
   const STEPS = [
     { name: "Nhìn quanh phòng", art: isTouch ? SWIPE : mouse("move"), text: () => (isTouch ? "Vuốt nửa phải màn hình." : document.pointerLockElement ? "Rê chuột qua lại." : "Bấm vào màn hình một cái, rồi rê chuột."), done: (s) => s.turn > 0.6 },
     { name: "Đi vài bước", art: isTouch ? STICK : WASD, text: () => (isTouch ? "Kéo vòng tròn ở góc trái." : "Giữ thêm Shift thì chạy."), done: (s) => moved(s) > 0.8 },
-    { name: "Nhảy một cái", art: isTouch ? round("Nhảy") : SPACE, text: () => (isTouch ? "Chạm nút Nhảy." : "Bấm phím cách, phím dài nhất bàn phím."), done: () => seen === "jump" },
-    { name: "Ngồi xuống", art: isTouch ? round("Ngồi") : CTRL, text: () => (isTouch ? "Chạm nút Ngồi, chạm lần nữa là đứng dậy." : "Bấm Ctrl hoặc C, bấm lần nữa là đứng dậy."), done: () => World.sitting },
     { name: "Nghe điện thoại", art: isTouch ? round("Chạm") : `${cap("E", "KeyE")}${mouse("click")}`, text: () => (isTouch ? "Máy đang reo trên bàn. Lại gần rồi chạm vào nó." : "Máy đang reo trên bàn. Lại gần, nhìn vào nó rồi bấm E hoặc chuột trái."), skip: () => !run.intro, done: () => !run.intro },
     { later: true, name: "Mở điện thoại", art: isTouch ? round("Máy") : cap("F", "KeyF"), text: () => (isTouch ? "Chạm cái điện thoại ở góc phải." : "Bấm F để mở, bấm lần nữa là cất."), done: opened },
-    { later: true, name: "Gọi Abi lại chơi", art: isTouch ? round(document.querySelector("#call").innerHTML) : cap("Q", "KeyQ"), text: () => (opened() ? `Cất điện thoại${isTouch ? "" : " bằng phím F"} đã, rồi gọi con chó.` : isTouch ? "Chạm nút dấu chân." : "Bấm Q ở đâu nó cũng nghe."), done: () => seen === "callAbi" },
-    { later: true, name: "Đọc tin nhắn", art: icon("messages"), text: () => (opened() ? "Vào Tin nhắn, chọn người đang chờ bạn." : `Mở điện thoại lên lại${isTouch ? "" : " bằng phím F"}, vào Tin nhắn.`), hold: () => !waiting().length, done: () => !!screenEl.querySelector(".log") },
-    { later: true, name: "Tự hỏi hai câu trước khi trả lời", art: `<i class="ask">?</i>`, text: () => "Có đúng là người đó không? Chuyện có thật không? Nghĩ xong thì bấm ô Kết luận. Chưa chắc thì xin bằng chứng, hoặc đi hỏi người khác.", done: () => run.seen.some(touched) },
-    { later: true, last: 11, name: "Vậy là đủ nghề rồi", art: isTouch ? round("Ngủ") : cap("H", "KeyH"), text: () => `Hết buổi thì về giường ngủ qua tuần.${isTouch ? "" : " Quên phím nào thì coi góc trái, bấm H để ẩn hiện."}` },
+    { later: true, name: "Đọc tin nhắn", art: icon("messages"), text: () => (opened() ? "Vào Tin nhắn, chọn người đang chờ bạn." : `Mở điện thoại lên${isTouch ? "" : " bằng phím F"}, vào Tin nhắn.`), hold: () => !waiting().length, done: () => !!screenEl.querySelector(".log") },
+    { later: true, name: "Tự hỏi hai câu trước khi trả lời", art: `<i class="ask">?</i>`, text: () => "Có đúng là người đó không? Chuyện có thật không? Nói chuyện thử vài câu. Chưa chắc thì bấm Kiểm tra.", done: () => run.seen.some(touched) },
+    { later: true, last: 11, name: "Vậy là đủ nghề rồi", art: isTouch ? round(document.querySelector("#call").innerHTML) : cap("Q", "KeyQ"), text: () => (isTouch ? "Trả lời xong thì về giường ngủ. Rảnh thì chạm dấu chân gọi Abi." : "Trả lời xong thì về giường ngủ. Rảnh thì bấm Q gọi Abi.") },
   ];
 
   let at = null; // số liệu lúc bắt đầu bước đang học
@@ -53,7 +50,7 @@ const Guide = (() => {
   }
   function ready() {
     if (!World.ok || !settings.guide || !run || run.over || run.scene || Shift.on || isTalking() || isPaused() || fadeEl.classList.contains("on") || !step()) return false;
-    if (settings.lesson < 4 && phoneIsOn()) return false; // đang cầm điện thoại thì khoan dạy đi, nhảy, ngồi
+    if (settings.lesson < 2 && phoneIsOn()) return false; // đang cầm điện thoại thì khoan dạy nhìn, đi
     return run.intro ? !step().later && !phoneIsOn() : run.started && !step().hold?.();
   }
 

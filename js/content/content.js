@@ -3,6 +3,7 @@
 
 const CONTENT = {
   // secret: chuyện chỉ hai người biết. reply là người thật trả lời, dodge là kẻ giả né.
+  // no: ba lý do để không chuyển, mỗi lý do là [câu bạn nói, người thật trả lời]. sai: không phải người đó. lua: họ cũng bị lừa. giup: tin họ mà không giúp được
   people: {
     me: {
       name: "Mẹ", sign: "Mẹ", role: "Gọi lúc 9 giờ tối",
@@ -11,8 +12,12 @@ const CONTENT = {
       traits: ["Mẹ bán tạp hóa ở đầu chợ.", "Mẹ làm công nhân may, hay tăng ca."],
       secret: { ask: "Hôm con lên trường mẹ nhét gì vào ba lô, mẹ nhớ không?", reply: "Hu muoi me chu gi. An het chua con", dodge: "Me dang ban, hoi chi chuyen do" },
       urge: "Nhanh nha con",
-      call: ["U goi di con, me nghe ne", "Dien thoai me chap chon qua, goi khong nghe duoc dau con", "O day on lam con, me khong nghe ro dau"],
-      honest: "Con noi vay la dung. Me khong gian dau, can than la tot",
+      busy: "Dien thoai me chap chon qua, goi khong nghe duoc dau con", // lúc gọi không được
+      no: {
+        sai: ["Bạn không phải mẹ mình. Mình không chuyển đâu", "Me day chu ai. Thoi, de toi me goi con"],
+        lua: ["Mẹ khoan trả nha, con sợ mẹ bị người ta gạt rồi", "Gat gi dau con. Thoi de me hoi lai"],
+        giup: ["Con xin lỗi mẹ, lần này con không giúp được", "Con noi vay la duoc roi. De me tinh, con lo hoc di"],
+      },
       unknown: "Vụ đó mẹ không biết đâu con. Mà con ăn cơm chưa?",
       lend: "Mẹ gửi con. Lần sau có chuyện thì kể mẹ sớm hơn nghen.",
     },
@@ -23,8 +28,12 @@ const CONTENT = {
       traits: ["Trọ ở xóm kế bên. Mượn tiền luôn trả đúng hẹn.", "Trọ ở xóm kế bên. Mượn tiền hay trả trễ vài ngày."],
       secret: { ask: "Năm lớp 11 tụi mình trốn học thêm rồi sao nữa, nhớ không?", reply: "Trời, giờ này còn nhắc. Đang ăn bánh tráng thì mẹ mày đứng ngay sau lưng chứ gì", dodge: "Giờ này mà mày còn đố tao hả? Tao đang rối muốn chết nè" },
       urge: "Lẹ nha mày, tao đang cần",
-      call: ["Gọi đi, tao nghe nè", "Máy tao sắp sập nguồn, gọi không được đâu", "Đang ngồi với người ta, nghe không tiện. Nhắn ở đây đi mày"],
-      honest: "Ờ... mày sợ vậy cũng phải. Buồn chút thôi, để tao tính cách khác",
+      busy: "Máy tao sắp sập nguồn, gọi không được đâu", // lúc gọi không được
+      no: {
+        sai: ["Mày không phải Linh. Tao không chuyển đâu", "Ủa tao nè trời? Thôi, hiểu rồi"],
+        lua: ["Khoan đã mày. Tao thấy mày bị người ta lừa rồi đó", "Lừa gì mà lừa. Mày không tin tao thì thôi"],
+        giup: ["Tao xin lỗi nha, lần này tao không giúp được", "Ờ, nói thẳng vậy tao đỡ buồn. Để tao tính cách khác"],
+      },
       unknown: "Vụ đó tao không biết. Mà mày coi chừng nha",
       meet: ["Hai đứa ngồi trà đá tới khuya, nói đủ chuyện.", "Linh kể chuyện lớp mới, cười đau bụng."],
       lend: "Cầm đi, đừng ngại. Mà kể tao nghe coi có chuyện gì.",
@@ -34,10 +43,14 @@ const CONTENT = {
       habit: "Xưng tui, hay thả \"kkk\", nhắn lúc khuya. Gom tiền là luôn chụp hóa đơn. Hơi cả tin.",
       fact: "Tuần đầu ở trọ, Khang làm cháy nồi cơm và giấu chủ trọ.",
       traits: ["Quê gần, cuối tuần hay về.", "Quê xa, cả năm về một lần."],
-      secret: { ask: "Tuần đầu ở trọ, ông làm hỏng cái gì mà giấu chủ nhà?", reply: "Cái nồi cơm chứ gì kkk. Ông/bà mà mách là chết tui", dodge: "Hỏi chi vậy, lo vụ này trước đi kkk" },
+      secret: { ask: "Tuần đầu ở trọ, Khang làm hỏng cái gì mà giấu bác chủ?", reply: "Cái nồi cơm chứ gì kkk. Ní mà mách là chết tui", dodge: "Hỏi chi vậy, lo vụ này trước đi kkk" },
       urge: "Lẹ nha, người ta đang chờ á",
-      call: ["Gọi đi, tui rảnh nè kkk", "Tui đang trong lớp, giảng viên nhìn tui nãy giờ", "Tui đang ngoài đường, ồn lắm"],
-      honest: "Ờ hén, ông/bà nói cũng đúng. Có gì tui hỏi lại người ta coi",
+      busy: "Tui đang trong lớp, giảng viên nhìn tui nãy giờ", // lúc gọi không được
+      no: {
+        sai: ["Khang thiệt không nhắn vậy đâu. Mình không chuyển", "Ủa, tui nằm kế bên nè? Thôi, hông sao"],
+        lua: ["Khoan Khang ơi, nghe giống lừa đảo lắm", "Hông có đâu, người ta đàng hoàng mà. Thôi để tui coi lại"],
+        giup: ["Xin lỗi Khang, lần này mình không giúp được", "Ờ hông sao, để tui tính cách khác kkk"],
+      },
       unknown: "Tui hông biết vụ đó nữa. Nghe cũng bình thường mà",
       meet: ["Khang nấu mì cho hai đứa, lần này không cháy nồi.", "Khang rủ xem đá banh, tới hiệp hai thì ngủ gục."],
       lend: "Tui còn nhiêu đây, lấy xài đỡ đi. Có gì phải nói chứ.",
@@ -49,8 +62,12 @@ const CONTENT = {
       traits: ["Chủ quán cà phê trong hẻm. Kỹ tính, nói ít.", "Chủ quán cà phê trong hẻm. Nghiêm nhưng hay để dành bánh cho bạn."],
       secret: { ask: "Hôm phỏng vấn em bị sao, chị còn nhớ không?", reply: "Em đến trễ 15 phút vì đi nhầm hẻm. Sao em hỏi vậy?", dodge: "Chị đang bận. Em làm giúp chị việc này trước đã." },
       urge: "Em làm sớm giúp chị.",
-      call: ["Được. Em gọi đi.", "Chị đang đứng quầy, khách đông, không nghe máy được.", "Chị đang họp. Em nhắn ở đây."],
-      honest: "Em cẩn thận vậy là đúng. Chị tìm người khác, không sao.",
+      busy: "Chị đang đứng quầy, khách đông, không nghe máy được.", // lúc gọi không được
+      no: {
+        sai: ["Em nghĩ đây không phải chị Vy. Em không chuyển đâu", "Chị đây. Em nghi vậy thì thôi."],
+        lua: ["Chị ơi, em thấy chỗ này giống lừa đảo lắm", "Chị làm với họ lâu rồi. Để chị xem lại."],
+        giup: ["Dạ em xin lỗi chị, lần này em không giúp được", "Không sao. Em nói sớm vậy là được, chị hỏi bạn khác."],
+      },
       unknown: "Chị không rõ việc đó. Em kiểm tra kỹ rồi hãy làm.",
       meet: ["Chị Vy mời nước, hỏi chuyện học của bạn.", "Chị Vy chỉ bạn cách xếp lịch cho đỡ mệt."],
       lend: "Chị ứng trước cho em. Kể chị nghe chuyện gì đã.",
@@ -62,8 +79,12 @@ const CONTENT = {
       traits: ["Trả lời tin nhắn gần như ngay lập tức.", "Có khi cả ngày mới đọc tin."],
       secret: { ask: "Có lần mình giúp Quân chuyện gì trên lớp, Quân nhớ không?", reply: "Bạn điểm danh hộ mình đúng một lần. Mình vẫn nhớ, cảm ơn bạn.", dodge: "Mình đang tổng hợp danh sách, bạn chuyển trước giúp mình nhé." },
       urge: "Bạn giúp mình sớm nhé, sắp hết hạn rồi.",
-      call: ["Được bạn. Mình đang cầm máy.", "Mình đang trong giờ kiểm tra, không nghe máy được.", "Mình đang ở thư viện, không nghe máy được. Bạn nhắn giúp mình nhé."],
-      honest: "Bạn nói thẳng vậy mình thấy dễ chịu hơn. Mình sẽ hỏi lại cho chắc.",
+      busy: "Mình đang trong giờ kiểm tra, không nghe máy được.", // lúc gọi không được
+      no: {
+        sai: ["Bạn không phải Quân. Mình không chuyển đâu", "Mình là Quân mà. Bạn nói vậy mình hơi buồn."],
+        lua: ["Quân ơi, mình thấy chuyện này giống lừa đảo lắm", "Mình nhận sao thì chuyển lại vậy thôi. Để mình hỏi lại."],
+        giup: ["Xin lỗi Quân, lần này mình không giúp được", "Bạn nói thẳng vậy mình thấy dễ chịu hơn. Để mình tính cách khác."],
+      },
       unknown: "Mình không rõ việc này. Bạn hỏi đúng nơi phụ trách thử nhé.",
       meet: ["Quân cho bạn mượn vở, chữ đẹp như in.", "Hai người ngồi ôn bài ở thư viện tới lúc đóng cửa."],
       lend: "Bạn cứ cầm trước. Nếu có chuyện gì thì nói với mình nhé.",
@@ -75,8 +96,12 @@ const CONTENT = {
       traits: ["Ở cùng thành phố với bạn.", "Ở quê, gần nhà mẹ."],
       secret: { ask: "Hôm con lên trường, dì dặn con giấu mẹ chuyện gì?", reply: "Cái con này! Dì lén cho 200 nghìn chứ gì. Đừng có kể chị Hai nghe đó", dodge: "Trời ơi giờ này con còn hỏi chuyện đó, dì đang rối đây nè" },
       urge: "Lẹ giùm dì nha con",
-      call: ["Ừ con gọi đi, dì nghe nè 🌹", "Dì đang chạy tới chạy lui, không nghe máy được đâu con", "Ở đây ồn lắm con, dì nghe không rõ đâu. Nhắn cho dì đi"],
-      honest: "Ừ, bây giờ lừa đảo nhiều, con sợ là phải. Dì không giận đâu 🌹",
+      busy: "Dì đang chạy tới chạy lui, không nghe máy được đâu con", // lúc gọi không được
+      no: {
+        sai: ["Đây không phải dì Thảo. Con không chuyển đâu", "Trời ơi, dì nè con. Thôi, dì hiểu rồi"],
+        lua: ["Dì ơi, con sợ dì bị người ta gạt rồi đó", "Gạt gì đâu con, dì đứng đây nè"],
+        giup: ["Con xin lỗi dì, lần này con không giúp được", "Ừ, dì hiểu mà. Con còn đi học, dì không giận đâu 🌹"],
+      },
       unknown: "Dì đâu có biết vụ đó. Để dì hỏi thử coi 🌹",
       meet: ["Dì Thảo nấu nguyên nồi canh chua, bắt bạn ăn ba chén.", "Dì gọi video khoe bé Na mới biết vẽ."],
       lend: "Dì chuyển rồi đó con. Có chuyện gì thì phải nói nha con.",
@@ -85,17 +110,17 @@ const CONTENT = {
 
   // Những nơi gọi hỏi được mà không phải người quen
   places: {
-    work: { name: "Nhóm làm việc", role: "Hỏi mọi người ở chỗ làm", unknown: "Mọi người trong nhóm không ai biết chuyện này." },
-    school: { name: "Phòng đào tạo", role: "Số in trên trang của trường", unknown: "Việc này không thuộc phòng đào tạo em nhé." },
-    hospital: { name: "Bệnh viện", role: "Quầy tiếp nhận", unknown: "Dạ bên em không có thông tin về việc này ạ." },
-    company: { name: "Nơi tuyển dụng", role: "Số tổng đài công khai", unknown: "Dạ bên em không có thông tin về việc này ạ." },
-    landlord: { name: "Bác chủ trọ", role: "Nhà ngay tầng trệt", unknown: "Bác đâu có biết chuyện đó con." },
+    work: { name: "Nhóm làm việc", role: "Hỏi mọi người ở chỗ làm", ask: "Mọi người ơi, chị Vy nhắn riêng mình chuyện này. Có đúng không?", unknown: "Mọi người trong nhóm không ai biết chuyện này." },
+    school: { name: "Phòng đào tạo", role: "Số in trên trang của trường", ask: "Dạ cho em hỏi, trường có thu khoản này không ạ?", unknown: "Việc này không thuộc phòng đào tạo em nhé." },
+    hospital: { name: "Bệnh viện", role: "Quầy tiếp nhận", ask: "Cho mình hỏi, bên mình có bệnh nhân này không ạ?", unknown: "Dạ bên em không có thông tin về việc này ạ." },
+    company: { name: "Nơi tuyển dụng", role: "Số tổng đài công khai", ask: "Cho mình hỏi, bên mình có tuyển việc này không ạ?", unknown: "Dạ bên em không có thông tin về việc này ạ." },
+    landlord: { name: "Bác chủ trọ", role: "Nhà ngay tầng trệt", ask: "Bác ơi, có khoản này thiệt không bác?", unknown: "Bác đâu có biết chuyện đó con." },
   },
   offline: "Thuê bao quý khách vừa gọi tạm thời không liên lạc được",
   easySecret: "Mình nhớ chứ, mà để sau đi, giờ mình đang gấp",
-  // Câu chung của kẻ giả danh vụng về, và của kẻ khéo nhưng không đọc được tin cũ
-  easyCall: "Mic mình hư rồi bạn ơi, nhắn tin thôi nha",
-  easyAcc: "Tài khoản mình đang lỗi nên xài đỡ của người quen nha bạn",
+  // Đã hỏi đúng người và biết là giả thì nói thẳng câu này
+  caught: "Tôi hỏi lại rồi, không phải vậy. Bạn là ai?",
+  // Kẻ nhắn từ số lạ thì không đọc được tin cũ
   vagueOld: "Giờ này còn hỏi chuyện hồi nào không à, dì rối quá không nhớ nổi đâu con",
 
   // Tin nhắn đời thường. Đọc nhiều thì quen giọng từng người.
@@ -106,12 +131,12 @@ const CONTENT = {
       more: [["Tao điểm danh giùm rồi","Mày học trường khác mà điểm danh kiểu gì? Kệ, thương",1], ["Đáng đời","Bạn bè vậy đó. Mai mày ngủ quên tao cười cho coi",-1]] },
     { from: "linh", text: ["Ê mày", "Bữa nào về đi ăn bánh tráng lại đi"], say: "Đi chứ, canh mẹ tao trước", back: "Kkk nhắc tới còn sợ",
       more: [["Lần này rủ mẹ tao đi luôn cho an toàn","Trời, thiên tài. Vậy là hết ai bắt mình",2], ["Tao bận lắm","Ờ. Bận thì thôi",-1]] },
-    { from: "khang", text: ["Ông/bà ngủ chưa, có mì hông kkk"], say: "Còn hai gói trong tủ", back: "Tui ăn hai gói luôn nha, mai mua trả",
+    { from: "khang", text: ["Ní ngủ chưa, có mì hông kkk"], say: "Còn hai gói trong tủ", back: "Tui ăn hai gói luôn nha, mai mua trả",
       more: [["Còn, mà chừa mình một gói","Tui chừa nước cho, ngon phần nước á kkk",1], ["Hết rồi","Tui thấy trong tủ còn hai gói mà... thôi tui giả bộ không thấy",-1]] },
     { from: "khang", text: ["Tiền điện tháng này 120k một người nha, tui chụp hóa đơn dán tủ lạnh rồi á"], say: "Ok, để mình đưa tiền mặt", back: "Okela kkk",
       more: [["Tờ hóa đơn dán ngược rồi Khang ơi","Tại tui dán lúc nằm kkk. Để tui dán lại",1], ["Sao tháng này nhiều vậy?","Tại cái quạt chạy ngày đêm á. Nó làm nhiều hơn tui học luôn",1]] },
     { from: "khang", text: ["Nay tui thấy quảng cáo bán điện thoại 500k, ngon ghê"], say: "Coi chừng lừa đó", back: "Ờ ha, tui tính mua hai cái kkk",
-      more: [["Hỏi họ có ốp lưng không","Trời, đừng nhắc cái ốp lưng kkk",2], ["Mua thử đi","Ông/bà nói vậy là tui mua thiệt đó nha. Thôi, để tui đi ngủ cho lành",0]] },
+      more: [["Hỏi họ có ốp lưng không","Trời, đừng nhắc cái ốp lưng kkk",2], ["Mua thử đi","Ní nói vậy là tui mua thiệt đó nha. Thôi, để tui đi ngủ cho lành",0]] },
     { from: "quan", text: ["1. Thứ hai lớp mình học phòng B204.\n2. Bạn nhớ mang giáo trình nhé."], say: "Cảm ơn Quân nha", back: "Không có gì. Hẹn gặp bạn.",
       more: [["Giáo trình nào vậy Quân?","Cuốn màu xanh. Cuốn của mình có tên ở trang 17.",1], ["Lại học nữa hả","Vâng. Mình cũng buồn như bạn.",0]] },
     { from: "quan", text: ["Mình đã đăng lịch thi ở nhóm lớp. Bạn xem và báo lại nếu bị trùng nhé."], say: "Mình xem rồi, không trùng", back: "Cảm ơn bạn đã báo.",
@@ -204,11 +229,11 @@ const CONTENT = {
     deadline: "Hồ sơ đóng sau",
     deadlineOver: "Hết giờ rồi. Ngoài tiếng mưa ra, không có chuyện gì xảy ra cả.",
     knock: "Cốc cốc cốc. Tiếng Khang ngoài cửa: \"Ê, ngủ chưa? Tui quên chìa khóa!\"",
-    door: { note: "Khang đứng ở cửa, áo ướt nhẹp", ask: "Ủa, sao mặt ông/bà trắng bệch vậy? Ai gọi đó?", truth: "Có người xưng công an, tui sợ lắm", lie: "Không có gì đâu", rescue: "Công an gì mà gọi điện đòi tiền giờ này. Tắt máy đi, giữ nút nguồn á. Tui ngồi đây với ông/bà, không đi đâu hết." },
+    door: { note: "Khang đứng ở cửa, áo ướt nhẹp", ask: "Ủa, sao mặt ní trắng bệch vậy? Ai gọi đó?", truth: "Có người xưng công an, tui sợ lắm", lie: "Không có gì đâu", rescue: "Công an gì mà gọi điện đòi tiền giờ này. Tắt máy đi, giữ nút nguồn á. Tui ngồi đây với ní, không đi đâu hết." },
     calls: {
       me: { ask: "Sao giọng con lạ vậy?", truth: "Con đang sợ lắm", lie: "Con ổn mà", rescue: "Con tắt máy đi, giữ nút nguồn đó. Tắt xong thì qua phòng bạn ngồi, đừng ở một mình nghe con." },
       linh: { ask: "Ê, sao giọng mày lạ vậy?", truth: "Tao đang sợ lắm", lie: "Tao ổn mà", rescue: "Mày tắt máy liền đi, giữ nút nguồn. Rồi chạy ra chỗ đông người, tao gọi người quen qua liền." },
-      khang: { ask: "Ủa, sao giọng ông/bà lạ vậy?", truth: "Tui đang sợ lắm", lie: "Tui ổn mà", rescue: "Tắt máy đi, giữ nút nguồn á. Tui về phòng liền." },
+      khang: { ask: "Ủa, sao giọng ní lạ vậy?", truth: "Tui đang sợ lắm", lie: "Tui ổn mà", rescue: "Tắt máy đi, giữ nút nguồn á. Tui về phòng liền." },
       vy: { ask: "Em đang ở đâu? Nghe giọng em không ổn.", truth: "Em đang sợ lắm", lie: "Em ổn mà", rescue: "Em tắt máy ngay, giữ nút nguồn. Ra quán với chị." },
       quan: { ask: "Bạn có sao không? Giọng bạn lạ quá.", truth: "Mình đang sợ lắm", lie: "Mình ổn mà", rescue: "Bạn giữ nút nguồn để tắt máy nhé. Mình qua phòng bạn ngay." },
       di: { ask: "Con ơi, sao giọng con run vậy?", truth: "Con đang sợ lắm", lie: "Con ổn mà", rescue: "Tắt máy liền đi con, giữ nút nguồn. Không ai làm gì được con đâu." },
@@ -240,7 +265,7 @@ const CONTENT = {
           "Tui mới thấy quảng cáo việc nhẹ lương cao. Nghe đã ghê. Mà thôi, nghe cho vui vậy hà.",
           "Quạt kêu cót két vậy mà tui ngủ ngon lắm nha.",
           "Tiền điện tui dán trên tủ lạnh rồi đó. Có hóa đơn, có chữ ký đàng hoàng.",
-          "Ông/bà có thấy chiếc dép trái của tui đâu hông? Chiếc phải thì tui còn.",
+          "Ní có thấy chiếc dép trái của tui đâu hông? Chiếc phải thì tui còn.",
         ],
         sang: ["Sáng rồi hả? Tui tưởng còn tối nên chưa ngủ kkk."],
         toi: ["Tối nay ăn mì hông? Còn đúng một trứng, chia đôi nha."],
@@ -248,13 +273,13 @@ const CONTENT = {
         rain: ["Mưa dột ngay chỗ tui nằm. Tui hứng được nửa thau rồi, đủ nấu mì kkk."],
         nhaphoc: ["Bữa đầu đi học tui vô lộn phòng, ngồi nghe hết một tiết mới biết."],
         tet: ["Tui đang canh vé xe về Tết. Chỗ nào cũng kêu chuyển khoản trước, thôi để tui ra bến mua cho chắc."],
-        thi: ["Mai thi mà tui mới mở trang một. Ông/bà cầu cho tui đi kkk."],
+        thi: ["Mai thi mà tui mới mở trang một. Ní cầu cho tui đi kkk."],
         cool: ["Ờ, có gì hông? Tui đang bận chút."],
-        warm: ["Có ông/bà ở chung, tui bớt nhớ nhà hẳn. Đừng kể ai nghe nha, quê lắm kkk."],
+        warm: ["Có ní ở chung, tui bớt nhớ nhà hẳn. Đừng kể ai nghe nha, quê lắm kkk."],
         refused: ["Bữa đó bị từ chối, tui buồn thiệt. Thôi bỏ qua đi, lần sau kể tui nghe lý do là được."],
-        helped: ["Bữa đó không có ông/bà chắc tui tiêu. Mì trong tủ, cứ lấy ăn thoải mái."],
-        warned: ["Nhờ ông/bà báo mà tui dừng kịp. Từ rày có gì tui hỏi ông/bà trước."],
-        fell: ["Tui nghe chuyện ông/bà bị lừa rồi. Hông sao hết, tui cũng từng suýt. Ăn mì hông, tui nấu."],
+        helped: ["Bữa đó không có ní chắc tui tiêu. Mì trong tủ, cứ lấy ăn thoải mái."],
+        warned: ["Nhờ ní báo mà tui dừng kịp. Từ rày có gì tui hỏi ní trước."],
+        fell: ["Tui nghe chuyện ní bị lừa rồi. Hông sao hết, tui cũng từng suýt. Ăn mì hông, tui nấu."],
       },
       vy: {
         any: [
@@ -413,9 +438,9 @@ const CONTENT = {
         ],
         choices: [["wrong", "Trả tiền cho xong, chắc quên"], ["later", "Nhờ chờ một chút"], ["right", "Không đặt thì không nhận"]],
         right: [
-          "Ủa của ông/bà hả? Tui cũng hông có đặt. May là chưa trả, bữa trước tui trả 99K mua được cục gạch kkk.",
-          "Quà gì mà bắt trả tiền. Tui tặng ông/bà cái nồi cháy còn hông lấy phí ship kkk.",
-          "Tui có đặt gì đâu! Người ta mượn tên tui luôn ghê chưa. Từ rày có đặt là tui nhắn ông/bà trước.",
+          "Ủa của ní hả? Tui cũng hông có đặt. May là chưa trả, bữa trước tui trả 99K mua được cục gạch kkk.",
+          "Quà gì mà bắt trả tiền. Tui tặng ní cái nồi cháy còn hông lấy phí ship kkk.",
+          "Tui có đặt gì đâu! Người ta mượn tên tui luôn ghê chưa. Từ rày có đặt là tui nhắn ní trước.",
         ],
         wrong: "Khang tưởng hai đứa đặt chung nên hùn một nửa. Mở ra là một cục giấy vụn. Hàng không đặt thì cứ từ chối, người giao mang về được.",
       },
@@ -538,9 +563,9 @@ const CONTENT = {
       door: "Bữa đó con mở cửa cho thằng Khang là đúng. Mẹ gửi nó hũ muối mè riêng rồi đó.",
     },
     khang: {
-      warned: "Nhờ ông/bà cản mà tui còn tiền mua thịt bò cho nồi lẩu này nè kkk.",
+      warned: "Nhờ ní cản mà tui còn tiền mua thịt bò cho nồi lẩu này nè kkk.",
       helped: "Tui kể ai cũng khoe, bạn cùng phòng tui là người giúp tui bữa đó.",
-      refused: "Hồi đó tui giận ông/bà hết hai ngày. Ngày thứ ba hết mì nên hết giận kkk.",
+      refused: "Hồi đó tui giận ní hết hai ngày. Ngày thứ ba hết mì nên hết giận kkk.",
       plain: "Tui xin tuyên bố: nồi lẩu này hông phải tui nấu, mọi người yên tâm ăn kkk.",
     },
     vy: {

@@ -52,10 +52,11 @@ function slotsBar(captions = false) {
 
 // Nói rõ còn mấy buổi, và cuối tuần còn dư thì sao
 function slotsNote() {
-  const { classes, slots } = run.game, shifts = shiftsLeft(run.game);
+  const { classes, slots, mode } = run.game, shifts = shiftsLeft(run.game);
   if (!classes && !slots) return `<p class="small">Tuần này đã dùng hết buổi.</p>`;
+  if (mode === "quick") return `<p class="small">Còn ${slots} buổi trống. Mỗi lần đi hỏi ai đó mất một buổi.</p>`;
   const rest = [classes && `học nốt ${classes} buổi`, shifts && `đi làm ${shifts} ca`].filter(Boolean).join(", ");
-  return `<p class="small">Còn ${classes} buổi học, ${slots} buổi trống để đi hỏi hay đi làm.${rest ? ` Kết thúc tuần là tự ${rest}.` : ""}</p>`;
+  return `<p class="small">Còn ${classes} buổi học, ${slots} buổi trống.${rest ? ` Hết tuần là tự ${rest}.` : ""}</p>`;
 }
 
 // Hình nền màn hình chính: dãy nhà ống đầu hẻm, trời theo giờ, và một con chó ngồi vỉa hè
@@ -148,7 +149,7 @@ const mine = (d, text) => text.replaceAll("{tôi}", SELF[d.from] ?? "mình").rep
 
 // ---------- 1. Tin nhắn ----------
 
-let typing = null; // đang chờ câu trả lời hiện ra trong khung chat nào
+let typing = null; // {key, left}: khung chat nào đang chờ trả lời, còn mấy tin chưa hiện
 
 function messagesApp() {
   const busy = waiting().map(threadOf);
@@ -182,8 +183,8 @@ const isPinned = (key, text) => run.pins.some((p) => p.key === key && p.text ===
 // Tìm trong tin cũ. Bỏ hết dấu rồi mới so, vì mẹ toàn nhắn không dấu
 const noTone = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 function logHtml(key) {
-  const all = run.chats[key] ?? [], isTyping = typing === key, words = noTone(desk.find ?? "").trim();
-  if (!words) return all.slice(0, isTyping ? -1 : undefined).map((m, i) => bubble(m, key, i)).join("") + (isTyping ? `<div class="msg them dots" aria-label="Đang nhắn"><i></i><i></i><i></i></div>` : "");
+  const all = run.chats[key] ?? [], hidden = typing?.key === key ? typing.left : 0, words = noTone(desk.find ?? "").trim();
+  if (!words) return all.slice(0, all.length - hidden).map((m, i) => bubble(m, key, i)).join("") + (hidden ? `<div class="msg them dots" aria-label="Đang nhắn"><i></i><i></i><i></i></div>` : "");
   let day = null;
   const hits = all.flatMap((m, i) => {
     if (m.from === "day") return (day = m), [];
@@ -196,68 +197,89 @@ function logHtml(key) {
   return hits.join("") || `<p class="msg note">Không có tin nào có chữ đó.</p>`;
 }
 
-// Khung chat đang mở tới đâu. tab: hỏi thêm, kiểm chứng, hay kết luận (bảng bốn ô). find: đang tìm chữ gì (null là không tìm). refusing: đang chọn cách từ chối
-let desk = { key: "", tab: "hoi", find: null, refusing: false };
+// Khung chat đang mở tới đâu. step: "" là đang nói chuyện, "goi" là đang chọn người để hỏi, "khong" là đang nói vì sao không chuyển. find: đang tìm chữ gì (null là không tìm)
+let desk = { key: "", step: "", find: null };
 
-// Hỏi ngay trong khung chat, không tốn buổi. Câu nào hỏi rồi thì cất đi
-const QUESTIONS = { why: ["Có chuyện gì vậy?", "Có chuyện gì vậy {bạn}?"], account: ["Chuyển vô đâu?", "Chuyển vô tài khoản nào vậy {bạn}?"], call: ["Nghe máy được không?", "Nghe máy chút được không {bạn}?"] };
-// Hai chuyện cũ để hỏi lại, mỗi vụ một cặp khác nhau
-function oldStories(d) {
-  const list = run.recall[d.from] ?? [], start = d.id.charCodeAt(d.id.length - 1);
-  return list.length ? [...new Set([start, start + 1].map((n) => n % list.length))] : [];
+// Hỏi chuyện chỉ hai người biết. Mỗi người có một chuyện chưa từng nhắn qua máy, dùng rồi thì lấy chuyện trong tin cũ
+function memoryOf(d) {
+  if (!run.game.secretsUsed.includes(d.from)) return { ask: people[d.from].secret.ask, reply: d.secret };
+  const list = run.recall[d.from] ?? [], old = list[d.id.charCodeAt(d.id.length - 1) % list.length];
+  return old && { ask: old.ask, reply: old[d.recall] ?? CONTENT.vagueOld };
+}
+const turnOf = (d, what) => (what === "memory" ? memoryOf(d) : d.turns[what]);
+// Lúc nào cũng chỉ hiện tối đa ba câu để hỏi
+function nextTurns(d) {
+  const { asked, accepted } = run.game.cases[d.id], trial = d.trial && !accepted;
+  const list = asksLeft(run.game, d) > 0 ? ["why", ...(trial ? [] : ["account"]), "memory", "call", "proof"] : [];
+  if (accepted) list.unshift("coc");
+  return list.filter((what) => !asked.includes(what) && turnOf(d, what)?.ask).slice(0, 3);
 }
 
-function casePanel(d, key) {
-  const g = run.game, c = g.cases[d.id], asked = c.asked ?? [];
-  const trial = d.trial && !c.accepted, broke = !trial && g.money + canAdvance(g, d.ask) === 0;
-  const chip = (act, label, arg = d.id, cls = "") => button(act, label, arg, "chip " + cls);
-  if (desk.refusing) {
-    return `<p class="small wide">Từ chối sao đây?</p>
-      ${button("refuse", "Nói thật là mình sợ tin giả", d.id + ":honest", "wide")}
-      ${button("refuse", "Xin lỗi, lần này mình không giúp được", d.id + ":plain", "wide")}
-      ${button("refuse", "Không. Đừng hỏi nữa", d.id + ":cold", "wide")}
-      ${button("refusing", "Khoan, để nghĩ lại", "", "wide")}`;
+// Câu mở lời khi gọi hoặc tới hỏi người khác về một tin nhắn
+const NICK = { ...CALL, linh: "Linh" }, LATER_NAME = { me: "mẹ", di: "dì Thảo", vy: "chị Vy" };
+function opener(d, who) {
+  if (places[who]) return places[who].ask;
+  const self = SELF[who] ?? "mình", you = CALL[who], hey = big(NICK[who]);
+  if (who === d.from && !d.unknown) return `${hey} ơi, chuyện ${you} nhắn ${self} là sao vậy?`;
+  return `${hey} ơi, ${d.unknown ? "có số lạ xưng dì Thảo" : LATER_NAME[d.from] ?? people[d.from].name} nhắn ${self} chuyện này nè. ${big(you)} có biết không?`;
+}
+
+function casePanel(d) {
+  const g = run.game, c = g.cases[d.id], { name } = people[d.from], back = button("step", "Khoan, để nghĩ lại", "", "wide");
+  if (desk.step === "khong") {
+    return `<p class="small wide">Vì sao bạn không chuyển?</p>
+      ${Object.entries(people[d.from].no).map(([why, [text]]) => button("refuse", text, `${d.id}:${why}`, "wide")).join("")}${back}`;
   }
-  const tab = (id, label) => `<button class="tab" role="tab" aria-selected="${desk.tab === id}" data-act="tab" data-arg="${id}">${label}</button>`;
-  const chips = desk.tab === "ket" ? [] : desk.tab === "hoi"
-    ? [
-        ...Object.entries(QUESTIONS).map(([id, [label]]) => (d[id] && !asked.includes(id) && !(id === "account" && trial) ? chip("ask", label, `${d.id}:${id}`) : "")),
-        c.proofAsked ? "" : chip("proof", "Xin bằng chứng"),
-        c.postponed ? "" : chip("postpone", "Để mình xem đã"),
-      ]
-    : [
-        ...(d.recall ? oldStories(d) : []).map((n) => (asked.includes("cu" + n) ? "" : chip("recall", run.recall[d.from][n].ask, `${d.id}:${n}`, "wide"))),
-        g.secretsUsed.includes(d.from) ? "" : chip("secret", "Hỏi chuyện riêng"),
-        chip("phoneAbout", "Gọi hỏi ai đó"),
-        chip("oldChat", `Đọc lại tin cũ của ${people[d.from].name}`, d.from, "wide"),
-      ];
-  return `<div class="tabs" role="tablist">${tab("hoi", "Hỏi thêm")}${tab("soi", "Kiểm chứng")}${tab("ket", "Kết luận")}</div>
-    ${desk.tab === "ket" ? "" : `<div class="chips">${chips.join("") || `<p class="small wide">Hỏi hết rồi. Qua ô Kết luận rồi quyết.</p>`}</div>`}
-    ${desk.tab !== "ket" && Fun.canTroll(d) ? button("troll", "Câu giờ hắn chút rồi chặn", d.id, "wide") : ""}
-    ${button("refusing", "Từ chối", "1")}
-    ${button("help", broke ? "Ví hết tiền" : trial ? "Nhận việc" : d.help, d.id, "main", broke)}`;
+  if (desk.step === "goi") {
+    const asks = Object.keys(d.checks).filter((who) => !c.checked.includes(who));
+    return `<p class="small wide">Hỏi ai bây giờ? Mỗi lần hỏi mất một buổi, còn ${g.slots} buổi.</p>
+      ${asks.map((who) => (who === "portal" ? button("lookup", "Tra cổng trường", d.id, "wide", !g.slots) : button("dial", who === d.from && !d.unknown ? `Gọi số cũ của ${name}` : `Gọi ${(people[who] ?? places[who]).name}`, `${who}:${d.id}`, "wide", !g.slots || g.gone.includes(who)))).join("")}${back}`;
+  }
+  const trial = d.trial && !c.accepted, broke = !trial && g.money + canAdvance(g, d.ask) === 0;
+  const yes = (cls) => button("help", broke ? "Ví hết tiền" : trial ? "Nhận việc" : d.help, d.id, cls, broke);
+  // Hỏi đúng người rồi thì chỉ còn trả lời
+  if (c.known) {
+    const text = d.real ? "Bạn đã hỏi đúng người. Chuyện này có thật." : d.isThem ? `Bạn đã hỏi đúng người. ${name} là thật, nhưng ${name} đang bị lừa.` : `Bạn đã hỏi đúng người. Đây không phải ${name}.`;
+    return `<p class="verdict wide ${d.real ? "good" : ""}">${text}</p>
+      ${Fun.canTroll(d) ? button("troll", "Câu giờ hắn chút rồi chặn", d.id, "wide") : ""}
+      ${d.real ? button("refuse", "Không giúp được", d.id + ":giup", "plain-no") + yes("main") : yes("") + button("refuse", d.isThem ? `Can ${name} lại` : "Vạch mặt hắn", `${d.id}:${d.isThem ? "lua" : "sai"}`, "main")}`;
+  }
+  const lines = nextTurns(d).map((what) => button("ask", turnOf(d, what).ask, `${d.id}:${what}`)).join("");
+  return `${lines ? `<div class="chips lines">${lines}</div>` : ""}
+    ${button("step", g.slots ? `Kiểm tra với người khác, còn ${g.slots} buổi` : "Tuần này hết buổi để đi hỏi", "goi", "wide check", !g.slots)}
+    ${button("step", trial ? "Không nhận" : "Không chuyển", "khong")}${yes("main")}`;
 }
 
-// Không ai nhờ gì thì mình chủ động hỏi thăm. Mỗi tuần ba câu mở lời khác nhau
+// Mỗi tuần ba câu hỏi thăm khác nhau cho từng người, dùng chung cho tin nhắn và lúc gặp mặt
+const chatLines = (key) => (key === "nhom" ? OLD_GROUP : HISTORY[key])?.chitchat ?? [];
+function chatPicks(key) {
+  const { week, seed } = run.game, used = run.chatted[key]?.week === week ? run.chatted[key].said : [];
+  return shuffle(chatLines(key).map((_, i) => i), makeRandom(seed * 7 + week * 13)).slice(0, 3).filter((i) => !used.includes(i));
+}
+function saidChat(key, i) {
+  const { week } = run.game;
+  if (run.chatted[key]?.week !== week) run.chatted[key] = { week, said: [] };
+  run.chatted[key].said.push(Number(i));
+  if (people[key]) greet(run.game, key);
+  return chatLines(key)[i];
+}
+
+// Không ai nhờ gì thì mình chủ động hỏi thăm
 function idlePanel(key) {
   if (run.game.gone.includes(key)) return `<p class="wide">${people[key].name} ${run.game.away.includes(key) ? "tắt máy rồi" : "không nhận tin của bạn nữa"}.</p>`;
   const daily = run.daily[key];
   if (daily) return [[daily.say], ...(daily.more ?? [])].map(([text], i) => button("daily", text, `${key}:${i}`, "wide")).join("");
-  const lines = (key === "nhom" ? OLD_GROUP : HISTORY[key])?.chitchat ?? [], { week, seed } = run.game;
-  const used = run.chatted[key]?.week === week ? run.chatted[key].said : [];
-  const picks = shuffle(lines.map((_, i) => i), makeRandom(seed * 7 + week * 13)).slice(0, 3).filter((i) => !used.includes(i));
-  return picks.map((i) => button("chat", lines[i][0], `${key}:${i}`, "wide")).join("") || `<p class="wide">${lines.length ? "Tuần này nói đủ chuyện rồi." : "Không có gì cần trả lời."}</p>`;
+  return chatPicks(key).map((i) => button("chat", chatLines(key)[i][0], `${key}:${i}`, "wide")).join("") || `<p class="wide">${chatLines(key).length ? "Tuần này nói đủ chuyện rồi." : "Không có gì cần trả lời."}</p>`;
 }
 
 // stay: vẽ lại mà giữ nguyên chỗ đang đọc
 function threadApp(key, stay = false) {
   const g = run.game;
-  if (desk.key !== key) desk = { key, tab: "hoi", find: null, refusing: false };
+  if (desk.key !== key) desk = { key, step: "", find: null };
   run.unread = run.unread.filter((k) => k !== key);
   const at = stay && screenEl.querySelector(".log")?.scrollTop;
   const list = run.seen.filter((d) => threadOf(d) === key);
   const d = list.find((x) => isWaiting(g, x));
-  const warnable = list.find((x) => canWarn(g, x));
   const prank = Fun.trollNow(key); // đang câu giờ kẻ lừa
   let panel;
   if (desk.find !== null) {
@@ -265,12 +287,10 @@ function threadApp(key, stay = false) {
       <div class="chips three">${["tiền", "chuyển", "gọi"].map((w) => button("find", w, Lang.t(w), "chip")).join("")}</div>
       ${button("find", "Tìm xong", "", "wide")}`;
   } else {
-    panel = prank ? Fun.trollPanel(prank) : d ? casePanel(d, key) : Story.panel(key) || idlePanel(key);
-    if (warnable && !desk.refusing && !(d && desk.tab === "ket")) panel += button("warn", `Báo tin cho ${people[warnable.person].name}, mất một buổi`, warnable.id, "wide");
+    panel = prank ? Fun.trollPanel(prank) : d ? casePanel(d) : Story.panel(key) || idlePanel(key);
   }
 
   // Nằm trong khung tin chứ không nằm trong khung nút, để màn thấp không bị đẩy mất nút
-  const board = d && desk.tab === "ket" && desk.find === null && !desk.refusing && !prank; // bảng bốn ô thay chỗ dòng tin nhắn
   const cost = d && desk.find === null && !(d.trial && !g.cases[d.id].accepted) ? `<p class="cost">${vnd(d.ask)} bằng ${inShifts(d.ask)}</p>` : "";
   const role = people[key]?.role ?? (key === "nhom" ? "Nhóm của xóm, bác chủ trọ gõ chữ hoa" : "Số lạ, chưa từng nhắn cho bạn");
   show(
@@ -280,28 +300,30 @@ function threadApp(key, stay = false) {
         <button class="round" data-act="find" data-arg="${desk.find === null ? " " : ""}" aria-label="Tìm trong tin cũ" aria-pressed="${desk.find !== null}">${icon("search")}</button>
         ${people[key] ? `<button class="round" data-act="person" data-arg="${key}" aria-label="Xem danh bạ">${icon("contacts")}</button>` : ""}
       </div>
-      ${board ? `<div class="log board">${Story.board(d)}</div>` : `<div class="log" role="log">${logHtml(key)}${cost}</div>`}
+      <div class="log" role="log">${logHtml(key)}${cost}</div>
       <div class="panel">${panel}</div>
     </section>`
   );
   view = { act: "thread", arg: key };
   const box = screenEl.querySelector(".log");
-  box.scrollTop = stay ? at : board ? 0 : box.scrollHeight;
+  box.scrollTop = stay ? at : box.scrollHeight;
 }
 
-// Người kia gõ một lúc rồi mới trả lời
+// Người kia gõ một lúc rồi mới trả lời. text là danh sách thì mỗi lúc hiện thêm một tin
 function replyIn(key, text, who = "") {
-  say(key, who ? "other" : "them", text, who);
-  typing = key;
+  const lines = [text].flat();
+  for (const line of lines) say(key, who ? "other" : "them", line, who);
+  typing = { key, left: lines.length };
   threadApp(key);
   clearTimeout(replyIn.timer);
-  replyIn.timer = setTimeout(() => {
-    typing = null;
-    if (view.act === "thread" && view.arg === key) {
-      newMessage();
-      threadApp(key);
-    }
-  }, 1100);
+  const wait = () => (replyIn.timer = setTimeout(() => {
+    typing = typing.left > 1 ? { key, left: typing.left - 1 } : null;
+    if (typing) wait();
+    if (view.act !== "thread" || view.arg !== key) return;
+    newMessage();
+    threadApp(key);
+  }, 1100));
+  wait();
 }
 
 // ---------- 2. Điện thoại ----------
@@ -363,7 +385,6 @@ function transferApp(d) {
   const early = canAdvance(g, d.ask - g.money); // ví thiếu thì xin ứng được bao nhiêu
   const after = budget(g).spare - amount;
   const limit = g.mode !== "long" || !amount ? "" : `<p class="limit ${after < 0 ? "over" : ""}">${after < 0 ? `${d.billed ? "Nếu khoản này là giả thì bạn" : "Chuyển xong là"} thiếu ${vnd(-after)} tiền tháng này, bằng ${inShifts(-after)}.` : `Chuyển xong vẫn đủ tiền tháng này, còn dư ${vnd(after)}.`}</p>`;
-  const half = d.ask / 2, canHalve = !d.billed && !d.trial && g.money >= half; // lệ phí với tiền cọc thì không ai nhận một nửa
   app(
     "Chuyển tiền",
     `<div class="slip"><p>Số tiền chuyển</p><p class="big">${vnd(amount)}</p>${amount ? `<p class="small">Bằng ${inShifts(amount)}</p>` : ""}
@@ -372,8 +393,7 @@ function transferApp(d) {
      ${amount < d.ask ? `<p>Ví không đủ ${vnd(d.ask)}${amount ? ", bấm xác nhận là chuyển hết số đang có" : ""}.${early ? ` Tiền công chưa lãnh còn ${vnd(g.wages)}.` : ""}</p>` : ""}
      ${early ? button("pay", `Xin chị Vy ứng ${vnd(early)}, chuyển ${vnd(amount + early)}`, d.id + ":ung") : ""}
      <p class="think"><b>${Story.beforePay(d)}</b> Tiền đã chuyển thì không tự lấy lại được.</p>
-     ${canHalve ? button("pay", `Chỉ giúp một nửa, ${vnd(half)}`, d.id + ":half") : ""}
-     <div class="two">${button("board", "Khoan đã", threadOf(d))}${button("pay", "Xác nhận chuyển", d.id, "main", !amount)}</div>`,
+     <div class="two">${button("thread", "Khoan đã", threadOf(d))}${button("pay", "Xác nhận chuyển", d.id, "main", !amount)}</div>`,
     { back: "thread", arg: threadOf(d), cls: "bank" }
   );
 }

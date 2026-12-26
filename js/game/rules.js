@@ -89,6 +89,7 @@ function newQuickGame() {
     { id: "q1", tpl: "vien", v: 0, real: true, ...fixed },
     { id: "q2", tpl: "viec", v: 0, real: false, ...fixed },
   ];
+  s.classes = 0; // ván nhanh khỏi đi học: ba người nhờ, ba buổi để đi hỏi
   return s;
 }
 
@@ -151,21 +152,21 @@ function buildCase(slot, templates, content) {
   const isThem = slot.real || v.kind === "victim";
   // Hai câu hỏi ra bốn ô: đúng người chưa, chuyện có thật không. Kẻ giả danh cũng có khi mượn một chuyện có thật.
   const truth = slot.real ? "giup" : isThem ? "cuu" : slot.hard && Object.values(v.checks).some((c) => c.hard) ? "muon" : "gia";
-  const call = v.call?.[which] ?? (isThem ? voice.call[slot.offline ? 1 : 0] : odd ? content.easyCall : voice.call[2]);
+  const receiver = odd ? v.to.odd : v.to.ok;
+  // Câu bạn nói và câu trả lời ứng với bản này của câu chuyện. Hỏi gửi cho ai thì hiện luôn tên người nhận
+  const turns = Object.fromEntries(Object.entries(v.turns).map(([what, [ask, ...replies]]) => [what, { ask, reply: [replies[which]].flat() }]));
+  turns.account.reply.unshift(receiver);
+  if (slot.offline && isThem && !v.unknown) turns.call.reply = [voice.busy];
   return {
     id: slot.id, tpl: slot.tpl, from: v.from, person: v.person, real: slot.real, truth, kind: v.kind, unknown: !!v.unknown,
     ask: t.ask, help: t.help, billed: !!t.billed, repayIn: v.repayIn ?? t.repayIn ?? 0,
     trial: t.trial ?? 0, trialReply: v.trialReply, deposit: v.deposit,
-    postponeCost: slot.real ? t.postponeCost ?? 0 : 0,
-    open: v.open, receiver: odd ? v.to.odd : v.to.ok,
-    later: v.later[which] + (slot.urged ? ". " + voice.urge : ""),
-    proof: v.proof[which],
+    open: v.open, receiver, turns,
+    later: [v.later[which], ...(slot.urged ? [voice.urge] : [])],
     secret: isThem ? voice.secret.reply : odd ? content.easySecret : voice.secret.dodge,
-    why: v.why[which], call,
-    account: odd && !isThem ? content.easyAcc : (odd && v.oddNote) || v.note,
     // Hỏi lại chuyện có trong tin cũ: kẻ chiếm được tài khoản thì đọc tin cũ mà trả lời, kẻ nhắn từ số lạ thì chịu
     recall: isThem ? "right" : odd ? "wrong" : v.unknown ? "vague" : "right",
-    honest: isThem ? voice.honest : v.refused,
+    isThem,
     checks, face, post: v.post[slot.real ? 0 : 1], warnReply: v.warn, paid: v.paid, refused: v.refused,
     news: v.news[slot.real ? "real" : "fake"], clues: v.clues[slot.real ? "real" : "fake"],
   };
@@ -180,7 +181,7 @@ function arrivals(s, templates) {
 }
 
 function openCase(s, d) {
-  s.cases[d.id] = { outcome: null, paid: 0, accepted: false, reopens: 0, postponed: false, proofAsked: false, checked: [], known: false, warned: false };
+  s.cases[d.id] = { outcome: null, paid: 0, accepted: false, reopens: 0, asked: [], checked: [], known: false, warned: false };
 }
 
 // Vụ này còn chờ bạn trả lời trong tuần này không?
@@ -204,8 +205,7 @@ function addPoints(s, person, n) {
 
 // ---------- Hành động với một lời nhờ ----------
 
-// share: giúp mấy phần. Giúp một nửa thì mất một nửa rủi ro, và cũng chỉ được một nửa tình cảm
-function help(s, d, share = 1) {
+function help(s, d) {
   const c = s.cases[d.id];
   if (c.outcome) return;
   if (d.trial && !c.accepted) {
@@ -220,11 +220,11 @@ function help(s, d, share = 1) {
     return;
   }
   if (s.money === 0) return;
-  c.paid = Math.min(s.money, d.ask * share); // không đủ thì chuyển hết số đang có
+  c.paid = Math.min(s.money, d.ask); // không đủ thì chuyển hết số đang có
   move(s, -c.paid, "Chuyển cho " + d.receiver);
   c.outcome = "helped";
   if (d.real) {
-    addPoints(s, d.person, Math.round(15 * share));
+    addPoints(s, d.person, 15);
     if (d.billed) s.prepaid += c.paid;
     else s.owed.push({ week: s.week + d.repayIn + (d.from === "linh" ? s.traits.linh : 0), amount: c.paid, person: d.person });
   } else {
@@ -234,21 +234,26 @@ function help(s, d, share = 1) {
   }
 }
 
-// Cùng là từ chối, nhưng nói thật lý do thì người ta đỡ buồn hơn, còn nói cụt ngủn thì đau hơn
-const REFUSALS = { plain: 40, honest: 28, cold: 50 };
-function refuse(s, d, tone = "plain") {
+// Từ chối vì lý do gì: giup (tin mà không giúp được), lua (nghĩ họ bị lừa), sai (nghĩ là người khác).
+// Người thật mà bị nói là giả thì buồn nhất. Còn đã biết chắc là giả thì báo luôn cho người bị mượn tên, không tốn buổi.
+const REFUSALS = { giup: 28, lua: 40, sai: 50 };
+function refuse(s, d, why = "lua") {
   const c = s.cases[d.id];
   if (c.outcome) return;
   c.outcome = "refused";
-  if (d.real) addPoints(s, d.person, -REFUSALS[tone]);
-  else s.falls = 0;
+  c.reason = why;
+  if (d.real) return addPoints(s, d.person, -REFUSALS[why]);
+  s.falls = 0;
+  if (!c.known || s.gone.includes(d.person)) return;
+  c.warned = true;
+  addPoints(s, d.person, 15);
+  if (!s.warned.includes(d.person)) s.warned.push(d.person);
+  if (!s.tips.includes(d.from)) s.tips.push(d.from);
 }
 
-// Bạn nghĩ vụ này rơi vào ô nào. Đổi ý bao nhiêu lần cũng được, tới khi trả lời xong thì chốt
-function guess(s, d, cell) {
-  const c = s.cases[d.id];
-  if (!c.outcome) c.guess = c.guess === cell ? null : cell;
-}
+// Hỏi thêm trong khung chat không tốn buổi, nhưng chỉ được ba câu. Lúc bị đòi cọc thì có thêm một câu về tiền cọc
+const MAX_ASKS = 3;
+const asksLeft = (s, d) => MAX_ASKS - s.cases[d.id].asked.filter((what) => what !== "coc").length;
 // Nơi hỏi là biết chắc mà bạn chưa hỏi. Dùng để chỉ lại ở cuối ván
 function missedCheck(s, d) {
   const { checked, known } = s.cases[d.id];
@@ -258,17 +263,11 @@ function missedCheck(s, d) {
   return who ? { who, reply: d.checks[who].reply, inPerson: false } : null;
 }
 
-function postpone(s, d) {
-  const c = s.cases[d.id];
-  if (c.outcome || c.postponed) return;
-  c.postponed = true;
-  if (d.postponeCost) addPoints(s, d.person, -d.postponeCost);
-}
-
 // ---------- Lịch trong tuần ----------
 
 // Mỗi tuần có sáu buổi, thứ hai tới thứ bảy: ba buổi học, ba buổi trống
-const stepOf = (s) => Math.max(0, Math.min(6, RULES.slotsPerWeek + RULES.classesPerWeek - s.slots - s.classes));
+// Ván nhanh không đi học thì mỗi buổi trống tính bằng hai ngày
+const stepOf = (s) => (s.mode === "quick" ? (RULES.slotsPerWeek - s.slots) * 2 : Math.max(0, Math.min(6, RULES.slotsPerWeek + RULES.classesPerWeek - s.slots - s.classes)));
 const timeOf = (s) => (s.slots + s.classes === 0 ? "khuya" : ["sang", "chieu", "toi"][stepOf(s) % 3]);
 // Mấy giờ rồi, tính bằng phút từ nửa đêm. Vào buổi lúc mấy giờ, cộng thêm số phút đã rong chơi
 const STARTS = { sang: 450, chieu: 810, toi: 1110, khuya: 1320 };
@@ -335,20 +334,6 @@ function check(s, d, who, inPerson = false) {
   c.checked.push(checkKey(d, who, inPerson));
   if (answerOf(d, who, inPerson)?.solid) c.known = true;
   return true;
-}
-
-function canWarn(s, d) {
-  const c = s.cases[d.id];
-  return !d.real && c.known && !c.warned && s.slots > 0 && !s.gone.includes(d.person);
-}
-
-function warn(s, d) {
-  if (!canWarn(s, d)) return;
-  spend(s, "bao");
-  s.cases[d.id].warned = true;
-  addPoints(s, d.person, 15);
-  if (!s.warned.includes(d.person)) s.warned.push(d.person);
-  if (!s.tips.includes(d.from)) s.tips.push(d.from);
 }
 
 // Người từng được bạn báo tin sẽ nhắc trước, đúng một lần
@@ -649,8 +634,8 @@ function ending(s) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, guess, missedCheck, newArcs, openArc, openArcs, arcChoices, canPick, pickArc, endArc, lateArcs, REFUSALS, greet, postpone,
-    stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, canWarn, warn, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, handleOdd, peelSticker, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
+    RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, openArc, openArcs, arcChoices, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
+    stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, handleOdd, peelSticker, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
   };
 }

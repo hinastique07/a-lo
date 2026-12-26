@@ -31,18 +31,16 @@ function start(s, slot) {
 {
   const s = r.newQuickGame();
   const [linh, di] = s.plan.map((slot) => start(s, slot));
-  r.postpone(s, di);
   r.help(s, di);
-  assert.equal(s.points.me, 70);
+  assert.equal(s.points.me, 75);
   r.check(s, linh, "khang");
-  assert.equal(r.canWarn(s, linh), false); // hỏi Khang chưa đủ kết luận
+  assert.equal(s.cases[linh.id].known, false); // hỏi Khang chưa đủ kết luận
   r.check(s, linh, "linh");
-  r.warn(s, linh);
+  r.refuse(s, linh, "sai"); // biết chắc là giả thì báo luôn cho Linh, không tốn thêm buổi
   assert.equal(s.points.linh, 75);
-  assert.equal(s.slots, 0);
-  assert.equal(r.check(s, linh, "me"), false);
+  assert.deepEqual([s.slots, s.warned], [1, ["linh"]]);
   r.endWeek(s);
-  assert.equal(s.money, 1000000); // vụ thật được trả lại
+  assert.equal(s.money, 1160000); // vụ thật được trả lại, buổi còn dư thì đi làm một ca
 }
 
 // ---------- Mọi lời nhờ: công bằng và đủ chữ ----------
@@ -52,10 +50,12 @@ for (const [tpl, t] of Object.entries(templates)) {
       const d = r.buildCase({ id: "x", tpl, v: i, real, hard, offline, urged: true }, templates, content);
       const name = `${tpl} ${i} ${real ? "thật" : "giả"} ${hard ? "khó" : "dễ"}`;
       assert.ok(Object.values(d.checks).some((c) => c.solid), name + ": phải có cách xác minh");
-      for (const text of [...d.open, d.later, d.secret, d.receiver, d.warnReply, d.paid, d.refused, ...d.news, ...d.clues, ...d.post, d.why, d.call, d.account, d.honest]) assert.ok(text, name + ": thiếu chữ");
+      for (const text of [...d.open, ...d.later, d.secret, d.receiver, d.warnReply, d.paid, d.refused, ...d.news, ...d.clues, ...d.post]) assert.ok(text, name + ": thiếu chữ");
+      for (const what of ["why", "account", "call", "proof"]) assert.ok(d.turns[what].ask && d.turns[what].reply.every((x) => x.image ? x.caption : x), `${name}: thiếu câu ${what}`);
+      assert.equal(d.turns.account.reply[0], d.receiver, name);
+      if (d.trial && !real) assert.ok(d.turns.coc.ask && d.turns.coc.reply[0], name);
       // Hỏi lại chuyện cũ: người thật và kẻ đọc trộm được tin cũ thì nói đúng, kẻ giả vụng thì nói sai, số lạ thì né
       assert.equal(d.recall, real || v.kind === "victim" ? "right" : !hard ? "wrong" : v.unknown ? "vague" : "right", name);
-      assert.ok(typeof d.proof === "string" || (d.proof.image && d.proof.caption), name + ": thiếu bằng chứng");
       if (d.trial) assert.ok(d.trialReply && d.deposit, name);
       for (const [who, c] of Object.entries(d.checks)) assert.ok(c.reply && (who === "portal" || content.people[who] || content.places[who]), name + " " + who);
     }
@@ -90,15 +90,11 @@ for (const [tpl, t] of Object.entries(templates)) {
   assert.deepEqual(digHistory({}, r.makeRandom(7)), digHistory({}, r.makeRandom(7)));
 }
 
-// Nói thật lý do thì đỡ mất lòng, giúp một nửa thì được một nửa, hỏi thăm mỗi tuần tính một lần
+// Người thật mà bị nói là giả thì buồn nhất, hỏi thăm mỗi tuần tính một lần
 {
   const slot = { id: "a", tpl: "muon", v: 0, real: true, hard: true };
   const after = (fn) => { const s = r.newQuickGame(), d = start(s, slot); fn(s, d); return s; };
-  assert.deepEqual(["honest", "plain", "cold"].map((tone) => after((s, d) => r.refuse(s, d, tone)).points.linh), [32, 20, 10]);
-  const half = after((s, d) => r.help(s, d, 0.5));
-  assert.equal(half.money, 250000);
-  assert.equal(half.owed[0].amount, 750000);
-  assert.equal(half.points.linh, 68);
+  assert.deepEqual(["giup", "lua", "sai"].map((why) => after((s, d) => r.refuse(s, d, why)).points.linh), [32, 20, 10]);
   const s = r.newLongGame(1, templates), was = s.points.vy;
   assert.ok(r.greet(s, "vy"));
   assert.equal(r.greet(s, "vy"), false);
@@ -369,19 +365,19 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   assert.equal(r.monthDue(r.fillGame(old)), cost);
 }
 
-// Bảng bốn ô: đúng người chưa, chuyện có thật không. Đổi ý được tới lúc trả lời xong
+// Hai câu hỏi: đúng người chưa, chuyện có thật không. Hỏi trong khung chat thì chỉ được ba câu
 {
   const s = r.newQuickGame(), d = (id) => r.buildCase(s.plan.find((p) => p.id === id), templates, content);
   assert.deepEqual(["q0", "q1", "q2"].map((id) => d(id).truth), ["gia", "giup", "cuu"]);
   assert.equal(r.buildCase({ id: "x", tpl: "vien", v: 0, real: false, hard: true }, templates, content).truth, "muon");
   const q = d("q0"), c = (r.openCase(s, q), s.cases.q0);
-  r.guess(s, q, "giup"), r.guess(s, q, "gia");
-  assert.equal(c.guess, "gia");
+  c.asked.push("why", "account", "call", "coc");
+  assert.equal(r.asksLeft(s, q), 0);
   assert.equal(r.missedCheck(s, q).who, "linh"); // chưa hỏi ai: chỉ ra người hỏi một câu là biết
   r.check(s, q, "linh");
   assert.equal(r.missedCheck(s, q), null);
-  r.refuse(s, q), r.guess(s, q, "giup");
-  assert.equal(c.guess, "gia"); // trả lời xong thì chốt
+  r.refuse(s, q, "sai"), r.refuse(s, q, "giup");
+  assert.equal(c.reason, "sai"); // trả lời xong thì chốt
 }
 
 // Chuyện riêng: khúc nào cũng nối được tới khúc sau, và có hồi kết

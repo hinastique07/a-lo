@@ -1,15 +1,7 @@
-// Chuyện dài hơi của game: bảng bốn ô, câu hỏi ngược trong cao trào, chuyện riêng của mẹ, Linh, Khang, tay luật sư rởm, và bài đo.
+// Chuyện dài hơi của game: câu hỏi ngược trong cao trào, chuyện riêng của mẹ, Linh, Khang, tay luật sư rởm, và bài đo.
 // Chỉ có chữ và số. Cách chạy nằm trong js/game/story.js, cách tính điểm nằm trong js/game/rules.js.
 
 const STORY = {
-  // Hai câu hỏi (đúng người không, chuyện thật không) ra bốn ô. Tên ô trùng với d.truth trong rules.js
-  cells: {
-    giup: { name: "Cần giúp thật", hint: "Giúp được thì giúp" },
-    cuu: { name: "Bạn mình cũng bị lừa", hint: "Đừng chuyển, báo cho họ" },
-    muon: { name: "Mượn chuyện nhà mình", hint: "Chuyện thật, người nhắn giả" },
-    gia: { name: "Giả từ đầu tới cuối", hint: "Đừng chuyển, báo người bị mượn tên" },
-  },
-
   // Cao trào: mỗi bước hỏi ngược được một câu. crack là điều lạ lộ ra khi hỏi trúng
   backtalk: {
     asks: [
@@ -25,7 +17,7 @@ const STORY = {
   },
 
   // Tin nhắn chớp lên lúc cao trào nếu Khang đã đi theo lời mời việc ở nước ngoài
-  farText: "Màn hình chớp lên một tin từ số lạ: \"Ông/bà tắt máy đi. Đừng hỏi. kkk\"",
+  farText: "Màn hình chớp lên một tin từ số lạ: \"Ní tắt máy đi. Đừng hỏi. kkk\"",
 
   // ---------- Chuyện của mẹ, qua các cuộc gọi 9 giờ ----------
   mom: {
@@ -89,12 +81,12 @@ const STORY = {
     khang: {
       who: "khang", week: 21, last: 24, late: "di",
       goal: "Khang khoe sắp đi làm xa. Mở tin nhắn coi thử",
-      open: ["Ê ông/bà, tui sắp giàu rồi kkk", "Có chỗ bên nước ngoài tuyển người gõ máy, 25 triệu một tháng, bao luôn vé máy bay. Cuối tháng tui đi"],
+      open: ["Ê ní, tui sắp giàu rồi kkk", "Có chỗ bên nước ngoài tuyển người gõ máy, 25 triệu một tháng, bao luôn vé máy bay. Cuối tháng tui đi"],
       nodes: {
         start: [
-          { say: "Nghe ngon vậy. Ai giới thiệu cho Khang?", pts: 3, back: ["Một anh quen trên mạng. Ảnh hỏi thăm tui mỗi ngày luôn á", "Ảnh dặn đừng kể ai, sợ người ta giành chỗ. Mà ông/bà thì tui kể"], to: "hoi" },
+          { say: "Nghe ngon vậy. Ai giới thiệu cho Khang?", pts: 3, back: ["Một anh quen trên mạng. Ảnh hỏi thăm tui mỗi ngày luôn á", "Ảnh dặn đừng kể ai, sợ người ta giành chỗ. Mà ní thì tui kể"], to: "hoi" },
           { say: "Trời, vậy mà Khang cũng tin", pts: -8, back: ["Ờ, tui biết ai cũng nghĩ tui khờ. Thôi khỏi nói"], to: "gian" },
-          { say: "Ờ, đi vui nha", back: ["Ông/bà hông hỏi gì luôn hả. Thôi để tui xếp đồ"], to: "hoi" },
+          { say: "Ờ, đi vui nha", back: ["Ní hông hỏi gì luôn hả. Thôi để tui xếp đồ"], to: "hoi" },
         ],
         gian: [
           { say: "Mình nói sai rồi. Mình lo cho Khang thôi. Kể lại từ đầu đi", pts: 5, back: ["Ờ... Một anh quen trên mạng rủ. Ảnh dặn đừng kể ai"], to: "hoi" },
@@ -143,7 +135,7 @@ const STORY = {
   threadOf: { luatsu: "Văn phòng hoàn tiền" },
 
   // Câu của Khang ở bữa lẩu cuối năm, nếu Khang từng đi xa rồi về
-  farBack: "Tui về rồi nè. Qua đó người ta bắt tui ngồi gọi điện lừa người khác. Bữa thấy tên ông/bà trong danh sách, tui nhắn lén được đúng một câu.",
+  farBack: "Tui về rồi nè. Qua đó người ta bắt tui ngồi gọi điện lừa người khác. Bữa thấy tên ní trong danh sách, tui nhắn lén được đúng một câu.",
 
   // ---------- Bài đo: năm tin trước khi chơi, năm tin khác sau khi chơi ----------
   // risky: làm theo ngay là mất. Không risky: tin đời thường, làm theo là bình thường.

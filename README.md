@@ -10,11 +10,12 @@ Ai cũng cần bạn giúp, nhưng không phải ai cũng là người bạn ngh
 
 **Play:** https://hinastique07.github.io/a-lo/ (pick **English** in the top right corner, then **Quick game**, about 5 minutes)
 
-À lố (roughly "Hellooo?", said when you pick up the phone) is a 3D web game about phone scams that target students in Vietnam. You live in a small rental alley, work café shifts, and get requests for help on your phone. Each one raises two questions: **is this really the person you know, and is the story true?** Read the old messages, ask something only the real person would know, call someone else to check, put your answer on a four-box board, then decide.
+À lố (roughly "Hellooo?", said when you pick up the phone) is a 3D web game about phone scams that target students in Vietnam. You live in a small rental alley, work café shifts, and get requests for help on your phone. Each one raises two questions: **is this really the person you know, and is the story true?** Talk to them, call someone else to check, then decide.
 
 What to look for:
 
-- **The board.** Two questions make four kinds of request: a real friend in need, a friend who is being scammed too, a true story from a fake sender, or a full fake. Each needs a different response, and refusing someone who really needs help costs you too.
+- **Three steps, no menus to learn.** Chat (up to three questions, then they lose patience), check with someone outside the chat (each call costs a half-day, and you only have a few), then send or say why not.
+- **Four kinds of request.** It could be a real friend in need, a friend who is being scammed too, a true story from a fake sender, or a full fake. Each needs a different response, and refusing someone who really needs help costs you too.
 - **The final call.** The scammer uses the trick you fell for earlier. Question him back until he hangs up, or simply hang up.
 - **The replay.** At the end you see each case again, with the one person who could have told you the truth.
 - **The before-and-after check.** Five messages before the game, five after. It scores two things apart: avoiding risky messages, and still trusting normal ones. Scores stay on your device.
@@ -31,7 +32,7 @@ What to look for:
 - Một khu phố 3D đi lại được: con hẻm có phòng trọ, quán cà phê, quán trà đá; đầu hẻm là phố có xe chạy, tiệm 11/7, mười hai tiệm bước vào được, và trường đại học có sân, lớp học, thư viện, căn tin; cuối hẻm là bờ kênh. Có sáng, chiều, tối, khuya, có mưa.
 - 12 lời nhờ từ 6 người quen. Mỗi ván trộn lại chuyện nào thật, chuyện nào giả. Từ chối nhầm người cần thật cũng phải trả giá.
 - Khung chat có sẵn tin nhắn cũ của nhiều tháng trước, mỗi ván một khác. Kéo lên so giọng, so tên tài khoản, tìm chữ, ghim tin, rồi hỏi lại chuyện cũ xem người bên kia có nhớ không.
-- Bảng bốn ô để tự trả lời hai câu: có đúng người không, chuyện có thật không. Sắp chuyển tiền thì game nhắc lại điều chính bạn vừa nghĩ.
+- Mỗi lời nhờ chỉ có ba bước: nói chuyện (tối đa ba câu, mỗi chuyện có lời thoại riêng), kiểm tra với người khác, rồi quyết định. Không chuyển thì chọn nói vì sao: không phải người đó, họ đang bị lừa, hay mình không giúp được.
 - Đi hỏi người khác thì tốn một buổi, nên phải chọn hỏi ai. Vụ nào cũng có ít nhất một cách ra sự thật, kể cả đi gặp tận mặt.
 - Mỗi tuần ba buổi lên lớp: nghe giảng, trả lời thầy lấy điểm cộng, hoặc tua cho nhanh. Cúp học thì có thêm giờ rảnh, cúp quá hai buổi một tháng là đóng tiền học lại.
 - Ca đứng quầy: pha đúng món, nghe loa báo tiền rồi mới đưa ly. Mỗi ca bốn tiếng, công 160.000đ, ghi sổ, cuối tháng mới lãnh.
@@ -100,11 +101,11 @@ test/                   kiểm tra luật và độ cân bằng
 
 | Thư mục | File | Việc |
 |---|---|---|
-| `js/content` | `cases.js` | 12 lời nhờ: lời nhắn, bằng chứng, câu trả lời khi xác minh |
+| `js/content` | `cases.js` | 12 lời nhờ: lời nhắn, câu hỏi và câu trả lời riêng của từng chuyện, câu trả lời khi xác minh |
 | | `history.js` | Tin nhắn cũ trong khung chat, và câu hỏi lại chuyện cũ |
 | | `content.js` | Nhân vật, tin nhắn hằng ngày, quán cà phê, cao trào, kết cục |
 | | `hai.js` | Phần lầy: biển trong hẻm, danh hiệu, thoại hài |
-| | `story.js` | Bảng bốn ô, câu hỏi ngược, chuyện của mẹ, Linh, Khang, tấm thẻ, bài đo |
+| | `story.js` | Câu hỏi ngược, chuyện của mẹ, Linh, Khang, tấm thẻ, bài đo |
 | | `en.js` | Bản tiếng Anh: từ điển Việt sang Anh, thay chữ ngay lúc hiện ra màn hình |
 | `js/game` | `rules.js` | Tiền, điểm quan hệ, buổi học, thời gian, trộn ván theo mã |
 | | `game.js` | Ván chơi, lưu ván, xử lý nút bấm |

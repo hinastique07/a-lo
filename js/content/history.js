@@ -131,7 +131,7 @@ Không. Hình này mà lộ ra là hết tình bạn`,
     core: [
       {
         at: 8.6, day: "Cuối tháng 8, xin ở ghép",
-        chat: `Chào ông/bà, tui thấy tin tìm người ở ghép phòng hẻm 417
+        chat: `Chào ní, tui thấy tin tìm người ở ghép phòng hẻm 417
 > Phòng còn một chỗ nè, bạn ở không
 Ở chớ. Tui tên Khang, sạch sẽ, vui tính, có ngáy nhẹ kkk
 > Nhẹ cỡ nào
@@ -180,7 +180,7 @@ Búa
       },
       {
         at: 9.02, day: "Tháng 9, mất chìa khóa",
-        chat: `Ông/bà thấy chìa khóa của tui đâu hông
+        chat: `Ní thấy chìa khóa của tui đâu hông
 > Coi trong túi quần chưa
 Coi rồi
 > Trên cửa?
@@ -208,7 +208,7 @@ Tui sợ làm ồn kkk`,
       },
       {
         at: 8.9, day: "Cuối tháng 8, hỏi giờ giấc",
-        chat: `Ông/bà ngủ mấy giờ
+        chat: `Ní ngủ mấy giờ
 > 11 giờ
 Tui cũng 11 giờ
 Mà 11 giờ trưa kkk
@@ -217,7 +217,7 @@ Giỡn thôi, tui ngủ lúc nào mệt`,
       },
     ],
     chitchat: [
-      ["Khang ăn cơm chưa?", "Rồi. Mà nếu ông/bà nấu thì tui chưa kkk"],
+      ["Khang ăn cơm chưa?", "Rồi. Mà nếu ní nấu thì tui chưa kkk"],
       ["Bữa giờ có ai lạ nhắn không?", "Có, kêu tui trúng xe hơi. Tui hỏi xe chạy xăng hay chạy bằng niềm tin, họ chặn tui luôn"],
       ["Tối nay ai rửa chén?", "Oẳn tù tì đi. Tui ra búa đó, nói trước cho công bằng"],
       ["Học hành sao rồi?", "Tui đi học đủ hết. Hiểu thì chưa đủ kkk"],

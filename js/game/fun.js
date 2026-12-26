@@ -211,7 +211,8 @@ const Fun = (() => {
     run.unread = run.unread.filter((k) => k !== key);
     delete c.troll;
     c.trolled = true;
-    if (isWaiting(run.game, d)) refuse(run.game, d);
+    if (isWaiting(run.game, d)) refuse(run.game, d, "sai");
+    passItOn(d);
     count("cakhia");
     threadApp(key);
     murmur(next("after", HAI.after));

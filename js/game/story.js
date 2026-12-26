@@ -1,63 +1,26 @@
-// Chạy phần chuyện: bảng bốn ô trong khung chat, hỏi ngược kẻ gọi, chuyện riêng của mẹ và bạn bè, tấm thẻ cho gia đình, bài đo.
+// Chạy phần chuyện: hai câu hỏi trước khi chuyển tiền, hỏi ngược kẻ gọi, chuyện riêng của mẹ và bạn bè, tấm thẻ cho gia đình, bài đo.
 // Câu chữ nằm trong js/content/story.js, cách tính điểm nằm trong js/game/rules.js.
 
 const Story = (() => {
-  const { arcs, cells, backtalk, mom, card, quiz } = STORY;
+  const { arcs, backtalk, mom, card, quiz } = STORY;
 
-  // ---------- Bảng bốn ô ----------
+  // ---------- Đúng người không, chuyện có thật không ----------
 
-  // Gom những gì đã biết về một vụ, chia làm hai phe: moi được trong khung chat, và hỏi được ở nơi khác
-  function cluesOf(d) {
-    const c = run.game.cases[d.id], asked = c.asked ?? [];
-    const old = (n) => run.recall[d.from][n];
-    const inside = [
-      asked.includes("why") && ["Có chuyện gì", d.why],
-      asked.includes("account") && ["Người nhận tiền", d.receiver],
-      asked.includes("call") && ["Nghe máy", d.call],
-      c.proofAsked && ["Bằng chứng", d.proof.caption ?? d.proof],
-      ...asked.filter((x) => /^cu\d/.test(x)).map((x) => ["Chuyện cũ", old(x.slice(2))[d.recall] ?? CONTENT.vagueOld]),
-      asked.includes("rieng") && ["Chuyện riêng", d.secret],
-    ].filter(Boolean);
-    const outside = c.checked.map((key) => {
-      const face = key.endsWith(" gặp mặt"), who = face ? key.slice(0, -8) : key;
-      const { reply, solid } = answerOf(d, who, face) ?? { reply: (people[who] ?? places[who]).unknown };
-      return [(people[who] ?? places[who])?.name ?? "Cổng trường", reply, solid];
-    });
-    return { inside, outside };
-  }
-  const row = ([name, text, solid]) => `<li class="${solid ? "solid" : ""}"><b>${name}</b><span>${text}</span></li>`;
-
-  const quad = (d, now = run.game.cases[d.id].guess) =>
-    `<div class="quad" role="group" aria-label="Đúng người không, chuyện có thật không">
-      <i class="top a">Chuyện có thật</i><i class="top b">Chuyện bịa</i>
-      <i class="left a">Đúng người</i>${cell("giup", d, now)}${cell("cuu", d, now)}
-      <i class="left b">Sai người</i>${cell("muon", d, now)}${cell("gia", d, now)}</div>`;
-  const cell = (id, d, now) => `<button data-act="guess" data-arg="${d.id}:${id}" class="c-${id}" aria-pressed="${now === id}"><b>${cells[id].name}</b><span>${cells[id].hint}</span></button>`;
-
-  function board(d) {
-    const { inside, outside } = cluesOf(d);
-    return `<p class="msg note">Có đúng người không? Chuyện có thật không? Bấm một ô.</p>${quad(d)}
-      <h2>Hỏi ngay trong khung chat <span>kẻ lừa bịa được hết</span></h2>
-      ${inside.length ? `<ul class="clues">${inside.map(row).join("")}</ul>` : `<p class="small">Chưa hỏi gì. Qua ô Hỏi thêm.</p>`}
-      <h2>Hỏi ở nơi khác <span>khó làm giả</span></h2>
-      ${outside.length ? `<ul class="clues">${outside.map(row).join("")}</ul>` : `<p class="small">Chưa hỏi ai. Gọi số cũ, hoặc tới gặp tận mặt.</p>`}`;
-  }
-
-  // Nhắc lại suy nghĩ của chính người chơi, ngay trước khi tiền đi
+  // Nhắc lại những gì chính người chơi đã biết, ngay trước khi tiền đi
   function beforePay(d) {
-    const { guess } = run.game.cases[d.id];
-    if (!guess) return "Bạn chưa trả lời hai câu: có đúng người không, chuyện có thật không?";
-    return guess === "giup" ? "Bạn nghĩ người này cần giúp thật." : "Khoan. Chính bạn vừa nghĩ chuyện này có gì đó sai mà?";
+    if (!run.game.cases[d.id].known) return "Bạn chưa hỏi ai ngoài khung chat này.";
+    return d.real ? "Bạn đã hỏi rồi, chuyện này có thật." : "Khoan. Bạn vừa hỏi ra chuyện này là lừa đảo mà?";
   }
 
-  // Xem lại một vụ ở cuối ván: đã đoán gì, và nơi nào hỏi một câu là ra
+  // Xem lại một vụ ở cuối ván: hai câu hỏi, và nơi nào hỏi một câu là ra
   function replay(d) {
-    const { guess } = run.game.cases[d.id], missed = missedCheck(run.game, d);
+    const missed = missedCheck(run.game, d), tick = (name, ok) => `<span class="${ok ? "yes" : ""}">${name}: <b>${ok ? "có" : "không"}</b></span>`;
     const place = missed && (missed.who === "portal" ? "Cổng trường" : (people[missed.who] ?? places[missed.who]).name);
-    return `${guess ? `<p class="read ${guess === d.truth ? "good" : ""}">Bạn xếp vào ô "${cells[guess].name}".${guess === d.truth ? " Trúng luôn." : ` Thật ra là "${cells[d.truth].name}".`}</p>` : ""}
+    return `<p class="two-asks">${tick("Đúng người", d.isThem)}${tick("Chuyện có thật", d.real || d.truth === "muon")}</p>
       ${missed ? `<div class="missed"><b>${missed.inPerson ? `Nếu bạn tới gặp ${place}` : `Nếu bạn hỏi ${place}`}</b><p>"${missed.reply}"</p></div>` : ""}`;
   }
-  const readRight = () => run.seen.filter((d) => run.game.cases[d.id].guess === d.truth).length;
+  // Bao nhiêu vụ giả mà bạn nói trúng lý do: người khác giả danh, hay người thật đang bị lừa
+  const readRight = () => run.seen.filter((d) => !d.real && run.game.cases[d.id].reason === (d.isThem ? "lua" : "sai")).length;
 
   // ---------- Hỏi ngược kẻ gọi ----------
 
@@ -219,14 +182,8 @@ const Story = (() => {
   }
 
   return {
-    board, beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told,
+    beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told,
     actions: {
-      guess(arg) {
-        const [id, to] = arg.split(":"), d = caseById(id);
-        guess(run.game, d, to);
-        Sound.play("click");
-        threadApp(threadOf(d), true);
-      },
       askBack(arg) {
         const [step, how] = arg.split(":");
         (run.asked ??= {})[step] = how;

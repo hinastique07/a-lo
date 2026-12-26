@@ -164,7 +164,6 @@ function canAsk(who) {
 const NEIGHBOURS = ["khang", "linh", "vy", "quan", "bac"];
 const isAround = (who) => World.ok && World.cast[who].g.visible;
 const helpers = () => (run.game.slots ? NEIGHBOURS.filter((who) => isAround(who) && canAsk(who).length) : []);
-const toWarn = (who) => run.seen.find((d) => d.person === who && canWarn(run.game, d));
 
 // Tháng đầu của năm học là lúc nhập học, tháng thứ 5 giáp Tết, hai tháng cuối là mùa thi
 const seasonOf = (week) => ({ 1: "nhaphoc", 2: "nhaphoc", 5: "tet", 8: "thi", 9: "thi" })[monthOf(week)];
@@ -191,13 +190,12 @@ function smallTalk(who) {
 
 function talkTo(who) {
   const g = run.game;
-  const options = canAsk(who).map((d) => ["askFace", d.person === who ? "Hỏi thẳng về tin nhắn mình nhận được, mất một buổi" : `Hỏi chuyện của ${threadName(threadOf(d))}, mất một buổi`, `${who}:${d.id}`]);
-  const warnable = toWarn(who);
-  if (warnable) options.unshift(["warnFace", "Báo cho biết có người lừa, mất một buổi", warnable.id]);
+  const options = canAsk(who).map((d) => ["askFace", `${opener(d, placeOf[who] ?? who)} (mất một buổi)`, `${who}:${d.id}`]);
   if (Story.panel(who)) options.push(["talkArc", "Nói tiếp chuyện trong tin nhắn", who]);
   if (g.mode === "long" && people[who]?.meet && !g.met.includes(who)) options.push(["meetFace", "Rủ đi chơi, mất một buổi", who]);
   if (who === "vy" && canWork(g)) options.push(["askShift", "Xin đứng quầy một ca"]);
   if (g.slots === 0) options.length = 0;
+  options.push(...chatPicks(who).slice(0, 2).map((i) => ["chatFace", chatLines(who)[i][0], `${who}:${i}`]));
   Fun.met(who);
   talk(who, smallTalk(who), [...options, ["endTalk", Fun.bye(who)]]);
 }
@@ -252,8 +250,6 @@ function goalText() {
   if (run.momReady) return `Mẹ gọi. Mở điện thoại nghe máy${how}`;
   if (g.classes) return `Tuần này còn ${g.classes} buổi học. Qua trường, vô phòng A1 ngồi vào chỗ. Muốn lẹ thì mở điện thoại, vào Cổng trường`;
   if (g.slots === 0) return "Hết buổi rồi. Về phòng, tới giường ngủ qua tuần";
-  const warnable = NEIGHBOURS.find((p) => people[p] && isAround(p) && toWarn(p));
-  if (warnable) return `Có người lấy tên ${people[warnable].name} đi lừa. Tới ${where[warnable]} báo một tiếng`;
   if (canWork(g)) return "Ra quán cà phê của chị Vy đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần";
   const friend = g.mode === "long" && NEIGHBOURS.find((p) => people[p] && isAround(p) && !g.met.includes(p));
   return friend ? `Tháng này làm đủ ca rồi. Rủ ${people[friend].name} ${where[friend]} đi chơi, hoặc về giường ngủ` : "Tháng này làm đủ ca rồi. Về giường ngủ qua tuần";
@@ -305,7 +301,7 @@ function syncWorld() {
   }
   const unread = run.unread.length + (run.momReady ? 1 : 0);
   document.getElementById("take").hidden = run.intro; // đêm đầu điện thoại còn nằm trên bàn
-  statusEl.innerHTML = `<b>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</b><div class="when">${slotsBar()}<span>${run.intro ? "9 giờ tối" : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></div><p class="cash"><b>${vnd(g.money)}</b></p>${run.intro ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}`;
+  statusEl.innerHTML = `<b>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</b><div class="when">${slotsBar()}<span>${run.intro ? "9 giờ tối" : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></div><p class="cash"><b>${vnd(g.money)}</b></p>${run.intro || !g.spent ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}`;
   if (!phoneIsOn()) {
     countMoney(shownMoney, g.money);
     shownMoney = g.money;

@@ -231,13 +231,13 @@ const HAI = {
     { who: "linh", text: "Ê đẹp! Té lại cái nữa đi mày, hồi nãy tao chưa kịp giơ máy lên." },
     { who: "vy", text: "Em có sao không? Không sao thì đứng dậy, khách đang nhìn." },
     { who: null, text: "Con Abi đi tới, ngửi bạn, rồi tha đi một chiếc dép. Chiếc bên trái." },
-    { who: "khang", text: "Ông/bà té hả? Nghe cái bịch, tui tưởng cái nồi cơm." },
+    { who: "khang", text: "Ní té hả? Nghe cái bịch, tui tưởng cái nồi cơm." },
     { who: null, text: "Bạn đứng dậy, phủi quần, nhìn quanh. Cả hẻm cùng quay mặt đi, rất lịch sự." },
   ],
 
   // Đá văng ghế, dép, lon hoặc trái bóng. Câu nào cũng hợp với cả bốn món.
   kick: [
-    { who: "khang", text: "Ông/bà giận gì nó vậy? Nó có mượn tiền ông/bà bao giờ đâu." },
+    { who: "khang", text: "Ní giận gì nó vậy? Nó có mượn tiền ní bao giờ đâu." },
     { who: "quan", text: "Mình xin ghi: một vật thể, bay thấp, hạ cánh an toàn, trễ hai giây." },
     { who: null, text: "Phòng 03 nói vọng ra: \"Cái gì vừa bay đó? Tui không có đặt!\"" },
     { who: "linh", text: "Vô! Vô rồi! Mà vô nhà người ta." },
@@ -295,7 +295,7 @@ const HAI = {
   // Danh hiệu, hiện lúc vừa đạt và ở trang Danh hiệu. when là mốc, mỗi mốc một danh hiệu.
   titles: [
     { id: "hoi_nguoc", name: "Phóng Viên Đêm Khuya", text: "Phỏng vấn kẻ giả công an tới lúc hắn cúp máy. Bài báo chưa đăng, pin còn hai phần trăm.", when: "hoi_nguoc" },
-    { id: "doc_vi", name: "Con Mắt Hẻm 417", text: "Xếp đúng ô cả ba vụ. Bác chủ trọ nhờ bạn coi giùm hóa đơn nước.", when: "doc_vi" },
+    { id: "doc_vi", name: "Con Mắt Hẻm 417", text: "Ba lần nói trúng tim đen kẻ lừa. Bác chủ trọ nhờ bạn coi giùm hóa đơn nước.", when: "doc_vi" },
     { id: "hoc_1", name: "Có Mặt", text: "Đi học buổi đầu tiên. Thầy điểm danh, bạn dạ to nhất lớp.", when: "hoc_1" },
     { id: "hoc_20", name: "Người Giữ Ghế", text: "Hai mươi buổi ngồi đúng một chỗ. Cái ghế bắt đầu in dấu.", when: "hoc_20" },
     { id: "te_1", name: "Nghiệm Thu Mặt Đường", text: "Kiểm tra mặt đường bằng nguyên cái lưng. Mặt đường đạt.", when: "te_1" },
@@ -334,13 +334,13 @@ const HAI = {
       months: {
         1: "Cho tui mượn 20K nha, mai trả. Tui nói mai là mai.",
         2: "Vụ 20K hả? Tui nói mai trả mà. Bữa nay là hôm nay, đâu phải mai.",
-        3: "Cho mượn thêm 10K nữa cho chẵn 30. Số lẻ khó nhớ, tui lo cho ông/bà thôi.",
-        4: "Tui tính rồi: nợ 30K, tui nấu mì cho ông/bà hai lần, công mỗi lần 15K. Vậy là huề.",
-        5: "Tết tui lì xì ông/bà 10K. Mà tui chưa có tiền, nên ông/bà cứ ghi là tui nợ 10K tiền lì xì nha.",
-        6: "Tui lập sổ nợ đàng hoàng rồi. Mua cuốn sổ hết 12K, chia đôi, ông/bà thiếu tui 6K.",
-        7: "Cộng lại hết thì giờ ông/bà nợ tui 16K. Tui cũng sốc. Thôi từ từ trả, tui hông hối.",
-        8: "Ông/bà có 16K chưa? Tui hông có đòi. Tại mai tui cần. Mai thiệt á.",
-        9: "Nè, 20K, đúng tờ hồi tháng đầu. Tui có xài đâu. Còn nợ thì còn cớ kiếm ông/bà nói chuyện.",
+        3: "Cho mượn thêm 10K nữa cho chẵn 30. Số lẻ khó nhớ, tui lo cho ní thôi.",
+        4: "Tui tính rồi: nợ 30K, tui nấu mì cho ní hai lần, công mỗi lần 15K. Vậy là huề.",
+        5: "Tết tui lì xì ní 10K. Mà tui chưa có tiền, nên ní cứ ghi là tui nợ 10K tiền lì xì nha.",
+        6: "Tui lập sổ nợ đàng hoàng rồi. Mua cuốn sổ hết 12K, chia đôi, ní thiếu tui 6K.",
+        7: "Cộng lại hết thì giờ ní nợ tui 16K. Tui cũng sốc. Thôi từ từ trả, tui hông hối.",
+        8: "Ní có 16K chưa? Tui hông có đòi. Tại mai tui cần. Mai thiệt á.",
+        9: "Nè, 20K, đúng tờ hồi tháng đầu. Tui có xài đâu. Còn nợ thì còn cớ kiếm ní nói chuyện.",
       },
     },
     {
@@ -473,11 +473,11 @@ const HAI = {
       "Cái trứng trong tủ lạnh là của chung nha. Nó ở đó từ trước khi hai đứa mình dọn vô.",
       "Tui giặt đồ rồi nha. Mới ngâm thôi, từ thứ ba. Áo nó cũng cần thời gian suy nghĩ.",
       "Tui học online quên tắt mic. Cả lớp nghe tui ăn mì. Thầy hỏi vị gì mà nghe ngon vậy.",
-      "Cái quạt quay qua tui ba giây, qua ông/bà năm giây. Tui hông nói gì hết. Tui chỉ đếm.",
+      "Cái quạt quay qua tui ba giây, qua ní năm giây. Tui hông nói gì hết. Tui chỉ đếm.",
       "Đừng đụng sợi dây sạc đó. Nó chỉ vô điện ở đúng một góc, và mình phải nín thở.",
-      "Nếu bác chủ trọ hỏi cái nồi, ông/bà cứ nhìn đi chỗ khác. Nhìn tui là lộ.",
-      "Tui mới quét phòng. Được ba cái muỗng với một chiếc vớ hông phải của tui, cũng hông phải của ông/bà.",
-      "Ông/bà đừng mở cái hộp trên bàn. Hồi thứ hai nó là cơm. Giờ tui hông dám chắc.",
+      "Nếu bác chủ trọ hỏi cái nồi, ní cứ nhìn đi chỗ khác. Nhìn tui là lộ.",
+      "Tui mới quét phòng. Được ba cái muỗng với một chiếc vớ hông phải của tui, cũng hông phải của ní.",
+      "Ní đừng mở cái hộp trên bàn. Hồi thứ hai nó là cơm. Giờ tui hông dám chắc.",
       "Tui hứa ngủ sớm chớ gì. Sáng sớm cũng là sớm kkk.",
       "Áo T1 hàng chợ đêm nè. Mặc vô tay nhanh hơn liền. Còn thua là tại mạng.",
       "Bác chủ trọ hỏi T1 đá sân nào. Tui nói sân có ba đường, một con sông. Bác nói sân gì mà dễ ngập.",
@@ -1209,7 +1209,7 @@ const HAI = {
 
   // Người trong xóm nói sau cuộc gọi giả công an cuối năm học, cho người chơi thở. Dạng "Tên: câu nói". Không nhắc còn hay mất tiền.
   climaxAfter: [
-    "Khang: Mì nè, tui bỏ hai trứng luôn. Trứng thứ hai là tui mượn của ông/bà đó, mai trả kkk.",
+    "Khang: Mì nè, tui bỏ hai trứng luôn. Trứng thứ hai là tui mượn của ní đó, mai trả kkk.",
     "Khang: Nó bắt ở một mình hả? Ở chung với tui từ đầu năm, tui còn chưa được ở một mình bữa nào.",
     "Bác chủ trọ: Bác ở xóm này bốn chục năm, nửa đêm chỉ có con gà được quyền gọi bác dậy.",
     "Bác chủ trọ: Nó mà gọi nữa thì đưa bác nghe. Bác lãng tai, bác bắt nó nói lại tới sáng.",

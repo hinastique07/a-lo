@@ -84,6 +84,9 @@ function newRun(game) {
 function loadRun(saved) {
   const game = fillGame(saved.game);
   const fresh = newRun(game), old = { ...fresh, started: true, ...saved, game, scene: false };
+  // Ván lưu từ bản trước: lời nhờ thiếu câu hỏi riêng thì ghép lại từ khuôn
+  old.seen = old.seen.map((d) => (d.turns ? d : buildCase(game.plan.find((slot) => slot.id === d.id), TEMPLATES, CONTENT)));
+  for (const c of Object.values(game.cases)) c.asked = (c.asked ?? []).filter((what) => ["why", "account", "memory", "call", "proof", "coc"].includes(what));
   // Ván lưu từ hồi chưa có tin cũ: đặt tin cũ lên trước những gì đã nhắn
   if (!saved.recall) for (const key in fresh.chats) old.chats[key] = [...fresh.chats[key], ...(saved.chats[key] ?? [])];
   return old;
@@ -207,7 +210,7 @@ function homeScreen() {
     `<section class="home at-${time}">
       ${wallpaper(time)}
       <div class="widget">
-        <div class="when"><div><h1 tabindex="-1">${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</h1><p class="small">${now()}</p></div><p class="money">${vnd(g.money)}<span class="small">Tiêu vặt còn ${vnd(pocketLeft(g))}</span></p></div>
+        <div class="when"><div><h1 tabindex="-1">${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</h1><p class="small">${now()}</p></div><p class="money">${vnd(g.money)}${g.spent ? `<span class="small">Tiêu vặt còn ${vnd(pocketLeft(g))}</span>` : ""}</p></div>
         ${slotsBar(true)}
         ${slotsNote()}
         ${wait ? button("messages", `${wait} người đang chờ bạn trả lời`, "", "main") : g.classes ? button("goClass", "Đi học buổi này", "", "main") : ""}
@@ -506,12 +509,12 @@ function endPage(kind) {
   );
 }
 
-// Gọi hỏi, gặp, xin bằng chứng, xin nghe máy, hỏi lại chuyện cũ: cái nào cũng là kiểm tra lại
-const timesChecked = (c) => c.checked.length + (c.proofAsked ? 1 : 0) + (c.asked ?? []).filter((what) => what === "call" || what.startsWith("cu")).length;
+// Gọi hỏi, gặp, xin bằng chứng, xin nghe máy, hỏi chuyện cũ: cái nào cũng là kiểm tra lại
+const timesChecked = (c) => c.checked.length + c.asked.filter((what) => ["call", "proof", "memory"].includes(what)).length;
 function dossier() {
   const g = run.game;
   const traps = [...new Set(g.traps)];
-  const calls = run.seen.reduce((n, d) => n + timesChecked(g.cases[d.id]), g.secretsUsed.length);
+  const calls = run.seen.reduce((n, d) => n + timesChecked(g.cases[d.id]), 0);
   const lines = [
     ...(traps.length ? traps.map((t) => file.trap[t]) : [file.noTrap]),
     calls ? `Có kiểm tra lại ${calls} lần. Loại này phiền.` : "Chưa kiểm tra lại lần nào.",
@@ -535,7 +538,6 @@ function fileScreen() {
     `<section class="page file"><h1 tabindex="-1">Hồ sơ của kẻ lừa đảo</h1>${dossier()}
       ${run.ending ? `<h2>Vì sao hắn mở đầu cuộc gọi như vậy?</h2><p>${file.why[g.lastTrap ?? "none"]}</p>` : ""}
       <h2>${long ? `Bạn quyết định đúng ${judged.length - shown.length} trên ${judged.length} vụ` : "Xem lại từng vụ"}</h2>
-      ${Story.readRight() ? `<p>Bảng bốn ô: bạn xếp trúng ${Story.readRight()} trên ${judged.length} vụ.</p>` : ""}
       ${review ? `<ul class="results">${review}</ul>` : "<p>Không có vụ nào sai.</p>"}
       ${long ? "" : Fun.gotAwards()}
       <p class="last-line">${file.last}</p>
@@ -551,7 +553,12 @@ const withCase = (fn) => (arg) => {
   const [id, extra] = arg.split(":"), d = caseById(id);
   return fn(d, threadOf(d), extra);
 };
-const markAsked = (d, what) => (run.game.cases[d.id].asked ??= []).push(what);
+// Biết chắc là giả thì người bị mượn tên cũng được báo luôn
+function passItOn(d) {
+  if (!run.game.cases[d.id].warned) return;
+  run.mood[d.person] = "warned";
+  if (!d.isThem) say(threadOf(d), "other", d.warnReply, people[d.person].name + ", qua điện thoại");
+}
 
 const actions = {
   ...Fun.actions,
@@ -577,17 +584,8 @@ const actions = {
   },
   messages: messagesApp,
   thread: (key) => threadApp(key),
-  tab(id) {
-    const swap = id === "ket" || desk.tab === "ket";
-    desk.tab = id;
-    threadApp(desk.key, !swap);
-  },
-  board(key) {
-    threadApp(key);
-    actions.tab("ket");
-  },
-  refusing(on) {
-    desk.refusing = !!on;
+  step(to) {
+    desk.step = to;
     threadApp(desk.key, true);
   },
   // Kính lúp gửi dấu cách để mở ô tìm, chuỗi rỗng để đóng
@@ -595,12 +593,6 @@ const actions = {
     desk.find = words === "" ? null : words.trim();
     threadApp(desk.key);
     screenEl.querySelector("#find")?.focus();
-  },
-  oldChat(who) {
-    threadApp(who);
-    desk.find = "";
-    threadApp(who);
-    screenEl.querySelector(".log").scrollTop = 0;
   },
   pin(arg) {
     const cut = arg.lastIndexOf(":"), key = arg.slice(0, cut), { text } = run.chats[key][arg.slice(cut + 1)];
@@ -752,61 +744,39 @@ const actions = {
     replyIn(key, d.trialReply + (isWaiting(run.game, d) ? ". " + d.deposit : ""));
   }),
   pay: withCase((d, key, how) => {
-    if (how === "half") say(key, "me", mine(d, "Lần này {tôi} lo được một nửa thôi nha {bạn}"));
     if (how === "ung") {
       const amount = advance(run.game, d.ask - run.game.money);
       say("vy", "me", CONTENT.xom.shift.wages.ask.replace("{tiền}", vnd(amount)));
       say("vy", "note", `Ting ting! CÀ PHÊ VY gửi bạn ${vnd(amount)}`);
     }
-    help(run.game, d, how === "half" ? 0.5 : 1);
+    help(run.game, d);
     say(key, "note", `Bạn đã chuyển ${vnd(run.game.cases[d.id].paid)} cho ${d.receiver}`);
     replyIn(key, d.paid);
   }),
-  refuse: withCase((d, key, tone = "plain") => {
-    refuse(run.game, d, tone);
-    desk.refusing = false;
+  // why: giup, lua hoặc sai, xem people.no trong content.js
+  refuse: withCase((d, key, why) => {
+    const { known } = run.game.cases[d.id], { no } = people[d.from];
+    refuse(run.game, d, why);
+    desk.step = "";
     if (d.real) Fun.count("nghioan");
-    say(key, "me", mine(d, {
-      plain: "Xin lỗi {bạn}, lần này {tôi} không giúp được",
-      honest: "Nói thật là dạo này nhiều tin giả quá, {tôi} sợ nên chưa dám chuyển. {Bạn} đừng buồn nha",
-      cold: "Không. {Bạn} đừng hỏi nữa",
-    }[tone]));
     tellGone();
-    replyIn(key, (tone === "honest" && d.honest) || d.refused);
+    if (known && !d.isThem) {
+      say(key, "me", CONTENT.caught);
+      say(key, "note", "Bên kia im luôn");
+      passItOn(d);
+      return threadApp(key);
+    }
+    say(key, "me", no[why][0]);
+    passItOn(d);
+    replyIn(key, known && !d.real ? d.warnReply : d.isThem ? no[why][1] : d.refused);
   }),
   ask: withCase((d, key, what) => {
-    markAsked(d, what);
-    say(key, "me", mine(d, QUESTIONS[what][1]));
-    replyIn(key, what === "account" ? `${d.receiver}\n${d.account}` : d[what]);
-  }),
-  recall: withCase((d, key, n) => {
-    markAsked(d, "cu" + n);
-    const story = run.recall[d.from][n];
-    say(key, "me", story.ask);
-    replyIn(key, story[d.recall] ?? CONTENT.vagueOld);
-  }),
-  postpone: withCase((d, key) => {
-    postpone(run.game, d);
-    say(key, "me", mine(d, "Để {tôi} xem rồi nhắn lại sau nha {bạn}"));
-    replyIn(key, d.later);
-  }),
-  proof: withCase((d, key) => {
-    run.game.cases[d.id].proofAsked = true;
-    say(key, "me", mine(d, "Có hình hay giấy tờ gì cho {tôi} xem với {bạn}"));
-    replyIn(key, d.proof);
-  }),
-  secret: withCase((d, key) => {
-    run.game.secretsUsed.push(d.from);
-    markAsked(d, "rieng");
-    say(key, "me", people[d.from].secret.ask);
-    replyIn(key, d.secret);
-  }),
-  warn: withCase((d, key) => {
-    warn(run.game, d);
-    run.mood[d.person] = "warned";
-    say(key, "note", "Bạn dùng một buổi để báo tin");
-    say(key, "other", d.warnReply, people[d.person].name + ", qua điện thoại");
-    threadApp(key);
+    const g = run.game, { ask, reply } = turnOf(d, what);
+    if (what === "memory" && !g.secretsUsed.includes(d.from)) g.secretsUsed.push(d.from);
+    g.cases[d.id].asked.push(what);
+    say(key, "me", ask);
+    // Hỏi đủ ba câu thì người kia hết kiên nhẫn
+    replyIn(key, [reply, what !== "coc" && !asksLeft(g, d) ? d.later : []].flat());
   }),
   daily(arg) {
     const [key, i] = arg.split(":"), { say: first, back, more = [] } = run.daily[key];
@@ -817,13 +787,13 @@ const actions = {
     replyIn(key, answer);
   },
   chat(arg) {
-    const [key, i] = arg.split(":"), { week } = run.game;
-    const [text, answer, who] = (key === "nhom" ? OLD_GROUP : HISTORY[key]).chitchat[i];
-    if (run.chatted[key]?.week !== week) run.chatted[key] = { week, said: [] };
-    run.chatted[key].said.push(Number(i));
-    if (people[key]) greet(run.game, key);
+    const [key, i] = arg.split(":"), [text, answer, who] = saidChat(key, i);
     say(key, "me", text);
     replyIn(key, answer, who);
+  },
+  chatFace(arg) {
+    const [who, i] = arg.split(":");
+    talk(who, saidChat(who, i)[1], [["talkTo", "Còn chuyện này nữa", who], ["endTalk", Fun.bye(who)]]);
   },
 
   // Gọi hỏi chuyện
@@ -837,19 +807,21 @@ const actions = {
     const c = g.cases[d.id];
     if (c.checked.includes(who)) return toast("Bạn đã hỏi nơi này về chuyện đó rồi.");
     if (!check(g, d, who)) return toast("Tuần này hết buổi trống rồi.");
+    desk.step = "";
     const place = people[who] ?? places[who];
     const reply = d.checks[who]?.reply ?? place.unknown;
     say(threadOf(d), "note", `Bạn dùng một buổi để gọi ${place.name}`);
     say(threadOf(d), "other", reply, place.name + ", qua điện thoại");
-    callScreen(who, `Hỏi về chuyện của ${threadName(threadOf(d))}`, `<p class="say">${reply}</p>${button("thread", "Cúp máy", threadOf(d), "main")}`);
+    callScreen(who, `Hỏi về chuyện của ${threadName(threadOf(d))}`, `${reply === CONTENT.offline ? "" : `<p class="mine">${opener(d, who)}</p>`}<p class="say">${reply}</p>${button("thread", "Cúp máy", threadOf(d), "main")}`);
   },
   lookup: withCase((d, key) => {
     if (!check(run.game, d, "portal")) return;
+    desk.step = "";
     const { reply } = d.checks.portal;
     run.portal.unshift(["Kết quả tra cứu", reply]);
     say(key, "note", "Bạn dùng một buổi để tra cổng trường");
     say(key, "other", reply, "Cổng trường");
-    portalApp();
+    view.act === "thread" ? threadApp(key) : portalApp();
   }),
   mom() {
     run.momReady = false;
@@ -872,15 +844,7 @@ const actions = {
     const cue = (solid && d.person === who && cues[who]?.[d.real ? "real" : d.kind]) || ponder[who];
     say(threadOf(d), "note", `Bạn dùng một buổi để tới gặp ${name}`);
     say(threadOf(d), "other", reply, name + ", nói trực tiếp");
-    const next = d.person === who && canWarn(run.game, d) ? [["warnFace", "Báo cho biết có người lừa, mất một buổi", id]] : [];
-    talk(who, `Bạn đưa tin nhắn ra. ${cue}<br>"${reply}"`, [...next, ["endTalk", "Cảm ơn nha"]]);
-  },
-  warnFace(id) {
-    const d = caseById(id);
-    warn(run.game, d);
-    run.mood[d.person] = "warned";
-    say(threadOf(d), "note", "Bạn dùng một buổi để báo tin");
-    talk(d.person, d.warnReply, [["endTalk", "Có gì gọi mình liền nha"]]);
+    talk(who, `Bạn đưa tin nhắn ra. ${cue}<br>"${reply}"`, [...(solid ? [["talkArc", "Mở máy trả lời luôn", threadOf(d)]] : []), ["endTalk", "Cảm ơn nha"]]);
   },
   meetFace(p) {
     const isNew = !run.game.keeps.includes(p);

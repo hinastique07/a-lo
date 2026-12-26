@@ -25,8 +25,8 @@ function quickData() {
 
   // Tin nhắn: 3 lời nhờ, mọi tin cũ có thể bốc trúng, và câu hỏi thăm
   for (const d of cases) {
-    const { id, tpl, from, person, kind, tone, honest, refused, ...rest } = d;
-    add(rest, refused, honest);
+    const { id, tpl, from, person, kind, ...rest } = d;
+    add(rest, people[from].no, people[from].busy);
   }
   for (let seed = 1; seed <= 300; seed++) { // bốc 300 ván thì mẩu tin cũ nào cũng gặp
     const { chats, recall } = digHistory(s.traits, r.makeRandom(seed));
@@ -35,7 +35,7 @@ function quickData() {
   for (const h of [...Object.values(HISTORY), OLD_GROUP]) add(h.chitchat);
   // Danh bạ, ghi chú, bảng tin, cổng trường
   for (const p of Object.values(people)) add(p.name, p.sign, p.role, p.habit, p.fact, p.traits[0], p.unknown, p.secret.ask);
-  add(C.places, C.posts.slice(0, 2), C.portal, C.offline, C.dayOne);
+  add(C.caught, C.places, C.posts.slice(0, 2), C.portal, C.offline, C.dayOne);
   // Cao trào và hồ sơ. Ván nhanh chỉ có thể sập bẫy "muon" và "viec"
   const { openings, ...climax } = C.climax;
   add(climax, openings.muon, openings.viec, openings.none);
@@ -158,14 +158,15 @@ for (const [vi, en] of [
   ["Bạn đã chuyển 1.500.000đ cho DANG KHANH LINH", "You sent 1,500,000đ to DANG KHANH LINH"],
   ["1.500.000đ bằng hơn 2 ca làm, mỗi ca 4 tiếng", "1,500,000đ is over 2 shifts of work, 4 hours each"],
   ["Chuyện của Linh: hỏi thử bác chủ trọ trước nhà trọ, hoặc trả lời luôn trong điện thoại", "About Linh: ask the landlord outside the house, or just answer on your phone"],
-  ["Nói thật là dạo này nhiều tin giả quá, tao sợ nên chưa dám chuyển. Mày đừng buồn nha", "Honestly, there are so many fake messages lately that I'm scared to send anything. Please don't be upset"],
+  ["Mẹ ơi, có số lạ xưng dì Thảo nhắn con chuyện này nè. Mẹ có biết không?", "Mum, someone on an unknown number who says she's Aunt Thảo just texted me this. Do you know anything about it?"],
+  ["Khang ơi, Linh nhắn mình chuyện này nè. Khang có biết không? (mất một buổi)", "Khang, Linh just texted me this. Do you know anything about it? (costs a half-day)"],
   ["Chơi tiếp, tháng 9, tuần 1", "Continue, September, week 1"],
   ['"Chuyển rồi đó bạn. Mình tên Trúc, chuyển 25.000đ."', '"All paid. My name\'s Trúc, I sent 25,000đ."'],
   ["Mẹ.", "Mum."],
   ['"Để sau chị ơi"', '"Later, Vy"'],
   ["Đen đá: cà phê phin, đường, đá", "Iced black coffee: drip coffee, sugar, ice"],
   ["Tua tới cuối tuần, bạn sẽ đi học nốt 1 buổi (không có điểm cộng), rồi đi làm 2 ca, mỗi ca bốn tiếng.", "Skip to the weekend and you'll go to 1 more class (no bonus points), then work 2 shifts, four hours each."],
-  ["Còn 3 buổi học, 3 buổi trống để đi hỏi hay đi làm. Kết thúc tuần là tự học nốt 3 buổi, đi làm 2 ca.", "3 classes left, 3 free half-days for checking or working. Ending the week means you go to 3 classes and work 2 shifts."],
+  ["Còn 3 buổi học, 3 buổi trống. Hết tuần là tự học nốt 3 buổi, đi làm 2 ca.", "3 classes and 3 free half-days left. Ending the week means you go to 3 classes and work 2 shifts."],
   ["Tháng này cúp 1 buổi. Quá 2 buổi là đóng 900.000đ học lại. Điểm cộng: 1.", "You've skipped 1 class this month. More than 2 and you pay 900,000đ to retake. Bonus points: 1."],
   ["Sáng thứ hai", "Monday morning"],
   ["Khuya thứ bảy", "Late Saturday"],
