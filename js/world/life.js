@@ -92,7 +92,11 @@ function buildLife(scene, { steam, trees, garden }) {
       const out = !day.rain && day.time !== "toi" && day.time !== "khuya";
       for (let i = 0; i < N; i++) {
         const [gx, gz, r] = garden[i % garden.length], k = t * 0.32 + i * 2.7, show = out && near(you, gx, gz, 22);
-        const x = gx + Math.sin(k) * r + Math.sin(k * 3.3) * 0.25, z = gz + Math.cos(k * 1.27) * r, y = 1.3 + Math.sin(k * 2.3) * 0.28 + Math.sin(t * 9 + i) * 0.03;
+        let x = gx + Math.sin(k) * r + Math.sin(k * 3.3) * 0.25, z = gz + Math.cos(k * 1.27) * r;
+        // Né người chơi: càng gần càng bị đẩy ra, không con nào tới gần hơn 1,5 m
+        const dx = x - you.x, dz = z - you.z, d = Math.hypot(dx, dz) || 0.01, push = Math.hypot(d, 1.5) / d;
+        (x = you.x + dx * push), (z = you.z + dz * push);
+        const y = 1.3 + Math.sin(k * 2.3) * 0.28 + Math.sin(t * 9 + i) * 0.03;
         const turn = Math.atan2(Math.cos(k), -Math.sin(k * 1.27) * 1.27), flap = Math.abs(Math.sin(t * 11 + i)) * 1.25;
         for (const s of [0, 1]) {
           at.position.set(x, show ? y : -50, z), at.rotation.set(0, turn, s ? -flap : flap, "YXZ"), at.scale.set(s ? -1.9 : 1.9, 1.9, 1.9), at.updateMatrix();
