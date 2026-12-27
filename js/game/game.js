@@ -80,8 +80,15 @@ function newRun(game) {
   };
 }
 
+// Chị chủ quán từng tên Vy. Ván lưu từ hồi đó còn giữ tên cũ trong tin nhắn và tài khoản, trừ sổ tay do người chơi tự ghi
+function renamed(saved) {
+  const text = JSON.stringify(saved).replaceAll("DO THANH TRUC", "DO THANH BINH").replaceAll("CAPHEVY", "CAPHETRUC").replace(/(?<!\p{L})V[yY](?!\p{L})/gu, (name) => (name === "Vy" ? "Trúc" : "Trúc".toUpperCase()));
+  return { ...JSON.parse(text), myNotes: saved.myNotes };
+}
+
 // Đọc ván đã lưu. Ván từ bản cũ thiếu gì thì lấy giá trị ban đầu.
 function loadRun(saved) {
+  saved = renamed(saved);
   const game = fillGame(saved.game);
   const fresh = newRun(game), old = { ...fresh, started: true, ...saved, game, scene: false };
   // Ván lưu từ bản trước: lời nhờ thiếu câu hỏi riêng thì ghép lại từ khuôn
