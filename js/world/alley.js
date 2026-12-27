@@ -885,6 +885,45 @@ function buildAlley(scene) {
     show("thongbao", "Đọc tờ thông báo lạ", [-13.23, 0.92, 51.3], [0.5, 0.52, 0.14], (g) => {
       sign([["THÔNG BÁO GẤP", 1.2, "#c01f28"], ["Nộp phí thẻ 350K", 1], ["vào TK cá nhân", 1], ["trước 17 giờ", 0.9]], -13.23, 1.17, 51.345, 0.46, 0.46, PI, { bg: "#fdfdf8", fg: "#1d2b28", lit: false, parent: g, tilt: -0.06, weight: 800 });
     });
+    // Bàn phát quà trên vỉa hè trước trường. Người đứng bàn nằm trong world.js (cast.quay)
+    show("quayqua", "Ghé bàn phát quà", [4.22, 0, 49.6], [1.9, 1.9, 0.9], (g) => {
+      const m = makeBatch(g), x = 4.22, z = 49.68, hong = dye("gloss", "#e2607f"), trang = dye("gloss", "#fff6ef"), khan = dye("cloth", "#e2607f"), gau = dye("cloth", "#b98455"), mom = dye("cloth", "#ead2ae"), den = dye("gloss", "#1c1a1d");
+      // Bàn xếp phủ khăn, bốn cột với mái bạt sọc
+      m.box(khan, x, 0.08, z, 1.7, 0.68, 0.62);
+      m.box(trang, x, 0.76, z, 1.78, 0.035, 0.7);
+      for (const a of [-0.78, 0.78]) for (const b of [-0.24, 0.24]) m.rod(M.inox, [x + a, 0, z + b], [x + a, 0.1, z + b], 0.016);
+      for (const a of [-1.02, 1.02]) for (const b of [-0.42, 0.86]) m.rod(M.inox, [x + a, 0, z + b], [x + a, 2.2, z + b], 0.02), m.box(M.than, x + a, 0, z + b, 0.14, 0.03, 0.14);
+      for (let i = 0; i < 9; i++) m.box(i % 2 ? trang : hong, x - 1.08 + 0.27 * i, 2.2, z + 0.22, 0.27, 0.03, 1.5), m.box(i % 2 ? trang : hong, x - 1.08 + 0.27 * i, 2.05, z - 0.53, 0.27, 0.16, 0.02);
+      // Gấu bông ngồi giữa bàn, cổ thắt nơ
+      const bear = (bx, by, bz, k) => {
+        m.ball(gau, bx, by + 0.12 * k, bz, 0.125 * k, 1.05, 1, 0.9), m.ball(mom, bx, by + 0.115 * k, bz - 0.045 * k, 0.082 * k);
+        m.ball(gau, bx, by + 0.315 * k, bz, 0.105 * k), m.ball(mom, bx, by + 0.285 * k, bz - 0.078 * k, 0.045 * k, 0.8);
+        m.ball(den, bx, by + 0.298 * k, bz - 0.121 * k, 0.014 * k, 0.8, 1.2);
+        for (const e of [-1, 1]) {
+          m.ball(gau, bx + e * 0.08 * k, by + 0.4 * k, bz, 0.038 * k), m.ball(mom, bx + e * 0.08 * k, by + 0.4 * k, bz - 0.022 * k, 0.022 * k);
+          m.ball(den, bx + e * 0.038 * k, by + 0.335 * k, bz - 0.094 * k, 0.0125 * k);
+          m.ball(gau, bx + e * 0.13 * k, by + 0.17 * k, bz - 0.04 * k, 0.044 * k, 1.5), m.ball(gau, bx + e * 0.075 * k, by + 0.042 * k, bz - 0.11 * k, 0.05 * k, 0.85, 0.9, 1.5), m.ball(mom, bx + e * 0.075 * k, by + 0.042 * k, bz - 0.176 * k, 0.03 * k, 1, 1, 0.4);
+          m.ball(M.do, bx + e * 0.035 * k, by + 0.218 * k, bz - 0.1 * k, 0.026 * k, 0.75, 1.2, 0.6);
+        }
+      };
+      bear(x + 0.02, 0.795, z - 0.06, 1.15), bear(x - 0.34, 0.795, z + 0.12, 0.8);
+      // Hộp quà thắt dây
+      for (const [a, b, w, h, c, tie] of [[0.62, 0.05, 0.3, 0.2, "#6fb7c9", "#ffe39a"], [0.66, 0.06, 0.2, 0.15, "#f0b93a", "#c4303b"], [-0.68, -0.08, 0.24, 0.17, "#8d5bb0", "#fff6ef"]]) {
+        const y = h === 0.15 ? 0.995 : 0.795;
+        m.box(dye("gloss", c), x + a, y, z + b, w, h, w);
+        m.box(dye("gloss", tie), x + a, y - 0.001, z + b, w + 0.006, h + 0.006, 0.035), m.box(dye("gloss", tie), x + a, y - 0.001, z + b, 0.035, h + 0.006, w + 0.006);
+        for (const e of [-1, 1]) m.ball(dye("gloss", tie), x + a + e * 0.035, y + h + 0.018, z + b, 0.032, 0.55, 1, 0.6);
+      }
+      // Xấp phiếu với cây bút
+      for (let i = 0; i < 4; i++) m.box(M.trang, x - 0.36, 0.795 + i * 0.004, z - 0.2, 0.2, 0.004, 0.14, { ry: 0.1 - i * 0.07 });
+      m.rod(dye("gloss", "#2f5fa8"), [x - 0.42, 0.818, z - 0.24], [x - 0.3, 0.818, z - 0.17], 0.006);
+      m.flush();
+      sign([["QUÀ TÂN SINH VIÊN", 1.25], ["gấu bông 0 đồng", 0.85, "#fff0a8"]], x, 0.42, z - 0.318, 1.5, 0.46, PI, { bg: "#c33f61", fg: "#ffffff", lit: false, parent: g });
+      sign([["LẤY LIỀN", 1.2], ["2 phút là xong", 0.8, "#25272a"]], x - 0.68, 0.98 + 0.09, z - 0.1, 0.3, 0.17, PI, { bg: "#ffd83d", fg: "#c01f28", lit: false, parent: g, tilt: 0.04 });
+    });
+    const wall = new THREE.Box3(new THREE.Vector3(3.18, 0, 49.28), new THREE.Vector3(5.26, 0.8, 50.04));
+    solids.push(wall);
+    out.odds.quayqua.wall = wall;
     const poster = new THREE.Group();
     scene.add(poster);
     sign([["QUÉT MÃ", 1.1], ["NHẬN 500K", 1.4, "#ffffff"], ["", 3.4], ["số lượng có hạn", 0.8, "#ffffff"]], HEDGE - 0.09, 1.62, 15.8, 0.62, 0.84, WEST, { bg: "#e0762f", fg: "#fff0a8", lit: false, parent: poster, tilt: 0.02, art: qrArt(0.5, 0.63, 0.36) });

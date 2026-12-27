@@ -398,25 +398,29 @@ const ODD_RULES = {
   goihang: { who: "khang", money: 49500 },
   thongbao: { who: "quan", money: 50000 },
   quatang: { who: "di", points: 3 },
+  quayqua: { who: "quan", money: 50000, points: 3 },
 };
 
-// Vật lạ của tuần này, hoặc null. Năm loại xoay vòng nên hai tuần liền không trùng nhau.
+// Vật lạ của tuần này, hoặc null. Sáu loại xoay vòng nên hai tuần liền không trùng nhau.
 function oddOf(s) {
-  if (s.mode === "quick") return "quatang";
+  if (s.mode === "quick") return "quayqua";
   if (dice(s, 1)() > 0.7) return null; // khoảng ba phần mười số tuần thì xóm yên
   const order = shuffle(Object.keys(ODD_RULES), makeRandom(s.seed + 77));
   return order[s.week % order.length];
 }
-const oddNow = (s) => (s.oddDone === s.week ? null : oddOf(s));
+const oddNow = (s) => (s.oddDone === s.week || (oddOf(s) === "quayqua" && timeOf(s) === "khuya") ? null : oddOf(s)); // khuya thì bàn phát quà dọn về
+// Mỗi vòng sáu tuần kẻ lừa đổi cách viết. Riêng bàn phát quà thì vòng thứ hai là bàn thật của câu lạc bộ
+const oddRound = (s) => Math.floor(s.week / 6) % 3;
+const oddIsReal = (s) => oddOf(s) === "quayqua" && oddRound(s) === 1;
 
 // Trả về số tiền mất (0 nếu không mất), hoặc null nếu tuần này không còn gì để xử lý
 function handleOdd(s, right) {
   const kind = oddNow(s);
   if (!kind) return null;
-  const { who, money = 0, points = 0 } = ODD_RULES[kind];
+  const { who, money = 0, points = 0 } = ODD_RULES[kind], real = oddIsReal(s);
   s.oddDone = s.week;
-  if (!s.gone.includes(who)) addPoints(s, who, right ? 5 : -points);
-  const lost = right ? 0 : Math.min(s.money, money);
+  if (!s.gone.includes(who)) addPoints(s, who, right ? 5 : money && !real ? 0 : -points); // mất tiền rồi thì thôi, không trừ thêm điểm thân
+  const lost = right || real ? 0 : Math.min(s.money, money);
   if (lost) move(s, -lost, "Mất vì tin vật lạ trong xóm");
   return lost;
 }
@@ -573,32 +577,44 @@ function newArcs(s, arcs) {
   });
 }
 function openArc(s, id, arcs) {
-  s.story[id] = { at: "start", end: null, last: arcs[id].week ? arcs[id].last : s.week + arcs[id].last };
+  const { week, last, flip } = arcs[id];
+  s.story[id] = { at: "start", end: null, last: week ? last : s.week + last };
+  if (flip !== undefined) s.story[id].real = (s.seed + flip) % 2 === 0; // chuyện có hai bản thật và giả. Ván nào cũng có đúng một chuyện thật, một chuyện giả
 }
+// Chỗ nào bản thật khác bản giả thì ghi trong real hoặc fake, còn lại dùng chung
+const asTrue = (s, id, x) => ({ ...x, ...x[s.story[id].real ? "real" : "fake"] });
 const openArcs = (s) => Object.keys(s.story).filter((id) => s.story[id].at && !s.story[id].end);
 
 // Những câu nói được lúc này. Đủ thân thì Khang nghe một mình bạn, chưa đủ thân thì phải nhờ thêm người
 function arcChoices(s, id, arcs) {
   const { who, nodes } = arcs[id];
   const close = (s.points[who] ?? 0) >= RULES.trust;
-  return nodes[s.story[id].at].filter(({ when }) => !when || (when === "close") === close);
+  return nodes[s.story[id].at].filter(({ when }) => !when || (when === "close") === close).map((c) => asTrue(s, id, c));
 }
-const canPick = (s, { slots = 0, pay = 0 }) => s.slots >= slots && s.money >= pay;
+const arcEnd = (s, id, arcs) => asTrue(s, id, arcs[id].ends[s.story[id].end]);
+// pay: "du" là kẻ lừa chỉ kịp lấy phần tiền dư, từ 200 nghìn tới 1 triệu
+const payOf = (s, { pay = 0 }) => (pay === "du" ? Math.min(s.money, Math.max(200000, Math.min(1000000, budget(s).spare))) : pay);
+const canPick = (s, c) => s.slots >= (c.slots ?? 0) && s.money >= payOf(s, c);
 
 function pickArc(s, id, i, arcs) {
   const c = arcChoices(s, id, arcs)[i], { who } = arcs[id];
   if (!c || s.story[id].end || !canPick(s, c)) return null;
   for (let n = 0; n < (c.slots ?? 0); n++) spend(s, "gap");
-  if (c.pay) move(s, -c.pay, c.memo);
+  const paid = payOf(s, c);
+  if (paid) move(s, -paid, c.memo);
+  if (paid) s.story[id].paid = paid;
+  if (c.lend) s.owed.push({ week: s.week + c.lend, amount: paid, person: who }); // cho mượn thì mấy tuần sau được trả
   if (c.pts && s.points[who] !== undefined) addPoints(s, who, c.pts);
   if (c.to) s.story[id].at = c.to;
   if (c.end) endArc(s, id, c.end, arcs);
   return c;
 }
 function endArc(s, id, end, arcs) {
-  const { who, ends } = arcs[id], { pts = 0, away, trap } = ends[end];
+  const { who } = arcs[id];
   s.story[id].end = end;
+  const { pts = 0, all = 0, away, trap } = arcEnd(s, id, arcs);
   if (pts) addPoints(s, who, pts);
+  if (all) for (const p of PEOPLE_IDS) if (!s.gone.includes(p)) addPoints(s, p, all);
   if (trap) {
     s.traps.push(id);
     s.lastTrap = id;
@@ -634,8 +650,8 @@ function ending(s) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, openArc, openArcs, arcChoices, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
-    stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, handleOdd, peelSticker, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
+    RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
+    stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
   };
 }

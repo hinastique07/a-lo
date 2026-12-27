@@ -390,6 +390,7 @@ const World = (() => {
   within(16, person("hs1", -1.48, 79.75, WEST, { sit: true })), within(16, person("hs2", -1.48, 82.87, WEST, { sit: true, doing: "phone", prop: hold(1, smartphone) })), within(16, person("hs3", 0.14, 82.87, WEST, { sit: true }));
   within(18, person("ti", -11.2, 36.1, 0.3, { doing: "folder" })), within(18, person("disau", -22.3, 33.72, 0, { doing: "stir", prop: hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01)) }));
   within(18, person("miu", 12.2, 33.8, 0, { doing: "wipe" })), within(18, person("nga", 27.4, 33.75, 0)), within(18, person("ongsach", 15.95, 56.36, Math.PI, { sit: true, doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.17, 0.24, 0.03)) })), within(18, person("ba", -21.72, 55.4, Math.PI, { doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#c4573d"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) }));
+  person("quay", 4.22, 50.3, Math.PI, {}, false);
   person("me", 0, 28, 0, { sit: true }, false);
   person("di", 0, 28, 0, { sit: true }, false);
   // Xe bánh mì của cô hàng rong
@@ -718,7 +719,13 @@ const World = (() => {
   const ODDS = Object.fromEntries(Object.entries(alley.odds).map(([k, { label, at, size }]) => [k, { label, at, size }]));
   const KEEPSAKES = Object.fromEntries(Object.entries(alley.keepsakes).map(([k, { label, at, size }]) => [k, { label, at, size }]));
   KEEPSAKES.me = { label: "Xem hũ muối mè", at: [-4.12, 0.74, 17.3], size: [0.2, 0.24, 0.2] };
-  const odd = (kind) => Object.entries(alley.odds).forEach(([k, o]) => (o.group.visible = k === kind));
+  function odd(kind) {
+    for (const [k, o] of Object.entries(alley.odds)) {
+      o.group.visible = k === kind;
+      if (o.wall) o.wall.min.y = k === kind ? 0 : 50, o.wall.max.y = o.wall.min.y + 0.8; // dọn bàn đi thì đi qua chỗ đó được
+    }
+    cast.quay.g.visible = kind === "quayqua";
+  }
   const keepsakes = (ids) => Object.entries(alley.keepsakes).forEach(([k, o]) => (o.group.visible = ids.includes(k)));
 
   // ---------- Đi lại ----------

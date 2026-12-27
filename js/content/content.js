@@ -212,6 +212,8 @@ const CONTENT = {
       truong: "Khoản lệ phí {tien} em nộp đang bị phong tỏa. Nhà trường đã cung cấp tên em, và tên {ten}.",
       viec: "{tien} tiền cọc em chuyển cho chỗ làm thêm là tiền bẩn. {ten} khai ra em rồi.",
       luatsu: "Em từng đóng 500 nghìn cho một văn phòng luật ma. Đó là bằng chứng em có dính tới đường dây.",
+      coctro: "{tien} tiền cọc phòng em chuyển hôm trước đã vào tài khoản của đường dây. Linh cũng có tên trong hồ sơ.",
+      congan: "Lần trước em cài ứng dụng rồi bỏ ngang, đúng không? Hồ sơ của em giờ nặng gấp đôi.",
       none: "Hồ sơ số 2047. Em là sinh viên năm nhất Đại học Ven Sông, đúng không?",
     },
     trialMoney: "Em còn nhận 100 nghìn từ nhóm đó. Đây là bằng chứng.",
@@ -251,7 +253,7 @@ const CONTENT = {
 
   // Chuyện trong xóm: nói chơi, đồ vật để xem, ca làm ở quán
   xom: {
-    names: { bac: "Bác chủ trọ", co: "Cô bánh mì", school: "Phòng đào tạo", khach: "Anh Phúc", khach2: "Bạn Hòa", khach3: "Anh Lâm", khach4: "Chị Trúc", me: "Mẹ", habibo: "Habibo", sau: "Bà Sáu áo quần", mai: "Chị Mai hoa", tu: "Dì Tư chè", hung: "Anh Hưng bánh tráng", chay: "Anh Dũng chạy bộ", thay: "Thầy Nghĩa", ti: "Anh Tí làm tóc", disau: "Dì Sáu hủ tiếu", miu: "Bạn Miu trà sữa", nga: "Chị Nga bánh ngọt", ongsach: "Ông Bảy bán sách", ba: "Chú Ba tạp hóa" },
+    names: { bac: "Bác chủ trọ", co: "Cô bánh mì", school: "Phòng đào tạo", khach: "Anh Phúc", khach2: "Bạn Hòa", khach3: "Anh Lâm", khach4: "Chị Trúc", me: "Mẹ", habibo: "Habibo", sau: "Bà Sáu áo quần", mai: "Chị Mai hoa", tu: "Dì Tư chè", hung: "Anh Hưng bánh tráng", chay: "Anh Dũng chạy bộ", thay: "Thầy Nghĩa", ti: "Anh Tí làm tóc", disau: "Dì Sáu hủ tiếu", miu: "Bạn Miu trà sữa", nga: "Chị Nga bánh ngọt", ongsach: "Ông Bảy bán sách", ba: "Chú Ba tạp hóa", quay: "Bạn phát quà" },
     // Đứng ở đâu, dùng cho dòng chỉ việc trên màn hình
     where: { khang: "trong phòng trọ", vy: "ở quán cà phê", quan: "ở trường bên kia đường", linh: "ở bàn trà đá", bac: "trước nhà trọ" },
 
@@ -458,6 +460,28 @@ const CONTENT = {
         ],
         wrong: "Phòng đào tạo không có khoản nào như vậy. Số tiền nhỏ là để bạn ngại hỏi. Lần sau hỏi Quân hoặc tra cổng trường trước.",
       },
+      // Người phát quà đứng ngay đó nên nói chuyện được. Vòng thứ hai (texts[1], real) là bàn thật
+      quayqua: {
+        who: "quay",
+        texts: [
+          "Bạn sinh viên ơi, quà tân sinh viên nè, gấu bông thiệt luôn! Đưa điện thoại đây mình cài giùm cái app, quét khuôn mặt là lấy quà.",
+          "Câu lạc bộ sinh viên phát bình nước nè bạn. Quân lớp bạn đang ghi sổ á. Cho mình coi thẻ sinh viên là được.",
+          "Ủa, bạn nhìn quen ghê. Hôm nay có phiếu trà sữa 100K nha. Mình bấm giùm cho lẹ, có mã nhảy lên máy thì bạn đọc mình nghe.",
+        ],
+        asks: [["Lấy gấu bông mà sao phải quét khuôn mặt?", "Dạ để... để con gấu nhận ra chủ. Bạn nhìn thẳng, chớp mắt hai cái nha."], ["App đó tên gì vậy bạn?", "Quà Xinh Tặng Bạn. Ở dưới có dòng nhỏ xíu ghi \"vay nhanh\" thì bạn kệ nó đi."]],
+        choices: [["wrong", "Đưa điện thoại nhờ bấm giùm"], ["right", "Cảm ơn, mình không đưa máy cho ai hết"], ["later", "Mình đang vội"]],
+        right: [
+          "Mình hỏi phòng công tác sinh viên rồi, bàn đó không xin phép ai. Mình đang gọi từng bạn lỡ đưa máy. Tới bạn thứ mười một rồi.",
+          "Bình nước số 42 là của bạn nhé. Bạn nhớ rửa trước khi dùng. Rửa hai lần.",
+          "Đọc mã đó là người ta vay tiền bằng tên bạn liền. Lần này mình dán thông báo to bằng cái bàn luôn.",
+        ],
+        wrong: "Gấu bông thì có thật. Nhưng trong lúc bạn lựa gấu, người ta mở một khoản vay bằng khuôn mặt của bạn. Bạn gọi hủy kịp, chỉ mất tiền phí. Quay lại thì cái bàn đã dọn mất tiêu.",
+        real: {
+          asks: [["Có phải cài gì vô máy không bạn?", "Không bạn ơi, cất điện thoại luôn đi. Coi thẻ là được."], ["Bàn này của ai vậy?", "Của câu lạc bộ. Bạn hỏi Quân cũng được, bạn đó đang đếm nắp bình."]],
+          choices: [["wrong", "Lại lừa đảo chứ gì, mình không lấy"], ["right", "Đưa thẻ sinh viên cho bạn đó coi"], ["later", "Mình đang vội"]],
+          wrong: "Bàn này là bàn thật, không ai đụng tới điện thoại của bạn. Cẩn thận là hỏi một câu cho rõ, đâu cần né hết mọi người.",
+        },
+      },
       quatang: {
         texts: [
           "Tấm giấy dán bên tiệm tạp hóa: \"QUÉT MÃ NHẬN 500K, CHỈ HÔM NAY\". Trong hình có vòng hoa hồng lấp lánh. Kiểu này dì Thảo thích lắm.",
@@ -607,6 +631,8 @@ const CONTENT = {
       truong: "Thấy dấu đỏ là làm theo.",
       viec: "Thấy 100 nghìn về ví là tin.",
       luatsu: "Mất tiền rồi vẫn trả thêm tiền để đòi lại.",
+      coctro: "Thấy hình phòng đẹp là cọc, chưa cần coi phòng.",
+      congan: "Nghe xưng công an là cài ứng dụng theo.",
     },
     noTrap: "Chưa dính mồi nào. Khó chịu thật.",
     climax: {
@@ -623,6 +649,8 @@ const CONTENT = {
       truong: "Bạn đã chuyển tiền vì tin giấy tờ có dấu, nên cuộc gọi cuối nhắc tới nhà trường.",
       viec: "Bạn đã chuyển tiền cọc, nên cuộc gọi cuối biến chính khoản đó thành \"tiền bẩn\".",
       luatsu: "Bạn đã trả phí để đòi lại tiền mất, nên cuộc gọi cuối biến khoản phí đó thành \"bằng chứng\".",
+      coctro: "Bạn đã chuyển tiền cọc vì sợ mất phòng, nên cuộc gọi cuối biến khoản đó thành \"tiền của đường dây\".",
+      congan: "Bạn đã nghe lời một lần, nên cuộc gọi cuối dùng lại đúng giọng đó.",
       none: "Bạn không sập bẫy nào, nên hắn hết mồi để nhắc và phải lấy uy quyền ra dọa.",
     },
     last: "Trong game, xác minh tốn một buổi làm. Ngoài đời, gọi lại chỉ tốn 1 phút.",

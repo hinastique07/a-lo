@@ -40,13 +40,13 @@ function quickData() {
   const { openings, ...climax } = C.climax;
   add(climax, openings.muon, openings.viec, openings.none);
   add(C.file.trap.muon, C.file.trap.viec, C.file.noTrap, C.file.climax, C.file.why.muon, C.file.why.viec, C.file.why.none, C.file.last);
-  add(STORY, C.file.trap.luatsu, C.file.why.luatsu, openings.luatsu); // chuyện riêng thì dịch trọn, kể cả phần chỉ có trong ván dài
-  // Trong xóm: tuần đầu trời nắng, đang mùa nhập học, vật lạ luôn là "quatang"
+  add(STORY, ["luatsu", "coctro", "congan"].map((id) => [C.file.trap[id], C.file.why[id], openings[id]])); // chuyện riêng thì dịch trọn, kể cả phần chỉ có trong ván dài
+  // Trong xóm: tuần đầu trời nắng, đang mùa nhập học, vật lạ luôn là "quayqua"
   add(X.names, X.where, X.ponder, X.look, X.keeps.me);
   for (const { cool, any, sang, toi, khuya, nhaphoc, warm, warned } of Object.values(X.chat)) add([cool, any, sang, toi, khuya, nhaphoc, warm, warned].filter(Boolean));
   add(X.cues.linh.impostor, X.cues.khang.victim);
   const { quatang } = X.odds;
-  add(quatang.texts[0], quatang.right[0], quatang.wrong, quatang.choices.map((c) => c[1]), X.odds.gone);
+  add(quatang.texts[0], quatang.right[0], quatang.wrong, quatang.choices.map((c) => c[1]), X.odds.gone, X.odds.quayqua, "Ghé bàn phát quà");
   const { wages, ...shift } = X.shift;
   add(shift.drinks.map((d) => [d.name, d.say]), { ...shift, drinks: [] }, wages.ask);
   // Phần vui mà ván nhanh nào cũng gặp: màn chờ, câu an ủi, danh hiệu, khách trong quán, Abi, câu giờ kẻ lừa

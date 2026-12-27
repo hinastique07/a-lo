@@ -47,8 +47,10 @@ const Story = (() => {
     const g = run.game;
     for (const id of newArcs(g, arcs)) {
       openArc(g, id, arcs);
+      if (arcs[id].call) continue; // chuyện này tới bằng cuộc gọi, xem policeRing
       const lost = run.seen.filter((d) => !d.real && g.cases[d.id].paid).at(-1);
-      for (const text of arcs[id].open) say(arcs[id].who, "them", text.replace("{tien}", vnd(lost ? g.cases[lost.id].paid : 0)));
+      const paid = g.story[g.lastTrap]?.paid ?? (lost ? g.cases[lost.id].paid : 0);
+      for (const line of arcs[id].open) say(arcs[id].who, "them", line.image ? line : line.replace("{tien}", vnd(paid)));
     }
   }
   // Hết tuần: chuyện nào bỏ lâu quá thì khép lại, chuyện nào vừa xong thì lên tin
@@ -59,7 +61,12 @@ const Story = (() => {
       const s = g.story[id];
       if (!s?.end || s.told) continue;
       s.told = true;
-      run.news.push(["feed", id === "luatsu" ? "Chuyện văn phòng hoàn tiền" : `Chuyện của ${people[id].name}`, arcs[id].ends[s.end].news, "home", ""]);
+      run.news.push(["feed", arcs[id].title ?? `Chuyện của ${people[id].name}`, arcEnd(g, id, arcs).news, "home", ""]);
+      if (id === "congan" && !g.gone.includes("me")) {
+        const safe = s.end === "bao" || told();
+        addPoints(g, "me", safe ? 5 : -5);
+        for (const text of safe ? arcs.congan.momSafe : arcs.congan.momHit) say("me", "them", text);
+      }
     }
   }
   function panel(key) {
@@ -72,6 +79,57 @@ const Story = (() => {
     const id = openArcs(run.game).find((x) => run.unread.includes(arcs[x].who));
     return id && arcs[id].goal;
   };
+
+  // ---------- Cuộc gọi công an giả, lúc hết tuần ----------
+
+  const { congan } = arcs;
+  const policeDue = () => openArcs(run.game).includes("congan");
+  function policeRing() {
+    const g = run.game;
+    run.scene = true;
+    g.story.congan.at = "start"; // thoát giữa chừng thì hắn gọi lại từ đầu
+    onPowerOff = () => policeEnd("chan");
+    vibrate();
+    ring();
+    Sound.scene({ time: "toi", rain: isRainy(g), place: "phong", mood: "cang" });
+    if (World.ok) {
+      World.odd(null);
+      World.mark([]);
+      World.setTime("toi");
+      World.goTo("ban");
+    }
+    callScreen("", `${weekName(g)}, 8 giờ tối`, `<p>Một số di động lạ gọi tới.</p><div class="acts">${button("policeTalk", "Nghe máy", "", "main")}</div>`);
+    clockEl.textContent = "20:00";
+  }
+  // lines: những câu hắn vừa nói. Cứ 15 giây bạn im lặng thì hắn dọa thêm một câu, hết bốn câu thì tự cúp
+  function policeTalk(lines) {
+    const g = run.game, { at } = g.story.congan, photo = congan.show[at];
+    callScreen("", "Cuộc gọi đang diễn ra", `${photo ? `<div class="photo">${Photos.draw(photo)}<span>${photo.caption}</span></div>` : ""}${lines.map((l) => `<p class="say">${l}</p>`).join("")}
+      <div class="acts">${arcChoices(g, "congan", arcs).map((c, i) => button("policeSay", c.label ?? c.say, i)).join("")}</div>`);
+    clockEl.textContent = "20:00";
+    clearInterval(pressure);
+    let quiet = 0;
+    pressure = setInterval(() => {
+      if (isPaused() || ++quiet % 15) return;
+      const threat = congan.threats[quiet / 15 - 1];
+      if (!threat) return policeEnd("het");
+      Sound.play("thunder");
+      screenEl.querySelectorAll(".say").forEach((el, i) => el.toggleAttribute("hidden", i > 0));
+      screenEl.querySelector(".say").textContent = threat;
+    }, 1000);
+  }
+  function policeEnd(end) {
+    const g = run.game;
+    clearInterval(pressure);
+    onPowerOff = null;
+    if (!g.story.congan.end) endArc(g, "congan", end, arcs);
+    run.scene = false;
+    Sound.scene({ mood: "binh" });
+    const { page: [heading, text], trap } = arcEnd(g, "congan", arcs);
+    if (trap) Sound.play("wrong");
+    show(`<section class="page"><h1 tabindex="-1">${heading}</h1><p>${text.replace("{tien}", vnd(g.story.congan.paid ?? 0))}</p><p class="lesson">${congan.lesson}</p>
+      ${button("finishWeek", "Đi ngủ, mai tính tiếp", "", "main")}</section>`, "20:15");
+  }
 
   // ---------- Mẹ ướm hỏi ----------
 
@@ -182,7 +240,7 @@ const Story = (() => {
   }
 
   return {
-    beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told,
+    beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told, policeDue, policeRing, policeEnd,
     actions: {
       askBack(arg) {
         const [step, how] = arg.split(":");
@@ -205,6 +263,12 @@ const Story = (() => {
         onPowerOff = () => endScene("asked");
       },
       askWon: () => endScene("asked"),
+      policeTalk: () => policeTalk(congan.open),
+      policeSay(i) {
+        const c = pickArc(run.game, "congan", i, arcs);
+        if (c?.end) return policeEnd(c.end);
+        if (c) policeTalk(c.back);
+      },
       arc(arg) {
         const [id, i] = arg.split(":"), key = arcs[id].who;
         const c = pickArc(run.game, id, i, arcs);

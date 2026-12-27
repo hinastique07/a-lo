@@ -44,10 +44,11 @@ What to look for:
 - Đồ vật chơi được: võng, máy gắp thú, cho cá ăn, trống trường, sạp báo, tủ sách.
 - Thân thiện với trẻ em: băng qua đường ngoài vạch trắng thì có thể bị xe quệt, nhưng chỉ té kiểu hoạt hình, thấy sao bay rồi được nhắc nhìn hai bên.
 - Tám app trong điện thoại, chuông tự hát "à lố" (đổi được sang bài trong máy bạn), 36 tấm biển dán trong hẻm, 31 danh hiệu, một khung thành bằng gạch, một chiếc xe buýt đi lạc và một con chó tên Abi hay tha dép. Huýt sáo là nó chạy tới, đưa tay vuốt chỗ nào nó phản ứng chỗ đó. Thân rồi thì nó làm sáu trò, nhặt bóng, đi theo bạn và đánh hơi ra chỗ lạ trong hẻm.
+- Bốn chuyện viết theo các chiêu lừa sinh viên mà nhóm gom lại: link đề thi miễn phí, phòng trọ đòi cọc trước, "đại úy" gọi lúc 8 giờ tối và bàn phát quà đòi mượn điện thoại. Ba chuyện có cả bản thật lẫn bản giả, nên phải kiểm tra chứ không đoán được.
 - Cuối game, bạn đọc hồ sơ hắn viết về bạn, xem lại từng vụ và biết đáng lẽ nên hỏi ai.
 - Làm được tấm thẻ có câu hỏi riêng của nhà mình để gửi cho người thân. Có bài đo năm tin nhắn trước và sau khi chơi, điểm chỉ lưu trên máy.
 
-Game có cảnh giả danh công an và ép chuyển tiền. Đoạn đó có nút bỏ qua.
+Game có hai cuộc gọi giả danh công an, một cuộc ép cài ứng dụng, một cuộc ép chuyển tiền. Cả hai đều có nút bỏ qua.
 
 ## Điều khiển
 

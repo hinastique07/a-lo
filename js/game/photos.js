@@ -17,7 +17,7 @@ const Photos = (() => {
   const stamp = (x, y, r = 14) => `<g opacity="0.8" transform="rotate(-14 ${x} ${y})">${dot(x, y, r, "none", 'stroke="#c62a33" stroke-width="1.800"')}${dot(x, y, r * 0.72, "none", 'stroke="#c62a33" stroke-width="0.800"')}${text(x, y + r * 0.3, "★", r * 0.85, { fill: "#c62a33", anchor: "middle" })}</g>`;
   const scribble = (x, y) => line(`M${x} ${y}q6 -11 9 0t8 -3 7 1q5 -9 8 0l12 -4`, "#27408b", 1.4);
   // Ảnh chụp lại màn hình điện thoại: phủ kín khung, có thanh giờ ở trên
-  const shot = (bg, inside, ink = "#22302b") => `${box(0, 0, W, H, bg)}${text(12, 12, "21:14", 7.5, { fill: ink, weight: 700 })}${[0, 1, 2, 3].map((i) => box(208 + i * 4, 10 - i * 1.6, 2.6, 2 + i * 1.6, ink, 0.6)).join("")}${box(227, 6, 12, 6, "none", 1.6, `stroke="${ink}"`)}${box(228.5, 7.5, 6, 3, ink)}${inside}`;
+  const shot = (bg, inside, ink = "#22302b", at = "21:14") => `${box(0, 0, W, H, bg)}${text(12, 12, at, 7.5, { fill: ink, weight: 700 })}${[0, 1, 2, 3].map((i) => box(208 + i * 4, 10 - i * 1.6, 2.6, 2 + i * 1.6, ink, 0.6)).join("")}${box(227, 6, 12, 6, "none", 1.6, `stroke="${ink}"`)}${box(228.5, 7.5, 6, 3, ink)}${inside}`;
 
   const NAMES = ["Nguyễn Minh Anh", "Trần Gia Bảo", "Lê Khánh Chi", "Phạm Hải Đăng", "Võ Thu Hà", "Đỗ Quang Huy", "Bùi Ngọc Lan"];
   // Bảng danh sách. number: có số thứ tự không, ticks: ai có dấu tích
@@ -33,6 +33,12 @@ const Photos = (() => {
     shot("#dfe9f2", `${box(0, 18, W, 20, "#3b6ea5")}${text(12, 31, title, 8.5, { fill: "#fff", weight: 700 })}${rows.map(([c, name, s, y]) => `${dot(16, y + 11, 7, c)}${text(28, y + 4, name, 6.5, { fill: "#5a6a74" })}${box(27, y + 7, s.length * 4.6 + 14, 15, "#ffffff", 7)}${text(34, y + 17.5, s, 8)}`).join("")}`);
   const person = (x, y, flip) => // một người nằm quay lưng, đắp mền
     `<g transform="translate(${x} ${y})${flip ? " scale(-1 1)" : ""}">${box(-52, 6, 104, 5, "#e9efee", 2)}<path d="M-34 6c0-13 14-17 34-16 26 1 46 5 48 16z" fill="#7fa7b5"/><path d="M-33 6c1-9 9-14 20-14v14z" fill="#5d8a99"/>${dot(-41, -2, 8.500, "#3a2c25")}<path d="M-48 4q7 5 14 0v3h-14z" fill="#e8b48e"/></g>`;
+
+  // Phòng trọ của Linh. Tấm thứ hai trong bản giả là đúng tấm này lật ngược
+  const room = () => `${box(0, 0, W, H, "#dfe9e2")}${box(0, 112, W, 40, "#c9a57b")}${[128, 142].map((y) => line(`M0 ${y}h250`, "#b08c62", 1)).join("")}${box(22, 22, 62, 62, "#ffffff", 3)}${box(26, 26, 26, 54, "#a9d6ea")}${box(54, 26, 26, 54, "#a9d6ea")}${line("M30 62l14-20M60 58l12-18", "#ffffffb0", 2.5)}${box(16, 18, 14, 74, "#f0b7c3", 3)}${box(76, 18, 14, 74, "#f0b7c3", 3)}${line("M14 18h78", "#8a6a4a", 2.5)}
+     ${box(142, 18, 76, 22, "#ffffff", 5, 'stroke="#cdd8d2"')}${line("M150 34h60", "#b7c4bd", 2)}${dot(210, 25, 1.8, "#2fa36b")}${line("M158 44q4 6 0 12M178 44q4 6 0 12M198 44q4 6 0 12", "#9ccbe0", 1.6)}
+     ${box(112, 92, 118, 24, "#f7f3ea", 5)}${box(112, 100, 80, 20, "#7fa7b5", 5)}${box(196, 84, 32, 14, "#ffffff", 6, 'stroke="#dfe3de"')}${box(108, 114, 126, 9, "#8a5f3c", 2)}${box(228, 78, 7, 46, "#8a5f3c", 2)}
+     ${box(96, 100, 10, 14, "#c4573d", 2)}${line("M101 100q-9 -10 -4 -18M101 100q8 -8 5 -20M101 100v-18", "#4d8a35", 2.5)}`;
 
   // Tìm theo dòng chú thích. Ảnh nào không có trong đây thì hiện icon ảnh như cũ.
   const ART = [
@@ -63,6 +69,10 @@ const Photos = (() => {
     [/Lịch chia buổi/, () => roster("TIỆM TRÀ MƯA, LỊCH TUẦN NÀY", ["Linh", "", "Mai", "", "Linh", "", "", "Tú", "", "Linh", "", "Mai", "Mai", "", "Tú", "", "", "Linh"])],
     [/phân ca/, () => roster("BẢNG PHÂN CA", ["Bạn", "", "", "Bạn", "", "", "", "My", "", "", "Bạn", "", "My", "", "Bạn", "", "", "My"])],
     [/Số dư của Linh/, () => shot("#0f6b5a", `${text(16, 38, "Ví của Linh", 9, { fill: "#cdeee4", weight: 600 })}${text(16, 64, "2.300.000đ", 21, { fill: "#fff", weight: 800 })}${box(16, 82, 104, 28, "#9aa7a3", 8)}${text(68, 99.500, "Rút tiền", 10, { fill: "#d7dedb", weight: 700, anchor: "middle" })}${box(130, 82, 104, 28, "#ffd35c", 8)}${text(182, 99.500, "Nạp thêm", 10, { fill: "#4a3500", weight: 800, anchor: "middle" })}${text(16, 132, "Hoàn thành nhiệm vụ để mở nút Rút tiền", 7.5, { fill: "#cdeee4" })}`, "#ffffff")],
+    [/cửa sổ nằm bên trái/, () => room()],
+    [/cửa sổ nằm bên phải/, () => `<g transform="translate(${W} 0) scale(-1 1)">${room()}</g>`],
+    [/nhanh-gon-le/, () => shot("#eef3f8", `${box(75, 24, 100, 100, "#ffffff", 14, 'stroke="#d5dde6"')}${box(101, 34, 48, 48, "#c62a33", 12)}${text(125, 67, "★", 26, { fill: "#ffd83d", anchor: "middle" })}${text(125, 96, "Phường Nhanh Gọn Lẹ", 8, { weight: 800, anchor: "middle" })}${text(125, 107, "1 sao, 3 lượt tải", 7, { fill: "#6a756f", anchor: "middle" })}${box(92, 112, 66, 18, "#2f78c4", 9)}${text(125, 124, "TẢI NGAY", 8, { fill: "#fff", weight: 800, anchor: "middle" })}`, "#22302b", "20:00")],
+    [/Quận Ba Rưỡi/, () => paper(`${text(88, 16, "CÔNG AN QUẬN BA RƯỠI", 9.5, { weight: 800, anchor: "middle" })}${text(88, 36, "GIẤY TRỊU TẬP", 14, { weight: 800, anchor: "middle" })}${text(14, 54, "Mời em tới gấp, hoặc cài ứng dụng.", 8)}${blur(14, 61, 148)}${blur(14, 70, 120)}${blur(14, 79, 136)}${text(14, 93, "Lý do: có lý do.", 8, { weight: 700 })}${text(118, 104, "Đại úy", 8, { anchor: "middle" })}${scribble(100, 116)}${stamp(134, 112, 16)}`, { tilt: 2, w: 176 })],
     [/danh thiếp/i, () => `${box(0, 0, W, H, "#7d5a42")}${[30, 75, 118].map((y) => line(`M0 ${y}q70 -7 130 1t130 -2`, "#0000001f", 1.4)).join("")}<g transform="rotate(-5 125 76)">${box(33, 32, 188, 94, "#00000040", 4)}${box(31, 29, 188, 94, "#fffaf0", 4)}${box(31, 29, 10, 94, "#c06a2c", 2)}${text(54, 55, "Trần Mỹ Dung", 13, { weight: 800 })}${text(54, 69, "Quản lý cửa hàng", 8.5, { fill: "#6a756f" })}${line("M54 78h150", "#d9cdb8", 1)}${text(54, 93, "Tiệm Trà Mưa", 9, { weight: 700 })}${text(54, 107, "28 đường Lá Me, phường Bến Đò", 8)}</g>`],
   ];
   const draw = (m) => {

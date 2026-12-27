@@ -293,7 +293,7 @@ function syncWorld() {
     World.deskPhone.visible = !!run.intro;
     World.setRain(isRainy(g));
     World.nest.showTime(clockOf(g));
-    World.odd(Shift.on ? (Shift.sticker ? "qr" : null) : oddNow(g));
+    World.odd(Shift.on ? (Shift.sticker ? "qr" : null) : oddNow(g) ?? (oddIsReal(g) && timeOf(g) !== "khuya" ? "quayqua" : null)); // bàn thật thì ghé xong vẫn còn đó
     World.keepsakes(g.keeps);
     World.dogWear(run.fun.abiDo ?? "");
     World.wardrobe(g.week ?? 0);

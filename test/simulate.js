@@ -29,17 +29,17 @@ function verify(s, d, random, skill) {
 }
 
 // Chuyện riêng: người hay tin thì gật đầu với mọi người, người lạnh lùng thì bỏ ngoài tai, người xác minh thì hỏi tới cùng rồi giúp
-const GOOD_ENDS = ["cuu", "biet"];
+const GOOD_ENDS = ["cuu", "biet", "bao", "dung", "coi", "ne"];
 function talkStories(s, style) {
   for (const id of r.newArcs(s, arcs)) r.openArc(s, id, arcs);
   for (const id of r.openArcs(s)) {
     if (style === "từ chối") continue;
     for (let i = 0; i < 6 && !s.story[id].end; i++) {
-      const list = r.arcChoices(s, id, arcs).filter((c) => r.canPick(s, c));
-      const pay = list.find((c) => c.pay), good = list.find((c) => GOOD_ENDS.includes(c.end) && c.slots <= s.slots - (id === "luatsu" ? 0 : 1)), on = list.find((c) => c.to && (c.pts ?? 0) >= 0);
+      const all = r.arcChoices(s, id, arcs), list = all.filter((c) => r.canPick(s, c));
+      const pay = list.find((c) => c.pay), good = list.find((c) => GOOD_ENDS.includes(c.end) && (c.slots ?? 0) <= Math.max(0, s.slots - (id === "luatsu" ? 0 : 1))), on = list.find((c) => c.to && (c.pts ?? 0) >= 0);
       const c = style === "tin" ? pay ?? on : good ?? on;
       if (!c) break;
-      r.pickArc(s, id, r.arcChoices(s, id, arcs).indexOf(c), arcs);
+      r.pickArc(s, id, all.indexOf(c), arcs);
     }
   }
 }

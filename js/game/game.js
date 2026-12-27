@@ -271,8 +271,11 @@ function finishWeek() {
   wake();
 }
 
-// Năm loại vật lạ xoay vòng mỗi năm tuần. Gặp lại thì kẻ lừa đã đổi cách viết.
-const oddRound = () => Math.floor(run.game.week / 5) % 3;
+// Chữ của vật lạ tuần này. Gặp lại thì kẻ lừa đã đổi cách viết
+function oddText(kind) {
+  const g = run.game, o = CONTENT.xom.odds[kind], i = oddRound(g);
+  return { ...o, ...(oddIsReal(g) ? o.real : {}), text: o.texts[i], right: o.right[i] };
+}
 
 // Ghi vào khung chat, nên chơi không có 3D vẫn xem lại được mình đã được tặng gì
 const noteKeep = (p) => say(p, "note", CONTENT.xom.keeps[p].give);
@@ -364,7 +367,8 @@ function ringClimax() {
 const lastFall = () => run.seen.filter((d) => !d.real && d.tpl === run.game.lastTrap && run.game.cases[d.id].paid).at(-1);
 
 function openingLine() {
-  if (run.game.lastTrap === "luatsu") return scene.openings.luatsu;
+  const { lastTrap, story } = run.game;
+  if (STORY.arcs[lastTrap]) return scene.openings[lastTrap].replace("{tien}", vnd(story[lastTrap].paid));
   const d = lastFall();
   if (!d) return scene.openings.none;
   return scene.openings[d.tpl].replaceAll("{ten}", people[d.from].name).replaceAll("{tien}", vnd(run.game.cases[d.id].paid));
@@ -857,24 +861,27 @@ const actions = {
   lookKeep: (p) => talk("", `${CONTENT.xom.keeps[p].look}<br>${people[p].fact}`, [["endTalk", "Mình nhớ mà"]], World.KEEPSAKES[p].label),
 
   // Vật lạ trong xóm
-  lookOdd(kind) {
-    const { texts, choices } = CONTENT.xom.odds[kind];
+  // arg: "loại" hoặc "loại:câu vừa hỏi"
+  lookOdd(arg) {
+    const [kind, asked] = arg.split(":"), { text, choices, asks = [], who = "" } = oddText(kind);
     const mixed = shuffle(choices, dice(run.game, 2)); // đổi chỗ các nút để không bấm theo thói quen
-    talk("", texts[oddRound()], mixed.map(([pick, label]) => (pick === "later" ? ["endTalk", label] : ["handleOdd", label, pick])), World.ODDS[kind].label);
+    // Có người đứng đó thì hỏi được một câu trước khi chọn
+    const more = asked ? [] : asks.map(([ask], i) => ["lookOdd", ask, `${kind}:${i}`]);
+    talk(who, asked ? asks[asked][1] : text, [...more, ...mixed.map(([pick, label]) => (pick === "later" ? ["endTalk", label] : ["handleOdd", label, pick]))], who ? undefined : World.ODDS[kind].label);
   },
   handleOdd(pick) {
     const kind = oddNow(run.game);
     if (!kind) return endTalk();
     const { who } = ODD_RULES[kind];
-    const { right, wrong } = CONTENT.xom.odds[kind];
+    const { right, wrong } = oddText(kind), real = oddIsReal(run.game);
     const lost = handleOdd(run.game, pick === "right");
     if (pick === "right") {
       Sound.play("paper");
       if (run.game.gone.includes(who)) return talk("", CONTENT.xom.odds.gone, [["endTalk", "Ừ"]], "Xong một việc");
-      return talk(who, `"${right[oddRound()]}"`, [["endTalk", "Có gì đâu"]]);
+      return talk(who, `"${right}"`, [["endTalk", "Có gì đâu"]]);
     }
     Sound.play("wrong");
-    talk("", `${wrong}<br>${ODD_RULES[kind].money ? `Bạn mất ${vnd(lost)}.` : `${people[who].name} bớt thân với bạn một chút.`}`, [["endTalk", "Mình nhớ rồi"]], "Hóa ra là bẫy");
+    talk("", `${wrong}<br>${ODD_RULES[kind].money && !real ? `Bạn mất ${vnd(lost)}.` : `${people[who].name} bớt thân với bạn một chút.`}`, [["endTalk", "Mình nhớ rồi"]], real ? "Bàn này là thật" : "Hóa ra là bẫy");
     tellGone();
   },
   lookAt(id) {
@@ -943,6 +950,7 @@ const actions = {
     talkEl.hidden = true;
     if (g.mode === "quick") return actions.quickSummary();
     if (g.week === RULES.climaxWeek && !run.ending) return ringClimax();
+    if (Story.policeDue()) return Story.policeRing();
     finishWeek();
   },
   meetAndEnd(p) {
@@ -1012,7 +1020,7 @@ const actions = {
     callScreen("khang", scene.door.note, `<p class="say">${scene.door.rescue}</p>${holdHint()}`);
     onPowerOff = () => endScene("door");
   },
-  skip: () => endScene("skipped"),
+  skip: () => (Story.policeDue() ? Story.policeEnd("het") : endScene("skipped")),
   after() {
     document.body.classList.remove("dark");
     run.scene = false;

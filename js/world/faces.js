@@ -147,6 +147,11 @@ const LOOKS = {
     skin: "#c48e64", hair: "#2a2523", shirt: "#f1efe8", pants: "#4c5a6a", bg: "#cfd9e6", style: "short", age: true, shorts: true, tall: 0.99, fat: 1.16, belly: 0.04, top: "tee", sleeveless: true, feet: "dep",
     face: { w: 1.07, h: 0.98, jaw: 0.05, cheek: 0.5, eye: { shape: "ti", s: 1, gap: 38, tilt: -0.05 }, brow: { w: 10, long: 19, arch: 3, tilt: 0.02 }, nose: ["bet", 1.3], mouth: { kind: "cuoi", w: 19, lip: "#a5604e" }, marks: ["riame", "chanchim", "trannhan"] },
   },
+  // Người đứng bàn phát quà trước trường
+  quay: {
+    skin: "#f0c39c", hair: "#8a4a2c", shirt: "#e2607f", pants: "#f1efe8", bg: "#fbd3dd", style: "duoingua", lash: true, tall: 0.99, fat: 0.95, top: "polo", hat: "luoitrai", capColor: "#ffd83d", lanyard: true, feet: "#f1efe8",
+    face: { w: 0.97, h: 1.01, jaw: 0.3, cheek: 0.6, eye: { shape: "cuoi", s: 1.08, gap: 37, y: 138, tilt: 0.1, liner: true }, brow: { w: 5, long: 17, arch: 9, tilt: 0.1 }, nose: ["nho", 1], mouth: { kind: "rang", w: 26, lip: "#d0405c", full: 1.2 }, marks: ["mahong", "noturuoi:104:188"] },
+  },
   // Người bán quanh xóm
   habibo: {
     skin: "#dcae85", hair: "#2a272b", shirt: "#8d2630", pants: "#2c2f36", bg: "#bfe0c8", style: "buzz", tall: 1.01, fat: 1.12, belly: 0.012, top: "vest", vest: "#1f8a5b", vestBars: ["#e8792b", "#f3f1ea", "#cf2f36"], badge: "HABIBO", thumbUp: true, feet: "#2b2d30",
