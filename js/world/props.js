@@ -259,8 +259,8 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
     for (const [x, color] of [[-0.4, "#d8453f"], [0.4, "#2b8f8a"], [1.2, "#eab63a"]]) town.bicycle(x, 50.52, 0.25, color);
 
     parcels(3.6, 51.15, 3), parcels(4.25, 51.2, 2), gas(14.9, 51.2, "#e0762f"), gas(15.28, 51.2, "#5b6fae"), jug(20.4, 51.2), jug(20.75, 51.15), jug(20.58, 51.17, 0.42);
-    crates(-24.8, 39.05, 2, ["#3f9152"]), gas(-24.3, 39.05, "#e0762f"), crates(26.2, 39.02, 2, ["#e58fb0", "#f0b93a"]), jug(25.1, 39.0), jug(25.4, 39.05);
-    planter(35.9, 40.5, 1.4), planter(28.9, 40.5, 1.4, false, 2), planter(-8.9, 40.55, 1.3, false, 1);
+    crates(-24.71, 39.05, 2, ["#3f9152"]), gas(-24.3, 39.05, "#e0762f"), crates(26.2, 39.02, 2, ["#e58fb0", "#f0b93a"]), jug(25.1, 39.0), jug(25.4, 39.05);
+    planter(32.9, 40.5, 1.4), planter(28.9, 40.5, 1.4, false, 2), planter(-8.9, 40.55, 1.3, false, 1);
 
     // Băng rôn vắt ngang phố
     for (const facing of [EAST_, WEST_]) sign(facing > 0 ? [["CHÀO MỪNG TÂN SINH VIÊN", 1.15], ["Trường Đại học Ven Sông", 0.7]] : [["QUA ĐƯỜNG NHÌN HAI BÊN", 1.15], ["ở đâu cũng vậy, không riêng ở đây", 0.7]], -11.6 + (facing > 0 ? 0.02 : -0.02), 5.5, 45.1, 7.4, 1.05, facing, { bg: "#c32f35", fg: "#fff2c4", lit: false, frame: false });

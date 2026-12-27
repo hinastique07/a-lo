@@ -346,7 +346,7 @@ function buildAlley(scene) {
     [0, 1].forEach((i) => tube(M.trang, -1.62 - i * 0.16, 0.485, 26.86, 0.028, 0.02, 0.045, { sides: 10 }));
     stool(-1.75, 25.8, M.go);
     plant(-1.98, 23.55, 1.15, "hoa");
-    plant(-2.02, 28.7, 0.8, "dai");
+    plant(-2.02, 28.86, 0.8, "dai");
     plant(-2, 29.35, 1.05, "la");
 
     motorbike(1.72, 15.85, "#c9343c");

@@ -329,7 +329,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
       box(dye("matte", "#fbf8ee"), x + 0.25, 0.77, z + (d > 1 ? 0.45 : 0.05), 0.3, 0.02, 0.22, { ry: 0.3 }), box(H.WRAPS[2], x - 0.26, 0.77, z - (d > 1 ? 0.5 : 0), 0.18, 0.05, 0.25, { ry: -0.2 }), box(H.WRAPS[5], x - 0.25, 0.82, z - (d > 1 ? 0.5 : 0), 0.17, 0.04, 0.24, { ry: 0.1 });
     }
     for (const [x, z] of [[-14.5, 81.3], [-14.5, 82.3]]) stool(x, z, M.go);
-    H.plantIn(-12.6, 84), H.plantIn(-20.5, 78.6);
+    H.plantIn(-12.62, 83.8), H.plantIn(-20.5, 78.6);
     sign([["SUỴT", 1.4], ["Sách đang ngủ", 0.7]], -12.13, 1.9, 82, 1.2, 0.6, WEST_, { bg: "#fdf6dc", fg: "#2f6b52", lit: false });
     kit.shade = 1;
     for (const x of [-19, -15]) for (const z of [79.6, 82.6]) light(x, G - 0.22, z);

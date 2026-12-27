@@ -105,8 +105,8 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     shop(-27, TRUONG.west, far, -1, 3, M.kem, { k: 15, room: room("taphoa", { front: "cuon", u0: -3, u1: 0.95 }), win: "chop", win2: "gach", roof: "ton", awn: "ton", name: { name: "TẠP HÓA CHÚ BA", sub: "Bán lẻ như bán sỉ", icon: "🛒", bg: "#c93a40", fg: "#ffffff", hot: "#1f4f96", look: "soc" } });
     // Bảng giá đứng trước tiệm
     H.menu(H.frame(-23.8, near, SOUTH), 0.4, 1.7, [["HỦ TIẾU", 1.4], ["Khô 35K", 1], ["Nước 35K", 1], ["Con nít 20K", 1]]);
-    H.menu(H.frame(13.2, near, SOUTH), 0.2, 1.75, [["HÔM NAY", 1.2], ["Trà đào 25K", 1], ["Sữa tươi 28K", 1], ["Ít đường: 0đ", 1]], "#f7f1dc");
-    H.menu(H.frame(10, far, NORTH), 0.2, 0.9, [["CƠM TẤM", 1.3], ["Sườn 35K", 1], ["Bì chả 30K", 1], ["Canh: tặng", 1]]);
+    H.menu(H.frame(10.2, near, SOUTH), 0, 0.95, [["HÔM NAY", 1.2], ["Trà đào 25K", 1], ["Sữa tươi 28K", 1], ["Ít đường: 0đ", 1]], "#f7f1dc");
+    H.menu(H.frame(13.4, far, NORTH), 0, 0.9, [["CƠM TẤM", 1.3], ["Sườn 35K", 1], ["Bì chả 30K", 1], ["Canh: tặng", 1]]);
 
     // Trạm xe buýt
     for (const x of [7.5, 10.5]) rod(M.sat, [x, 0, 50.9], [x, 2.5, 50.9], 0.04), wall(x, 0, 50.9, 0.12, 2.5, 0.12);
