@@ -139,13 +139,11 @@ function titleScreen() {
       ${saved ? button("resume", `Chơi tiếp, ${weekName(saved.game).toLowerCase()}`, "", "main") : ""}
       ${button("startQuick", "Chơi nhanh <span>khoảng 5 phút</span>", "", saved ? "" : "main")}
       ${button("startLong", saved ? "Ván 9 tháng mới <span>xóa ván đang lưu</span>" : "Chơi 9 tháng <span>khoảng 25 phút</span>")}
+      <div class="links">${button("awards", Fun.awardsLabel())}${button("startQuiz", "Bài đo trước và sau")}
       <details><summary>Nhập mã ván</summary><input id="seed" inputmode="numeric" maxlength="6" aria-label="Mã ván" placeholder="Để trống thì ra ván ngẫu nhiên"></details>
-      ${button("startQuiz", "Bài đo trước và sau")}
-      ${button("awards", Fun.awardsLabel())}
-      ${button("quit", "Thoát game")}
-      ${installPrompt ? button("install", "Cài lên máy") : ""}
+      ${installPrompt ? button("install", "Cài lên máy") : ""}${button("quit", "Thoát game")}</div>
       ${isIphone ? `<p class="small">Muốn cài lên iPhone: bấm nút Chia sẻ của Safari, rồi chọn "Thêm vào MH chính".</p>` : ""}
-      ${World.ok && !isTouch ? `<div class="legend">${Guide.legend()}</div>` : `<p class="small">${World.ok ? "Ngón trái để đi, ngón phải để nhìn, chạm vào người hay đồ vật để bấm." : "Máy này không chạy được 3D nên game chơi trên điện thoại."}</p>`}
+      ${World.ok && !isTouch ? "" : `<p class="small">${World.ok ? "Ngón trái để đi, ngón phải để nhìn, chạm vào người hay đồ vật để bấm." : "Máy này không chạy được 3D nên game chơi trên điện thoại."}</p>`}
       <p class="small">"Ting ting" là tiếng báo có tiền về tài khoản. Game có cảnh giả danh công an và ép chuyển tiền, đoạn đó có nút bỏ qua.</p></div>
     </section>`,
     "21:00"
@@ -215,16 +213,15 @@ function homeScreen() {
     .join("");
   show(
     `<section class="home at-${time}">
-      ${wallpaper(time)}
+      <div class="today"><div><h1 tabindex="-1">${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</h1><p class="small">${now()}</p></div><p class="money">${vnd(g.money)}${g.spent ? `<span class="small">Tiêu vặt còn ${vnd(pocketLeft(g))}</span>` : ""}</p></div>
       <div class="widget">
-        <div class="when"><div><h1 tabindex="-1">${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</h1><p class="small">${now()}</p></div><p class="money">${vnd(g.money)}${g.spent ? `<span class="small">Tiêu vặt còn ${vnd(pocketLeft(g))}</span>` : ""}</p></div>
         ${slotsBar(true)}
         ${slotsNote()}
         ${wait ? button("messages", `${wait} người đang chờ bạn trả lời`, "", "main") : g.classes ? button("goClass", "Đi học buổi này", "", "main") : ""}
         <div class="ends">${wait ? "" : button("endWeek", g.classes ? "Tua tới hết tuần" : "Kết thúc tuần", "", g.classes ? "" : "main")}
         ${next ? button("meetAndEnd", `Gặp ${people[next].name} rồi hết tuần`, next) : ""}</div>
       </div>
-      ${news.length ? `<div class="notices"><ul class="notices">${news.slice(0, 2).map(noticeRow).join("")}</ul>${news.length > 2 ? `<details class="more"><summary>Xem thêm ${news.length - 2} tin báo</summary><ul class="notices">${news.slice(2, 8).map(noticeRow).join("")}</ul></details>` : ""}</div>` : ""}
+      ${news.length ? `<div class="notices"><ul class="notices">${news.slice(0, 1).map(noticeRow).join("")}</ul>${news.length > 1 ? `<details class="more"><summary>Xem thêm ${news.length - 1} tin báo</summary><ul class="notices">${news.slice(1, 7).map(noticeRow).join("")}</ul></details>` : ""}</div>` : ""}
       <div class="grid">${grid}</div>
     </section>`,
     hhmm(clockOf(g))

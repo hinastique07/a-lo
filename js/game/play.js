@@ -301,13 +301,13 @@ function syncWorld() {
   }
   const unread = run.unread.length + (run.momReady ? 1 : 0);
   document.getElementById("take").hidden = run.intro; // đêm đầu điện thoại còn nằm trên bàn
-  statusEl.innerHTML = `<b>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</b><div class="when">${slotsBar()}<span>${run.intro ? "9 giờ tối" : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></div><p class="cash"><b>${vnd(g.money)}</b></p>${run.intro || !g.spent ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}`;
+  statusEl.innerHTML = `<p class="cash"><b>${vnd(g.money)}</b></p><p class="when"><span>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</span> <span>${run.intro ? "9 giờ tối" : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></p>${slotsBar()}${run.intro || !g.spent ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}`;
   if (!phoneIsOn()) {
     countMoney(shownMoney, g.money);
     shownMoney = g.money;
   }
   goalEl.textContent = goalText();
-  const banners = run.intro || Shift.on ? "" : notices().slice(0, 3).map(noticeRow).join("");
+  const banners = run.intro || Shift.on ? "" : notices().slice(0, 1).map(noticeRow).join("");
   if (banners !== syncWorld.banners) bannersEl.innerHTML = syncWorld.banners = banners; // vẽ lại khi có tin mới thôi, để thông báo không rơi xuống hoài
   document.getElementById("take").dataset.count = unread || "";
 }

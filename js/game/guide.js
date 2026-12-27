@@ -97,7 +97,7 @@ const Guide = (() => {
   addEventListener("load", () => setInterval(tick, 200)); // đợi game.js nạp xong mới có settings
 
   return {
-    legend, draw,
+    draw,
     saw(name) { seen = name; },
     // Học lại từ đầu. Ván đang chơi dở thì bỏ qua bước nghe máy trên bàn
     again() { settings.lesson = 0; settings.guide = true; at = null; keep(); draw(); },

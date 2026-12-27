@@ -59,24 +59,6 @@ function slotsNote() {
   return `<p class="small">Còn ${classes} buổi học, ${slots} buổi trống.${rest ? ` Hết tuần là tự ${rest}.` : ""}</p>`;
 }
 
-// Hình nền màn hình chính: dãy nhà ống đầu hẻm, trời theo giờ, và một con chó ngồi vỉa hè
-function wallpaper(time) {
-  const night = time === "toi" || time === "khuya", lit = night ? "#ffdf86" : "#dff1f4";
-  const HOUSES = [[-8, 74, 150, "#e8a33d", "#c4571c"], [66, 58, 208, "#4d9aa8", "#2c6f7c"], [124, 76, 128, "#d96a5b", "#a83f3a"], [200, 52, 184, "#e9d7a6", "#c4571c"], [252, 82, 144, "#5d8f5a", "#3b6b3d"], [334, 76, 194, "#c9788f", "#8f4560"]];
-  const houses = HOUSES.map(([x, w, h, wall, roof], n) => {
-    const top = 330 - h, rows = Math.floor((h - 34) / 42);
-    const windows = Array.from({ length: rows * 2 }, (_, k) => {
-      const wx = x + w * (k % 2 ? 0.58 : 0.16), wy = top + 22 + Math.floor(k / 2) * 42, on = !night || (k * 5 + n * 3) % 4 < 2;
-      return `<path d="M${wx} ${wy}h${w * 0.26}v22h-${w * 0.26}z" fill="${on ? lit : "#26304f"}"/><path d="M${wx - 2} ${wy + 23}h${w * 0.26 + 4}v3h-${w * 0.26 + 4}z" fill="${roof}"/>`;
-    }).join("");
-    const cap = n % 3 === 0 ? `<path d="M${x - 4} ${top}l${w / 2 + 4}-26 ${w / 2 + 4} 26z" fill="${roof}"/>` : n % 3 === 1 ? `<path d="M${x} ${top - 9}h${w}v10h-${w}z" fill="${roof}"/><path d="M${x + 10} ${top - 34}h22v25h-22zM${x + 13} ${top - 9}v-3M${x + 29} ${top - 9}v-3" fill="#b9c7cc"/>` : `<path d="M${x - 3} ${top - 6}h${w + 6}v8h-${w + 6}z" fill="${roof}"/><path d="M${x + w - 16} ${top - 6}v-26m-9 5h18m-15 7h12" stroke="#44525a" stroke-width="2.500" fill="none"/>`;
-    return `<path d="M${x} ${top}h${w}v${h}h-${w}z" fill="${wall}"/>${windows}${cap}`;
-  }).join("");
-  const sky = time === "khuya" ? `<circle cx="322" cy="44" r="19" fill="#fff3c4"/><circle cx="313" cy="38" r="17" fill="#1b2549"/>` : time === "toi" ? `<circle cx="92" cy="112" r="30" fill="#ffd27a"/>` : `<circle cx="${time === "sang" ? 70 : 330}" cy="${time === "sang" ? 92 : 40}" r="24" fill="#ffd34d"/><path d="M236 74a16 16 0 0 1 30-6 13 13 0 0 1 22 8 9 9 0 0 1-2 18h-46a11 11 0 0 1-4-20zM128 34a11 11 0 0 1 21-4 9 9 0 0 1 15 6 6 6 0 0 1-1 12h-32a8 8 0 0 1-3-14z" fill="#fff"/>`;
-  const abi = `<g transform="translate(258 304) scale(1.7)" fill="#1d1c20"><path d="M0 15c0-11 5-17 12-17s12 7 12 17z"/><path d="M4-6l1-9 6 4 7 0 5-4 1 9c0 7-4 10-10 10S4 1 4-6z"/><path d="M23 12c8 0 11-5 9-12" fill="none" stroke="#1d1c20" stroke-width="4" stroke-linecap="round"/><path d="M8-8h3m5 0h3" stroke="#c98a4a" stroke-width="2" stroke-linecap="round"/><path d="M11-1h5" stroke="#c98a4a" stroke-width="3" stroke-linecap="round"/></g>`;
-  return `<svg class="street" viewBox="0 0 400 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${sky}<g opacity="${night ? 0.8 : 1}">${houses}</g>${abi}<path d="M-5 92q105 36 205 8t210-4M-5 104q110 34 208 7t207 2" fill="none" stroke="#2d3a44" stroke-width="1.600" opacity=".65"/></svg>`;
-}
-
 const vnd = (n) => n.toLocaleString("vi-VN") + "đ";
 const hhmm = (minutes) => [Math.floor(minutes / 60), minutes % 60].map((n) => String(n).padStart(2, "0")).join(":");
 const now = () => `${hhmm(clockOf(run.game))}, ${Lessons.day()}`;
@@ -475,7 +457,8 @@ function notesApp() {
 
 // Các thanh âm lượng, dùng chung cho app Cài đặt và bảng tạm dừng
 const VOLUMES = [["volume", "Âm lượng chung"], ["musicVol", "Nhạc nền"], ["voiceVol", "Hội thoại"], ["effectVol", "Hiệu ứng"], ["airVol", "Tiếng xóm"]];
-const volumeRows = () => VOLUMES.map(([key, label]) => `<li class="vol"><label><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(settings[key] * 100)}" data-vol="${key}"><output>${Math.round(settings[key] * 100)}</output></label></li>`).join("");
+const volumeRow = ([key, label]) => `<li class="vol"><label><span>${label}</span><input type="range" min="0" max="100" step="5" value="${Math.round(settings[key] * 100)}" data-vol="${key}"><output>${Math.round(settings[key] * 100)}</output></label></li>`;
+const volumeRows = () => `${volumeRow(VOLUMES[0])}<li class="mix"><details><summary>Chỉnh từng loại tiếng</summary><ul>${VOLUMES.slice(1).map(volumeRow).join("")}</ul></details></li>`;
 
 const ringRow = () => `<li><span>Nhạc chuông</span><span class="picks">${Sound.hasOwnRing() ? `<button data-act="dropRing">Bỏ</button>` : ""}<button data-act="pickRing">${Sound.hasOwnRing() ? "Đổi bài" : "Chọn từ máy"}</button></span></li>`;
 

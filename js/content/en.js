@@ -3,6 +3,7 @@
 // Thêm câu mới: thêm một dòng "câu Việt": "câu Anh" vào EN. Chỗ nào có tên hay số thay đổi thì viết {}, câu Anh cần đảo thứ tự thì viết {1}, {2}.
 // Chạy node test/en.test.js để biết còn sót câu nào của ván nhanh.
 const EN = {
+  "Chỉnh từng loại tiếng": "Adjust each sound",
   // Bốn chuyện mới: link đề thi, phòng trọ của Linh, đại úy gọi điện, bàn phát quà
   "Đi ngủ, mai tính tiếp": "Go to sleep, deal with it tomorrow",
   "Chuyện link đề thi": "The exam link",
@@ -1549,6 +1550,7 @@ const EN = {
   "Về màn hình chính": "Home screen",
   "Nút nguồn, giữ một giây để tắt máy": "Power button, hold for one second to switch off",
   "Nhảy": "Jump",
+  "Ngồi": "Sit",
   "Cất điện thoại": "Put phone away",
   "Đang dọn xóm trọ": "Tidying up the alley",
   "Bác chủ trọ quét chậm, lần đầu mở đợi vài giây nha": "The landlord sweeps slowly, the first visit takes a few seconds",
