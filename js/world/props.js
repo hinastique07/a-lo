@@ -200,7 +200,7 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
     cabinet(-20, 38.98, SOUTH), cabinet(30.3, 38.98, SOUTH), cabinet(26, 51.3, NORTH);
     mailbox(8.6, 40.55, SOUTH), hydrant(-1.8, 40.6), hydrant(15.9, 40.7);
     // Nắp cống và miệng thoát nước
-    for (const [x, z] of [[-15, 43], [-1.5, 46.2], [10, 46], [22, 42.8], [30, 46.2]]) tube(c("#5d6064"), x, -0.035, z, 0.36, 0.36, 0.012, { sides: 28 }), add(M.than, new THREE.TorusGeometry(0.36, 0.018, 5, 30), place(x, -0.024, z, PI / 2)), [0.12, 0.22].forEach((r) => add(c("#494c50"), new THREE.TorusGeometry(r, 0.012, 4, 24), place(x, -0.022, z, PI / 2)));
+    for (const [x, z] of [[-15, 43], [-1.5, 46.2], [10, 46], [22, 42.8], [30, 46.2]]) add(M.than, new THREE.TorusGeometry(0.4, 0.016, 5, 34), place(x, -0.028, z, PI / 2)); // mặt nắp vẽ trong marks.js
     for (let x = -22; x < 40; x += 8.6) for (const z of [41.2, 47.8]) { box(c("#54575b"), x, -0.034, z, 0.8, 0.012, 0.26); for (let i = 0; i < 7; i++) box(M.than, x - 0.33 + i * 0.11, -0.022, z, 0.05, 0.004, 0.2); }
 
     // Góc đang sửa đường

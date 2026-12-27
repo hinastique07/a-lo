@@ -17,54 +17,21 @@ function buildAlley(scene) {
 
   // ---------- Bảng hiệu và giấy dán ----------
 
-  // facing: hướng mặt chữ quay về. lit: hộp đèn, tối tới thì sáng
-  // hand: chữ viết tay, mỗi chữ cái nghiêng ngả một chút
-  function sign(lines, x, y, z, w, h, facing, { bg = "#b8323a", fg = "#ffe08a", lit = true, frame = lit, parent = scene, tilt = 0, weight = 900, hand = false, art, sharp = w < 1 ? 420 : 150 } = {}) {
-    const map = texture(Math.round(w * sharp), Math.round(h * sharp), (c, cw, ch) => {
-      if (bg !== "transparent") {
-        const g = c.createLinearGradient(0, 0, 0, ch);
-        g.addColorStop(0, bg);
-        g.addColorStop(1, `color-mix(in srgb, ${bg}, #000 16%)`);
-        c.fillStyle = bg;
-        c.fillRect(0, 0, cw, ch);
-        c.fillStyle = g;
-        c.fillRect(0, 0, cw, ch);
-      }
-      c.strokeStyle = c.fillStyle = fg;
-      c.lineWidth = Math.max(2, ch * 0.018);
-      if (frame) c.strokeRect(ch * 0.055, ch * 0.055, cw - ch * 0.11, ch - ch * 0.11);
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      const sum = lines.reduce((s, l) => s + l[1], 0);
-      let top = ch * 0.11;
-      for (const [text, share, color] of lines) {
-        const band = (ch * 0.78 * share) / sum;
-        let size = band * 0.84;
-        do c.font = `${weight} ${size}px "Segoe UI", system-ui, sans-serif`;
-        while (c.measureText(text).width > cw * 0.86 && (size *= 0.95) > 6);
-        c.fillStyle = color ?? fg;
-        if (hand) {
-          let left = cw / 2 - c.measureText(text).width / 2;
-          c.textAlign = "left";
-          for (const letter of text) {
-            c.save();
-            c.translate(left, top + band / 2 + (paint() - 0.5) * size * 0.12);
-            c.rotate((paint() - 0.5) * 0.16);
-            c.fillText(letter, 0, 0);
-            c.restore();
-            left += c.measureText(letter).width;
-          }
-        } else c.fillText(text, cw / 2, top + band / 2 + size * 0.04);
-        top += band;
-      }
-      art?.(c, cw, ch);
-      for (let i = 0; i < cw / 12; i++) {
-        c.fillStyle = `rgb(40 30 20 / ${paint() * 0.07})`;
-        c.fillRect(paint() * cw, 0, 1 + paint() * 4, ch * paint());
-      }
-    });
+  // facing: hướng mặt chữ quay về. lit: hộp đèn, tối tới thì sáng. hand: giấy viết tay
+  // kind: loại bảng, xem KINDS trong print.js. Bỏ trống thì máy tự đoán
+  function sign(lines, x, y, z, w, h, facing, { bg = "#b8323a", fg = "#ffe08a", lit = true, frame = lit, parent = scene, tilt = 0, weight, hand = false, kind, art, sharp = w < 1 ? 520 : 200 } = {}) {
+    const look = { bg, fg, lit, frame, parent, weight, hand, kind, art };
+    const type = Print.kindOf(lines, w, h, look), cut = Print.CUT.has(type), clear = bg === "transparent";
+    // Bảng nhỏ cũng phải đủ điểm ảnh để đứng gần đọc được
+    const dots = Math.max(sharp, 300 / Math.max(w, h));
+    // Bảng lớn thì chữ và viền nổi hẳn lên khỏi nền, xem carved() trong scenery.js
+    const rise = type === "bang" && !clear && Math.min(w, h) >= 0.3 && Math.max(w, h) > 1 ? Object.assign(document.createElement("canvas"), { width: Math.round(w * dots * 0.6), height: Math.round(h * dots * 0.6) }) : null;
+    const map = texture(Math.round(w * dots), Math.round(h * dots), (c, cw, ch) => Print.draw(type, c, cw, ch, lines, { ...look, wide: w }, rise));
     // Chữ sơn thẳng lên tường không ghi độ sâu, để viền trong suốt không bị đánh bóng thành cái khung
-    const mat = new THREE.MeshLambertMaterial({ map, transparent: bg === "transparent", depthWrite: bg !== "transparent", emissive: lit ? "#ffffff" : "#000000", emissiveMap: lit ? map : null, emissiveIntensity: 0 });
+    const skin = { map, transparent: clear, depthWrite: !clear, alphaTest: cut ? 0.5 : 0, emissive: lit ? "#ffffff" : "#000000", emissiveMap: lit ? map : null, emissiveIntensity: 0 };
+    // Bảng sơn, men thì bắt nắng lóe lên. Lấy chính tấm hình làm độ lồi lõm nên chữ nổi gờ
+    const mat = Print.SHINY.has(type) ? new THREE.MeshPhongMaterial({ ...skin, specular: "#4a4a4a", shininess: 46, bumpMap: map, bumpScale: 0.7 }) : new THREE.MeshLambertMaterial(skin);
+    if (rise) (mat.bumpMap = new THREE.CanvasTexture(rise)), (mat.bumpMap.anisotropy = 4), Scenery.carved(mat, Math.min(0.06, Math.min(w, h) * 0.075), true);
     if (lit) out.glow.push(mat);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     mesh.position.set(x, y, z);
@@ -145,6 +112,9 @@ function buildAlley(scene) {
   function tree(x, z, h, r, flower) {
     const fork = h * 0.62;
     tube(M.voCay, x, -0.1, z, 0.075 * r, 0.13 * r, fork + 0.14, { sides: 12 });
+    // Rễ nổi, gốc loe ra
+    tube(M.voCay, x, -0.02, z, 0.125 * r, 0.2 * r, 0.22 * r, { sides: 12 });
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + x, d = (0.26 + (i % 3) * 0.05) * r; rod(M.voCay, [x + Math.cos(a) * 0.08 * r, 0.2 * r, z + Math.sin(a) * 0.08 * r], [x + Math.cos(a) * d, 0.05, z + Math.sin(a) * d], 0.04 * r, 7); }
     // Lớp lá sẫm bên trong mỗi cụm, để không nhìn xuyên thủng qua tán
     const inner = dye("leaf", "#b4bfae");
     for (let i = 0; i < 7; i++) {
@@ -170,11 +140,9 @@ function buildAlley(scene) {
   function goods(x, y, z0, z1, high = 0.2) {
     for (let z = z0; z < z1 - 0.05; ) {
       const m = WRAPS[Math.floor(paint() * WRAPS.length)], w = R(0.1, 0.06), h = R(high, high * 0.55), n = 1 + Math.floor(paint() * 3);
+      const kind = paint();
       for (let i = 0; i < n && z < z1 - 0.05; i++, z += w + 0.012)
-        if (h > high * 0.8) {
-          tube(m, x, y, z + w / 2, w * 0.36, w * 0.42, h * 0.75, { sides: 10 });
-          tube(M.trang, x, y + h * 0.75, z + w / 2, w * 0.16, w * 0.2, h * 0.2, { sides: 8 });
-        } else box(m, x, y, z + w / 2, 0.14, h, w);
+        for (const [mat, shape] of Scenery.wares(m, w, h, kind)) add(mat, shape, place(x, y, z + w / 2, 0, PI / 2));
     }
   }
 
@@ -330,7 +298,7 @@ function buildAlley(scene) {
     tree(5.2, 28.6, 3.6, 1.7);
     box(M.beTongToi, HEDGE + 3.5, -0.1, 32, 6.6, 0.1, 10);
     box(M.kem, 9.2, 0, 32, 3, 6.4, 10);
-    sign([["KHOAN CẮT", 1], ["BÊ TÔNG", 1]], HEDGE - 0.062, 1.5, 33.58, 1.4, 0.68, WEST, { bg: "transparent", fg: "rgb(130 40 34 / 0.75)", lit: false });
+    sign([["KHOAN CẮT", 1], ["BÊ TÔNG", 1]], HEDGE - 0.062, 1.5, 33.58, 1.4, 0.68, WEST, { bg: "transparent", fg: "rgb(130 40 34 / 0.85)", lit: false, kind: "son" });
 
     // Quán trà đá của Linh
     table(1.35, 29.2, 0.6, 0.47, M.go);
@@ -522,7 +490,7 @@ function buildAlley(scene) {
       tube(M.do, HEDGE + 0.32, 1.23, z0 + 0.55 + i * 0.34, 0.093, 0.093, 0.03, { sides: 14 });
     }
     for (let i = 0; i < 9; i++) rod(M.xam, [HEDGE + 0.06, 1.75, z0 + 0.25 + i * 0.35], [HEDGE + 0.06, 2.9, z0 + 0.25 + i * 0.35], 0.004, 4);
-    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) box(WRAPS[(i + k * 2) % 9], HEDGE + 0.06, 2.32 - k * 0.19, z0 + 0.25 + i * 0.35, 0.05, 0.17, 0.15, { rx: (paint() - 0.5) * 0.3 });
+    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) for (const [mat, shape] of Scenery.wares(WRAPS[(i + k * 2) % 9], 0.16, 0.18, 0.6 + (i % 2) * 0.05)) add(mat, shape, place(HEDGE + 0.06, 2.32 - k * 0.19, z0 + 0.25 + i * 0.35, 0, PI / 2 + (((i * 7 + k * 3) % 5) - 2) * 0.09)); // dây treo gói bánh lẻ
     box(M.den1, HEDGE + 1.1, 2.8, mid, 0.09, 0.05, 1.3);
     kit.shade = 1;
     box(M.tonXanh, HEDGE - 0.62, 2.72, mid, 1.35, 0.03, z1 - z0 + 0.5, { rz: 0.2 });
@@ -597,25 +565,13 @@ function buildAlley(scene) {
 
     sign([["BẢNG GIÁ", 1.2, "#f3c27a"], ["Đen đá       20K", 1], ["Sữa đá       25K", 1], ["Bạc xỉu       28K", 1], ["Đen nóng   20K", 1]], 7.0, 2.1, 8.115, 1.5, 1.2, 0, { bg: "#22403a", fg: "#f3ead0", lit: false, frame: false, weight: 700 });
     // Tranh treo tường
-    const frame = (x, y, z, facing, a, b) => {
-      sign([], x, y, z, 0.5, 0.62, facing, { bg: a, fg: b, lit: false, art: (c, w, h) => {
-        c.fillStyle = b;
-        c.beginPath();
-        c.arc(w * 0.68, h * 0.28, w * 0.13, 0, 7);
-        c.fill();
-        c.beginPath();
-        c.moveTo(0, h * 0.78);
-        c.quadraticCurveTo(w * 0.3, h * 0.42, w * 0.6, h * 0.7);
-        c.quadraticCurveTo(w * 0.8, h * 0.55, w, h * 0.72);
-        c.lineTo(w, h);
-        c.lineTo(0, h);
-        c.fill();
-      } });
+    const frame = (x, y, z, facing, name) => {
+      sign([], x, y, z, 0.5, 0.62, facing, { lit: false, kind: "anh", art: Print.sheet(name, { old: 0, edge: 0.07 }) });
       box(M.goToi, x, y - 0.35, z + (facing ? 0.02 : -0.02), 0.58, 0.7, 0.03);
     };
-    frame(3.5, 1.95, 14.84, PI, "#e9b872", "#a04a3c");
-    frame(4.4, 1.95, 14.84, PI, "#9cc4bd", "#24695d");
-    frame(5.0, 1.95, 8.16, 0, "#e7d3ae", "#5b7f4f");
+    frame(3.5, 1.95, 14.84, PI, "vinh");
+    frame(4.4, 1.95, 14.84, PI, "phin");
+    frame(5.0, 1.95, 8.16, 0, "ruong");
     // Bàn khách
     for (const [x, z] of [[3.5, 9.4], [3.6, 13.6]]) {
       table(x, z, 0.7, 0.6, M.goSang);
@@ -805,10 +761,10 @@ function buildAlley(scene) {
     });
 
     // Lịch, áp phích, ảnh nhỏ kẹp dây
-    sign([["9 GIỜ TỐI", 1], ["GỌI VỀ NHÀ", 1.4]], -5.72, 1.78, 17.1, 0.44, 0.54, 0, { bg: "#ffffff", fg: "#b8323a", lit: false });
-    sign([["ĐÊM NHẠC", 1], ["TÂN SINH VIÊN", 0.8, "#ffe3a3"]], x0 + 0.03, 1.95, 20.5, 0.62, 0.86, EAST, { bg: "#7b3f6e", fg: "#ffffff", lit: false, frame: false });
+    sign([], -5.72, 1.78, 17.1, 0.44, 0.6, 0, { lit: false, kind: "anh", art: Print.sheet("bong") });
+    sign([], x0 + 0.03, 1.95, 20.5, 0.62, 0.86, EAST, { lit: false, kind: "anh", art: Print.sheet("nhac") });
     rod(M.than, [-3.4, 2.05, 17.09], [-2.55, 2.02, 17.09], 0.003, 4);
-    [["#e9b46a", -3.25], ["#7fb5a6", -3.02], ["#c97189", -2.8]].forEach(([c, x], i) => sign([], x, 1.9 + i * 0.01, 17.092, 0.15, 0.19, 0, { bg: "#fbf7ea", fg: c, lit: false, art: (cc, a, b) => ((cc.fillStyle = c), cc.fillRect(a * 0.1, b * 0.08, a * 0.8, b * 0.66)) }));
+    [["anhbien", -3.25], ["anhban", -3.02], ["anhabi", -2.8]].forEach(([name, x], i) => sign([], x, 1.9 + i * 0.01, 17.092, 0.15, 0.19, 0, { lit: false, kind: "anh", tilt: [0.05, -0.04, 0.03][i], art: Print.PRINTS[name] }));
     // Tủ vải và đồ treo
     box(dye("cloth", "#b7c7a4"), -6.62, 0, 21.55, 0.95, 1.65, 0.62, { solid: true });
     for (const s of [-1, 0, 1]) box(M.trang, -6.13, 0.05, 21.55 + s * 0.2, 0.012, 1.55, 0.014);
@@ -871,7 +827,7 @@ function buildAlley(scene) {
       out.odds[id] = { label, at, size, group: g };
     };
     show("toroi", "Xem tờ rơi trên cột điện", [2.06, 1.25, POLES[1]], [0.24, 0.62, 0.5], (g) => {
-      sign([["VAY NÓNG", 1.5], ["0% LÃI", 1.3, "#ffffff"], ["chỉ cần CCCD", 0.8, "#25272a"], ["09xx xxx 417", 0.9, "#25272a"]], 2.065, 1.55, POLES[1], 0.36, 0.5, WEST, { bg: "#ffd428", fg: "#c01f28", lit: false, parent: g, tilt: 0.05 });
+      sign([], 2.065, 1.55, POLES[1], 0.36, 0.5, WEST, { lit: false, kind: "anh", parent: g, tilt: 0.05, art: Print.sheet("vay", { edge: 0 }) });
     });
     show("goihang", "Xem gói hàng trước cửa", [-2.05, 0, 22.75], [0.6, 0.45, 0.5], (g) => {
       const m = makeBatch(g);
@@ -926,7 +882,7 @@ function buildAlley(scene) {
     out.odds.quayqua.wall = wall;
     const poster = new THREE.Group();
     scene.add(poster);
-    sign([["QUÉT MÃ", 1.1], ["NHẬN 500K", 1.4, "#ffffff"], ["", 3.4], ["số lượng có hạn", 0.8, "#ffffff"]], HEDGE - 0.09, 1.62, 15.8, 0.62, 0.84, WEST, { bg: "#e0762f", fg: "#fff0a8", lit: false, parent: poster, tilt: 0.02, art: qrArt(0.5, 0.63, 0.36) });
+    sign([["QUÉT MÃ", 1.1], ["NHẬN 500K", 1.4, "#ffffff"], ["", 3.4], ["số lượng có hạn", 0.8, "#ffffff"]], HEDGE - 0.09, 1.62, 15.8, 0.62, 0.84, WEST, { bg: "#e0762f", fg: "#fff0a8", lit: false, parent: poster, tilt: 0.02, art: qrArt(0.5, 0.6, 0.33) });
     out.odds.quatang.group = poster;
   }
 
@@ -955,6 +911,20 @@ function buildAlley(scene) {
     out.feast = g;
   }
 
+  // Áp phích dán ngoài tường. Chỗ nào cũng né cửa, né ống nước, né giấy của hàng xóm
+  function posters() {
+    const E = HEDGE - 0.062;
+    for (const [name, x, y, z, w, h, facing, tilt, look] of [
+      ["canhgiac", E, 1.52, 27.85, 0.92, 0.69, WEST, -0.015],
+      ["chodem", E, 1.72, 20.72, 0.56, 0.78, WEST, 0.03],
+      ["khoan", E, 1.55, 35.2, 0.56, 0.78, WEST, 0, "raw"],
+      ["phim", -E, 1.72, 34.75, 0.56, 0.8, EAST, -0.02, { old: 2 }],
+      ["vun", -E, 1.6, 30.52, 0.46, 0.56, EAST, 0, "raw"],
+      ["nhac", -11.5, 1.75, 51.24, 0.52, 0.73, PI, 0.025],
+      ["bong", -6.5, 1.75, 51.24, 0.52, 0.73, PI, -0.02],
+    ]) sign([], x, y, z, w, h, facing, { bg: look === "raw" ? "transparent" : "#f5efe0", lit: false, kind: "anh", tilt, sharp: 620, art: look === "raw" ? Print.PRINTS[name] : Print.sheet(name, look) });
+  }
+
   const H = makeHouses(kit, sign, { plant, glow: out.glow });
   alley();
   grocery();
@@ -963,6 +933,8 @@ function buildAlley(scene) {
   room();
   kit.flush();
   out.street = buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H });
+  makeMarks(scene);
+  posters();
   oddities();
   feast();
 

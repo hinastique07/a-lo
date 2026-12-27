@@ -103,12 +103,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       F.sign([["Gội đầu 30K, massage thêm 10K", 1]], w * 0.2, 1.75, b + 0.02, 2.1, 0.3, { bg: "#2b2230", fg: "#ffd7e6", lit: false });
       for (let i = 0; i < 3; i++) chair(F, w / 2 - 0.6, -1.2 - i * 0.56, 0, gloss("#ffd7e6")), F.box(gloss("#ffd7e6"), w / 2 - 0.4, 0.6, -1.2 - i * 0.56, 0.04, 0.32, 0.4);
       const Q = H.frame(...pt(F, w / 2 - 0.24, -1.8), F.facing - PI / 2);
-      ["Tóc tém", "Tóc xù", "Tóc mái ngố"].forEach((t, i) => frameArt(Q, -0.72 + i * 0.72, 1.72, 0.02, 0.56, 0.74, { bg: ["#f6dbe7", "#dcebf7", "#fdeeb0"][i], fg: "#5a3a4a" }, (g, W, h) => {
-        g.fillStyle = "#3a2622"; g.beginPath(), g.arc(W / 2, h * 0.4, W * (i === 1 ? 0.36 : 0.29), 0, 7), g.fill(); if (i === 1) for (let a = 0; a < 12; a++) g.beginPath(), g.arc(W / 2 + Math.cos(a / 2) * W * 0.32, h * 0.38 + Math.sin(a / 2) * W * 0.3, W * 0.1, 0, 7), g.fill();
-        g.fillStyle = "#f3cfa5", g.beginPath(), g.ellipse(W / 2, h * 0.45, W * 0.22, W * 0.25, 0, 0, 7), g.fill(), (g.fillStyle = "#3a2622"); if (i === 2) g.fillRect(W * 0.28, h * 0.27, W * 0.44, h * 0.1); else g.beginPath(), g.arc(W / 2, h * 0.33, W * 0.22, PI, 0), g.fill();
-        for (const s of [-1, 1]) g.beginPath(), g.arc(W / 2 + s * W * 0.09, h * 0.46, W * 0.022, 0, 7), g.fill();
-        H.put(g, t, W / 2, h * 0.86, W * 0.86, h * 0.1, { color: "#5a3a4a" });
-      }));
+      ["toctem", "tocxu", "tocngo"].forEach((name, i) => frameArt(Q, -0.72 + i * 0.72, 1.72, 0.02, 0.56, 0.74, { kind: "anh" }, Print.PRINTS[name]));
       F.plant(w / 2 - 0.5, -D + 0.7, 1.1, "dai"), fan(F, 0.4, -2.4);
       thing(F, "Soi gương tiệm tóc", wall + 0.1, 0.9, -D / 2 + 0.3, 0.4, 1.4, 2.8, "guongtoc");
     },
@@ -298,7 +293,9 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
     // Hai tiệm mỏng đầu hẻm: đứng ở bậc cửa là với tới hàng
     vangma(F, w, D) {
       const b = -D + 0.24;
-      for (let r = 0; r < 5; r++) { F.box(M.goToi, 0, 0.5 + r * 0.42, b + 0.14, w - 0.6, 0.03, 0.26); for (let i = 0; i < 15; i++) { const u = -w / 2 + 0.5 + i * ((w - 1) / 14), q = (i + r * 2) % 4; q === 0 ? F.tube(gloss("#c2353c"), u, 0.53 + r * 0.42, b + 0.14, 0.05, 0.05, 0.24, { sides: 14 }) : q === 1 ? [0, 1, 2, 3, 4].forEach((j) => F.rod(c("#b5542f"), [u - 0.05 + j * 0.024, 0.53 + r * 0.42, b + 0.14], [u - 0.06 + j * 0.03, 0.82 + r * 0.42, b + 0.13], 0.005, 4)) : F.box(gloss(q === 2 ? "#d9a441" : "#a8242c"), u, 0.53 + r * 0.42, b + 0.14, 0.2, R(0.2, 0.1), 0.16); } }
+      // Xấp giấy tiền: nhiều tờ so le, buộc dây đỏ
+      const stack = (u, y, d, gold, n) => { for (let j = 0; j < n; j++) F.box(c(j % 2 ? "#f3e3b2" : gold ? "#d9a441" : "#c8433a"), u, y + j * 0.034, d, 0.2, 0.031, 0.16, { ry: ((j * 5) % 3 - 1) * 0.07 }); F.box(gloss(gold ? "#c2353c" : "#d9a441"), u, y - 0.001, d, 0.035, n * 0.034 + 0.006, 0.17), F.box(gloss(gold ? "#c2353c" : "#d9a441"), u, y + n * 0.034, d, 0.21, 0.006, 0.03); };
+      for (let r = 0; r < 5; r++) { F.box(M.goToi, 0, 0.5 + r * 0.42, b + 0.14, w - 0.6, 0.03, 0.26); for (let i = 0; i < 15; i++) { const u = -w / 2 + 0.5 + i * ((w - 1) / 14), q = (i + r * 2) % 4; q === 0 ? F.tube(gloss("#c2353c"), u, 0.53 + r * 0.42, b + 0.14, 0.05, 0.05, 0.24, { sides: 14 }) : q === 1 ? [0, 1, 2, 3, 4].forEach((j) => F.rod(c("#b5542f"), [u - 0.05 + j * 0.024, 0.53 + r * 0.42, b + 0.14], [u - 0.06 + j * 0.03, 0.82 + r * 0.42, b + 0.13], 0.005, 4)) : stack(u, 0.53 + r * 0.42, b + 0.14, q === 2, 3 + ((i + r) % 4)); } }
       F.box(M.goToi, 0, 0, b + 0.16, w - 0.6, 0.48, 0.32), F.wall(0, 0, b + 0.16, w - 0.6, 2.4, 0.3);
       for (const [i, u] of [-2, -1, 0, 1, 2].entries()) F.rod(M.than, [u, G - 0.1, -0.55], [u, 2.6, -0.55], 0.005, 4), F.add(gloss(i % 2 ? "#d9a441" : "#c2353c"), new THREE.SphereGeometry(0.15, 18, 12).scale(1, 0.82, 1), u, 2.48, -0.55), F.tube(M.dong, u, 2.33, -0.55, 0.05, 0.05, 0.03), F.rod(cloth("#f0b93a"), [u, 2.33, -0.55], [u, 2.14, -0.55], 0.014, 5);
       thing(F, "Mua đèn lồng giấy 15K", 0, 0.6, b + 0.2, w - 0.8, 1.7, 0.4, "denlong");

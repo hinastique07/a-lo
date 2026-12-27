@@ -11,7 +11,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
   const { x: gx, z: front, front: porch, back, end, west, east, far } = TRUONG;
   const { pane } = H;
   const G = 3.6, H2 = 3.3, TOP = G + H2 * 2; // tầng trệt, mỗi tầng lầu, chân mái
-  const tile = dye("tin", "#b9603f", 0.32), tileOld = dye("tin", "#8a5a48", 0.32), cream = dye("plaster", "#f6e7bd", 3), ocher = M.vang, white = M.trangVoi, green = dye("gloss", "#2f8071");
+  const tile = dye("clay", "#c4694a", 0.9), tileOld = dye("clay", "#9a6652", 0.9), cream = dye("plaster", "#f6e7bd", 3), ocher = M.vang, white = M.trangVoi, green = dye("gloss", "#2f8071");
   const spin = []; // quạt trần
   const EXTRUDE = { bevelEnabled: false, curveSegments: 10 };
 
@@ -114,8 +114,8 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     for (const s of [-1, 1]) box(M.goToi, nx + s * 0.89, 0, nz, 0.07, 2.16, 0.1);
     for (const y of [0.8, 2.08]) box(M.goToi, nx, y, nz, 1.84, 0.07, 0.1);
     box(M.tonDo, nx, 2.24, nz - 0.12, 1.96, 0.03, 0.6, { rx: 0.2 });
-    const note = (title, x, y, bg, tilt) => sign([[title, 1.3], ["――――――", 0.6, "#8a938f"], ["――――", 0.6, "#8a938f"], ["―――――", 0.6, "#8a938f"]], nx + x, y, nz - 0.045, 0.42, 0.44, NORTH, { bg, fg: "#24413a", lit: false, tilt, weight: 800 });
-    note("LỊCH HỌC", 0.55, 1.72, "#ffffff", 0.03), note("HỌC PHÍ", 0.03, 1.7, "#fdeeb0", -0.02), note("NỘI QUY", -0.5, 1.73, "#ffffff", 0.02), note("LỊCH THI", 0.5, 1.15, "#dcebf7", -0.03);
+    const note = (name, x, y, tilt) => sign([], nx + x, y, nz - 0.045, 0.42, 0.5, NORTH, { lit: false, kind: "anh", tilt, sharp: 900, art: Print.PRINTS[name] });
+    note("lichhoc", 0.55, 1.73, 0.03), note("hocphi", 0.03, 1.72, -0.02), note("noiquy", -0.5, 1.74, 0.02), note("lichthi", 0.5, 1.17, -0.03);
 
     // Trống trường
     for (const s of [-1, 1]) box(M.goToi, -12.4 + s * 0.42, 0, 53.4, 0.09, 1.25, 0.5), box(M.goToi, -12.4 + s * 0.42, 0, 53.4, 0.12, 0.08, 0.8);
@@ -295,7 +295,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     box(M.goToi, x1 - 0.35, 0, 83.6, 0.44, 1.7, 1.2, { solid: true });
     for (const s of [-1, 1]) box(M.goSang, x1 - 0.58, 0.1, 83.6 + s * 0.29, 0.02, 1.5, 0.54), ball(M.dong, x1 - 0.61, 0.9, 83.6 + s * 0.05, 0.018);
     sign([["NỘI QUY LỚP", 1.3], ["Đi đúng giờ. Để máy chế độ rung.", 0.8], ["Ngủ thì đừng ngáy.", 0.8]], x1 - 0.12, 1.8, 81.2, 1.5, 0.84, WEST_, { bg: "#fdf6dc", fg: "#24413a", lit: false });
-    sign([["SƠ ĐỒ LỚP", 1.2], ["▪ ▪ ▪ ▪", 1, "#2f78c4"], ["▪ ★ ▪ ▪", 1, "#d8453f"], ["▪ ▪ ▪ ▪", 1, "#2f78c4"]], x1 - 0.12, 1.8, 79.5, 0.9, 0.84, WEST_, { bg: "#ffffff", fg: "#24413a", lit: false });
+    sign([], x1 - 0.12, 1.8, 79.5, 0.9, 0.84, WEST_, { lit: false, kind: "anh", art: Print.PRINTS.sodo });
     kit.shade = 1;
     for (const x of [-2.6, 1.4]) for (const z of [79.9, 82.7]) light(x, G - 0.22, z, 1.4, 1);
     fan(-0.8, G - 0.12, 80.2), fan(-0.8, G - 0.12, 82.4);
@@ -401,7 +401,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     c.fillStyle = "rgb(255 255 255 / 0.035)";
     for (let i = 0; i < 26; i++) c.fillRect((i * 173) % 1024, (i * 67) % 390, 180, 7);
     (c.textBaseline = "middle"), (c.textAlign = "center"), (c.fillStyle = "#fdf6dc");
-    const write = (t, y, size) => { do c.font = `700 ${size}px "Segoe Print", "Comic Sans MS", cursive`; while (c.measureText(t).width > 940 && (size *= 0.94) > 10); c.fillText(t, 512, y); };
+    const write = (t, y, size) => Print.write(c, t, 512, y, 940, size, { font: Print.HAND, weight: 700, color: c.fillStyle, grow: 1 });
     write(title, 62, 60), (c.strokeStyle = "#f0c95c"), (c.lineWidth = 4), c.beginPath(), c.moveTo(250, 108), c.quadraticCurveTo(512, 118, 780, 104), c.stroke();
     lines.forEach((t, i) => ((c.fillStyle = i % 2 ? "#ffe08a" : "#e9f5ee"), write(t, 168 + i * 72, 44)));
     map.needsUpdate = true;

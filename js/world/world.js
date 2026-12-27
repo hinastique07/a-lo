@@ -426,13 +426,8 @@ const World = (() => {
     m.ball(M.den1, 0, 1.18, 0, 0.04);
     m.flush();
     for (const s of [-1, 1]) {
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshLambertMaterial({ map: Scenery.texture(360, 88, (c) => {
-        c.fillStyle = "#ffd98a";
-        c.fillRect(0, 0, 360, 88);
-        c.fillStyle = "#8a1f22";
-        c.font = '900 44px "Segoe UI", system-ui, sans-serif';
-        c.textAlign = "center";
-        c.fillText("BÁNH MÌ NÓNG", 180, 60);
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshLambertMaterial({ map: Scenery.texture(480, 118, (c) => {
+        Print.draw("bang", c, 480, 118, [["BÁNH MÌ NÓNG", 1]], { bg: "#ffd98a", fg: "#8a1f22", frame: true });
       }) }));
       board.position.set(s * 0.332, 0.62, 0);
       board.rotation.y = s * EAST;

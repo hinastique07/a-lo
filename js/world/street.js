@@ -41,7 +41,10 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     trees.push([x, z, h, r, flower]);
     tree(x, z, h, r, flower);
     for (const s of [-1, 1]) box(M.beTong, x + s * 0.5, 0, z, 0.1, 0.16, 1.1), box(M.beTong, x, 0, z + s * 0.5, 0.9, 0.16, 0.1);
-    box(M.datNung, x, 0, z, 0.9, 0.07, 0.9);
+    box(dye("concrete", "#6b4a33", 0.8), x, 0, z, 0.9, 0.07, 0.9);
+    // Đất trồng cây: cục đất, sỏi, vài bụi cỏ
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, d = 0.16 + (i % 7) * 0.043; ball(dye("matte", i % 4 ? "#54382a" : "#a79f90"), x + Math.cos(a) * d, 0.075, z + Math.sin(a) * d, 0.012 + (i % 5) * 0.006, 0.7); }
+    for (let i = 0; i < 30; i++) { const a = Math.floor(i / 5) * 1.05 + 0.5, b = i * 2.4; kit.blade(dye("blade", i % 2 ? "#5c9a45" : "#7fae4e"), [x + Math.cos(a) * 0.33, 0.07, z + Math.sin(a) * 0.33], [Math.cos(b) * 0.5, 1, Math.sin(b) * 0.5], 0.12 + (i % 3) * 0.04, 0.018, 0.2); }
     wall(x, 0, z, 0.36, 3, 0.36);
   }
   function streetLamp(x, z, over) {
@@ -73,11 +76,9 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     const near = 38.7, far = PHO.z1, tile = dye("paving", "#d8c6b0", 0.6);
     box(tile, 20, -0.204, 39.45, 190, 0.2, 3.1); // thấp hơn nền hẻm một chút xíu để hai mặt chồng nhau không bị nhấp nháy
     box(tile, 20, -0.2, 49.8, 190, 0.2, 3.6);
-    box(dye("road", "#a3a2a4", 5), 20, -0.13, PHO.road, 190, 0.1, 7);
+    box(dye("road", "#93939a", 3), 20, -0.13, PHO.road, 190, 0.1, 7);
     for (const z of [41, 48]) box(M.beTong, 20, -0.2, z, 190, 0.215, 0.18);
-    for (let x = -72; x < 113; x += 3) if (VACH.every((v) => Math.abs(x - v) > 2.6)) box(M.trang, x, -0.031, PHO.road, 1.4, 0.004, 0.14);
     for (const v of VACH) {
-      for (let z = 41.55; z < 47.8; z += 0.92) box(M.trang, v, -0.031, z, 3, 0.004, 0.46); // vạch qua đường
       for (const z of [40.75, 48.25]) {
         const post = v > 0 ? v - 1.9 : v + 1.9;
         rod(M.sat, [post, 0, z], [post, 2.6, z], 0.03);

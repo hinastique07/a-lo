@@ -36,15 +36,15 @@ function makeLens(renderer) {
       // Xoay theo ô 4×4 rồi làm mịn đúng 4×4, nên các hướng bù nhau vừa khít. Xoay ngẫu nhiên thì để lại sọc mờ ngang màn hình
       vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
       float turn = (mod(cell.x * 5.0 + cell.y * 9.0 + floor(cell.y * 0.5) * 2.0, 16.0) + cell.x * 0.25) / 16.0 * 6.2831;
-      float reach = 0.55, sum = 0.0;
-      float size = min(0.22, reach * zoom / far * 0.5);
+      float reach = 0.75, sum = 0.0;
+      float size = min(0.26, reach * zoom / far * 0.5);
       for (int i = 0; i < 14; i++) {
         float k = (float(i) + 0.5) / 14.0, a = turn + float(i) * 2.39996;
         vec3 v = spot(at + vec2(cos(a) / aspect, sin(a)) * size * k) - p;
         float len = dot(v, v);
         sum += max(0.0, dot(v, n) - 0.004 * far - 0.008) / (len + 0.015) * step(len, reach * reach * 1.6);
       }
-      gl_FragColor = vec4(clamp(1.0 - sum * 0.105, 0.0, 1.0), clamp(far / 45.0, 0.0, 1.0), 0.0, 1.0);
+      gl_FragColor = vec4(clamp(1.0 - sum * 0.135, 0.0, 1.0), clamp(far / 45.0, 0.0, 1.0), 0.0, 1.0);
     }`
   );
   // Làm mịn phần góc kẹt, không lem qua vật ở xa gần khác nhau

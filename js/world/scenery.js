@@ -117,7 +117,16 @@ const Scenery = (() => {
       c.fillRect(x * 256, y * 256, 256, 256);
     }
     for (let i = 0; i < 120; i++) blotch(c, w, h, paint() * w, paint() * h, R(150, 25), paint() < 0.65 ? "42 38 34" : "215 200 175", 0.13);
-    for (let i = 0; i < 7; i++) blotch(c, w, h, paint() * w, paint() * h, R(46, 18), "18 16 16", 0.42);
+    // Tấm đan đổ lại sau này: màu khác, có vệt bay láng chéo
+    for (const [x, y, a, d, color] of [[256, 512, 256, 256, "198 190 174"], [768, 0, 256, 190, "128 120 108"], [0, 820, 180, 204, "184 172 152"]]) {
+      c.save(), c.beginPath(), c.rect(x, y, a, d), c.clip(), (c.fillStyle = `rgb(${color} / 0.62)`), c.fillRect(x, y, a, d);
+      for (let i = 0; i < 26; i++) (c.strokeStyle = `rgb(${paint() < 0.5 ? "40 34 28" : "255 248 232"} / ${R(0.1, 0.03)})`), (c.lineWidth = R(9, 2)), c.beginPath(), c.arc(x + R(a, -40), y + d + R(160), R(260, 90), 3.6, 5.6), c.stroke();
+      c.restore();
+    }
+    // Cốt liệu: sạn trắng, sạn nâu lộ ra chỗ mòn
+    for (let i = 0; i < 5200; i++) (c.fillStyle = `rgb(${["236 228 210", "84 74 64", "150 118 88", "60 58 58"][i % 4]} / ${R(0.5, 0.12)})`), c.beginPath(), c.ellipse(paint() * w, paint() * h, R(3.4, 0.8), R(2.6, 0.7), paint() * 6, 0, 7), c.fill();
+    // Hai mép hẻm ẩm quanh năm: đất đen, rêu
+    for (let i = 0; i < 90; i++) blotch(c, w, h, (paint() < 0.5 ? 70 : w - 70) + R(56, -56), paint() * h, R(70, 18), paint() < 0.5 ? "60 74 36" : "34 28 22", 0.24);
     grain(c, w, h, 42000, 0.13, 3);
     grain(b, w, h, 42000, 0.28, 3);
     for (const cc of [c, b]) {
@@ -127,11 +136,8 @@ const Scenery = (() => {
         cc.fillRect(i * 256, 0, 3, h);
       }
     }
-    for (let i = 0; i < 6; i++) {
-      const [x, y] = [paint() * w, paint() * h];
-      crack(c, x, y, 26, 7, "rgb(22 19 16 / 0.3)", 1.2);
-      crack(b, x, y, 26, 7, "#303030", 1.2);
-    }
+    // Rêu mọc lấm tấm trong mạch bê tông
+    for (let i = 0; i < 54; i++) { const at = Math.floor(R(4)) * 256, along = paint() * w, up = paint() < 0.5; blotch(c, w, h, up ? at : along, up ? along : at, R(13, 5), "78 104 44", 0.6); }
   });
   // Chỗ trũng đọng nước khi mưa: xanh lá càng tối thì mặt càng bóng
   const puddles = toMap((() => {
@@ -228,16 +234,50 @@ const Scenery = (() => {
     c.fillRect(0, 0, 2, 256);
   });
 
-  const floorTile = surface(256, 256, (c, b) => {
-    c.fillStyle = "#e6dcc6";
-    c.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 30; i++) blotch(c, 256, 256, paint() * 256, paint() * 256, R(70, 15), paint() < 0.5 ? "165 140 105" : "255 255 250", 0.16);
-    grain(c, 256, 256, 2200, 0.09);
-    for (const cc of [c, b]) {
-      cc.fillStyle = cc === c ? "#a99e87" : "#202020";
-      cc.fillRect(0, 0, 256, 5);
-      cc.fillRect(0, 0, 5, 256);
+  // Gạch men trong nhà: bốn viên mỗi viên một sắc, vân mây chạy chéo, mạch vữa sẫm ở giữa sáng ở mép
+  const wide = (s, k) => (s.map.repeat.setScalar(k), s.bumpMap.repeat.setScalar(k), s); // một tấm hình phủ nhiều viên gạch
+  const floorTile = wide(surface(512, 512, (c, b) => {
+    for (const [x, y, tone] of [[0, 0, "#e9dfc9"], [256, 0, "#e3d8c0"], [0, 256, "#e2d8c3"], [256, 256, "#e8dcc4"]]) {
+      c.save(), c.beginPath(), c.rect(x, y, 256, 256), c.clip(), (c.fillStyle = tone), c.fillRect(x, y, 256, 256);
+      for (let i = 0; i < 16; i++) { c.strokeStyle = `rgb(${paint() < 0.5 ? "176 152 118" : "255 252 242"} / ${R(0.13, 0.03)})`, (c.lineWidth = R(16, 2)); const v = R(300, -120); c.beginPath(), c.moveTo(x - 20, y + v), c.bezierCurveTo(x + 80, y + v + R(60, -20), x + 150, y + v + R(90, 10), x + 280, y + v + R(140, 60)), c.stroke(); }
+      c.restore();
     }
+    grain(c, 512, 512, 5000, 0.07);
+    for (let k = 0; k < 2; k++) for (const cc of [c, b]) {
+      cc.fillStyle = cc === c ? "#9c907a" : "#202020", cc.fillRect(0, k * 256, 512, 5), cc.fillRect(k * 256, 0, 5, 512);
+      cc.fillStyle = cc === c ? "rgb(255 255 250 / 0.5)" : "#a8a8a8", cc.fillRect(0, k * 256 + 5, 512, 3), cc.fillRect(k * 256 + 5, 0, 3, 512);
+    }
+  }), 0.5);
+  // Gạch vỉa hè: viên bốn tấc có rãnh ô vuông nhỏ chống trượt, viên đậm viên nhạt, mẻ góc, rêu bám mạch
+  const paver = wide(surface(1024, 1024, (c, b) => {
+    const n = 3, s = 1024 / n, u = s / 4;
+    for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) {
+      const tone = R(18, -18), X = x * s, Y = y * s;
+      (c.fillStyle = `rgb(${226 + tone} ${215 + tone} ${198 + tone * 0.9})`), c.fillRect(X, Y, s, s);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+        const px = X + i * u + 7, py = Y + j * u + 7, w = u - 14;
+        (c.fillStyle = "rgb(70 56 40 / 0.34)"), c.beginPath(), c.roundRect(px - 3, py - 3, w + 8, w + 8, 12), c.fill(); // rãnh tối quanh từng nút
+        (c.fillStyle = `rgb(${228 + tone + R(9, -9)} ${217 + tone + R(9, -9)} ${200 + tone})`), c.beginPath(), c.roundRect(px, py, w, w, 10), c.fill();
+        (c.fillStyle = "rgb(255 250 236 / 0.3)"), c.fillRect(px + 8, py + 1, w - 16, 3);
+        (b.fillStyle = "#c4c4c4"), b.beginPath(), b.roundRect(px, py, w, w, 10), b.fill();
+      }
+      if (paint() < 0.4) { const cx = X + (paint() < 0.5 ? 0 : s), cy = Y + (paint() < 0.5 ? 0 : s); for (const [cc, color] of [[c, "#8d7f6b"], [b, "#383838"]]) { cc.fillStyle = color, cc.beginPath(); for (let k = 0; k < 9; k++) cc.lineTo(cx + Math.cos(k * 0.7) * R(34, 14), cy + Math.sin(k * 0.7) * R(34, 14)); cc.fill(); } }
+    }
+    for (let i = 0; i < n; i++) for (const cc of [c, b]) (cc.fillStyle = cc === c ? "#6d614f" : "#101010"), cc.fillRect(0, i * s - 4, 1024, 8), cc.fillRect(i * s - 4, 0, 8, 1024), i || (cc.fillRect(0, 1020, 1024, 4), cc.fillRect(1020, 0, 4, 1024));
+    for (let i = 0; i < 90; i++) { const at = Math.floor(R(n)) * s, along = R(1024), up = paint() < 0.5; blotch(c, 1024, 1024, up ? at : along, up ? along : at, R(20, 6), "74 98 44", 0.55); } // rêu
+    for (let i = 0; i < 26; i++) blotch(c, 1024, 1024, R(1024), R(1024), R(150, 40), "70 54 36", 0.13);
+    grain(c, 1024, 1024, 30000, 0.13, 3), grain(b, 1024, 1024, 12000, 0.2, 3);
+  }), 0.5);
+  // Nhựa đường: đá dăm lấm tấm đủ cỡ, kẽ nhựa đen
+  const asphalt = surface(1024, 1024, (c, b, w, h) => {
+    (c.fillStyle = "#8f8c86"), c.fillRect(0, 0, w, h), (b.fillStyle = "#505050"), b.fillRect(0, 0, w, h);
+    for (let i = 0; i < 46; i++) blotch(c, w, h, paint() * w, paint() * h, R(170, 40), paint() < 0.6 ? "40 38 36" : "205 196 180", 0.1);
+    for (let i = 0; i < 15000; i++) {
+      const x = paint() * w, y = paint() * h, r = R(5.2, 1.4), k = paint(), g = 100 + k * 105;
+      (c.fillStyle = `rgb(${g + 6} ${g + 2} ${g - 5} / ${R(0.75, 0.3)})`), c.beginPath(), c.ellipse(x, y, r, r * R(0.95, 0.55), k * 6, 0, 7), c.fill();
+      const e = 90 + paint() * 130; (b.fillStyle = `rgb(${e} ${e} ${e})`), b.beginPath(), b.ellipse(x, y, r, r * 0.75, k * 6, 0, 7), b.fill();
+    }
+    grain(c, w, h, 22000, 0.24, 3);
   });
   const wallTile = surface(256, 256, (c, b) => {
     c.fillStyle = "#ffffff";
@@ -265,81 +305,44 @@ const Scenery = (() => {
     grain(c, 256, 256, 2000, 0.12);
   });
 
-  const louver = texture(64, 128, (c) => {
-    c.fillStyle = "#ffffff";
-    c.fillRect(0, 0, 64, 128);
-    c.fillStyle = "rgb(0 0 0 / 0.16)";
-    c.fillRect(7, 7, 50, 114);
-    for (let y = 9; y < 119; y += 8) {
-      c.fillStyle = "rgb(0 0 0 / 0.42)";
-      c.fillRect(8, y, 48, 3);
-      c.fillStyle = "rgb(255 255 255 / 0.5)";
-      c.fillRect(8, y + 3, 48, 2);
-    }
+  // Gỗ sơn: thớ chạy dọc, chỗ sơn tróc. Dùng cho cửa và lá sách, hình khối thì dựng thật bên dưới
+  const painted = surface(256, 256, (c, b) => {
+    c.fillStyle = "#f2f0ea", c.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 90; i++) for (const [cc, a] of [[c, 0.09], [b, 0.3]]) { const x = R(256), g = R(4, 1); cc.fillStyle = `rgb(0 0 0 / ${R(a, 0.02)})`, cc.fillRect(x, 0, g, 256); }
+    for (let i = 0; i < 14; i++) blotch(c, 256, 256, R(256), R(256), R(46, 12), "70 56 40", 0.12);
+    grain(c, 256, 256, 1500, 0.1);
   });
-  const panelDoor = texture(128, 256, (c) => {
-    c.fillStyle = "#ffffff";
-    c.fillRect(0, 0, 128, 256);
-    for (const [x, y, w, h] of [[14, 14, 44, 92], [70, 14, 44, 92], [14, 128, 44, 112], [70, 128, 44, 112]]) {
-      c.fillStyle = "rgb(0 0 0 / 0.3)";
-      c.fillRect(x, y, w, h);
-      c.fillStyle = "rgb(255 255 255 / 0.55)";
-      c.fillRect(x + 4, y + 4, w - 4, h - 4);
-      c.fillStyle = "rgb(0 0 0 / 0.12)";
-      c.fillRect(x + 9, y + 9, w - 17, h - 17);
+  // Ngói âm dương: sóng tròn, hàng trên đè lên hàng dưới
+  const clay = surface(512, 512, (c, b) => {
+    c.fillStyle = "#f3ece4", c.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) {
+      const X = x * 128, Y = (y * 512) / 3, h = 512 / 3;
+      c.fillStyle = `rgb(${paint() < 0.5 ? "60 30 16" : "255 236 214"} / ${R(0.26, 0.02)})`, c.fillRect(X, Y, 128, h);
+      const wave = b.createLinearGradient(X, 0, X + 128, 0);
+      for (let i = 0; i <= 12; i++) { const v = 40 + 215 * Math.pow(Math.sin((i / 12) * Math.PI), 0.7); wave.addColorStop(i / 12, `rgb(${v} ${v} ${v})`); }
+      b.fillStyle = wave, b.fillRect(X, Y, 128, h);
+      const lap = b.createLinearGradient(0, Y, 0, Y + h);
+      lap.addColorStop(0, "rgb(0 0 0 / 0.72)"), lap.addColorStop(1, "rgb(0 0 0 / 0)"), (b.fillStyle = lap), b.fillRect(X, Y, 128, h);
     }
-    grain(c, 128, 256, 1400, 0.08);
-    for (let i = 0; i < 12; i++) blotch(c, 128, 256, paint() * 128, 256 - paint() * 40, R(30, 10), "40 30 20", 0.2);
+    for (let i = 0; i < 40; i++) blotch(c, 512, 512, R(512), R(512), R(60, 14), paint() < 0.6 ? "44 40 26" : "92 104 58", 0.24);
+    grain(c, 512, 512, 6000, 0.14);
   });
-  // Cửa sổ có rèm: tấm thứ hai chỉ chừa phần kính, để ban đêm sáng đèn đúng chỗ
-  function windowMaps(curtain, bright) {
-    const day = texture(256, 320, (c) => {
-      c.fillStyle = "#22333a"; // trong nhà tối
-      c.fillRect(0, 0, 256, 320);
+  // Màn cửa để hở giữa. Khung cửa, kính và căn phòng phía sau thì thẻ đồ họa tự tính theo chỗ mình đứng, xem inside()
+  function curtains(curtain, bright) {
+    const t = texture(256, 320, (c) => {
       for (const s of [0, 1]) for (let i = 0; i < 7; i++) {
-        // Nếp rèm: mỗi nếp sáng ở giữa, tối ở hai mép
-        const w = 13, x = s ? 256 - (i + 1) * w : i * w, g = c.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(0, `color-mix(in srgb, ${curtain}, #000 38%)`);
+        const w = 14, x = s ? 256 - (i + 1) * w : i * w, g = c.createLinearGradient(x, 0, x + w, 0);
+        g.addColorStop(0, `color-mix(in srgb, ${curtain}, #000 48%)`);
         g.addColorStop(0.5, bright);
-        g.addColorStop(1, `color-mix(in srgb, ${curtain}, #000 38%)`);
+        g.addColorStop(1, `color-mix(in srgb, ${curtain}, #000 48%)`);
         c.fillStyle = g;
-        c.fillRect(x, 0, w, 320);
+        c.fillRect(x, 0, w + 0.5, 320);
       }
-      // Mặt kính: trời in lên nửa trên, rồi vệt sáng chéo
-      const sky = c.createLinearGradient(0, 0, 60, 320);
-      sky.addColorStop(0, "rgb(170 212 232 / 0.42)");
-      sky.addColorStop(0.45, "rgb(120 170 194 / 0.2)");
-      sky.addColorStop(1, "rgb(40 70 82 / 0.18)");
-      c.fillStyle = sky;
-      c.fillRect(0, 0, 256, 320);
-      glare(c, 256, 320, 0.36);
-      // Khung nhôm trắng, có mép tối bên dưới cho nổi
-      for (const [x, y, w, h] of [[120, 0, 16, 320], [0, 100, 256, 11], [0, 0, 256, 9], [0, 311, 256, 9], [0, 0, 9, 320], [247, 0, 9, 320]]) {
-        c.fillStyle = "rgb(12 22 26 / 0.45)";
-        c.fillRect(x + 3, y + 4, w, h);
-        c.fillStyle = "#ece9df";
-        c.fillRect(x, y, w, h);
-      }
+      c.fillStyle = `color-mix(in srgb, ${curtain}, #000 25%)`, c.fillRect(0, 0, 256, 26);
     });
-    const night = texture(128, 160, (c) => {
-      const g = c.createRadialGradient(64, 60, 6, 64, 80, 105);
-      g.addColorStop(0, "#fff0c4");
-      g.addColorStop(1, "#c98a45");
-      c.fillStyle = g;
-      c.fillRect(0, 0, 128, 160);
-      c.fillStyle = "rgb(110 50 20 / 0.45)";
-      c.fillRect(0, 0, 44, 160);
-      c.fillRect(84, 0, 44, 160);
-      c.fillStyle = "#1c130b";
-      c.fillRect(60, 0, 8, 160);
-      c.fillRect(0, 50, 128, 6);
-      c.strokeStyle = "#1c130b";
-      c.lineWidth = 9;
-      c.strokeRect(0, 0, 128, 160);
-    });
-    return [day, night];
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
   }
-  // Vệt sáng chéo trên mặt kính, mỗi ô kính một đôi: một vệt to, một vệt nhỏ
   function glare(c, w, h, power) {
     for (const [x, wide] of [[0.1, 0.13], [0.29, 0.035], [0.62, 0.15], [0.83, 0.04]]) {
       const g = c.createLinearGradient(0, 0, 0, h);
@@ -444,6 +447,86 @@ const Scenery = (() => {
     mat.customProgramCacheKey = () => name;
     return mat;
   }
+  // ---------- Chiều sâu tính trong thẻ đồ họa ----------
+
+  // lean: nhìn xiên thì mỗi mét sâu xuống, hình trượt đi bao nhiêu
+  const LEAN = `vec2 lean(vec2 uv) {
+    vec3 p = -vViewPosition, n = normalize(vNormal), v = normalize(p);
+    if (dot(n, v) > 0.0) n = -n;
+    vec3 px = dFdx(p), py = dFdy(p), a = cross(py, n), b = cross(n, px), t = v - n * dot(v, n);
+    vec2 ux = dFdx(uv), uy = dFdy(uv);
+    float det = dot(px, a);
+    return vec2(dot(t, a * ux.x + b * uy.x), dot(t, a * ux.y + b * uy.y)) / (abs(det) < 1e-12 ? 1.0 : det) / max(-dot(v, n), 0.28);
+  }`;
+  const after = (mat, key, change) => {
+    const before = mat.onBeforeCompile, name = mat.customProgramCacheKey();
+    mat.onBeforeCompile = (s, r) => (before.call(mat, s, r), change(s));
+    mat.customProgramCacheKey = () => name + key;
+    return mat;
+  };
+  // Lồi lõm thật: đi dần theo tia nhìn xuống tấm hình lồi lõm tới khi chạm mặt gạch. Mạch vữa lõm xuống, viên gạch che nhau khi nhìn xiên
+  const PHONE = matchMedia("(pointer: coarse)").matches; // điện thoại thì bỏ qua cho nhẹ máy
+  // sign: bảng hiệu, chữ và viền là phần nhô lên, thành chữ sẫm lại, nền bảng có bóng chữ
+  const carved = (mat, deep, sign = false) => PHONE ? mat : after(mat, "sau" + deep + sign, (s) => {
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", "#include <common>\nvec2 pUv;")
+      .replace("#include <bumpmap_pars_fragment>", THREE.ShaderChunk.bumpmap_pars_fragment.replaceAll("bumpMap, vBumpMapUv", "bumpMap, pUv") + "\n" + LEAN)
+      .replace("#include <map_fragment>", `pUv = vMapUv;
+        float pNear = smoothstep(${sign ? "20.0, 13.0" : "12.0, 7.0"}, vViewPosition.z), pShade = 1.0;
+        vec2 gx = dFdx(vMapUv), gy = dFdy(vMapUv), way = lean(vMapUv) * ${deep.toFixed(4)} * pNear;
+        if (pNear > 0.0) {
+          float was = 1.0, hit = textureGrad(bumpMap, pUv, gx, gy).r, level = 1.0;
+          for (int i = 0; i < 14; i++) {
+            if (hit >= level) break;
+            was = level - hit; level -= 1.0 / 14.0;
+            pUv = vMapUv + way * (1.0 - level);
+            hit = textureGrad(bumpMap, pUv, gx, gy).r;
+          }
+          float over = hit - level;
+          pUv -= way / 14.0 * clamp(over / max(over + was, 0.001), 0.0, 1.0);
+          ${sign ? `float low = 1.0 - smoothstep(0.05, 0.4, hit), veil = textureGrad(bumpMap, pUv + vec2(-0.008, 0.05), gx, gy).r;
+          pShade = mix(1.0, (1.0 - 0.45 * smoothstep(0.12, 0.4, over) * step(level, 0.93)) * (1.0 - 0.42 * low * veil) * (1.0 - 0.1 * low), pNear);`
+          : "pShade = mix(1.0, 0.5 + 0.5 * smoothstep(0.0, 0.5, hit), pNear);"}
+        }
+        diffuseColor *= textureGrad(map, pUv, gx, gy);
+        diffuseColor.rgb *= pShade;`)
+      .replace("#include <emissivemap_fragment>", THREE.ShaderChunk.emissivemap_fragment.replace("texture2D( emissiveMap, vEmissiveMapUv )", "vec4(pShade, pShade, pShade, 1.0) * textureGrad(emissiveMap, pUv, gx, gy)"));
+  });
+  // Cửa sổ có chiều sâu: khung ở ngoài, màn cách kính một gang tay, sau nữa là căn phòng. Đi qua đi lại thì ba lớp trượt lệch nhau
+  const inside = (mat) => extend(after(mat, "phong", (s) => {
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <map_pars_fragment>", "#include <map_pars_fragment>\nvec3 glowing;")
+      .replace("#include <bumpmap_pars_fragment>", "#include <bumpmap_pars_fragment>\n" + LEAN + `
+        float bars(vec2 u, vec2 m) { // khung với đố cửa, m: một mét dài bao nhiêu phần hình
+          vec2 e = min(u, 1.0 - u) / m;
+          float k = max(step(e.x, 0.045), step(e.y, 0.045));
+          return max(k, max(step(abs(u.x - 0.5) / m.x, 0.026), step(abs(u.y - 0.67) / m.y, 0.022)));
+        }`)
+      .replace("#include <map_fragment>", `{
+        vec2 u = vMapUv, s = lean(u), m = vec2(length(vec2(dFdx(u.x), dFdy(u.x))), length(vec2(dFdx(u.y), dFdy(u.y)))) / max(length(vec2(length(dFdx(vViewPosition)), length(dFdy(vViewPosition)))) * 0.7071, 1e-6);
+        m = max(m, vec2(0.05));
+        vec2 back = u + s * 1.5, near = u + s * 0.13;
+        // Căn phòng: tường sau, trần, sàn, hai vách tối dần
+        vec2 q = clamp(back, 0.0, 1.0), off = abs(back - q) / m;
+        vec3 room = mix(vec3(0.16, 0.15, 0.14), vec3(0.3, 0.27, 0.23), q.y);
+        room = back.y < 0.0 ? vec3(0.17, 0.11, 0.07) : back.y > 1.0 ? vec3(0.3, 0.29, 0.27) : room;
+        if (off.x + off.y == 0.0) { vec2 f = abs(back - vec2(0.42, 0.62)) / m; if (max(f.x / 0.26, f.y / 0.19) < 1.0) room = max(f.x / 0.22, f.y / 0.15) < 1.0 ? vec3(0.32, 0.42, 0.4) : vec3(0.1, 0.06, 0.04); }
+        room *= 0.5 / (1.0 + (off.x + off.y) * 0.5);
+        vec4 cloth = texture2D(map, clamp(near, 0.004, 0.996));
+        vec2 ne = min(near, 1.0 - near) / m;
+        float shut = 0.45 + 0.55 * smoothstep(0.0, 0.2, 1.0 / 1.0 * (1.0 - near.y) / m.y) * smoothstep(-0.05, 0.12, ne.x);
+        shut *= 1.0 - 0.4 * bars(clamp(near + vec2(0.04, 0.05) * m, 0.0, 1.0), m); // bóng khung đổ lên màn
+        vec3 seen = mix(room, cloth.rgb * shut, cloth.a);
+        glowing = mix(vec3(1.0, 0.86, 0.6) * (0.55 + room * 1.4), cloth.rgb * 1.15, cloth.a);
+        float streak = smoothstep(0.10, 0.0, abs(fract(u.x * 0.8 - u.y * 0.45 + 0.1) - 0.5) - 0.07);
+        seen = mix(seen, vec3(0.62, 0.78, 0.86), 0.1 + 0.16 * streak + 0.14 * u.y);
+        float f = bars(u, m);
+        diffuseColor.rgb *= mix(seen, vec3(0.84, 0.82, 0.76), f);
+        glowing *= 1.0 - f * 0.94;
+      }`)
+      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance *= glowing;");
+  }), "cuaso", {});
+
   // Tường ngoài trời: chân tường ám bụi đất, vệt nước chảy, mảng đậm nhạt lớn. Tường hai mét đầu mới dơ, lên cao thì sạch
   const aged = (mat, name, power) => extend(mat, name, { color: `{
     vec2 q = abs(vUp.y) > 0.7 ? vAt.xz : vec2(vAt.x + vAt.z, vAt.y);
@@ -452,6 +535,19 @@ const Scenery = (() => {
     float foot = side * smoothstep(1.15, 0.0, vAt.y + (mid - 0.5) * 1.3) * step(-0.4, vAt.y);
     diffuseColor.rgb *= 1.0 + ${power} * ((big - 0.5) * 0.75 + (mid - 0.5) * 0.3 - side * smoothstep(0.52, 0.8, run) * 0.34);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.56, 0.5, 0.42), foot * ${power} * 0.8);
+    ${name === "tuong" ? `// Mảng vữa bong lòi gạch: mép trên có bóng, mép dưới bắt sáng, nên nhìn ra lớp vữa dày
+    #define VUA(p) (texture2D(loang, (p) * 0.13 + 0.61).r + (texture2D(loang, (p) * 0.9).r - 0.5) * 0.3 - smoothstep(1.3, 3.2, vAt.y) * 0.3 - 0.785)
+    if (side > 0.9 && vAt.z < 38.0) {
+      float open = smoothstep(0.0, 0.012, VUA(q));
+      if (open > 0.0) {
+        vec2 g = q * vec2(4.4, 11.5); g.x += mod(floor(g.y), 2.0) * 0.5;
+        vec2 in1 = fract(g), id = floor(g);
+        float gap = min(min(in1.x, 1.0 - in1.x) / 4.4, min(in1.y, 1.0 - in1.y) / 11.5), n = fract(sin(dot(id, vec2(12.99, 78.23))) * 4375.85);
+        vec3 brick = mix(vec3(0.36, 0.33, 0.29), mix(vec3(0.46, 0.17, 0.09), vec3(0.62, 0.29, 0.17), n) * (0.75 + mid * 0.5), smoothstep(0.004, 0.009, gap));
+        brick *= 1.0 - 0.6 * (1.0 - smoothstep(0.0, 0.03, VUA(q + vec2(0.012, 0.03))));
+        diffuseColor.rgb = mix(diffuseColor.rgb, brick, open);
+      } else diffuseColor.rgb *= 1.0 + 0.35 * smoothstep(-0.018, 0.0, VUA(q)) ;
+    }` : ""}
   }` });
   // Đường, vỉa hè: loang đậm nhạt, mưa xuống thì sẫm lại, chỗ trũng thành vũng soi bóng nhà
   const paved = (mat, name) => extend(mat, name, {
@@ -501,9 +597,9 @@ const Scenery = (() => {
     metal: shiny(null, 0.34, { metalness: 0.8, envMapIntensity: 1.2 }),
     glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, transparent: true, opacity: 0.26, envMapIntensity: 1.1, depthWrite: false }),
     pane: new THREE.MeshStandardMaterial({ map: pane, vertexColors: true, roughness: 0.06, transparent: true, envMapIntensity: 1.2, depthWrite: false }),
-    plaster: aged(rough(plaster), "tuong", "1.0"), smooth: rough(smooth, { bumpScale: 0.7 }), concrete: aged(rough(concrete), "betong", "0.8"), wood: rough(wood), tin: shiny(tin, 0.55, { metalness: 0.35 }),
-    ground: paved(shiny(ground, 0.95), "hem"), road: paved(rough(concrete), "duong"), paving: paved(rough(floorTile), "viahe"), cementTile: shiny(cementTile, 0.34), floorTile: shiny(floorTile, 0.3), wallTile: aged(shiny(wallTile, 0.4), "gach", "0.7"),
-    shutter: shiny(shutter, 0.5, { metalness: 0.35 }), louver: new THREE.MeshLambertMaterial({ map: louver, vertexColors: true }), door: new THREE.MeshLambertMaterial({ map: panelDoor, vertexColors: true }),
+    plaster: aged(rough(plaster), "tuong", "1.0"), smooth: rough(smooth, { bumpScale: 0.7 }), concrete: aged(rough(concrete), "betong", "0.8"), wood: carved(rough(wood), 0.012), tin: shiny(tin, 0.55, { metalness: 0.35 }), clay: carved(aged(rough(clay, { bumpScale: 2.4 }), "ngoi", "0.8"), 0.07),
+    ground: carved(paved(shiny(ground, 0.95), "hem"), 0.016), road: paved(rough(asphalt), "duong"), paving: carved(paved(rough(paver), "viahe"), 0.022), cementTile: shiny(cementTile, 0.34), floorTile: shiny(floorTile, 0.3), wallTile: carved(aged(shiny(wallTile, 0.4), "gach", "0.7"), 0.03),
+    shutter: shiny(shutter, 0.5, { metalness: 0.35 }), louver: rough(painted, { bumpScale: 0.6 }), door: shiny(painted, 0.5, { bumpScale: 0.5, envMapIntensity: 0.4 }),
     blade: leafy(thin(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), "la1"),
     leaf: leafy(thin(new THREE.MeshLambertMaterial({ map: clump(["#4f8f3c", "#3b7a35", "#69a748", "#5b9a41"], 1.15, 46), alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true })), "la2"),
     petal: leafy(thin(new THREE.MeshLambertMaterial({ map: blooms, alphaTest: 0.5, side: THREE.DoubleSide, vertexColors: true })), "hoa"),
@@ -525,32 +621,23 @@ const Scenery = (() => {
     xam: flat("#83888b"), nau: flat("#57331f"), datNung: flat("#a8603c"), vai: flat("#d995a4"), vaiXanh: flat("#7aa3cc"), vaiTrang: flat("#f4f0e6"), giay: flat("#f7f1dc"), than: flat("#2b2d30"), banhMi: flat("#d99c4e"),
   };
   const WINDOWS = [["#c98f3f", "#e6b768"], ["#a04a62", "#c97189"], ["#5f88a6", "#94b7cc"], ["#6f9468", "#9fbf92"]].map(([a, b]) => {
-    const [day, night] = windowMaps(a, b);
-    return new THREE.MeshStandardMaterial({ map: day, roughness: 0.16, envMapIntensity: 0.45, emissive: "#ffd9a0", emissiveMap: night, emissiveIntensity: 0, vertexColors: true });
+    return inside(new THREE.MeshStandardMaterial({ map: curtains(a, b), roughness: 0.16, envMapIntensity: 0.45, emissive: "#ffd9a0", emissiveIntensity: 0, vertexColors: true }));
   });
 
   // ---------- Gom khối ----------
 
   // Hộp có cạnh vát nhẹ, để cạnh bắt sáng như đồ thật
-  function softBox(w, h, d, size) {
-    const c = Math.min(0.022, Math.min(w, h, d) * 0.2);
-    const [x, y, z] = [w / 2, h / 2, d / 2];
-    const pos = [], nor = [], uv = [];
+  // Mọi hộp đều cùng 132 đỉnh, chỉ khác kích thước, nên tính khuôn một lần rồi nhân lên. Cả xóm có hàng ngàn hộp
+  const MOLD = (() => {
+    const out = [], S = [-1, 1];
+    const at = (p) => p.s.map((s, k) => s * (k === p.i ? 1 : 0.8));
     const tri = (...pts) => {
-      const [a, b, e] = pts;
-      const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(e, a)).normalize();
-      if (n.dot(a) + n.dot(b) + n.dot(e) < 0) [pts[1], pts[2]] = [e, b], n.negate();
-      const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
-      for (const p of pts) {
-        pos.push(p.x, p.y, p.z);
-        nor.push(n.x, n.y, n.z);
-        const [u, v] = ax >= ay && ax >= az ? [p.z + z, p.y + y] : ay >= az ? [p.x + x, p.z + z] : [p.x + x, p.y + y];
-        uv.push(u / (size || 1), v / (size || 1));
-      }
+      const [a, b, e] = pts.map((p) => new THREE.Vector3(...at(p))), n = b.clone().sub(a).cross(e.clone().sub(a));
+      if (n.dot(a) + n.dot(b) + n.dot(e) < 0) [pts[1], pts[2]] = [pts[2], pts[1]], n.negate();
+      const [ax, ay, az] = n.toArray().map((v) => Math.abs(v) + 1e-9), side = ax >= ay - 1e-6 && ax >= az - 1e-6 ? 0 : ay >= az - 1e-6 ? 1 : 2;
+      for (const p of pts) out.push([p.i, ...p.s, side]);
     };
-    const face = (a, b, e, f) => (tri(a, b, e), tri(a, e, f));
-    const P = (i, sx, sy, sz) => new THREE.Vector3(sx * (i === 0 ? x : x - c), sy * (i === 1 ? y : y - c), sz * (i === 2 ? z : z - c));
-    const S = [-1, 1];
+    const face = (a, b, e, f) => (tri(a, b, e), tri(a, e, f)), P = (i, ...s) => ({ i, s });
     for (const s of S) {
       face(P(0, s, -1, -1), P(0, s, 1, -1), P(0, s, 1, 1), P(0, s, -1, 1));
       face(P(1, -1, s, -1), P(1, 1, s, -1), P(1, 1, s, 1), P(1, -1, s, 1));
@@ -562,11 +649,122 @@ const Scenery = (() => {
         for (const r of S) tri(P(0, s, q, r), P(1, s, q, r), P(2, s, q, r));
       }
     }
+    return out;
+  })();
+  function softBox(w, h, d, size) {
+    const c = Math.min(0.026, Math.min(w, h, d) * 0.22), k = size || 1, n = MOLD.length;
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    for (let j = 0; j < n; j++) {
+      const [i, sx, sy, sz, side] = MOLD[j], a = j * 3;
+      const x = sx * (w / 2 - (i === 0 ? 0 : c)), y = sy * (h / 2 - (i === 1 ? 0 : c)), z = sz * (d / 2 - (i === 2 ? 0 : c));
+      pos[a] = x, pos[a + 1] = y, pos[a + 2] = z;
+      nor[a + i] = i === 0 ? sx : i === 1 ? sy : sz; // góc nào hướng theo mặt lớn của nó, cạnh vát thành cạnh bo tròn
+      uv[j * 2] = (side === 0 ? z + d / 2 : x + w / 2) / k, uv[j * 2 + 1] = (side === 1 ? z + d / 2 : y + h / 2) / k;
+    }
+    return shapeOf(pos, nor, uv);
+  }
+  const shapeOf = (pos, nor, uv) => new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setAttribute("normal", new THREE.BufferAttribute(nor, 3)).setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  // Nối nhiều mảng số thành một
+  function chain(list) {
+    const out = new Float32Array(list.reduce((n, a) => n + a.length, 0));
+    list.reduce((at, a) => (out.set(a, at), at + a.length), 0);
+    return out;
+  }
+
+  // ---------- Đồ có hình khối riêng ----------
+
+  function joined(list) {
+    const parts = list.map((g) => (g.index ? g.toNonIndexed() : g));
+    return shapeOf(...["position", "normal", "uv"].map((key) => chain(parts.map((g) => g.attributes[key].array))));
+  }
+  // Kéo một đường gấp khúc [cao, nhô] chạy ngang w mét. mirror: làm luôn mặt sau
+  function swept(w, line, size, smooth) {
+    const pos = [], nor = [], uv = [], n = line.length;
+    const normal = (i, j) => { const [a, b] = [line[i], line[j]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+    for (const s of [1, -1]) for (let i = 0; i < n - 1; i++) {
+      const f = normal(i, i + 1), na = smooth ? normal(Math.max(0, i - 1), Math.min(n - 1, i + 1)) : f, nb = smooth ? normal(i, Math.min(n - 1, i + 2)) : f;
+      const V = [[-1, line[i], na], [1, line[i], na], [1, line[i + 1], nb], [-1, line[i + 1], nb]];
+      for (const k of s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { const [a, [y, z], [ny, nz]] = V[k]; pos.push((a * w) / 2, y, s > 0 ? z : z - 0.004), nor.push(0, ny * s, nz * s), uv.push(((a + 1) * w) / 2 / size, (y - line[0][0]) / size); }
+    }
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-    return g;
+    return g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)), g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)), g;
+  }
+  // Mỗi hàm dựng món đồ đứng, ngang w cao h dày t, tâm ở gốc
+  const SHAPED = new Map([
+    // Cửa pa nô: khung ngoài, đố giữa, bốn ô lõm có tấm nổi bên trong
+    [BASE.door, (w, h, t) => {
+      const list = [softBox(w - 0.02, h - 0.02, Math.max(0.012, t - 0.045), 0.7)], put = (x0, y0, x1, y1, thick) => list.push(softBox((x1 - x0) * w, (y1 - y0) * h, thick, 0.7).translate(((x0 + x1) / 2 - 0.5) * w, ((y0 + y1) / 2 - 0.5) * h, 0));
+      for (const [a, b] of [[0, 0.12], [0.45, 0.55], [0.88, 1]]) put(a, 0, b, 1, t);
+      for (const [a, b] of [[0, 0.09], [0.43, 0.52], [0.93, 1]]) put(0.1, a, 0.9, b, t - 0.004);
+      for (const [a, b] of [[0.155, 0.415], [0.585, 0.845]]) for (const [c, d] of [[0.11, 0.41], [0.54, 0.91]]) put(a, c, b, d, t - 0.014);
+      return joined(list);
+    }],
+    // Lá sách: khung với từng thanh chớp nghiêng
+    [BASE.louver, (w, h, t) => {
+      const deep = Math.max(t, 0.034), n = Math.max(3, Math.round((h - 0.14) / 0.058)), list = [], bar = (x, y, a, b, d, rx = 0) => list.push(softBox(a, b, d, 0.7).rotateX(rx).translate(x, y, 0));
+      for (const s of [-1, 1]) bar(s * (w / 2 - 0.03), 0, 0.06, h, deep), bar(0, s * (h / 2 - 0.035), w - 0.1, 0.07, deep - 0.002);
+      for (let i = 0; i < n; i++) list.push(new THREE.BoxGeometry(w - 0.11, 0.062, 0.007).rotateX(-0.62).translate(0, -h / 2 + 0.07 + ((i + 0.5) * (h - 0.14)) / n, 0));
+      return joined(list);
+    }],
+    // Cửa cuốn: từng nan cong, dưới có thanh đáy và tay kéo
+    [BASE.shutter, (w, h, t, size) => {
+      const line = [], pitch = 0.1;
+      for (let y = 0; y < h - 0.01; y += pitch) for (const [a, z] of [[0, -0.024], [0.018, -0.006], [0.05, 0], [0.082, -0.006]]) y + a <= h && line.push([y + a - h / 2, t / 2 + z]);
+      line.push([h / 2, t / 2 - 0.024]);
+      const list = [swept(w, line, size), softBox(w, 0.09, t + 0.03, size).translate(0, 0.045 - h / 2, 0)];
+      if (w > 1.4) for (const s of [-1, 1]) list.push(softBox(0.2, 0.026, t + 0.07, size).translate(s * w * 0.26, 0.24 - h / 2, 0));
+      return joined(list);
+    }],
+  ]);
+  // Tôn sóng nằm ngang: sóng chạy theo hướng dốc cho nước đổ
+  function wavy(w, t, d, size, along) {
+    const long = along ? d : w, line = [], n = Math.max(6, Math.round(long / 0.0875) * 6);
+    for (let i = 0; i <= n; i++) line.push([(i / n - 0.5) * long, t / 2 + Math.sin((i / 6) * PI2) * 0.013]);
+    const g = swept(along ? w : d, line, size, true); // x là chiều dốc, y là chiều sóng
+    const uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i));
+    return along ? g.rotateX(-Math.PI / 2) : g.rotateX(-Math.PI / 2).rotateY(Math.PI / 2);
+  }
+  const PI2 = Math.PI * 2;
+  // Khung cửa sổ dựng thật, nhô ra khỏi mặt kính
+  function sash(w, h, t) {
+    const T = t + 0.06, bar = (x, y, a, b, d = T) => new THREE.BoxGeometry(a, b, d).translate(x, y, 0);
+    return joined([bar(-w / 2 + 0.022, 0, 0.045, h), bar(w / 2 - 0.022, 0, 0.045, h), bar(0, -h / 2 + 0.022, w - 0.08, 0.045), bar(0, h / 2 - 0.022, w - 0.08, 0.045), bar(0, 0, 0.05, h - 0.08, T - 0.016), bar(0, 0.17 * h, w - 0.08, 0.042, T - 0.024)]);
+  }
+  // Một khối: thường là hộp bo cạnh, riêng cửa, tôn, lá sách, cửa sổ thì có hình thật. Trả về từng cặp [chất liệu, hình]
+  function block(m, w, h, d, { rx = 0, rz = 0 } = {}) {
+    const flat = w <= d, turn = (g) => (flat ? g.rotateY(Math.PI / 2) : g), a = flat ? d : w, t = flat ? w : d, make = SHAPED.get(m.base);
+    if (make && h > t) return [[m, turn(make(a, h, t, m.size || 1))]];
+    if (m.base === BASE.tin && h < 0.07 && m.size > 0.5) return [[m, wavy(w, h, d, m.size, Math.abs(rz) > Math.abs(rx))]];
+    // Quầy gỗ: mặt quầy lõm vào từng ô, khung nổi quanh
+    const long = Math.max(w, d), slim = Math.min(w, d);
+    if (m.base === BASE.wood && !rx && !rz && h >= 0.42 && h < 1.1 && long > 1.1 && slim > 0.3 && slim < 0.85) {
+      const list = [softBox(w - 0.036, h - 0.01, d - 0.036, m.size)], post = (x, z) => list.push(softBox(0.09, h, 0.09, m.size).translate(x, 0, z)), n = Math.max(2, Math.round(long / 0.62));
+      for (const s of [-1, 1]) list.push(softBox(w, 0.08, d, m.size).translate(0, s * (h / 2 - 0.04), 0));
+      for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { const a = (i / n - 0.5) * (long - 0.09), b = s * (slim / 2 - 0.045); w > d ? post(a, b) : post(b, a); }
+      return [[m, joined(list)]];
+    }
+    if (WINDOWS.includes(m.base)) return [[m, new THREE.BoxGeometry(w, h, d)], ...(h > t && a > 0.3 ? [[M.trang, turn(sash(a, h, t))]] : [])];
+    return [[m, m.base.map && !m.size ? new THREE.BoxGeometry(w, h, d) : softBox(w, h, d, m.size)]];
+  }
+
+  // Một món hàng trên kệ, rộng s cao h, đáy ở gốc: chai, lon, hộp, gói bánh, hũ. shape từ 0 tới 1 chọn kiểu, có nhãn khác màu
+  function wares(m, s, h, shape) {
+    const cyl = (r, y, tall, n = 11, open = false, r2 = r) => new THREE.CylinderGeometry(r2, r, tall, n, 1, open).translate(0, y + tall / 2, 0);
+    const label = m.color === M.trang.color || m.color === "#e8e4d8" ? M.do : shape * 10 % 1 < 0.5 ? M.trang : M.giay, r = s * 0.42;
+    if (shape < 0.2) return [[m, new THREE.LatheGeometry([[0, 0], [r, 0], [r, h * 0.6], [r * 0.4, h * 0.8], [r * 0.38, h * 0.93]].map((p) => new THREE.Vector2(...p)), 11)], [label, joined([cyl(r * 1.03, h * 0.2, h * 0.28, 11, true), cyl(r * 0.46, h * 0.9, h * 0.1, 9)])]];
+    if (shape < 0.38) return [[m, cyl(r, h * 0.03, h * 0.74, 14)], [M.inox, joined([cyl(r * 0.9, 0, h * 0.03, 14), cyl(r, h * 0.77, h * 0.035, 14, false, r * 0.88)])], [label, cyl(r * 1.02, h * 0.26, h * 0.26, 14, true)]];
+    if (shape < 0.5) return [[m, cyl(r, 0, h * 0.72, 12)], [label, joined([cyl(r * 1.08, h * 0.72, h * 0.14, 12), cyl(r * 1.03, h * 0.18, h * 0.32, 12, true)])]];
+    if (shape < 0.72) {
+      // Gói bánh phồng: hai mép ép dẹp, bụng căng
+      const g = new THREE.SphereGeometry(1, 10, 8), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) p.setXYZ(i, Math.sign(p.getX(i)) * Math.sqrt(Math.abs(p.getX(i))) * s * 0.5, (Math.sign(p.getY(i)) * Math.sqrt(Math.abs(p.getY(i))) * 0.47 + 0.5) * h, p.getZ(i) * 0.05);
+      g.computeVertexNormals();
+      const tag = new THREE.SphereGeometry(1, 10, 6).scale(s * 0.34, h * 0.2, 0.0535).translate(0, h * 0.55, 0);
+      return [[m, joined([g, new THREE.BoxGeometry(s, h * 0.07, 0.008).translate(0, h * 0.965, 0), new THREE.BoxGeometry(s, h * 0.06, 0.008).translate(0, h * 0.03, 0)])], [label, tag]];
+    }
+    const deep = Math.min(0.13, s * 1.4);
+    return [[m, softBox(s, h, deep).translate(0, h / 2, 0)], [label, new THREE.BoxGeometry(s + 0.004, h * (0.2 + (shape * 7 % 1) * 0.25), deep + 0.004).translate(0, h * 0.52, 0)]];
   }
 
   // Mẻ dựng: mọi khối cùng chất liệu được đổ chung thành một lưới, máy chỉ phải vẽ vài chục lần
@@ -583,18 +781,15 @@ const Scenery = (() => {
         const heap = heaps.get(m.base);
         tone.set(m.color).multiplyScalar(batch.shade * (0.96 + paint() * 0.08));
         const n = g.attributes.position.count;
-        for (const key of ["position", "normal", "uv"]) {
-          const list = g.attributes[key].array;
-          for (let i = 0; i < list.length; i++) heap[key].push(list[i]);
-        }
-        for (let i = 0; i < n; i++) heap.color.push(tone.r, tone.g, tone.b);
+        for (const key of ["position", "normal", "uv"]) heap[key].push(g.attributes[key].array.slice());
+        const color = new Float32Array(n * 3);
+        for (let i = 0; i < n * 3; i += 3) (color[i] = tone.r), (color[i + 1] = tone.g), (color[i + 2] = tone.b);
+        heap.color.push(color);
       },
       place: (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(euler.set(rx, ry, rz)).setPosition(x, y, z),
       // y là mặt đáy của khối
       box(m, x, y, z, w, h, d, { solid = false, rx = 0, ry = 0, rz = 0 } = {}) {
-        const picture = m.base.map && !m.size; // tranh cửa, cửa sổ: phủ trọn một mặt
-        const shape = picture ? new THREE.BoxGeometry(w, h, d) : softBox(w, h, d, m.size);
-        batch.add(m, shape, batch.place(x, y + h / 2, z, rx, ry, rz));
+        for (const [mat, shape] of block(m, w, h, d, { rx, rz })) batch.add(mat, shape, batch.place(x, y + h / 2, z, rx, ry, rz));
         if (solid) batch.wall(x, y, z, w, h, d);
       },
       wall(x, y, z, w, h, d) {
@@ -660,7 +855,7 @@ const Scenery = (() => {
         const made = [];
         for (const [mat, heap] of heaps) {
           const g = new THREE.BufferGeometry();
-          for (const [key, size] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) g.setAttribute(key, new THREE.Float32BufferAttribute(heap[key], size));
+          for (const [key, size] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) g.setAttribute(key, new THREE.BufferAttribute(chain(heap[key]), size));
           const mesh = new THREE.Mesh(g, mat);
           mesh.receiveShadow = true;
           mesh.castShadow = shadow && !mat.transparent;
@@ -674,5 +869,5 @@ const Scenery = (() => {
     return batch;
   }
 
-  return { MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, ground, puddles };
+  return { paved, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, wares, inside, carved, ground, puddles };
 })();

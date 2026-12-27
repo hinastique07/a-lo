@@ -42,7 +42,7 @@ function makeHouses(kit, sign, { plant, glow }) {
         kit.wall(a, y, b, nx ? t : w, h, nx ? w : t);
       },
       box(m, u, y, d, w, h, t, { solid = false, rx = 0, ry = 0, rz = 0 } = {}) {
-        add(m, m.base.map && !m.size ? new THREE.BoxGeometry(w, h, t) : Scenery.softBox(w, h, t, m.size), u, y + h / 2, d, rx, ry, rz);
+        for (const [mat, shape] of Scenery.block(m, w, h, t, { rx, rz })) add(mat, shape, u, y + h / 2, d, rx, ry, rz);
         if (solid) F.wall(u, y, d, w, h, t);
       },
       rod: (m, a, b, r, sides) => kit.rod(m, P(...a), P(...b), r, sides),
@@ -145,7 +145,7 @@ function makeHouses(kit, sign, { plant, glow }) {
 
   // ---------- Mái ----------
 
-  const tile = dye("tin", "#b9603f", 0.32), tileOld = dye("tin", "#8a5a48", 0.32);
+  const tile = dye("clay", "#c4694a", 0.9), tileOld = dye("clay", "#9a6652", 0.9);
   const prism = (w, h, long) => new THREE.ExtrudeGeometry(new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(([a, b]) => new THREE.Vector2(a, b))), { depth: long, bevelEnabled: false });
   const ROOF = {
     // Bằng, có tường chắn và bồn nước inox
@@ -243,14 +243,9 @@ function makeHouses(kit, sign, { plant, glow }) {
 
   // ---------- Bảng hiệu ----------
 
-  const fit = (c, text, wide, size, font, weight) => { do c.font = `${weight} ${size}px ${font}`; while (c.measureText(text).width > wide && (size *= 0.95) > 6); return size; };
-  const SANS = '"Segoe UI", system-ui, sans-serif', SERIF = 'Georgia, "Times New Roman", serif', EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
-  const put = (c, text, x, y, wide, size, { font = SANS, weight = 900, color, align = "center", edge } = {}) => {
-    size = fit(c, text, wide, size, font, weight);
-    c.textAlign = align, c.textBaseline = "middle";
-    if (edge) c.strokeStyle = edge, c.lineWidth = size * 0.16, c.lineJoin = "round", c.strokeText(text, x, y);
-    c.fillStyle = color, c.fillText(text, x, y);
-  };
+  const { SERIF } = Print, EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  const put = Print.write;
+  const title = (c, text, x, y, wide, size, look) => put(c, text, x, y, wide, size, { deep: 0.06, shine: true, ...look }); // tên tiệm: chữ nổi
   const icon = (c, e, x, y, size) => { c.font = `${size}px ${EMOJI}`; c.textAlign = "center", c.textBaseline = "middle", (c.fillStyle = "#000000"), c.fillText(e, x, y + size * 0.05); };
   // Sáu cách trình bày. o: name, sub (bán gì), tel, icon, bg, fg, hot (màu nhấn), list (ba món)
   const LAYOUT = {
@@ -259,41 +254,41 @@ function makeHouses(kit, sign, { plant, glow }) {
       c.strokeStyle = o.hot, c.lineWidth = h * 0.045, c.stroke();
       icon(c, o.icon, h * 0.52, h * 0.5, h * 0.44);
       const x = h * 1.02, wide = w - x - h * 0.18;
-      put(c, o.name, x, h * 0.37, wide, h * 0.46, { color: o.fg, align: "left" });
+      title(c, o.name, x, h * 0.37, wide, h * 0.46, { color: o.fg, align: "left" });
       c.fillStyle = o.hot, c.beginPath(), c.roundRect(x, h * 0.64, wide, h * 0.22, h * 0.11), c.fill();
       put(c, [o.sub, o.tel].filter(Boolean).join("   "), x + wide / 2, h * 0.755, wide * 0.92, h * 0.16, { color: "#ffffff", weight: 700 });
     },
     dai(c, w, h, o) {
       c.fillStyle = o.hot, c.fillRect(0, h * 0.7, w, h * 0.3);
       for (const x of [h * 0.42, w - h * 0.42]) icon(c, o.icon, x, h * 0.36, h * 0.44);
-      put(c, o.name, w / 2, h * 0.37, w - h * 1.6, h * 0.5, { color: o.fg, edge: "rgb(0 0 0 / 0.28)" });
+      title(c, o.name, w / 2, h * 0.37, w - h * 1.6, h * 0.5, { color: o.fg, edge: "rgb(0 0 0 / 0.28)" });
       put(c, [o.sub, o.tel].filter(Boolean).join("   "), w / 2, h * 0.855, w * 0.92, h * 0.19, { color: "#ffffff", weight: 700 });
     },
     bangke(c, w, h, o) {
       const x = w * 0.62;
       c.fillStyle = "#fffaf0", c.beginPath(), c.moveTo(x + h * 0.16, 0), c.lineTo(w, 0), c.lineTo(w, h), c.lineTo(x - h * 0.1, h), c.fill();
       icon(c, o.icon, h * 0.42, h * 0.48, h * 0.5);
-      put(c, o.name, h * 0.8, h * 0.4, x - h * 0.9, h * 0.44, { color: o.fg, align: "left" });
+      title(c, o.name, h * 0.8, h * 0.4, x - h * 0.9, h * 0.44, { color: o.fg, align: "left" });
       put(c, o.tel ?? o.sub ?? "", h * 0.8, h * 0.77, x - h * 0.95, h * 0.17, { color: o.fg, align: "left", weight: 600 });
       (o.list ?? [o.sub]).forEach((t, i, all) => put(c, t, x + h * 0.26, (h * (i + 0.72)) / (all.length + 0.45), w - x - h * 0.4, h * 0.21, { color: i % 2 ? o.hot : "#2b2d30", align: "left", weight: 800 }));
     },
     co(c, w, h, o) {
       c.strokeStyle = o.hot, c.lineWidth = h * 0.03, c.strokeRect(h * 0.07, h * 0.07, w - h * 0.14, h * 0.86), c.strokeRect(h * 0.12, h * 0.12, w - h * 0.24, h * 0.76);
-      put(c, o.name, w / 2, h * 0.42, w * 0.8, h * 0.44, { color: o.fg, font: SERIF, weight: 700 });
+      title(c, o.name, w / 2, h * 0.42, w * 0.8, h * 0.44, { color: o.fg, font: SERIF, weight: 700 });
       put(c, o.sub ?? "", w / 2, h * 0.75, w * 0.7, h * 0.17, { color: o.hot, font: SERIF, weight: 400 });
       for (const x of [h * 0.36, w - h * 0.36]) icon(c, o.icon, x, h * 0.72, h * 0.24);
     },
     den(c, w, h, o) {
       c.shadowColor = o.hot, c.shadowBlur = h * 0.16;
       c.strokeStyle = o.hot, c.lineWidth = h * 0.035, c.beginPath(), c.roundRect(h * 0.1, h * 0.1, w - h * 0.2, h * 0.8, h * 0.2), c.stroke();
-      put(c, o.name, w / 2 + h * 0.2, h * 0.42, w - h * 1.3, h * 0.46, { color: o.fg });
+      title(c, o.name, w / 2 + h * 0.2, h * 0.42, w - h * 1.3, h * 0.46, { color: o.fg });
       put(c, o.sub ?? "", w / 2 + h * 0.2, h * 0.76, w - h * 1.4, h * 0.17, { color: o.hot, weight: 700 });
       c.shadowBlur = 0, icon(c, o.icon, h * 0.5, h * 0.5, h * 0.42);
     },
     soc(c, w, h, o) {
       [o.hot, "#ffffff", o.hot].forEach((color, i) => ((c.fillStyle = color), c.fillRect(0, h * (0.74 + i * 0.075), w, h * 0.076)));
       icon(c, o.icon, h * 0.42, h * 0.37, h * 0.44);
-      put(c, o.name, h * 0.78, h * 0.31, w - h * 0.95, h * 0.42, { color: o.fg, align: "left" });
+      title(c, o.name, h * 0.78, h * 0.31, w - h * 0.95, h * 0.42, { color: o.fg, align: "left" });
       put(c, [o.sub, o.tel].filter(Boolean).join("   "), h * 0.78, h * 0.61, w - h * 0.95, h * 0.17, { color: o.fg, align: "left", weight: 600 });
     },
   };
@@ -319,7 +314,7 @@ function makeHouses(kit, sign, { plant, glow }) {
       bg: o.bg, frame: false, art(c, cw, ch) {
         icon(c, o.icon, cw / 2, cw * 0.46, cw * 0.56);
         const words = o.name.split(" "), room = ch - cw * 1.0;
-        words.forEach((t, i) => put(c, t, cw / 2, cw * 0.92 + (room * (i + 0.5)) / words.length, cw * 0.84, Math.min(cw * 0.42, (room / words.length) * 0.8), { color: o.fg }));
+        words.forEach((t, i) => put(c, t, cw / 2, cw * 0.92 + (room * (i + 0.5)) / words.length, cw * 0.84, Math.min(cw * 0.42, (room / words.length) * 0.8), { color: o.fg, deep: 0.05 }));
       },
     });
     F.box(M.sat, u, y - h / 2 - 0.03, 0.62, 0.1, h + 0.06, w + 0.05);
@@ -396,8 +391,8 @@ function makeHouses(kit, sign, { plant, glow }) {
   // Một kệ hàng: từng món nhỏ xếp hàng ngang
   function rack(F, u0, u1, y, d, high = 0.22) {
     for (let u = u0 + 0.06; u < u1 - 0.05; ) {
-      const m = pick(WRAPS), s = R(0.13, 0.08), h = R(high, high * 0.6), n = 1 + Math.floor(paint() * 3);
-      for (let i = 0; i < n && u < u1 - 0.05; i++, u += s + 0.015) paint() < 0.4 ? F.tube(m, u, y, d, s * 0.34, s * 0.4, h, { sides: 9 }) : F.box(m, u, y, d, s, h, 0.13);
+      const m = pick(WRAPS), s = R(0.13, 0.08), h = R(high, high * 0.6), n = 1 + Math.floor(paint() * 3), kind = paint();
+      for (let i = 0; i < n && u < u1 - 0.05; i++, u += s + 0.015) for (const [mat, shape] of Scenery.wares(m, s, h, (kind + paint() * 0.02) % 1)) F.add(mat, shape, u, y, d);
     }
   }
   const shelf = (F, u, w, d, rows, high) => { for (let i = 0; i < rows; i++) F.box(M.go, u, 0.35 + i * (high + 0.1), d, w, 0.03, 0.3), rack(F, u - w / 2, u + w / 2, 0.38 + i * (high + 0.1), d, high); for (const s of [-1, 1]) F.box(M.go, u + s * w / 2, 0, d, 0.04, 0.35 + rows * (high + 0.1), 0.3); };
@@ -466,8 +461,9 @@ function makeHouses(kit, sign, { plant, glow }) {
       const u = s * (w / 2 + 0.02);
       for (let f = 1; f < floors; f++) {
         const y = f * 3.1 + 1.1, d = -depth * (f % 2 ? 0.34 : 0.62);
-        b(M.trang, u, y - 0.06, d, 0.06, 1.12, 1.02), b(pane(f + k), u + s * 0.02, y, d, 0.06, 1, 0.9), b(M.beTong, u + s * 0.06, y - 0.12, d, 0.22, 0.07, 1.16);
+        b(M.trang, u, y - 0.06, d, 0.06, 1.12, 1.02), F.box(pane(f + k), u + s * 0.02, y, d, 0.06, 1, 0.9), b(M.beTong, u + s * 0.06, y - 0.12, d, 0.22, 0.07, 1.16);
         b(stain, u - s * 0.006, y - 1, d, 0.03, 0.86, 0.7);
+        F.box(M.beTong, u + s * 0.2, y + 1.14, d, 0.44, 0.07, 1.3), F.box(M.trangVoi, u, f * 3.1 - 0.1, -depth / 2, 0.12, 0.16, depth + 0.02); // ô văng che mưa, gờ chia tầng
         if ((f + k) % 2) b(M.trang, u + s * 0.17, y - 0.1, d - 1.5, 0.32, 0.5, 0.76), b(M.sat, u + s * 0.17, y - 0.16, d - 1.5, 0.36, 0.05, 0.86);
       }
       b(M.beTong, u + s * 0.03, 0.2, -depth * 0.86, 0.1, top - 0.3, 0.1), b(stain, u - s * 0.006, top - 1.5, -depth * 0.5, 0.03, 1.5, depth * 0.5);
