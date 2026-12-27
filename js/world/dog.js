@@ -2,7 +2,8 @@
 // còn đi đâu, nghe lời ai thì world.js quyết.
 //
 // Cách làm: một dáng chỉ là vài chục con số (hông cao bao nhiêu, bốn bàn chân đặt ở đâu...).
-// Mỗi con số gắn vào một cái lò xo, đổi dáng là lò xo kéo từ số cũ qua số mới nên cử động có đà, có nhún.
+// Đổi dáng thì mỗi phần thân đi một nhịp riêng (ngồi: mông xuống trước, rồi mới tới ngực, rồi tới chân trước).
+// Động tác có đầu có đuôi như bắt tay thì có kịch bản riêng: giây nào làm gì. Xem CLIPS.
 // Có chỗ đặt bàn chân rồi thì máy tự tính đầu gối gập ra sao, nhờ vậy chân không bao giờ rời khỏi thân.
 
 const Dog = (() => {
@@ -31,35 +32,51 @@ const Dog = (() => {
   };
   const SIT = { hipY: 0.128, hipZ: -0.12, cheY: 0.3, cheZ: 0.035, nekY: 0.19, nekZ: 0.07, flat: 1, tail: 0.5, flX: 0.082, frX: -0.082, flZ: 0.105, frZ: 0.105, hlX: 0.165, hrX: -0.165, hlZ: 0.035, hrZ: 0.035 };
   const LIE = { hipY: 0.118, hipZ: -0.19, cheY: 0.142, cheZ: 0.12, nekY: 0.18, nekZ: 0.12, flat: 1, tail: 0.1, flX: 0.095, frX: -0.095, flZ: 0.33, frZ: 0.33, hlX: 0.17, hrX: -0.17, hlZ: -0.05, hrZ: -0.05 };
-  const BACK = { hipY: 0.118, hipZ: -0.16, cheY: 0.13, cheZ: 0.13, nekY: 0.02, nekZ: 0.21, nod: -0.25, roll: PI, tail: 0.1, jaw: 0.6, tongue: 0.8, flX: 0.07, frX: -0.07, flY: -0.085, frY: -0.085, flZ: 0.2, frZ: 0.2, hlX: 0.12, hrX: -0.12, hlY: -0.1, hrY: -0.1, hlZ: -0.24, hrZ: -0.24 };
+  const BACK = { hipY: 0.118, hipZ: -0.15, cheY: 0.128, cheZ: 0.13, nekY: 0.035, nekZ: 0.185, roll: PI, tail: 0.15, jaw: 0.4, ear: 0.3, flX: 0.075, frX: -0.06, flY: 0.0, frY: -0.02, flZ: 0.2, frZ: 0.225, hlX: 0.165, hrX: -0.165, hlY: -0.03, hrY: -0.045, hlZ: -0.27, hrZ: -0.255 };
   const POSES = {
     dung: {},
     ngoi: SIT,
-    battay: { ...SIT, flX: 0.085, flY: 0.19, flZ: 0.255, tilt: 0.22, roll: 0.07, jaw: 0.35, tail: 0.4 },
+    vuot: { ...SIT, nekY: 0.185, jaw: 0.25 },
     nam: LIE,
     ngu: { ...LIE, nekY: -0.035, nekZ: 0.215, nod: 0.12, lid: 1, jaw: 0, ear: 0.7, bend: 0.35, tail: -0.1 },
     lan: BACK,
-    chet: { hipY: 0.108, hipZ: -0.17, cheY: 0.125, cheZ: 0.13, nekY: 0.0, nekZ: 0.215, roll: PI / 2, tail: 0, lid: 1, jaw: 0.7, tongue: 1, ear: 0.6, flY: -0.13, frY: -0.13, flZ: 0.27, frZ: 0.2, hlY: -0.12, hrY: -0.12, hlZ: -0.33, hrZ: -0.26 },
-    xin: { hipY: 0.13, hipZ: -0.05, cheY: 0.385, cheZ: -0.025, nekY: 0.2, nekZ: 0.05, flat: 1, tail: 0.2, tilt: 0.12, jaw: 0.35, flX: 0.075, frX: -0.075, flY: 0.27, frY: 0.27, flZ: 0.14, frZ: 0.14, hlX: 0.13, hrX: -0.13, hlZ: 0.08, hrZ: 0.08 },
-    an: { cheY: 0.265, nekY: -0.095, nekZ: 0.21, nod: 0.75, tail: 0.6, flZ: 0.2, frZ: 0.13 },
     hit: { cheY: 0.26, nekY: -0.115, nekZ: 0.21, nod: 0.6, tail: 0.5, flZ: 0.21, frZ: 0.12, jaw: 0 },
-    sua: { cheY: 0.33, cheZ: 0.12, nekY: 0.2, nekZ: 0.13, nod: -0.12, tail: 1.3, flX: 0.085, frX: -0.085, hlZ: -0.24, hrZ: -0.24 },
+    nhat: { hipY: 0.295, cheY: 0.235, nekY: -0.12, nekZ: 0.215, nod: 0.62, tail: 1.1, jaw: 0.5, flZ: 0.23, frZ: 0.13, flX: 0.095, frX: -0.095 },
     moi: { hipY: 0.315, hipZ: -0.15, cheY: 0.15, cheZ: 0.13, nekY: 0.2, nekZ: 0.1, tail: 1.5, jaw: 0.6, tongue: 0.5, flZ: 0.33, frZ: 0.33, flX: 0.095, frX: -0.095 },
-    duoi: { hipY: 0.31, hipZ: -0.17, cheY: 0.145, cheZ: 0.1, nekY: 0.17, nekZ: 0.13, nod: -0.5, tail: 1.3, jaw: 1, tongue: 0.7, lid: 0.9, ear: 0.6, flZ: 0.36, frZ: 0.36, hlZ: -0.21, hrZ: -0.21 },
-    gai: { ...SIT, tilt: -0.5, nod: 0.15, bend: -0.35, lid: 0.9, hrX: -0.13, hrY: 0.3, hrZ: 0.07, roll: 0.12, jaw: 0.3 },
-    xoay: { bend: 1.05, jaw: 0.5, tail: 0.5 },
+    duoi: { hipY: 0.31, hipZ: -0.17, cheY: 0.145, cheZ: 0.1, nekY: 0.17, nekZ: 0.13, nod: -0.5, tail: 1.3, jaw: 0.7, tongue: 0.4, lid: 0.9, ear: 0.6, flZ: 0.36, frZ: 0.36, hlZ: -0.21, hrZ: -0.21 },
     run: { lid: 0.8, ear: 0.2 },
   };
   // Con chó thật không bật từ nằm lên đứng: nó chống chân trước ngồi dậy rồi mới đứng, nằm xuống thì ngược lại.
   // LEVEL: 0 là đứng, 1 ngồi, 2 nằm, 3 lật ngửa. Đi từ mức này qua mức kia thì phải ghé mấy dáng ở giữa.
-  const LEVEL = { ngoi: 1, battay: 1, gai: 1, xin: 1, nam: 2, ngu: 2, lan: 3, chet: 3 }, BETWEEN = [, "ngoi", "nam"];
+  const LEVEL = { ngoi: 1, battay: 1, an: 1, vuot: 1, nam: 2, ngu: 2, lan: 3 }, BETWEEN = [, "ngoi", "nam"];
+  const levelOf = (name) => LEVEL[name] ?? 0;
   function stepsTo(from, to) {
-    let a = LEVEL[from] ?? 0;
-    const b = LEVEL[to] ?? 0, list = [];
-    if (to === "chet") return list; // giả chết thì đổ cái rầm mới hay
+    let a = levelOf(from);
+    const b = levelOf(to), list = [];
     while (Math.abs(b - a) > 1) (a += Math.sign(b - a)), list.push(BETWEEN[a]);
-    return list;
+    return [...list, to];
   }
+  // Đi từ mức này qua mức kia: mất mấy giây, và mỗi phần thân cử động từ lúc nào tới lúc nào (0 là đầu, 1 là cuối).
+  // Nhờ lệch nhịp vậy mà thấy được sức nặng: cả người mà nhúc nhích cùng lúc thì ra con rối.
+  const SHIFTS = {
+    "01": [0.7, { hip: [0, 0.8], che: [0.12, 0.95], hl: [0, 0.5], hr: [0.2, 0.7], fl: [0.45, 0.85], fr: [0.6, 1] }],
+    "10": [0.6, { che: [0, 0.65], hip: [0.2, 1], fl: [0, 0.4], fr: [0.12, 0.52], hl: [0.3, 0.8], hr: [0.45, 0.95] }],
+    "12": [0.85, { fl: [0, 0.45], fr: [0.22, 0.67], che: [0.12, 0.92], hip: [0.35, 1], hl: [0.5, 0.95], hr: [0.55, 1] }],
+    "21": [0.75, { che: [0, 0.75], hip: [0.25, 1], fl: [0.12, 0.55], fr: [0.38, 0.8], hl: [0.4, 0.85], hr: [0.5, 0.95] }],
+    "32": [1, { roll: [0, 0.8], che: [0.1, 0.9], hip: [0.2, 1], nek: [0.05, 0.85], fl: [0.25, 0.9], fr: [0.35, 1], hl: [0.25, 0.9], hr: [0.3, 0.95] }],
+    ngu: [1.5, { nek: [0.1, 1], lid: [0.55, 1], ear: [0.3, 1], bend: [0, 0.7] }],
+  };
+  // Kịch bản: [giây thứ mấy, dáng lúc đó]. Số nào không ghi thì lấy theo dáng gốc
+  const clip = (base, long, keys) => ({ long, keys: keys.map(([t, more]) => [t, { ...STAND, ...base, ...more }]) });
+  const HOLD = { flX: 0.07, flY: 0.2, flZ: 0.262, roll: 0.1, nod: -0.03, tilt: 0.14, jaw: 0.3 };
+  const CLIPS = {
+    // Ngó bàn tay, dồn sức qua chân phải, nhấc chân trái, đặt vô tay bạn, lắc ba cái, rút về
+    battay: clip(SIT, 3.9, [[0.3, { nod: 0.2, roll: 0.06, jaw: 0 }], [0.62, { flX: 0.078, flY: 0.125, flZ: 0.15, roll: 0.1, nod: 0.12, jaw: 0.1 }], [1, HOLD], [2.85, HOLD], [3.2, { flY: 0.11, flZ: 0.16, roll: 0.06, jaw: 0.4 }], [3.55, { jaw: 0.4 }]]),
+    // Rướn tới ngửi, há miệng đón lấy, rút đầu về nhai, ngước lên nuốt, liếm mép
+    an: clip(SIT, 5.6, [[0.55, { nekZ: 0.095, nod: 0.14, jaw: 0 }], [0.95, { nekZ: 0.105, nekY: 0.18, nod: 0.18, jaw: 0 }], [1.15, { nekZ: 0.112, nekY: 0.18, nod: 0.1, jaw: 0.95 }], [1.32, { nekZ: 0.112, nekY: 0.178, nod: 0.16, jaw: 0.4 }], [1.75, { nekZ: 0.065, nekY: 0.178, nod: 0.2, jaw: 0.3, lid: 0.3 }], [4.1, { nekZ: 0.065, nekY: 0.178, nod: 0.2, jaw: 0.2, lid: 0.3 }], [4.4, { nekY: 0.2, nod: -0.32, jaw: 0, lid: 0.6 }], [4.75, { nod: 0, jaw: 0.2 }], [5.4, { jaw: 0.2 }]]),
+    // Đang nằm: ngả vai, đổ qua một bên, trớn thêm chút rồi mới ngửa hẳn
+    lan: clip(BACK, 6.2, [[0.38, { ...LIE, roll: 0.42, nod: 0.18, nekY: 0.13, flX: 0.07, flY: 0.02, flZ: 0.26, frZ: 0.29 }], [0.85, { roll: 1.75, nekY: 0.04, hlX: 0.11, hrX: -0.11, hlY: 0, hrY: 0, hlZ: -0.21, hrZ: -0.2, flZ: 0.235, frZ: 0.24, jaw: 0.2 }], [1.25, { roll: PI * 1.06 }], [1.6, {}]]),
+  };
   const KEYS = Object.keys(STAND);
   const FEET = ["fl", "fr", "hl", "hr"];
 
@@ -133,6 +150,98 @@ const Dog = (() => {
     const [a, b] = [rows[i - 1], rows[i]], s = clamp((k - a[0]) / (b[0] - a[0]), 0, 1), e = ease(s);
     return [mix(a[1], b[1], e), mix(a[2] ?? a[1], b[2] ?? b[1], e)];
   };
+
+  // ---------- Bàn tay của bạn ----------
+  // Trục của bàn tay: ngón chỉ về +z, lưng bàn tay là +y, ngón cái bên +x. Có hai kiểu: xòe để vuốt, khum để đỡ
+  function makeHand(scene, head) {
+    const SKIN = "#e2b189", NAIL = "#f3d2bb", parts = (curl) => {
+      const list = [[orb(0.05, 18), SKIN, at(0, 0, -0.012, { sx: 0.86, sy: 0.31, sz: 1 })], [orb(0.026, 12), SKIN, at(0.02, -0.003, -0.026, { sy: 0.62, sz: 1.25 })]];
+      const finger = (x, z, len, r, yaw, bend) => {
+        const dir = V(Math.sin(yaw), 0, Math.cos(yaw)), p = V(x, 0, z);
+        [0.42, 0.32, 0.26].forEach((part, i) => {
+          const a = bend * (i + 0.6), step = V(dir.x * Math.cos(a), -Math.sin(a), dir.z * Math.cos(a)), l = len * part, end = p.clone().addScaledVector(step, l), rad = r * (1 - i * 0.07);
+          const m = new THREE.Matrix4().compose(p.clone().lerp(end, 0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), step), V(1, 1, 1));
+          list.push([new THREE.CapsuleGeometry(rad, l, 5, 12), SKIN, m]);
+          if (i === 2) list.push([orb(rad * 0.74, 10), NAIL, new THREE.Matrix4().compose(end.clone().addScaledVector(V(dir.x * Math.sin(a), Math.cos(a), dir.z * Math.sin(a)), rad * 0.62), new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), step), V(0.95, 0.42, 1.1))]);
+          p.copy(end);
+        });
+      };
+      finger(0.0295, 0.03, 0.062, 0.0108, 0.1, curl), finger(0.0095, 0.036, 0.069, 0.0112, 0.02, curl), finger(-0.0105, 0.034, 0.064, 0.0108, -0.06, curl), finger(-0.029, 0.025, 0.05, 0.0098, -0.16, curl);
+      finger(0.037, -0.022, 0.058, 0.0125, curl > 0.2 ? 0.55 : 0.8, curl > 0.2 ? 0.42 : 0.1);
+      return list;
+    };
+    const g = new THREE.Group(), flat = bake(parts(0.12)), cup = bake(parts(0.3)), arm = bake([[new THREE.CylinderGeometry(0.037, 0.0235, 1, 18).rotateX(PI / 2), SKIN, at(0, 0, 0.5)], [orb(0.0255, 14), SKIN, at(0, 0, 0, { sz: 0.4 })], [new THREE.CylinderGeometry(0.056, 0.05, 0.5, 20).rotateX(PI / 2), "#3f6f9f", at(0, 0, 0.76)], [new THREE.TorusGeometry(0.0495, 0.0045, 8, 24), "#335c86", at(0, 0, 0.515, { sz: 1.4 })]]);
+    // Miếng bánh mì: vỏ nâu, ruột trắng xé dở
+    const bread = bake([[orb(0.031, 18), (x, y, z) => new THREE.Color("#c98a45").lerp(new THREE.Color("#8f5522"), clamp(y * 22, 0, 0.7)), at(0, 0, 0, { sx: 0.95, sy: 0.72, sz: 1.15 })], [orb(0.0245, 14), "#f6e6c4", at(0, -0.001, 0.0215, { sy: 0.72, sz: 0.62 })], ...[-1, 0, 1].map((i) => [new THREE.CapsuleGeometry(0.0022, 0.022, 3, 6), "#f0cf94", at(0, 0.0215 - Math.abs(i) * 0.002, i * 0.012 - 0.006, { rz: PI / 2, ry: 0.5 })])]);
+    g.add(flat, cup), g.scale.setScalar(1.12), scene.add(g, arm, bread);
+    for (const o of [g, arm, bread]) o.visible = false;
+    let near = 0, side = 1; // near: 0 là tay còn ngoài khung hình, 1 là đã tới nơi. side: 1 là tay phải, -1 là tay trái
+    const [toward, along, X, Y, Z, spot, from, wrist, mat, want, turn, seat] = [V(), V(), V(), V(), V(), V(), V(), V(), new THREE.Matrix4(), V(), new THREE.Quaternion(), V()];
+    function follow(dt, me, { name, age, man, stroke, petted, all, paw }) {
+      bread.visible = false;
+      let kind = "";
+      if (name === "battay" && age < 3.3) {
+        kind = age > 0.1 && age < 3 ? "do" : "";
+        all.localToWorld(spot.copy(paw.position).setY(age < 1 ? 0.2 + 0.027 : paw.position.y));
+        if (age < 1 || age > 2.9) all.localToWorld(spot.set(0.07, 0.227, 0.262));
+        toward.set(0, 1, 0), spot.y -= 0.026;
+      } else if (name === "an") {
+        // Bánh nằm trên tay tới lúc nó ngoạm (giây 1,25), sau đó nằm trong miệng, nhỏ dần
+        const taken = age > 1.25;
+        kind = age < 1.5 ? "do" : "";
+        all.localToWorld(spot.set(0, 0.405, 0.345)), toward.set(0, 1, 0);
+        bread.visible = !!man && age < 3.95 && (taken || near > 0.05);
+        if (taken) head.localToWorld(bread.position.set(0, -0.043, 0.135)), head.getWorldQuaternion(bread.quaternion), bread.scale.setScalar(mix(0.85, 0.35, fade(1.7, 3.9, age)));
+        else bread.scale.setScalar(1);
+      } else if (petted > 0 || (name === "vuot" && age < 0.4)) {
+        // Vuốt từ trán ra sau gáy, hết một lượt thì nhấc tay quay lại
+        const k = ease(clamp(stroke / 0.72, 0, 1)) * (1 - ease(clamp((stroke - 0.72) / 0.28, 0, 1))), lift = stroke > 0.72 ? Math.sin(((stroke - 0.72) / 0.28) * PI) * 0.035 : 0, a = mix(0.5, -0.62, k);
+        kind = "vuot";
+        head.localToWorld(spot.set(0, 0.012 + Math.cos(a) * (0.096 + lift), Math.sin(a) * (0.1 + lift) - 0.004));
+        head.localToWorld(toward.set(0, 0.012, -0.004)).sub(spot);
+      } else if (me.stroke > 0) {
+        kind = "vuot";
+        spot.copy(me.touchAt), toward.copy(me.touchIn);
+      }
+      const shown = !!man && !!kind;
+      // Vai phải của bạn, nằm ngoài khung hình. Lúc vuốt thì tay vòng từ bên hông qua, để không che mặt nó
+      // Xoa bên nào thì dùng tay bên đó, khỏi vắt ngang mặt nó
+      if (man && kind) {
+        head.getWorldPosition(want).sub(spot);
+        const across = -(want.x * Math.cos(man.yaw) - want.z * Math.sin(man.yaw)), other = kind === "vuot" && !petted && near ? (Math.abs(across) > 0.035 ? Math.sign(across) : side) : kind === "vuot" && !petted ? (across < 0 ? -1 : 1) : 1;
+        if (other !== side) (side = other), (near = Math.min(near, 0.09)), (g.scale.x = 1.12 * side);
+        const [out, low, on] = kind === "vuot" ? [0.75 * side, 0.42, 0.45] : [0.2, 0.4, 0];
+         from.set(man.x + Math.cos(man.yaw) * out - Math.sin(man.yaw) * on, man.y - low, man.z - Math.sin(man.yaw) * out - Math.cos(man.yaw) * on);
+      }
+      near = clamp(near + (shown ? dt * 3.4 : -dt * 3), 0, 1);
+      g.visible = arm.visible = near > 0 && !!man;
+      if (!g.visible) return void (near = 0);
+      if (kind) {
+        want.copy(spot);
+        flat.visible = kind === "vuot", cup.visible = kind === "do";
+        // Dựng ba trục: lòng bàn tay áp vô vật, ngón chỉ ra xa người
+        Y.copy(toward).normalize().negate();
+        along.subVectors(want, from).setY(0).normalize();
+        if (Math.abs(along.dot(Y)) > 0.9) along.set(0, 1, 0);
+        Z.copy(along).addScaledVector(Y, -along.dot(Y)).normalize();
+        X.crossVectors(Y, Z);
+        turn.setFromRotationMatrix(mat.makeBasis(X, Y, Z));
+        want.addScaledVector(Y, 0.014);
+      }
+      const first = near < 0.1 && shown, soft = first ? 1 : Math.min(1, dt * (name === "battay" && age > 1 ? 40 : 20));
+      seat.lerp(want, soft);
+      g.quaternion.slerp(turn, soft);
+      g.position.copy(seat).lerp(from, (1 - smoothIn(near)) * 0.75);
+      g.updateMatrixWorld();
+      g.localToWorld(wrist.set(0, 0.0, -0.058));
+      arm.position.copy(wrist);
+      arm.lookAt(from);
+      arm.scale.z = wrist.distanceTo(from);
+      if (bread.visible && !(name === "an" && age > 1.25)) g.localToWorld(bread.position.set(0.002, -0.034, 0.022)), bread.quaternion.copy(g.quaternion).multiply(over);
+    }
+    const over = new THREE.Quaternion().setFromEuler(new THREE.Euler(PI, 0, 0)), smoothIn = (k) => 1 - (1 - k) ** 3;
+    return { follow };
+  }
 
   function make(scene) {
     const g = new THREE.Group(), all = new THREE.Group();
@@ -342,11 +451,43 @@ const Dog = (() => {
 
     // ---------- Lò xo ----------
     const q = { ...STAND }, vel = Object.fromEntries(KEYS.map((k) => [k, 0]));
-    const me = { g, all, head, mouth, trick: "", left: 0, happy: 0, phase: 0, moving: 0, age: 0, turns: 0, hop: 0, hopV: 0, yaw: 0, pitch: 0, wag: 0, blink: 2, petZone: "", pet: 0, thump: 0, lastTrick: "", snore: 0, speed: 0, puff };
+    const me = { g, all, head, mouth, trick: "", left: 0, happy: 0, phase: 0, moving: 0, age: 0, hop: 0, hopV: 0, yaw: 0, pitch: 0, wag: 0, blink: 2, petZone: "", pet: 0, thump: 0, pose: "dung", from: "dung", queue: [], asked: "dung", flop: 1, wantFlop: 1, gau: 0, snore: 0, speed: 0, squat: 0, leap: 1, touchAt: V(), puff };
     me.wear = wear;
     me.jump = (power = 1.9) => { if (!me.hop && !me.squat && me.ready()) (me.leap = power), (me.squat = 0.13); }; // nhún xuống trước rồi mới bật
-    me.path = [], me.asked = "", me.squat = 0, me.leap = 1;
-    me.ready = () => !me.path.length && q.hipY > 0.25 && q.cheY > 0.25; // đã đứng hẳn dậy chưa, chưa đứng thì đừng bước
+    me.ready = () => !me.queue.length && !levelOf(me.pose) && q.hipY > 0.25 && q.cheY > 0.25; // đã đứng hẳn dậy chưa, chưa đứng thì đừng bước
+    me.bark = () => (me.gau = 0.3);
+    me.lasts = (name) => CLIPS[name]?.long ?? 4;
+    me.busy = () => me.queue.length > 0; // còn đang ngồi xuống hay đứng lên, chưa vô tới động tác
+    const hand = makeHand(scene, head);
+
+    // ---------- Đổi dáng ----------
+    let start = { ...STAND }, shift = [0.45, {}];
+    const smooth = (k) => { const n = clamp(k, 0, 1); return n * n * n * (n * (n * 6 - 15) + 10); };
+    function enter(name) {
+      const [a, b] = [levelOf(me.pose), levelOf(name)];
+      [me.from, me.pose, me.age, start] = [me.pose, name, 0, { ...q }];
+      if (name === "lan") me.flop = me.wantFlop;
+      if (name === "battay") me.flop = 1;
+      shift = SHIFTS[name === "ngu" ? "ngu" : `${a}${b}`] ?? [name === "moi" || name === "duoi" ? 0.6 : name === "nhat" ? 0.26 : 0.45, {}];
+    }
+    const settled = () => (CLIPS[me.pose] ? true : me.age > shift[0] * 0.92);
+    // Giây này mỗi con số phải ở đâu
+    function aim(k) {
+      const script = CLIPS[me.pose]?.keys;
+      if (script) {
+        let i = script.findIndex(([t]) => me.age < t);
+        if (i < 0) return script.at(-1)[1][k];
+        const [t1, to] = script[i], [t0, was] = i ? script[i - 1] : [0, start];
+        return mix(was[k], to[k], smooth((me.age - t0) / (t1 - t0)));
+      }
+      const goal = POSES[me.pose]?.[k] ?? STAND[k], [a, b] = shift[1][k] ?? shift[1][k.slice(0, k.length - 1)] ?? [0, 1], u = clamp((me.age / shift[0] - a) / (b - a), 0, 1);
+      let n = mix(start[k], goal, smooth(u));
+      if (k[0] === "f" || k[0] === "h") if (k.length === 3 && k[2] === "Y" && k !== "hipY" && Math.abs(q.roll) < 0.6) { // dời chân thì nhấc lên mà đặt lại, không lê
+        const f = k.slice(0, 2), far = Math.hypot((POSES[me.pose]?.[f + "X"] ?? STAND[f + "X"]) - start[f + "X"], (POSES[me.pose]?.[f + "Z"] ?? STAND[f + "Z"]) - start[f + "Z"]);
+        if (far > 0.015) n += Math.sin(PI * smooth(u)) * Math.min(0.045, 0.012 + far * 0.2);
+      }
+      return n;
+    }
 
     const side = V(), P = Object.fromEntries("rump hip mid chest neck top".split(" ").map((k) => [k, V()]));
     const leg = FEET.map(() => [V(), V(), V(), V()]), tailPts = Array.from({ length: 5 }, () => V());
@@ -365,37 +506,26 @@ const Dog = (() => {
       return out.multiplyScalar(h).add(A).addScaledVector(dir, x);
     }
 
-    // speed: đang chạy nhanh cỡ nào, spin: đang xoay nhanh cỡ nào, eye: điểm đang nhìn, idle: dáng lúc rảnh
-    me.tick = (dt, t, { speed = 0, spin = 0, eye = null, idle = "dung", turning = false } = {}) => {
+    // speed: đang chạy nhanh cỡ nào, spin: đang xoay nhanh cỡ nào, eye: điểm đang nhìn, idle: dáng lúc rảnh, man: mắt và hướng nhìn của người đang chơi cùng
+    me.tick = (dt, t, { speed = 0, spin = 0, eye = null, idle = "dung", turning = false, man = null } = {}) => {
       if (!dt) return;
       const asked = speed > 0.15 || turning || me.hop || me.squat ? "dung" : me.trick || idle;
-      if (asked !== me.asked) (me.path = stepsTo(me.lastTrick || "dung", asked)), (me.pause = 0.32), (me.asked = asked);
-      if (me.path.length && (me.pause -= dt) < 0) me.path.shift(), (me.pause = 0.32);
-      const name = me.path[0] ?? asked;
-      if (name !== me.lastTrick) {
-        if (me.lastTrick === "lan") me.turns++; // lăn xong thì lật tiếp cho trọn vòng, không lật ngược lại
-        me.from = me.lastTrick;
-        me.lastTrick = name;
-        me.age = 0;
-      }
+      if (asked !== me.asked) (me.asked = asked), (me.queue = asked === me.pose ? [] : stepsTo(me.pose, asked)), me.queue.length && enter(me.queue.shift());
+      else if (me.queue.length && settled()) enter(me.queue.shift());
       me.age += dt;
-      const age = me.age, joy = me.happy > 0 ? 1 : 0, petting = me.pet;
-      // Giả chết: loạng choạng nửa giây rồi mới ngã
-      const pose = name === "chet" && age < 0.55 ? { ...(LEVEL[me.from] === 1 ? SIT : {}), roll: Math.sin(age * 11) * 0.16, tilt: 0.3, lid: 0.5 } : POSES[name] ?? {};
-      const slow = name === "duoi" || name === "ngu" ? 0.4 : 1, stiff = 150 * slow, damp = 18.5 * Math.sqrt(slow);
+      const name = me.pose, age = me.age, joy = me.happy > 0 ? 1 : 0;
       for (let left = dt; left > 0; left -= 0.012) {
         const h = Math.min(left, 0.012);
-        for (const k of KEYS) {
-          const goal = (pose[k] ?? STAND[k]) + (k === "roll" ? me.turns * PI * 2 : 0), soft = k === "roll" ? 0.42 : 1;
-          vel[k] += ((goal - q[k]) * stiff * soft - vel[k] * damp * Math.sqrt(soft)) * h;
-          q[k] += vel[k] * h;
-        }
+        for (const k of KEYS) (vel[k] += ((aim(k) - q[k]) * 420 - vel[k] * 36) * h), (q[k] += vel[k] * h);
       }
-      if (me.turns && Math.abs(q.roll - me.turns * PI * 2) < 0.05) (q.roll -= me.turns * PI * 2), (me.turns = 0);
+      // Bấm "Vuốt ve": bàn tay tự xoa ba lượt từ trán ra sau gáy
+      const rub = name === "vuot" ? age / 0.95 : 0, stroke = rub % 1, petted = name === "vuot" ? fade(0.35, 0.6, age) * fade(3.4, 3, age) : 0;
+      if (petted) (me.petZone = "dau"), (me.petSide = 1);
+      const petting = Math.max(me.pet, petted);
 
       // Nhịp chân. Xoay tại chỗ cũng phải bước
-      const pace = name === "xoay" ? 1.25 : Math.max(speed, Math.abs(spin) * 0.13);
-      me.moving += ((pace > 0.12 && (speed > 0.15 || name === "dung" || name === "xoay") ? 1 : 0) - me.moving) * Math.min(1, dt * 12);
+      const pace = Math.max(speed, Math.abs(spin) * 0.13);
+      me.moving += ((pace > 0.12 && (speed > 0.15 || name === "dung") ? 1 : 0) - me.moving) * Math.min(1, dt * 12);
       const run = clamp((pace - 2.7) / 0.9, 0, 1), trot = clamp((pace - 0.9) / 0.6, 0, 1) * (1 - run), walk = 1 - run - trot;
       const long = GAITS.di.long * walk + GAITS.chay.long * trot + GAITS.phi.long * run;
       me.phase += (pace * dt) / long;
@@ -403,27 +533,39 @@ const Dog = (() => {
       const breath = Math.sin(t * (name === "ngu" ? 1.7 : joy ? 9 : 3)) * (name === "ngu" ? 0.007 : 0.0035);
 
       // Chuyện riêng của từng dáng
-      const s = { hipY: 0, cheY: breath, hipX: 0, cheX: 0, roll: 0, headX: 0, headY: 0, nod: 0, tilt: 0, yaw: 0, jaw: 0, lid: 0 };
+      const s = { hipY: 0, cheY: breath, hipX: 0, cheX: 0, roll: 0, headX: 0, headY: 0, headZ: 0, nod: 0, tilt: 0, yaw: 0, jaw: 0, lid: 0, bend: 0, paw: 0, tongue: 0 };
       s.hipY += m * (trot * Math.cos(beat * 2) * 0.011 + walk * Math.cos(beat * 2) * 0.005) + wild * (0.03 + Math.sin(beat - 0.5) * 0.035);
       s.cheY += m * (trot * Math.cos(beat * 2 + 0.6) * 0.011 + walk * Math.cos(beat * 2 + PI) * 0.006) + wild * (0.03 - Math.sin(beat - 0.5) * 0.035);
       s.hipX += m * walk * Math.sin(beat) * 0.008;
       const spring = wild * Math.sin(beat + 0.9) * 0.035; // phi nước đại: lưng co vào, duỗi ra
       s.nod += m * (walk * Math.sin(beat * 2) * 0.05 + trot * Math.sin(beat * 2 + 1) * 0.03) + wild * Math.sin(beat + 0.6) * 0.1;
       if (joy && !m && q.roll < 1) s.hipX += Math.sin(t * 12) * 0.013 * clamp(q.tail + 0.2, 0, 1); // mừng quá lắc luôn cái mông
-      if (name === "lan" && age > 0.5) (s.roll += Math.sin(age * 4.4) * 0.24), (s.cheX += Math.sin(age * 4.4 + 1) * 0.02), (s.hipX -= Math.sin(age * 4.4 + 1) * 0.025);
-      if (name === "an") (s.jaw += (Math.sin(t * 11) + 1) * 0.35), (s.nod += Math.sin(t * 5.5) * 0.08), (s.headY += Math.sin(t * 5.5) * 0.01);
+      // Nằm ngửa: uốn lưng cọ xuống đất hai lượt rồi nằm yên ngó bạn, thỉnh thoảng lại uốn thêm
+      const itch = name === "lan" && age > 1.3 ? ((n) => (n < 1.9 ? Math.sin((n / 1.9) * PI) : 0))((age - 1.3) % 3.4) : 0;
+      if (itch) { const w = Math.sin((age - 1.3) * 6.6); (s.roll += w * 0.26 * itch), (s.bend += w * 0.42 * itch), (s.hipX -= w * 0.022 * itch); }
+      if (name === "battay") { // lắc tay: chân lên xuống, vai với đầu nhún theo chút xíu
+        const k = age - 1.1;
+        if (k > 0 && k < 1.65) { const w = Math.sin((k / 0.55) * PI * 2) * Math.sin((k / 1.65) * PI) ** 0.5; (s.paw = w * 0.034), (s.cheY += w * 0.005), (s.nod += w * 0.045); }
+      }
+      if (name === "an") {
+        if (man && age > 1.75 && !me.munched) (me.munched = true), Sound.play("munch");
+        if (age < 1) me.munched = false;
+        if (age > 0.5 && age < 1) s.headZ += Math.sin(age * 40) * 0.0025; // hít hít
+        if (age > 1.7 && age < 4.1) { const w = (age - 1.7) * 13, go = fade(1.7, 1.9, age) * fade(4.1, 3.9, age); (s.jaw += (0.5 - 0.5 * Math.cos(w)) * 0.55 * go), (s.tilt += Math.sin(w / 2) * 0.09 * go), (s.nod += Math.sin(w) * 0.035 * go); }
+        if (age > 4.75) (s.tongue = Math.max(0, Math.sin(((age - 4.75) / 0.36) * PI)) * 0.75), (s.jaw += s.tongue * 0.3), (s.nod -= s.tongue * 0.08); // liếm mép
+      }
+      if (name === "vuot") (s.nod += Math.sin(stroke * PI) * 0.14 * petted), (s.headY -= Math.sin(stroke * PI) * 0.012 * petted);
+      if (me.gau > 0) { // sủa một tiếng: ngực hóp rồi bật, đầu hất lên
+        const k = Math.sin((me.gau / 0.3) * PI);
+        (me.gau = Math.max(0, me.gau - dt)), (s.jaw += k * 0.9), (s.nod -= k * 0.2), (s.headY += k * 0.014), (s.cheY += k * 0.012);
+      }
       if (name === "hit") (s.headX += Math.sin(t * 2.3) * 0.05), (s.yaw += Math.sin(t * 2.3) * 0.3), (s.headY += Math.sin(t * 13) * 0.006);
       if (name === "duoi") s.jaw += Math.sin(clamp(age / 1.8, 0, 1) * PI) * 0.35;
-      if (name === "sua") {
-        const k = age % 0.95, hit = k < 0.54 ? Math.max(0, Math.sin(((k % 0.27) / 0.27) * PI)) : 0; // gâu gâu, nghỉ
-        (s.jaw += hit * 0.95), (s.headY += hit * 0.02), (s.nod -= hit * 0.28), (s.cheY += hit * 0.022), (s.hipY += hit * 0.008);
-      }
       if (name === "run") {
         const k = Math.sin(clamp(age / 1.1, 0, 1) * PI); // giũ lông: rung từ đầu ra tới đuôi
         (s.roll += Math.sin(age * 31) * 0.2 * k), (s.tilt += Math.sin(age * 31 + 0.9) * 0.42 * k), (s.hipX += Math.sin(age * 31 - 1) * 0.012 * k);
       }
       if (name === "moi") (s.hipX += Math.sin(t * 11) * 0.02), (s.cheY += Math.abs(Math.sin(t * 3.6)) * 0.012);
-      if (name === "chet" && age > 0.9) (s.jaw = 0), (s.lid -= age % 2.6 > 2.2 ? 0.75 : 0); // hé một mắt coi khán giả còn đó không
       // Được vuốt: rướn vô tay, lim dim, đã quá thì chân sau tự đạp
       const zone = me.petZone;
       if (petting > 0.02) {
@@ -451,13 +593,14 @@ const Dog = (() => {
       all.position.y = me.hop;
 
       // ---------- Đặt xương ----------
-      const roll = q.roll + s.roll, [cr, sr] = [Math.cos(roll), Math.sin(roll)];
+      const roll = q.roll * me.flop + s.roll, slideX = -q.roll * me.flop * 0.08, bent = q.bend + s.bend, [cr, sr] = [Math.cos(roll), Math.sin(roll)];
       const hipY = q.hipY + s.hipY, cheY = q.cheY + s.cheY, mid = mix(hipY, cheY, 0.55);
       // Dựng theo dáng đứng thẳng rồi lật cả con quanh trục dọc của thân. Lật nằm thì trục hạ sát đất
-      const place = (out, x, y, z) => out.set(x * cr - (y - mid) * sr, mid + x * sr + (y - mid) * cr, z);
-      const bendX = (z) => q.bend * (z > 0 ? z * z * 2.2 : z * z * 1.4); // uốn cong qua bên
+      // Lăn thì thân phải dời theo như cái ống lăn trên đất, chứ không xoay tại chỗ
+      const place = (out, x, y, z) => out.set(slideX + x * cr - (y - mid) * sr, mid + x * sr + (y - mid) * cr, z);
+      const bendX = (z) => bent * (z > 0 ? z * z * 2.2 : z * z * 1.4); // uốn cong qua bên
       const hipZ = q.hipZ + spring, cheZ = q.cheZ + spring;
-      const topX = s.cheX + s.headX + bendX(cheZ + q.nekZ) + q.bend * 0.05, topY = cheY + q.nekY + s.headY, topZ = cheZ + q.nekZ;
+      const topX = s.cheX + s.headX + bendX(cheZ + q.nekZ) + bent * 0.05, topY = cheY + q.nekY + s.headY, topZ = cheZ + q.nekZ + s.headZ;
       const slope = clamp((cheY - hipY) / 0.3, -1, 1);
       place(P.rump, s.hipX + bendX(hipZ - 0.09), hipY - slope * 0.075 + 0.004, hipZ - 0.092 * Math.sqrt(1 - slope * slope * 0.6));
       place(P.hip, s.hipX + bendX(hipZ), hipY, hipZ);
@@ -475,20 +618,17 @@ const Dog = (() => {
         const px = front ? s.cheX + bendX(cheZ) : s.hipX + bendX(hipZ), wide = front ? 0.07 : 0.074;
         place(A, px + sx * wide, (front ? cheY : hipY) - 0.035, front ? cheZ + 0.012 : hipZ + 0.005);
         let [x, y, z] = [q[f + "X"], q[f + "Y"], q[f + "Z"]], up = 0;
-        const slide = Math.hypot(vel[f + "Z"], vel[f + "X"]);
-        if (y > -0.01 && y < 0.05) y += Math.min(0.05, slide * 0.055); // đổi dáng thì nhấc chân lên mà đặt lại, không lê
         if (m > 0.01) {
           let gz = 0, gy = 0;
           for (const [gait, w] of [[GAITS.di, walk], [GAITS.chay, trot], [GAITS.phi, run]]) if (w > 0) { const [a, b] = footfall(gait, f, me.phase, long); (gz += a * w), (gy += b * w); }
           const home = front ? 0.145 : -0.185;
-          (z = mix(z, home + gz + (front ? 0.01 : 0) * run, m)), (y = mix(y, gy, m)), (x = mix(x, sx * mix(0.072, 0.05, run) + (name === "xoay" ? bendX(z) : 0), m));
+          (z = mix(z, home + gz + (front ? 0.01 : 0) * run, m)), (y = mix(y, gy, m)), (x = mix(x, sx * mix(0.072, 0.05, run) , m));
           up = gy * m;
         }
         if (me.hop) (y += tuck * (front ? 0.06 : 0.045)), (z += front ? 0.03 + tuck * 0.02 : -rising * 0.06);
-        if (name === "battay" && f === "fl") (y += Math.sin(t * 8) * 0.03), (z += Math.cos(t * 8) * 0.008);
-        if (name === "xin" && front) y += Math.sin(t * 9 + i) * 0.02;
-        if (name === "gai" && f === "hr") { const go = age % 1.7 < 1.15 ? 1 : 0.1; (y += Math.sin(t * 25) * 0.04 * go), (z += Math.cos(t * 25) * 0.018 * go); } // gãi một hồi, nghỉ một chút
-        if (name === "lan" && age > 0.5) (y += Math.sin(age * 5.5 + i * 1.9) * 0.03), (z += Math.cos(age * 5.5 + i * 1.9) * 0.035);
+        if (f === "fl") y += s.paw;
+        if (name === "moi" && front && age > 0.6) y += Math.max(0, Math.sin(age * 9 + i * PI)) * 0.022 * (age % 1.6 < 0.7 ? 1 : 0); // nhịp hai chân trước rủ chơi
+        if (name === "lan" && age > 1.2) { const kick = 0.25 + itch; (y += Math.sin(age * 5.5 + i * 1.9) * 0.02 * kick), (z += Math.cos(age * 5.5 + i * 1.9) * 0.03 * kick); }
         if (!front && thump > 0.02 && (zone === "bung" || i === 3)) y += (zone === "bung" ? -1 : 1) * thump * (0.03 + Math.sin(t * 23 + i) * 0.033);
         place(F, x, y + 0.027, z);
         const low = 0.026 + (Math.abs(sr) > 0.5 ? 0.005 : 0);
@@ -509,12 +649,12 @@ const Dog = (() => {
         if (H.y < 0.026) H.y = 0.026;
         legs[i].wrap(leg[i], side);
         paws[i].position.copy(F);
-        const curl = up * 9 + (f === "fl" && name === "battay" ? -0.5 : 0) + (name === "xin" && front ? 1.1 : 0) + (Math.abs(cr) < 0.9 || cr < 0 ? 0.9 : 0);
+        const curl = up * 9 + (f === "fl" ? fade(0.02, 0.11, q.flY) * (1 - fade(0.2, 0.255, q.flZ)) * 0.9 : 0) + fade(0.8, 2.2, Math.abs(roll)) * (front ? 1.35 : 0.7);
         paws[i].quaternion.setFromAxisAngle(FRONT, roll).multiply(quat2.setFromEuler(eul.set(curl, sx * (front ? 0.12 : 0.12 + q.flat * 0.55) * (1 - m), 0)));
       });
 
       // Đuôi: gốc quẫy trước, chóp quẫy sau nên cong như roi
-      const [fast, amp] = name === "ngu" ? [1, 0.05] : name === "chet" ? [7, 0.35] : joy || petting > 0.3 ? [15, 0.8] : m ? [8, 0.35] : [4.2, 0.4];
+      const [fast, amp] = name === "ngu" ? [1, 0.05] : joy || petting > 0.3 ? [15, 0.8] : m ? [8, 0.35] : [4.2, 0.4];
       me.wag += dt * fast;
       me.amp = mix(me.amp ?? 0.3, amp, Math.min(1, dt * 5));
       const lift = q.tail + (joy ? 0.15 : 0) - wild * 0.5;
@@ -532,34 +672,34 @@ const Dog = (() => {
       // ---------- Đầu ----------
       place(head.position, topX, topY + 0.018, topZ + 0.012);
       if (head.position.y < 0.1) head.position.y = 0.1;
+      const lean = Math.atan2(sr, cr), over = fade(0.5, 1.6, Math.abs(q.roll));
+      // Nghiêng ít thì giữ đầu thẳng. Nằm ngửa thì má áp đất mà ngó bạn, chứ không ngửa mặt lên trời
+      quat.setFromAxisAngle(FRONT, over ? me.flop * mix(0.18, 1.85, over) : lean * 0.35);
       let [wantYaw, wantPitch] = [0, 0];
-      const upright = cr > 0.8, still = !["ngu", "an", "hit", "chet", "duoi", "xoay"].includes(name);
-      if (eye && upright && still) {
-        look.copy(eye).applyMatrix4(quatMatrix()).sub(head.position);
+      const still = !["ngu", "an", "hit", "nhat", "duoi"].includes(name);
+      if (eye && still) {
+        look.copy(eye).applyMatrix4(quatMatrix()).sub(head.position).applyQuaternion(quat2.copy(quat).invert());
         wantYaw = Math.atan2(look.x, look.z);
         wantPitch = -Math.atan2(look.y, Math.hypot(look.x, look.z));
         if (Math.abs(wantYaw) > 1.9) wantYaw = wantPitch = 0; // khuất sau lưng thì thôi, khỏi vặn cổ
       }
-      if (name === "xoay") wantYaw = 0.95;
       const quick = Math.min(1, dt * 5.5);
       me.yaw += (clamp(wantYaw, -1.15, 1.15) - me.yaw) * quick;
-      me.pitch += (clamp(wantPitch, -0.75, 0.5) - me.pitch) * quick;
+      me.pitch += (clamp(wantPitch, -0.75, mix(0.5, 1.15, over)) - me.pitch) * quick;
       const huh = me.curious > 0 ? 0.42 : 0; // nghiêng đầu "hả?"
       me.curious = Math.max(0, (me.curious ?? 0) - dt);
       me.tilt = mix(me.tilt ?? 0, huh * (me.petSide || 1), Math.min(1, dt * 7));
-      const lean = Math.atan2(sr, cr);
-      quat.setFromAxisAngle(FRONT, lean * mix(0.35, 1, ease(clamp((Math.abs(lean) - 0.4) / 0.9, 0, 1)))); // nghiêng ít thì giữ đầu thẳng, nằm hẳn thì đầu theo thân
-      head.quaternion.copy(quat).multiply(quat2.setFromEuler(eul.set(me.pitch + q.nod + s.nod + 0.04, me.yaw + s.yaw + q.bend * 0.6, q.tilt + s.tilt + me.tilt)));
+      head.quaternion.copy(quat).multiply(quat2.setFromEuler(eul.set(me.pitch + q.nod + s.nod + 0.04, me.yaw + s.yaw + bent * 0.6, q.tilt + s.tilt + me.tilt)));
 
       // Mắt chớp, tai nhún theo đà, lưỡi thè lúc mệt
       me.blink -= dt;
       if (me.blink < -0.14) me.blink = 1.4 + Math.random() * 3.6;
       const lid = clamp(q.lid + s.lid + (me.blink < 0 ? 1 : 0), 0.02, 1);
       for (const e of eyes) (e.ball.scale.y = Math.max(0.05, 1 - lid)), (e.ball.visible = lid < 0.7), (e.smile.visible = lid >= 0.7);
-      const holds = mouth.children.length > 0, pant = holds ? 0 : joy || m * (run + trot) > 0.5 || petting > 0.4 ? 1 : 0;
+      const holds = mouth.children.length > 0 && name !== "nhat", pant = holds || ["an", "battay", "nhat"].includes(name) || me.gau || name === "ngu" || Math.abs(q.roll) > 0.3 ? 0 : joy || m * (run + trot) > 0.5 || petting > 0.4 ? 1 : 0;
       me.pant = mix(me.pant ?? 0, pant, Math.min(1, dt * 4));
       jaw.rotation.x = holds ? 0.26 : clamp(q.jaw + s.jaw + me.pant * (0.34 + Math.sin(t * 17) * 0.09), 0, 1.15) * 0.42;
-      const out = clamp(q.tongue + me.pant * 0.9, 0, 1);
+      const out = clamp(q.tongue + s.tongue + me.pant * 0.9, 0, 1);
       jawSkin.morphTargetInfluences[0] = jaw.rotation.x / OPEN;
       tongue.children[0].morphTargetInfluences[0] = out * (0.94 + Math.sin(t * 17) * 0.06);
       tongue.visible = jaw.rotation.x > 0.07;
@@ -574,6 +714,8 @@ const Dog = (() => {
         e.ear.rotation.set(-e.a * 0.6, e.s * (0.3 - Math.max(0, e.a) * 0.5), -e.s * (open + Math.max(0, e.a) * 0.4));
         e.bendEar(Math.min(0.85, (e.s < 0 ? mix(0.75, 0.05, e.up) : 0.05) + e.a * 0.8));
       }
+
+      hand.follow(dt, me, { name, age, man, stroke, petted, all, paw: paws[0] });
 
       if (name === "ngu" && (me.snore -= dt) < 0) (me.snore = 1.7), puff("ngu");
       for (const it of bits) {
@@ -594,15 +736,17 @@ const Dog = (() => {
 
     // ---------- Tay người chạm vào chỗ nào ----------
     const spots = [["dau", head, 0.165], ["lung", P.chest, 0.15], ["lung", P.mid, 0.15], ["lung", P.hip, 0.15], ["duoi", tailPts[3], 0.085], ["chan", paws[0], 0.065], ["chan", paws[1], 0.065]], hit = V(), ball = new THREE.Sphere(), local = V();
+    me.touchIn = V(0, -1, 0);
     me.touch = (ray) => {
       let best = null, near = 9;
       for (const [zone, where, r] of spots) {
         ball.set(all.localToWorld(ball.center.copy(where.position ?? where)), r);
         if (!ray.intersectSphere(ball, hit)) continue;
         const d = hit.distanceTo(ray.origin);
-        if (d < near) (near = d), (best = { zone, at: hit.clone() });
+        if (d < near) (near = d), (best = { zone, at: hit.clone(), mid: ball.center.clone() });
       }
       if (!best) return null;
+      me.touchAt.copy(best.at), me.touchIn.copy(best.mid).sub(best.at).normalize();
       if (best.zone === "dau") {
         head.worldToLocal(local.copy(best.at));
         best.side = Math.sign(local.x);

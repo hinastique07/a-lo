@@ -1,4 +1,4 @@
-// Ca đứng quầy ở quán chị Vy. Kịch bản từng ca (khách nào, trả kiểu gì, quán gặp chuyện gì) do planShift trong rules.js lập.
+// Ca đứng quầy ở quán chị Trúc. Kịch bản từng ca (khách nào, trả kiểu gì, quán gặp chuyện gì) do planShift trong rules.js lập.
 // Người chơi nghe khách gọi món, pha ly, rồi xem tiền đã vô chưa bằng cái loa, danh sách giao dịch và bảng mã.
 
 // Nguyên liệu trên quầy: tên, màu lớp nước trong ly, vị trí dọc quầy
@@ -264,7 +264,7 @@ const Shift = (() => {
   function atGuest(text = s.said) {
     s.said = text;
     if (s.guest.pay === "cash" || s.paidCash) return talk(s.guest.who, text, [["giveCup", "Nhận tiền, đưa ly"]]);
-    talk(s.guest.who, s.plan.first && !s.got ? `${text}<br>Chị Vy nói nhỏ: "${lines.teachPay}"` : text, [
+    talk(s.guest.who, s.plan.first && !s.got ? `${text}<br>Chị Trúc nói nhỏ: "${lines.teachPay}"` : text, [
       ["giveCup", "Đưa ly"],
       ...(s.calmed || s.heard ? [] : [["calmGuest", lines.calm]]),
       ["doubtGuest", lines.doubt],

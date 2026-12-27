@@ -61,7 +61,7 @@ function baseGame(mode, seed) {
     traits: Object.fromEntries(PEOPLE_IDS.map((p) => [p, 0])),
     gone: [], met: [], secretsUsed: [], tips: [], warned: [],
     owed: [], loans: [], newLoans: [], lent: [], prepaid: 0,
-    wages: 0, // tiền công chị Vy đã ghi sổ, tới cuối tháng mới lãnh
+    wages: 0, // tiền công chị Trúc đã ghi sổ, tới cuối tháng mới lãnh
     traps: [], falls: 0, lastTrap: null, plan: [], cases: {}, tx: [],
     keeps: [], oddDone: 0, // người đã tặng kỷ vật, và tuần gần nhất đã xử lý vật lạ
     greeted: {}, // tuần gần nhất bạn nhắn hỏi thăm từng người
@@ -475,7 +475,7 @@ function judgeCup(cup, need) {
 // patience chạy từ 100 xuống 0
 const tipFor = (cup, patience) => (cup === "best" && patience > 40 ? RULES.bestTip : RULES.tip);
 
-// Chị Vy chỉ nhắc một điều, điều nào đáng tiền nhất thì nhắc trước
+// Chị Trúc chỉ nhắc một điều, điều nào đáng tiền nhất thì nhắc trước
 const shiftAdvice = (mistakes) => ["fake", "short", "sticker", "hasty", "hurt", "wrong", "slow"].find((m) => mistakes[m]) ?? "good";
 
 // ---------- Hết tuần, hết tháng ----------
@@ -498,7 +498,7 @@ const shiftsLeft = (s) => Math.min(s.slots, RULES.maxShifts - s.worked);
 function payWages(s) {
   const wage = s.wages;
   s.wages = 0;
-  if (wage) move(s, wage, "Lương chị Vy trả");
+  if (wage) move(s, wage, "Lương chị Trúc trả");
   return wage;
 }
 
@@ -525,7 +525,7 @@ function endWeek(s) {
   s.classes = RULES.classesPerWeek;
   s.diary = [];
   s.spent = s.minutes = 0;
-  // Lãnh lúc hết tháng. Ngay trước cao trào chị Vy trả sớm: kẻ lừa rất thích ngày người ta có lương.
+  // Lãnh lúc hết tháng. Ngay trước cao trào chị Trúc trả sớm: kẻ lừa rất thích ngày người ta có lương.
   const payday = s.mode === "quick" || (s.week - 1) % 4 === 0 || s.week === RULES.climaxWeek;
   return { shifts, wage: payday ? payWages(s) : 0, repaid };
 }

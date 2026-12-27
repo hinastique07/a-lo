@@ -218,6 +218,7 @@ body:has(#talk:not([hidden])) :is(#aim, #use, #keys, #take, #goal, #stick, #jump
 body:not(.touch) #talk.abi .btn:nth-child(n + 10)::before { content: none; }
 /* Con trỏ thành bàn tay để xoa */
 body:has(#talk.abi:not([hidden])) #world { touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M14 26V13a3 3 0 0 1 6 0V8a3 3 0 0 1 6 0v3a3 3 0 0 1 6 0v5a3 3 0 0 1 6 0v14c0 9-5 14-13 14-7 0-10-3-13-9l-5-9c-1-3 3-5 5-3z' fill='%23ffe0bd' stroke='%23122' stroke-width='2.500' stroke-linejoin='round'/%3E%3Cpath d='M20 13v10M26 11v12M32 16v8' stroke='%23122' stroke-width='2'/%3E%3C/svg%3E") 24 22, grab; }
+body:has(#talk.abi:not([hidden])) #world:active { cursor: none; } /* đang xoa thì đã có bàn tay trong game */
 #talk .line { font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }
 #talk .meter { height: 10px; margin: 12px 0 4px; background: rgb(0 0 0 / 0.35); }
 #talk .slip { max-width: 420px; margin: 14px 0 6px; font-size: 1rem; }

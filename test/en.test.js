@@ -143,7 +143,7 @@ for (const s of data) assert.equal(Lang.t(s), s);
 
 Lang.set("en");
 // Dịch trọn: có trong từ điển, hoặc ghép được từ các mẩu trong từ điển. Tên riêng thì được giữ dấu.
-const NAMES = /[Cc]afé|Quân|[Tt]hảo|Bảy|Tư(?!ờ)|Sáu|Phúc|Hòa|Lâm|Trúc|Hưng|Dũng|Bảo|Tín|Tí|Nga|Nam|Ngân|Nhân|Nghĩa|Nước|CÀ PHÊ VY|N\.V\.TÈO|bánh mì|Bánh mì|Minh Tâm|À lố|Ngô Bá Lạ|Ánh Sao|đồng|(?<=\d)đ|\(đ\)|Tiếng Việt|^đ$/g;
+const NAMES = /[Cc]afé|Quân|[Tt]hảo|Bảy|Tư(?!ờ)|Sáu|Phúc|Hòa|Lâm|Trúc|Thư(?! viện)|Hưng|Dũng|Bảo|Tín|Tí|Nga|Nam|Ngân|Nhân|Nghĩa|Nước|CÀ PHÊ TRÚC|N\.V\.TÈO|bánh mì|Bánh mì|Minh Tâm|À lố|Ngô Bá Lạ|Ánh Sao|đồng|(?<=\d)đ|\(đ\)|Tiếng Việt|^đ$/g;
 const isLeft = (s) => isVi(Lang.t(s).replace(NAMES, ""));
 const missing = [...new Set([...data.map((s) => ["dữ liệu", hole(s)]), ...code, ...quickJokes().map((s) => ["hai.js", s])].filter(([, s]) => isLeft(s)).map((x) => x.join(": ")))];
 assert.deepEqual(missing, [], "Còn câu của ván nhanh chưa có tiếng Anh, thêm vào EN trong en.js");
@@ -163,7 +163,7 @@ for (const [vi, en] of [
   ["Chơi tiếp, tháng 9, tuần 1", "Continue, September, week 1"],
   ['"Chuyển rồi đó bạn. Mình tên Trúc, chuyển 25.000đ."', '"All paid. My name\'s Trúc, I sent 25,000đ."'],
   ["Mẹ.", "Mum."],
-  ['"Để sau chị ơi"', '"Later, Vy"'],
+  ['"Để sau chị ơi"', '"Later, Trúc"'],
   ["Đen đá: cà phê phin, đường, đá", "Iced black coffee: drip coffee, sugar, ice"],
   ["Tua tới cuối tuần, bạn sẽ đi học nốt 1 buổi (không có điểm cộng), rồi đi làm 2 ca, mỗi ca bốn tiếng.", "Skip to the weekend and you'll go to 1 more class (no bonus points), then work 2 shifts, four hours each."],
   ["Còn 3 buổi học, 3 buổi trống. Hết tuần là tự học nốt 3 buổi, đi làm 2 ca.", "3 classes and 3 free half-days left. Ending the week means you go to 3 classes and work 2 shifts."],

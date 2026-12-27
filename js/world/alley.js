@@ -517,7 +517,7 @@ function buildAlley(scene) {
     for (const facing of [PI, 0]) sign([["KHU PHỐ VĂN HÓA", 1], ["HẺM 417", 2]], 0, 4.05, 37.6 + (facing ? -0.17 : 0.17), 4.3, 1.1, facing);
   }
 
-  // ---------- Quán cà phê Vy ----------
+  // ---------- Quán cà phê Trúc ----------
 
   function cafe() {
     const x0 = HEDGE, x1 = 8.4, mid = (x0 + x1) / 2;
@@ -533,7 +533,7 @@ function buildAlley(scene) {
     kit.shade = 1;
     box(M.goToi, HEDGE, 2.7, 11.5, 0.22, 0.32, 7);
     for (const z of [8.12, 14.88]) box(M.goToi, HEDGE, 0, z, 0.2, 2.75, 0.2);
-    sign([["CÀ PHÊ VY", 2], ["Phin, sữa đá, bạc xỉu", 1, "#f3c27a"]], HEDGE - OUT - 0.05, 2.97, 11.5, 4.4, 0.8, WEST, { bg: "#33241c", fg: "#ffe3a3" });
+    sign([["CÀ PHÊ TRÚC", 2], ["Phin, sữa đá, bạc xỉu", 1, "#f3c27a"]], HEDGE - OUT - 0.05, 2.97, 11.5, 4.4, 0.8, WEST, { bg: "#33241c", fg: "#ffe3a3" });
     arms(1, 2.97, 11.5, 4.4);
     // Mái hiên vải sọc
     for (let i = 0; i < 14; i++) box(i % 2 ? dye("cloth", "#f3ede0") : dye("cloth", "#2c7a6c"), HEDGE - 0.66, 2.74, 8.28 + i * 0.4955, 1.45, 0.018, 0.4955, { rz: 0.24 }), box(i % 2 ? dye("cloth", "#f3ede0") : dye("cloth", "#2c7a6c"), HEDGE - 1.36, 2.4, 8.28 + i * 0.4955, 0.014, 0.17, 0.4955);
@@ -587,7 +587,7 @@ function buildAlley(scene) {
       rod(M.inox, [HEDGE - 0.06, 0.95, z + s * 0.6], [HEDGE - 0.06, 1.45, z + s * 0.6], 0.014);
       wall(HEDGE, 0, z, 0.08, 2.7, 1.5);
     }
-    for (const z of [8.98, 14.02]) sign([["CÀ PHÊ VY", 1.3], ["có máy lạnh, có wifi", 0.7]], HEDGE - 0.012, 1.62, z, 0.9, 0.3, WEST, { bg: "#24695d", fg: "#fff6dc", lit: false });
+    for (const z of [8.98, 14.02]) sign([["CÀ PHÊ TRÚC", 1.3], ["có máy lạnh, có wifi", 0.7]], HEDGE - 0.012, 1.62, z, 0.9, 0.3, WEST, { bg: "#24695d", fg: "#fff6dc", lit: false });
     plant(2.85, 14.45, 1.25, "la");
     plant(2.8, 8.5, 1.1, "dai");
     // Bàn thờ nhỏ dưới đất ở góc quán
@@ -615,7 +615,7 @@ function buildAlley(scene) {
     // Mã trả tiền trên quầy, và tấm mã giả dán đè
     box(M.kinh, 5.35, 1.05, 12.95, 0.012, 0.32, 0.24, { rz: -0.2 });
     box(M.trang, 5.38, 1.05, 12.95, 0.12, 0.014, 0.26);
-    sign([["", 3.4], ["CÀ PHÊ VY", 1]], 5.336, 1.215, 12.95, 0.22, 0.3, WEST, { bg: "#f7f3e6", fg: "#24695d", lit: false, art: qrArt(0.5, 0.4, 0.6) }).rotation.x = -0.2;
+    sign([["", 3.4], ["CÀ PHÊ TRÚC", 1]], 5.336, 1.215, 12.95, 0.22, 0.3, WEST, { bg: "#f7f3e6", fg: "#24695d", lit: false, art: qrArt(0.5, 0.4, 0.6) }).rotation.x = -0.2;
     const fake = new THREE.Group();
     scene.add(fake);
     sign([["", 3.2], ["N.V.TÈO", 1]], 5.322, 1.222, 12.955, 0.19, 0.25, WEST, { bg: "#ffffff", fg: "#25272a", lit: false, parent: fake, tilt: 0.1, art: qrArt(0.5, 0.4, 0.62) }).rotation.x = -0.2;
@@ -734,7 +734,7 @@ function buildAlley(scene) {
       m.tube(M.inox, 0.05, 0.09, -0.02, 0.09, 0.09, 0.012, { sides: 20, rz: 0.5 });
       for (const s of [-1, 1]) m.box(M.den, s * 0.1, 0.06, 0, 0.03, 0.02, 0.05);
     });
-    shelf("vy", "Xem ly cà phê của chị Vy", -4.55, (m, g) => {
+    shelf("vy", "Xem ly cà phê của chị Trúc", -4.55, (m, g) => {
       m.tube(dye("gloss", "#f3ead6"), 0, 0, 0, 0.058, 0.044, 0.15, { sides: 22 });
       m.tube(dye("gloss", "#24695d"), 0, 0.15, 0, 0.061, 0.061, 0.015, { sides: 22 });
       sign([["cho em", 1]], 0, 0.08, 0.057, 0.075, 0.05, 0, { bg: "#24695d", fg: "#ffffff", lit: false, parent: g });

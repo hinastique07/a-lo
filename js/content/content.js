@@ -56,7 +56,7 @@ const CONTENT = {
       lend: "Tui còn nhiêu đây, lấy xài đỡ đi. Có gì phải nói chứ.",
     },
     vy: {
-      name: "Chị Vy", sign: "Vy", role: "Sếp chỗ làm thêm",
+      name: "Chị Trúc", sign: "Trúc", role: "Sếp chỗ làm thêm",
       habit: "Ngắn, rõ, không dùng biểu tượng cảm xúc. Việc liên quan tới tiền luôn nói trong nhóm làm việc trước.",
       fact: "Buổi phỏng vấn, bạn đến trễ 15 phút vì đi nhầm hẻm.",
       traits: ["Chủ quán cà phê trong hẻm. Kỹ tính, nói ít.", "Chủ quán cà phê trong hẻm. Nghiêm nhưng hay để dành bánh cho bạn."],
@@ -64,12 +64,12 @@ const CONTENT = {
       urge: "Em làm sớm giúp chị.",
       busy: "Chị đang đứng quầy, khách đông, không nghe máy được.", // lúc gọi không được
       no: {
-        sai: ["Em nghĩ đây không phải chị Vy. Em không chuyển đâu", "Chị đây. Em nghi vậy thì thôi."],
+        sai: ["Em nghĩ đây không phải chị Trúc. Em không chuyển đâu", "Chị đây. Em nghi vậy thì thôi."],
         lua: ["Chị ơi, em thấy chỗ này giống lừa đảo lắm", "Chị làm với họ lâu rồi. Để chị xem lại."],
         giup: ["Dạ em xin lỗi chị, lần này em không giúp được", "Không sao. Em nói sớm vậy là được, chị hỏi bạn khác."],
       },
       unknown: "Chị không rõ việc đó. Em kiểm tra kỹ rồi hãy làm.",
-      meet: ["Chị Vy mời nước, hỏi chuyện học của bạn.", "Chị Vy chỉ bạn cách xếp lịch cho đỡ mệt."],
+      meet: ["Chị Trúc mời nước, hỏi chuyện học của bạn.", "Chị Trúc chỉ bạn cách xếp lịch cho đỡ mệt."],
       lend: "Chị ứng trước cho em. Kể chị nghe chuyện gì đã.",
     },
     quan: {
@@ -110,7 +110,7 @@ const CONTENT = {
 
   // Những nơi gọi hỏi được mà không phải người quen
   places: {
-    work: { name: "Nhóm làm việc", role: "Hỏi mọi người ở chỗ làm", ask: "Mọi người ơi, chị Vy nhắn riêng mình chuyện này. Có đúng không?", unknown: "Mọi người trong nhóm không ai biết chuyện này." },
+    work: { name: "Nhóm làm việc", role: "Hỏi mọi người ở chỗ làm", ask: "Mọi người ơi, chị Trúc nhắn riêng mình chuyện này. Có đúng không?", unknown: "Mọi người trong nhóm không ai biết chuyện này." },
     school: { name: "Phòng đào tạo", role: "Số in trên trang của trường", ask: "Dạ cho em hỏi, trường có thu khoản này không ạ?", unknown: "Việc này không thuộc phòng đào tạo em nhé." },
     hospital: { name: "Bệnh viện", role: "Quầy tiếp nhận", ask: "Cho mình hỏi, bên mình có bệnh nhân này không ạ?", unknown: "Dạ bên em không có thông tin về việc này ạ." },
     company: { name: "Nơi tuyển dụng", role: "Số tổng đài công khai", ask: "Cho mình hỏi, bên mình có tuyển việc này không ạ?", unknown: "Dạ bên em không có thông tin về việc này ạ." },
@@ -253,7 +253,7 @@ const CONTENT = {
 
   // Chuyện trong xóm: nói chơi, đồ vật để xem, ca làm ở quán
   xom: {
-    names: { bac: "Bác chủ trọ", co: "Cô bánh mì", school: "Phòng đào tạo", khach: "Anh Phúc", khach2: "Bạn Hòa", khach3: "Anh Lâm", khach4: "Chị Trúc", me: "Mẹ", habibo: "Habibo", sau: "Bà Sáu áo quần", mai: "Chị Mai hoa", tu: "Dì Tư chè", hung: "Anh Hưng bánh tráng", chay: "Anh Dũng chạy bộ", thay: "Thầy Nghĩa", ti: "Anh Tí làm tóc", disau: "Dì Sáu hủ tiếu", miu: "Bạn Miu trà sữa", nga: "Chị Nga bánh ngọt", ongsach: "Ông Bảy bán sách", ba: "Chú Ba tạp hóa", quay: "Bạn phát quà" },
+    names: { bac: "Bác chủ trọ", co: "Cô bánh mì", school: "Phòng đào tạo", khach: "Anh Phúc", khach2: "Bạn Hòa", khach3: "Anh Lâm", khach4: "Chị Thư", me: "Mẹ", habibo: "Habibo", sau: "Bà Sáu áo quần", mai: "Chị Mai hoa", tu: "Dì Tư chè", hung: "Anh Hưng bánh tráng", chay: "Anh Dũng chạy bộ", thay: "Thầy Nghĩa", ti: "Anh Tí làm tóc", disau: "Dì Sáu hủ tiếu", miu: "Bạn Miu trà sữa", nga: "Chị Nga bánh ngọt", ongsach: "Ông Bảy bán sách", ba: "Chú Ba tạp hóa", quay: "Bạn phát quà" },
     // Đứng ở đâu, dùng cho dòng chỉ việc trên màn hình
     where: { khang: "trong phòng trọ", vy: "ở quán cà phê", quan: "ở trường bên kia đường", linh: "ở bàn trà đá", bac: "trước nhà trọ" },
 
@@ -373,13 +373,13 @@ const CONTENT = {
     cues: {
       linh: { real: "Linh nhìn thẳng vô mắt bạn, hai vành tai đỏ lên vì ngại.", victim: "Linh chìa điện thoại cho bạn coi, ngón tay bấm hoài một cái nút màu xám.", impostor: "Linh bật dậy, móc điện thoại ra coi liền." },
       khang: { real: "Khang cười toe, mắt không né đi đâu hết.", victim: "Khang gãi đầu, cười gượng, mắt cứ nhìn xuống chân.", impostor: "Khang há hốc miệng, quên luôn đôi đũa đang cầm." },
-      vy: { real: "Chị Vy lau tay, kéo bạn ra góc quán, giọng nhỏ lại vì ngại.", victim: "Chị Vy im một lúc lâu hơn mọi khi.", impostor: "Chị Vy nhíu mày, đặt cái khăn xuống quầy." },
+      vy: { real: "Chị Trúc lau tay, kéo bạn ra góc quán, giọng nhỏ lại vì ngại.", victim: "Chị Trúc im một lúc lâu hơn mọi khi.", impostor: "Chị Trúc nhíu mày, đặt cái khăn xuống quầy." },
       quan: { real: "Quân đẩy gọng kính, mở sẵn nhóm lớp cho bạn xem.", victim: "Quân đọc lại thông báo, đọc tới dòng cuối thì chậm hẳn.", impostor: "Quân khựng lại, lục túi tìm điện thoại." },
     },
     // Câu trả lời chưa đủ để kết luận thì chỉ tả người ta đang nghĩ
     ponder: {
       khang: "Khang chống cằm nghĩ một hồi.",
-      vy: "Chị Vy dừng tay lau ly.",
+      vy: "Chị Trúc dừng tay lau ly.",
       quan: "Quân lật cuốn sổ ra coi lại.",
       linh: "Linh khuấy ly trà đá, nghĩ nghĩ.",
       bac: "Bác ngừng quạt, kéo ghế cho bạn ngồi.",
@@ -396,7 +396,7 @@ const CONTENT = {
     keeps: {
       linh: { give: "Linh dúi cho bạn một tấm hình: hai đứa ôm chung bịch bánh tráng. \"Tao rửa hai tấm. Mày treo lên cho tao.\"", look: "Hai đứa cười không thấy mắt, tay ôm chung một bịch bánh tráng." },
       khang: { give: "Khang đưa bạn cái nồi cơm nhỏ xíu, đáy cháy đen. \"Kỷ niệm tuần đầu đó. Giấu kỹ kỹ, bác chủ trọ thấy là chết tui kkk.\"", look: "Cái nồi cháy đen, cọ mười lần cũng không sạch." },
-      vy: { give: "Chị Vy đưa bạn một cái ly có viết tên bạn. \"Ly này của em. Không bán cho khách.\"", look: "Trên ly có tên bạn, nét chữ gọn và thẳng của chị Vy." },
+      vy: { give: "Chị Trúc đưa bạn một cái ly có viết tên bạn. \"Ly này của em. Không bán cho khách.\"", look: "Trên ly có tên bạn, nét chữ gọn và thẳng của chị Trúc." },
       quan: { give: "Quân đưa bạn cuốn vở chép bài. \"1. Tặng bạn. 2. Đừng làm rơi vào nước mắm.\"", look: "Trang nào cũng đánh số. Trang cuối ghi: bạn là người đáng tin." },
       di: { give: "Dì Thảo gửi cho bạn bức tranh bé Na vẽ cả nhà. \"Con là người cao nhất đó, dì nói nó vẽ vậy 🌹\"", look: "Bé Na vẽ cả nhà nắm tay nhau. Ai cũng có tám ngón." },
       me: { look: "Trên nắp dán miếng băng keo, chữ mẹ viết: an voi com nong." },
@@ -406,11 +406,11 @@ const CONTENT = {
     odds: {
       qr: {
         texts: [
-          "Trên bảng mã của quán có một miếng giấy dán đè, mép còn dính keo. Trên đó ghi N.V.TÈO, đâu phải quán chị Vy.",
-          "Bảng mã của quán hôm nay dày hơn mọi khi. Sờ thử thì có hai lớp giấy. Lớp trên ghi N.V.TÈO, lớp dưới mới là CÀ PHÊ VY.",
+          "Trên bảng mã của quán có một miếng giấy dán đè, mép còn dính keo. Trên đó ghi N.V.TÈO, đâu phải quán chị Trúc.",
+          "Bảng mã của quán hôm nay dày hơn mọi khi. Sờ thử thì có hai lớp giấy. Lớp trên ghi N.V.TÈO, lớp dưới mới là CÀ PHÊ TRÚC.",
           "Lại một miếng dán N.V.TÈO trên bảng mã, lần này có thêm nét bút bi: \"giảm 20% khi quét mã này\".",
         ],
-        choices: [["wrong", "Quét thử 20.000đ coi tiền đi đâu"], ["right", "Gỡ ra, đưa chị Vy coi"], ["later", "Để sau"]],
+        choices: [["wrong", "Quét thử 20.000đ coi tiền đi đâu"], ["right", "Gỡ ra, đưa chị Trúc coi"], ["later", "Để sau"]],
         right: [
           "Trời đất, ai dán lúc nào chị không hay. Từ giờ sáng nào mở quán chị cũng coi lại cái mã. Cảm ơn em.",
           "Lại nữa. Chị đổi sang bảng nhựa ép rồi mà vẫn dán lên được. Mắt em tốt thật.",
@@ -514,7 +514,7 @@ const CONTENT = {
         early: "Sắp hết năm học, chị trả lương trước cho em kịp mua vé về quê: {tiền}. Tiền vừa vô thì hay có người hỏi thăm lắm, em giữ kỹ.",
         ask: "Chị ơi cho em ứng trước {tiền} tiền lương được không chị?",
       },
-      // Lời dặn đầu ca, theo chuyện trong ngày. Mã bị dán đè thì chị Vy chưa biết nên nói như ngày thường.
+      // Lời dặn đầu ca, theo chuyện trong ngày. Mã bị dán đè thì chị Trúc chưa biết nên nói như ngày thường.
       hello: {
         none: "Hôm nay bình thường. Nghe kỹ khách gọi món gì, và nghe kỹ cái loa.",
         dan: "Hôm nay bình thường. Nghe kỹ khách gọi món gì, và nghe kỹ cái loa.",
@@ -540,8 +540,8 @@ const CONTENT = {
       stolenShort: "Em coi lại giúp chị, khách này chuyển thiếu một số 0. Phần thiếu trừ vào ca của em.",
       stolenSticker: "Tiền ly này chưa về quán. Khách nhìn hiền mà, lạ thật. Em coi kỹ cái bảng mã trên quầy giúp chị.",
       left: { order: "Khách đợi lâu quá nên đi quán khác rồi.", real: "Khách trả tiền rồi mà đợi lâu quá nên bỏ đi. Chị chạy theo đưa ly giúp em rồi.", lost: "Khách bực mình bỏ đi, còn nói đã chuyển tiền rồi. Em coi lại cái bảng mã trên quầy thử.", fake: "Khách nói mạng lỗi rồi đi luôn. Ly còn đây, quán không mất gì. Em đợi vậy là đúng." },
-      sticker: "Có miếng giấy dán đè lên mã của quán. Trên đó ghi N.V.TÈO, không phải CÀ PHÊ VY.",
-      noSticker: "Mã của quán, dán phẳng phiu. Trên đó ghi CÀ PHÊ VY.",
+      sticker: "Có miếng giấy dán đè lên mã của quán. Trên đó ghi N.V.TÈO, không phải CÀ PHÊ TRÚC.",
+      noSticker: "Mã của quán, dán phẳng phiu. Trên đó ghi CÀ PHÊ TRÚC.",
       peeled: "Trời, ai dán đè lên vậy? Hèn gì tiền không về. Khách đang đợi thì chị mời ly này, lỗi là của quán. May có em để ý.",
       advice: {
         good: "Em làm chắc tay lắm, không sai chỗ nào.",

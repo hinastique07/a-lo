@@ -18,8 +18,8 @@ const HAI = {
     { at: [2.33, 1.45, 16.42, "W", 0.5, 0.26, "cacton"], lines: ["QUÉT HẺM CHUNG", "7H SÁNG CN"], look: "Sáng chủ nhật cả xóm ra quét. Bác chủ trọ pha sẵn bình trà." },
     { at: [2.41, 0.56, 18.75, "W", 0.5, 0.32, "giay"], lines: ["ĐÁ VIÊN 5K", "NƯỚC SUỐI 6K", "TRỨNG 4K"], look: "Giá ghi rõ ràng, khỏi hỏi." },
     { at: [2.41, 0.24, 18.72, "W", 0.5, 0.24, "vang"], lines: ["NHẬN ĐỔI PIN CŨ", "LẤY CÂY XANH"], look: "Gom đủ mười cục pin là được một chậu sen đá." },
-    { at: [3.95, 1.32, 14.86, "S", 0.5, 0.34, "giay"], lines: ["WIFI: CAPHEVY", "MẬT KHẨU HỎI", "CHỊ VY"], look: "Đúng tên này mới là wifi của quán. Mạng lạ trùng tên thì khỏi vô." },
-    { at: [5.27, 0.62, 11.6, "W", 0.62, 0.42, "giay"], lines: ["CHUYỂN KHOẢN", "XIN ĐỢI LOA", "BÁO TIỀN VỀ"], look: "Có loa báo thì cả khách với chị Vy đều yên tâm." },
+    { at: [3.95, 1.32, 14.86, "S", 0.5, 0.34, "giay"], lines: ["WIFI: CAPHETRUC", "MẬT KHẨU HỎI", "CHỊ TRÚC"], look: "Đúng tên này mới là wifi của quán. Mạng lạ trùng tên thì khỏi vô." },
+    { at: [5.27, 0.62, 11.6, "W", 0.62, 0.42, "giay"], lines: ["CHUYỂN KHOẢN", "XIN ĐỢI LOA", "BÁO TIỀN VỀ"], look: "Có loa báo thì cả khách với chị Trúc đều yên tâm." },
     { at: [-6.53, 0.68, 22.6, "E", 0.3, 0.16, "vang"], lines: ["SỮA CHUA NÀY", "CÓ CHỦ"], look: "Chữ mình viết. Dán xong thấy yên tâm, ngây thơ vậy đó." },
     { at: [-6.53, 0.44, 22.62, "E", 0.34, 0.24, "giay"], lines: ["CHỦ NGỦ QUÊN", "NÊN TUI TRÔNG", "GIÙM. HẾT RỒI"], look: "Khang trông giùm tận tâm tới mức rửa luôn cái hũ." },
     { at: [-4.36, 1.05, 17.1, "N", 0.3, 0.17, "vang"], lines: ["NỘP BÀI NHÓM", "THỨ SÁU"], look: "Khang dán cho khỏi quên. Còn hai ngày." },
@@ -164,7 +164,7 @@ const HAI = {
       "Loa không có mắt, nên chưa tấm hình chuyển khoản giả nào qua mặt được nó.",
       "Bạn kêu thử \"ting ting\". Cái loa im. Nó không hùa theo người chưa trả tiền.",
       "Có bữa nó đọc: \"Quán đã nhận hai nghìn rưỡi.\" Đọc to, đọc rõ, cho khách kịp suy nghĩ lại.",
-      "Chị Vy lau cái loa kỹ hơn lau ly. Nhân viên duy nhất chưa đi trễ bữa nào.",
+      "Chị Trúc lau cái loa kỹ hơn lau ly. Nhân viên duy nhất chưa đi trễ bữa nào.",
     ],
     xeom: [
       "Chú hỏi đi đâu. Bạn nói qua bên kia đường. Chú tính: mười lăm nghìn, vì phải vòng lại chỗ quay đầu.",
@@ -199,7 +199,7 @@ const HAI = {
       "Gốc cây có dán tờ rao làm bài hộ, bao đậu. Người dán viết sai chính tả chữ đậu.",
     ],
     banthogoc: [
-      "Sáng nào chị Vy cũng để một ly ở đây trước khi mở cửa. Ly này không cần đợi loa kêu.",
+      "Sáng nào chị Trúc cũng để một ly ở đây trước khi mở cửa. Ly này không cần đợi loa kêu.",
       "Bạn khẽ cúi đầu chào. Quán đổi khách mỗi ngày, chỉ góc này là ngồi lâu nhất.",
       "Hai ngọn đèn đỏ, một cái lư nhỏ. Con Abi đi ngang cũng bước nhẹ lại.",
     ],
@@ -302,11 +302,11 @@ const HAI = {
     { id: "te_5", name: "Té Có Nghề", text: "Năm lần té, chưa lần nào rớt điện thoại. Người thì kệ người.", when: "te_5" },
     { id: "da_20", name: "Nỗi Sợ Của Đồ Nhựa", text: "Đá văng 20 món. Ghế trong hẻm bắt đầu đứng nép vô tường.", when: "da_20" },
     { id: "vuot_cho_20", name: "Người Nhà Của Abi", text: "Vuốt ve 20 lần. Nó vẫn lấy dép của bạn, nhưng lấy sau cùng.", when: "vuot_cho_20" },
-    { id: "abi_du_mon", name: "Huấn Luyện Viên Hẻm 417", text: "Abi làm đủ sáu trò cho bạn coi. Hoặc bạn làm đủ sáu lần khán giả cho nó.", when: "abi_du_mon" },
+    { id: "abi_du_mon", name: "Huấn Luyện Viên Hẻm 417", text: "Abi chịu bắt tay, chịu lăn cho bạn coi. Thật ra nó huấn luyện bạn trước.", when: "abi_du_mon" },
     { id: "go_cua_het", name: "Tiếp Thị Không Bán Gì", text: "Gõ hết cửa trong xóm mà không bán món nào. Ai cũng thấy đáng nghi hơn.", when: "go_cua_het" },
     { id: "vit_10", name: "Vịt Xin Nghỉ Phép", text: "Giẫm mười lần, con vịt nộp đơn xin nghỉ. Quân duyệt trong năm phút. Đơn của Quân thì chưa.", when: "vit_10" },
-    { id: "pha_sai_3", name: "Nhà Phát Minh Đồ Uống", text: "Pha sai ba ly. Chị Vy đổ hai ly. Ly còn lại chị đang hỏi công thức.", when: "pha_sai_3" },
-    { id: "dua_ly_khong_tien", name: "Mạnh Thường Quân Cà Phê", text: "Đưa ly khi loa chưa kêu. Khách rất cảm động. Chị Vy thì không.", when: "dua_ly_khong_tien" },
+    { id: "pha_sai_3", name: "Nhà Phát Minh Đồ Uống", text: "Pha sai ba ly. Chị Trúc đổ hai ly. Ly còn lại chị đang hỏi công thức.", when: "pha_sai_3" },
+    { id: "dua_ly_khong_tien", name: "Mạnh Thường Quân Cà Phê", text: "Đưa ly khi loa chưa kêu. Khách rất cảm động. Chị Trúc thì không.", when: "dua_ly_khong_tien" },
     { id: "bi_lua_3", name: "Lì Hơn Kẻ Gian", text: "Bị gạt ba lần, ba lần vẫn dậy đi học. Tụi nó làm gì có nghị lực đó.", when: "bi_lua_3" },
     { id: "dung_ca_ba", name: "Ba Vụ Trúng Ba", text: "Một tuần ba người nhắn, đoán trúng cả ba. Kẻ gian xin nghỉ một buổi để học lại.", when: "dung_ca_ba" },
     { id: "khong_bi_lua", name: "Kẻ Phá Doanh Số", text: "Không dính vụ nào. Có một tên lừa đảo vì bạn mà mất thưởng Tết.", when: "khong_bi_lua" },
@@ -583,7 +583,7 @@ const HAI = {
     "Thôi con ngủ đi, mẹ cúp nha. À mà này. Thôi, mẹ cúp thiệt nha. À, khoan.",
   ],
 
-  // Khách ở quầy chị Vy. mon trùng tên món trong content.js, text luôn kể đủ nguyên liệu để người chơi đoán được món.
+  // Khách ở quầy chị Trúc. mon trùng tên món trong content.js, text luôn kể đủ nguyên liệu để người chơi đoán được món.
   guests: {
     // Khách gọi món
     order: [
@@ -647,7 +647,7 @@ const HAI = {
     ],
   },
 
-  // Chị Vy nói thêm lúc hết ca, sau phần tính lương. Hợp với cả ca tốt lẫn ca lỗi.
+  // Chị Trúc nói thêm lúc hết ca, sau phần tính lương. Hợp với cả ca tốt lẫn ca lỗi.
   vyBoss: [
     "Hết ca. Quán còn nguyên, em còn nguyên. Vậy là đạt.",
     "Vết cà phê trên tạp dề giặt là sạch. Vết trên trần nhà thì chị chưa hiểu.",
@@ -666,17 +666,17 @@ const HAI = {
   posts: [
     { who: "Khang", text: "Tìm dép trái, màu xanh, quai mòn. Ai thấy xin báo. Hậu tạ chiếc phải.", comments: ["Linh: Tui cũng mất chiếc trái nè. Hai đứa mình góp lại được một đôi toàn chiếc phải.", "Bác chủ trọ: HỎI CON ABI ĐI CON."] },
     { who: "Bác chủ trọ", text: "CHÀO BÀ CON. TÔI KHÔNG BIẾT TẮT CHỮ HOA. TÔI KHÔNG CÓ LA AI HẾT.", comments: ["Khang: Dạ, tụi con đọc rõ rồi bác ơi.", "Bác chủ trọ: ĐỪNG NÓI NHỎ VẬY, BÁC LÃNG TAI."] },
-    { who: "Chị Vy", text: "Quán mất một cái muỗng nhỏ. Không truy cứu. Chỉ muốn biết nó có sống tốt không.", comments: ["Khang: Nó sống tốt lắm chị. À, ý em là em đoán vậy.", "Chị Vy: Mai đem nó về."] },
+    { who: "Chị Trúc", text: "Quán mất một cái muỗng nhỏ. Không truy cứu. Chỉ muốn biết nó có sống tốt không.", comments: ["Khang: Nó sống tốt lắm chị. À, ý em là em đoán vậy.", "Chị Trúc: Mai đem nó về."] },
     { who: "Tin khu phố", text: "Ai đánh rơi xấp tờ rơi vay nhanh 5 phút ở đầu hẻm thì tới nhận. Bà con đang lót ổ gà.", comments: ["Bác chủ trọ: CON GÀ NẰM LÊN NGỦ LIỀN, CHƯA THẤY NÓ VAY.", "Linh: Nó mà nhắn thử một tin là tụi kia siết luôn cái chuồng."] },
     { who: "Trường Đại học Ven Sông", text: "Đề nghị sinh viên không nuôi cá trong hồ nước chữa cháy của trường.", comments: ["Sinh viên năm tư: Dạ, con cá đó nhập học trước em.", "Quân: Mình đã nhắc nhở con cá."] },
     { who: "Khang", text: "Có số lạ nói đang giữ gói hàng của tui, đòi 99K mới giao. Tui nói giữ luôn đi, nhớ cho nó ăn đúng bữa.", comments: ["Linh: Rồi nó nói sao?", "Khang: Nó kêu tui bớt giỡn. Tui dặn thêm là gói hàng sợ bóng tối."] },
     { who: "Tin khu phố", text: "Nhà nào có gà gáy lúc 2 giờ sáng, đề nghị nói chuyện lại với gà.", comments: ["Bác chủ trọ: TÔI NÓI RỒI. NÓ GÁY LẠI TÔI.", "Khang: Đừng la nó. Nhờ nó gáy tui mới biết tới giờ đi ngủ."] },
-    { who: "Chị Vy", text: "Có người gọi báo quán trúng thưởng, cần đóng phí nhận giải. Chị mời họ ra quán uống nước rồi nhận phí luôn.", comments: ["Khang: Họ tới chưa chị?", "Chị Vy: Chưa. Ly đá mời họ tan ba lần rồi."] },
+    { who: "Chị Trúc", text: "Có người gọi báo quán trúng thưởng, cần đóng phí nhận giải. Chị mời họ ra quán uống nước rồi nhận phí luôn.", comments: ["Khang: Họ tới chưa chị?", "Chị Trúc: Chưa. Ly đá mời họ tan ba lần rồi."] },
     { who: "Quân", text: "Mình nhặt được một cây bút. Người mất vui lòng mô tả màu bút, nét chữ và lý do đánh rơi.", comments: ["Bạn cùng lớp: Bút xanh, chữ xấu, lý do là ngủ gục.", "Quân: Hồ sơ hợp lệ. Mời bạn tới nhận, đem theo nét chữ."] },
     { who: "Hội sinh viên xa nhà", text: "Cho mình hỏi trứng luộc mấy phút thì chín? Hỏi gấp, nó vừa nổ.", comments: ["Khang: Nổ là chín rồi đó bạn.", "Chủ bài: Cảm ơn bạn. Trần nhà mình cũng chín rồi."] },
     { who: "Linh", text: "Lỡ mua ly nước 45 nghìn. Mình uống từng ngụm, vừa uống vừa làm phép chia.", comments: ["Khang: Ngụm nào đắt nhất?", "Linh: Ngụm bị sặc."] },
     { who: "Cô bánh mì", text: "Con Abi canh xe cho cô từ sáng tới trưa. Cô kiểm lại: mất ba miếng chả, còn nguyên con Abi.", comments: ["Bác chủ trọ: NÓ LẤY LƯƠNG TRƯỚC THÔI", "Linh: Cô còn tuyển không cô"] },
-    { who: "Chị Vy", text: "Quy định mới: khách ngồi quá bốn tiếng thì tưới cây giúp quán.", comments: ["Khang: Bữa nay em tưới ba lần rồi, cây nó úng chị ơi.", "Chị Vy: Vậy là em ngồi mười hai tiếng."] },
+    { who: "Chị Trúc", text: "Quy định mới: khách ngồi quá bốn tiếng thì tưới cây giúp quán.", comments: ["Khang: Bữa nay em tưới ba lần rồi, cây nó úng chị ơi.", "Chị Trúc: Vậy là em ngồi mười hai tiếng."] },
     { who: "Quân", text: "1. Mai lớp mình nộp bài nhóm.\n2. Bạn nào chưa làm thì nhắn riêng cho mình.", comments: ["Bạn cùng lớp: Mình chưa làm. Bạn định nhắc nhở mình hả?", "Quân: Không. Mình đang tìm người cùng cảnh ngộ."] },
     { who: "Dì Thảo", text: "Bé Na vẽ cả nhà mình nè bà con. Nhìn kỹ đi, ai cũng đẹp.", comments: ["Mẹ: Sao chi trong hinh co tam ngon tay vay Thao", "Dì Thảo: Na nói chị Hai làm nhiều việc quá nên phải vẽ thêm ngón."] },
     { who: "Linh", text: "Mèo nhà mình có năm bé, cần tìm người nuôi. Nuôi mèo cũng được, nuôi mình cũng được.", comments: ["Khang: Nhận người thì có tặng kèm mèo hông?", "Linh: Có. Mà người ăn nhiều hơn mèo nha, suy nghĩ kỹ."] },
@@ -752,9 +752,9 @@ const HAI = {
       { who: "Bác chủ trọ", text: "MẤY ĐỨA NHẮN NHỎ THÔI, CON ABI ĐANG NGỦ" },
     ],
     [
-      { who: "Chị Vy", text: "Khang, em để quên áo khoác ở quán." },
+      { who: "Chị Trúc", text: "Khang, em để quên áo khoác ở quán." },
       { who: "Khang", text: "Dạ, mai em ghé lấy" },
-      { who: "Chị Vy", text: "Trong túi có ba cái muỗng của quán." },
+      { who: "Chị Trúc", text: "Trong túi có ba cái muỗng của quán." },
       { who: "Khang", text: "Dạ, vậy chắc áo của người khác á chị" },
     ],
     [
@@ -1151,7 +1151,7 @@ const HAI = {
     { app: "Lịch", text: "Nhắc bạn trả sách thư viện, lần thứ 41. Tụi mình vẫn tin bạn." },
     { app: "Thời gian màn hình", text: "Tuần này bạn nhìn màn hình 49 giờ. Màn hình bắt đầu thấy ngại." },
     { app: "Wifi", text: "Có mạng mới gần bạn: KHANG TRA 20K DI. Sóng rất mạnh." },
-    { app: "Wifi", text: "Đã nhớ mật khẩu quán chị Vy. Chị Vy vừa đổi mật khẩu." },
+    { app: "Wifi", text: "Đã nhớ mật khẩu quán chị Trúc. Chị Trúc vừa đổi mật khẩu." },
     { app: "Chi tiêu", text: "Tháng này bạn tiêu nhiều nhất cho mục Khác. Khác là trà đá." },
     { app: "Nhịp tim", text: "Tim đập nhanh bất thường. Có phải mẹ vừa gọi bạn bằng cả họ lẫn tên?" },
     { app: "Cập nhật", text: "Bản mới đã sửa 3 lỗi và thêm 4 lỗi vui hơn." },
@@ -1192,7 +1192,7 @@ const HAI = {
     { id: "giau", text: "Cuối năm vẫn còn dư tiền. Khang đánh hơi thấy rồi, đang đứng ngoài cửa." },
     { id: "ngheo", text: "Ví còn đủ mua một ổ bánh mì. Ổ cuối cùng, theo cả hai nghĩa." },
     { id: "ca", text: "Pha cà phê đậm tới mức con gà trống cũng mất ngủ. Hèn gì nó gáy lúc 2 giờ sáng." },
-    { id: "phasai", text: "Pha nhầm {n} ly. Có một ly khách khen, chị Vy đang bắt bạn nhớ lại coi đã bỏ cái gì." },
+    { id: "phasai", text: "Pha nhầm {n} ly. Có một ly khách khen, chị Trúc đang bắt bạn nhớ lại coi đã bỏ cái gì." },
     { id: "da", text: "Đá văng {n} món đồ trong hẻm. Con Abi lo khâu hậu cần." },
     { id: "te", text: "Trượt vỏ chuối {n} lần. Vỏ chuối nằm yên một chỗ, người đi tìm nó là bạn." },
     { id: "khang", text: "Khang trả hết nợ rồi. Hôm sau Khang qua mượn lại, cho có cớ ngồi chơi." },
@@ -1214,7 +1214,7 @@ const HAI = {
     "Bác chủ trọ: Bác ở xóm này bốn chục năm, nửa đêm chỉ có con gà được quyền gọi bác dậy.",
     "Bác chủ trọ: Nó mà gọi nữa thì đưa bác nghe. Bác lãng tai, bác bắt nó nói lại tới sáng.",
     "Linh: Nó dặn mày không được kể ai hả? Rồi, giờ kể tao nghe, kể Khang, kể con Abi, kể luôn con gà.",
-    "Chị Vy: Chị đem trà gừng qua, không tính tiền. Mật khẩu wifi hôm nay chị cũng cho luôn, đừng quen.",
+    "Chị Trúc: Chị đem trà gừng qua, không tính tiền. Mật khẩu wifi hôm nay chị cũng cho luôn, đừng quen.",
     "Quân: Một, bạn an toàn. Hai, mình chạy vội nên mặc áo ngược. Ba, chuyện thứ hai xin đừng ghi vô biên bản.",
     "Cô bánh mì: Ổ cuối cùng cô để phần con nè. Lần này cuối thiệt. Mấy ổ dưới đáy giỏ là của ngày mai.",
   ],
@@ -1244,12 +1244,8 @@ const HAI = {
       "Abi nhìn dép bạn. Chiếc trái.",
     ],
     tricks: [
-      { id: "ngoi", name: "Ngồi", need: 0, yes: ["Abi ngồi xuống ngay ngắn. Thật ra nó định ngồi từ trước rồi.", "Ngồi. Lưng thẳng hơn bạn lúc học online."], no: [""] },
       { id: "battay", name: "Bắt tay", need: 2, yes: ["Abi đưa chân trái. Hai bên ký kết trong không khí hữu nghị.", "Bắt tay lần nữa. Tay bạn giờ có mùi hẻm."], no: ["Abi nhìn bàn tay bạn. Mới quen, bắt tay sớm quá, lỡ bạn là người lạ thì sao.", "Nó đang học thói cảnh giác. Vuốt nó thêm đi."] },
-      { id: "sua", name: "Sủa", need: 3, yes: ["Gâu! Phòng 03 đáp lại bằng một tiếng ho.", "Gâu gâu! Dịch ra là: ai gọi đòi mã thì cúp máy."], no: ["Abi ngáp. Nó chỉ sủa khi có hợp đồng.", "Nó liếc bác chủ trọ, ý là đang giờ nghỉ trưa."] },
-      { id: "lan", name: "Lăn", need: 6, yes: ["Abi lăn một vòng, chìa cái bụng. Đường mới quét, nó quét thêm lần nữa.", "Lăn xong nó nằm luôn. Coi như hết ca."], no: ["Abi nhìn mặt đường, nhìn bộ lông, nhìn bạn. Ai giặt?", "Lăn thì phải thân. Bụng là chỗ riêng tư."] },
-      { id: "xoay", name: "Đuổi đuôi", need: 9, yes: ["Abi rượt cái đuôi ba vòng. Tỉ số vẫn là đuôi dẫn trước.", "Suýt nữa bắt được. Cái đuôi này có nghề."], no: ["Nó với cái đuôi đang giận nhau. Để bữa khác.", "Abi thấy trò này hơi trẻ con so với mức thân hiện tại."] },
-      { id: "chet", name: "Giả chết", need: 12, yes: ["Abi ngã cái đùng, nằm im re. Đuôi thì vẫn vẫy.", "Diễn quá đạt. Con gà đi ngang cúi đầu mặc niệm."], no: ["Vai này nặng đô, Abi đòi cát xê trước. Trả bằng bánh mì.", "Nó chỉ chết vì người nhà thôi."] },
+      { id: "lan", name: "Lăn", need: 4, yes: ["Abi lăn ra, chìa cái bụng. Đường mới quét, nó quét thêm lần nữa.", "Lăn xong nó nằm luôn. Coi như hết ca."], no: ["Abi nhìn mặt đường, nhìn bộ lông, nhìn bạn. Ai giặt?", "Lăn thì phải thân. Bụng là chỗ riêng tư."] },
     ],
     fetch: [
       "Abi nhả trái bóng dính nước miếng xuống chân bạn. Mời bạn cầm.",

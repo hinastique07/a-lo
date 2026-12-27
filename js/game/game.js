@@ -243,7 +243,7 @@ function finishWeek() {
   run.news = [];
   const { paid, early, book } = CONTENT.xom.shift.wages;
   if (wage) {
-    run.news.push(["bank", "Ngân hàng", `Ting ting! Lương chị Vy trả: +${vnd(wage)}`, "bank", ""]);
+    run.news.push(["bank", "Ngân hàng", `Ting ting! Lương chị Trúc trả: +${vnd(wage)}`, "bank", ""]);
     if (!g.gone.includes("vy")) say("vy", "them", ((g.week - 1) % 4 ? early : paid).replace("{tiền}", vnd(wage)));
   } else if (shifts) run.news.push(["contacts", people.vy.name, book.replace("{ca}", shifts).replace("{tiền}", vnd(g.wages)), "bank", ""]);
   run.wage = wage;
@@ -299,7 +299,7 @@ function monthScreen() {
   // Tách lương với tiền mới vay ra khỏi ví, để thấy tháng này sống bằng cái gì
   const wage = run.wage ?? 0, borrowed = total(g.newLoans);
   const money = `<ul class="rows"><li><span>Trong ví trước ngày lương</span><span>${vnd(g.money - wage - borrowed)}</span></li>
-    ${wage ? `<li><span>Lương chị Vy trả</span><span class="plus">+${vnd(wage)}</span></li>` : ""}
+    ${wage ? `<li><span>Lương chị Trúc trả</span><span class="plus">+${vnd(wage)}</span></li>` : ""}
     ${borrowed ? `<li><span>Mới vay ${g.newLoans.map((l) => people[l.person].name).join(", ")}</span><span class="plus">+${vnd(borrowed)}</span></li>` : ""}
     <li><span>Tiền phòng, ăn, đi lại</span><span>-${vnd(RULES.monthCost)}</span></li>
     ${g.retake ? `<li><span>Học lại một môn vì cúp quá nhiều</span><span>-${vnd(g.retake)}</span></li>` : ""}
@@ -751,7 +751,7 @@ const actions = {
     if (how === "ung") {
       const amount = advance(run.game, d.ask - run.game.money);
       say("vy", "me", CONTENT.xom.shift.wages.ask.replace("{tiền}", vnd(amount)));
-      say("vy", "note", `Ting ting! CÀ PHÊ VY gửi bạn ${vnd(amount)}`);
+      say("vy", "note", `Ting ting! CÀ PHÊ TRÚC gửi bạn ${vnd(amount)}`);
     }
     help(run.game, d);
     say(key, "note", `Bạn đã chuyển ${vnd(run.game.cases[d.id].paid)} cho ${d.receiver}`);
@@ -910,7 +910,7 @@ const actions = {
   // Ca làm ở quán
   askShift() {
     if (!canWork(run.game)) return talk("vy", "Tháng này em làm đủ ca rồi. Nghỉ đi em.", [["endTalk", "Dạ"]]);
-    if (run.game.gone.includes("vy")) return toast("Chị Vy không muốn nói chuyện với bạn nữa.");
+    if (run.game.gone.includes("vy")) return toast("Chị Trúc không muốn nói chuyện với bạn nữa.");
     talk("vy", CONTENT.xom.shift.invite, [["startShift", "Đứng quầy"], ["quickShift", "Làm nhanh cho xong ca"], ["endTalk", "Để sau chị ơi"]]);
   },
   startShift() {
@@ -965,7 +965,7 @@ const actions = {
     if (wage) tingTing();
     const row = (name, amount, sign = "") => `<li><span>${name}</span><span class="${sign && "plus"}">${sign}${vnd(amount)}</span></li>`;
     const money = `<ul class="rows">${row("Trong ví trước đó", before)}${repaid.map((o) => row(`${people[o.person].name} trả lại`, o.amount, "+")).join("")}
-      ${wage ? row(`Lương chị Vy trả${shifts ? `, cuối tuần làm ${shifts} ca` : ""}`, wage, "+") : ""}<li class="sum"><span>Còn trong ví</span><span>${vnd(g.money)}</span></li></ul>`;
+      ${wage ? row(`Lương chị Trúc trả${shifts ? `, cuối tuần làm ${shifts} ca` : ""}`, wage, "+") : ""}<li class="sum"><span>Còn trong ví</span><span>${vnd(g.money)}</span></li></ul>`;
     const results = run.seen
       .map((d) => `<li class="story">${avatar(threadOf(d))}<b>${d.unknown ? "Dì Thảo" : people[d.from].name}</b><p>${d.news[g.cases[d.id].outcome === "helped" ? 0 : 1]}</p>${g.cases[d.id].warned ? `<p class="good">Bạn đã báo tin kịp lúc.</p>` : ""}</li>`)
       .join("");

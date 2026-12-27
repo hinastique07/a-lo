@@ -252,7 +252,7 @@ Em nhìn lại tay em đang cầm gì.
     pool: [
       {
         at: 8.2, day: "Tháng 8, hẹn phỏng vấn",
-        chat: `Chào em. Chị là Vy, chủ quán cà phê trong hẻm 417. Chị nhận được đơn của em.
+        chat: `Chào em. Chị là Trúc, chủ quán cà phê trong hẻm 417. Chị nhận được đơn của em.
 15 giờ chiều mai em tới quán được không?
 > Dạ được chị
 Em mang theo giấy tờ tùy thân. Quán không thu khoản phí nào.

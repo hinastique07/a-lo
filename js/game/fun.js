@@ -87,7 +87,7 @@ const Fun = (() => {
     if (kind === "bump") return count("xe"), driver();
     if (kind === "duck") return count("vit"), line(next("duck", HAI.duck));
     if (kind === "rooster") return line(next("rooster", HAI.rooster));
-    if (kind === "fetch") return Sound.play("bark"), World.dogTrick("moi", 3), closer(2), count("nhatbong"), line(next("fetch", HAI.abi.fetch));
+    if (kind === "fetch") return bark(), World.dogTrick("moi", 3), closer(2), count("nhatbong"), line(next("fetch", HAI.abi.fetch));
     if (kind === "edge") return line(next("edge", HAI.edge));
     if (kind === "steal") return line(next("steal", HAI.steal));
     if (kind === "alarm") return line(next("alarm", HAI.alarm));
@@ -247,6 +247,13 @@ const Fun = (() => {
   // ---------- Abi ----------
 
   const trust = () => run.fun.than ?? 0; // Abi thân với bạn tới đâu
+  const bark = () => (Sound.play("bark"), World.dogBark());
+  // Vuốt thì nó lim dim. Câu đầu tiên kể nó nằm ngửa, nên nó phải nằm ngửa thật
+  function pat() {
+    const text = next("dog", HAI.dog);
+    if (!(turns.dog % HAI.dog.length)) World.dogTrick("lan");
+    return text;
+  }
   const closer = (n) => (run.fun.than = Math.min(20, trust() + n));
   function abiMenu(text) {
     const { tricks } = HAI.abi;
@@ -276,7 +283,7 @@ const Fun = (() => {
     hand = { x: e.clientX, y: e.clientY };
     if (!zone) return;
     const { pet, itch, belly } = HAI.abi, scratch = zone === ITCHY[run.game.week % ITCHY.length];
-    if (first && zone === "mui") return Sound.play("sniff"), World.dogPuff("a"), World.dogTrick("run", 1), sayAbi(next("petmui", pet.mui));
+    if (first && zone === "mui") return Sound.play("sniff"), World.dogPuff("a"), World.dogTrick("run", 1.1), sayAbi(next("petmui", pet.mui));
     if (first && zone === "chan") return trust() < 2 ? sayAbi(next("petchan", pet.chan)) : act("abiTrick", "battay");
     if (zone !== lastZone && (now - said > 1600 || !lastZone) && pet[zone]) sayAbi(next("pet" + zone, pet[zone]));
     lastZone = zone;
@@ -294,7 +301,7 @@ const Fun = (() => {
       talkEl.querySelector(".hint")?.remove();
       talkEl.querySelector("h2").textContent = moodOf();
       if (zone !== "bung" && trust() >= 3 && !scratch) World.dogTrick("lan", 9), sayAbi(belly);
-      else sayAbi(scratch ? itch : next("dog", HAI.dog));
+      else sayAbi(scratch ? itch : pat());
     }
     showLove();
   }
@@ -303,8 +310,8 @@ const Fun = (() => {
   worldEl.addEventListener("pointerdown", (e) => {
     if (run || !World.ok || !World.petDog(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2))) return;
     World.dogPuff("tim", 4);
-    World.dogTrick(next("daugame", ["battay", "xoay", "sua", "lan", "moi", "xin"]), 3);
-    Sound.play("bark");
+    World.dogTrick(next("daugame", ["battay", "lan", "moi"]));
+    bark();
   });
   worldEl.addEventListener("pointerdown", (e) => playing() && e.button === 0 && (worldEl.setPointerCapture(e.pointerId), (hand = null), (lastZone = ""), rubAbi(e, true)));
   worldEl.addEventListener("pointermove", (e) => playing() && hand && rubAbi(e, false));
@@ -343,7 +350,7 @@ const Fun = (() => {
       const ok = World.callDog(() => {
         const far = World.dog.position.distanceTo(new THREE.Vector3(World.me.x, 0, World.me.z)) > 2.2;
         if (far) return murmur(HAI.abi.far);
-        Sound.play("bark");
+        bark();
         if (from > 4) murmur(next("goi", HAI.abi.call));
       });
       if (!ok) murmur(HAI.abi.busy);
@@ -351,33 +358,31 @@ const Fun = (() => {
     abiPet() {
       count("cho");
       closer(1);
-      Sound.play("bark");
-      const text = next("dog", HAI.dog);
-      World.dogTrick(turns.dog % HAI.dog.length ? "ngoi" : "lan", 5);
-      abiMenu(text);
+      Sound.play("rub");
+      World.dogTrick("vuot");
+      World.dogPuff("tim", 3);
+      abiMenu(pat());
     },
     abiFeed() {
       run.fun.bread = false;
       World.dogBeg(false);
       closer(3);
       World.dogPuff("tim", 4);
-      World.dogTrick("an", 4);
-      Sound.play("munch");
+      World.dogTrick("an");
       abiMenu(next("chobanhmi", HAI.feed));
     },
     // Chưa đủ thân thì nó giả bộ không hiểu
     abiTrick(id) {
       const trick = HAI.abi.tricks.find((x) => x.id === id);
       if (trust() < trick.need) {
-        World.dogTrick(next("abiche", ["ngoi", "duoi", "gai"]), 3);
+        World.dogTrick(next("abiche", ["ngoi", "duoi"]), 3);
         World.dogHuh();
         return abiMenu(next("no" + id, trick.no));
       }
-      World.dogTrick(id, id === "xoay" ? 2.4 : 5);
-      if (id === "sua" || id === "xoay") Sound.play("bark");
+      World.dogTrick(id);
       run.fun.mon ??= [];
       if (!run.fun.mon.includes(id)) run.fun.mon.push(id), closer(1), World.dogPuff("tim", 3);
-      if (run.fun.mon.length === HAI.abi.tricks.length) award("abi_du_mon");
+      if (HAI.abi.tricks.every((x) => run.fun.mon.includes(x.id))) award("abi_du_mon");
       abiMenu(next("yes" + id, trick.yes));
     },
     abiBall() {
@@ -395,7 +400,7 @@ const Fun = (() => {
       Sound.play("sniff");
       murmur(HAI.abi.sniff);
       World.dogGo(Math.max(-1.7, Math.min(1.7, x)), z, () => {
-        Sound.play("bark");
+        bark();
         World.dogTrick("ngoi", 12);
         murmur(odd ? HAI.abi.found : next("kho", HAI.abi.stash));
       });
@@ -405,7 +410,7 @@ const Fun = (() => {
       endTalk();
       World.dogFollow(stay ? 0 : 600);
       if (stay) World.dogTrick("ngoi", 6);
-      Sound.play("bark");
+      bark();
       murmur(stay ? HAI.abi.stay : next("dao", HAI.abi.walk));
     },
     askBread() {

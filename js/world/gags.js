@@ -264,17 +264,29 @@ function makeGags(scene, { me, solids, dog, tell, crowd, cars }) {
 
   // ---------- Con Abi: đuổi theo bóng, thấy dép thì tha đi giấu ----------
 
-  let prey = null, loot = null, carry = 0, fetch = false, tired = 0;
+  let prey = null, loot = null, carry = 0, fetch = false, tired = 0, dip = 0;
+  // Cúi xuống ngoạm hay nhả một món: mất 0,55 giây, giữa chừng thì done() mới chạy
+  function bend(dt, spot, done) {
+    const was = dip;
+    dip += dt;
+    if (was < 0.32 && dip >= 0.32) done();
+    if (dip >= 0.55) return (dip = 0), true;
+    return { x: spot.x, z: spot.z, stop: 9, pose: "nhat" };
+  }
+  function letGo(p, ahead) {
+    scene.attach(loot.g);
+    loot.g.position.set(p.x + Math.sin(dog.g.rotation.y) * ahead, loot.half, p.z + Math.cos(dog.g.rotation.y) * ahead);
+    loot.held = false;
+  }
   function dogHunt(dt) {
     const p = dog.g.position;
     if (loot && fetch) {
       // Ngậm bóng đem về tận chân bạn
       carry -= dt;
       const dx = me.x - p.x, dz = me.z - p.z, far = Math.hypot(dx, dz);
-      if (carry > 0 && far > 0.95) return { x: me.x, z: me.z, stop: 0.9 };
-      scene.attach(loot.g);
-      loot.g.position.set(p.x + (dx / (far || 1)) * 0.36, loot.half, p.z + (dz / (far || 1)) * 0.36);
-      loot.held = false;
+      if (carry > 0 && !dip && far > 1.6) return { x: me.x, z: me.z, stop: 1.55 };
+      const go = bend(dt, me, () => letGo(p, 0.47));
+      if (go !== true) return go;
       loot = null;
       fetch = false;
       if (carry > 0) tell("fetch");
@@ -282,36 +294,29 @@ function makeGags(scene, { me, solids, dog, tell, crowd, cars }) {
     }
     if (loot) {
       carry -= dt;
-      if (carry > 0 && Math.hypot(1.2 - p.x, 35.3 - p.z) > 0.6) return { x: 1.2, z: 35.3, stop: 0.2, fast: true };
+      if (carry > 0 && !dip && Math.hypot(1.2 - p.x, 35.3 - p.z) > 0.6) return { x: 1.2, z: 35.3, stop: 0.2, fast: true };
       // Tới chỗ giấu: thả dép xuống
-      scene.attach(loot.g);
-      loot.g.position.set(p.x, loot.half, p.z + 0.3);
-      loot.g.rotation.set(0, paint() * 6, 0);
-      loot.held = false;
+      const go = bend(dt, { x: 1.2, z: 35.3 }, () => (letGo(p, 0.4), loot.g.rotation.set(0, paint() * 6, 0)));
+      if (go !== true) return go;
       loot = null;
       return null;
     }
     if (!prey) return null;
     const q = prey.g.position, far = Math.hypot(q.x - p.x, q.z - p.z);
     tired += dt;
-    if (tired > 20) return (prey = null), (fetch = false), null; // bóng kẹt chỗ hiểm thì thôi
-    if (far > (fetch ? 0.6 : 0.42)) return reachable(q) ? { x: q.x, z: q.z, stop: 0.25, fast: true } : ((prey = null), null);
-    if (fetch) {
-      loot = prey;
-      carry = 20;
-      loot.held = true;
-      loot.awake = false;
-      dog.mouth.add(loot.g);
-      loot.g.position.set(0, -0.05, 0.245);
-    } else if (prey.kind === "dep") {
-      loot = prey;
-      carry = 14;
-      loot.held = true;
-      loot.awake = false;
-      dog.mouth.add(loot.g);
-      loot.g.position.set(0, -0.045, 0.19);
-      loot.g.rotation.set(0, PI / 2, 0.15);
-      tell("steal");
+    if (tired > 20) return (prey = null), (fetch = false), (dip = 0), null; // bóng kẹt chỗ hiểm thì thôi
+    const rolling = fetch && (q.y > prey.half + 0.1 || Math.hypot(prey.vx, prey.vz) > 2.2); // bóng còn bay ngang đầu thì rượt theo đã, chưa ngoạm được
+    if (!dip && (rolling || far > (fetch ? 0.6 : 0.42))) return reachable(q) ? { x: q.x, z: q.z, stop: 0.25, fast: true } : ((prey = null), null);
+    if (fetch || prey.kind === "dep") {
+      if (!prey.held) prey.awake = false; // nằm yên cho nó ngoạm
+      const go = bend(dt, q, () => {
+        prey.held = true;
+        dog.mouth.add(prey.g);
+        fetch ? prey.g.position.set(0, -0.05, 0.245) : (prey.g.position.set(0, -0.045, 0.19), prey.g.rotation.set(0, PI / 2, 0.15));
+      });
+      if (go !== true) return go;
+      [loot, carry] = [prey, fetch ? 20 : 14];
+      if (!fetch) tell("steal");
     } else launch(prey, me.x - q.x, me.z - q.z, 3.6); // hất bóng trả lại cho bạn
     prey = null;
     return null;
@@ -324,7 +329,7 @@ function makeGags(scene, { me, solids, dog, tell, crowd, cars }) {
       if (loot || ball.held) return false;
       ball.g.position.set(me.x, 1.25, me.z);
       const sin = -Math.sin(me.yaw), cos = -Math.cos(me.yaw);
-      Object.assign(ball, { vx: sin * 6.5, vz: cos * 6.5, vy: 2.2, sx: cos * 9, sz: -sin * 9, awake: true });
+      Object.assign(ball, { vx: sin * 4, vz: cos * 4, vy: 2.4, sx: cos * 9, sz: -sin * 9, awake: true });
       [prey, fetch, tired] = [ball, true, 0];
       return true;
     },

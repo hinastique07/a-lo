@@ -159,19 +159,19 @@ const TEMPLATES = {
         repayIn: 1,
         checks: {
           vy: { solid: true, real: "Chị đây. Đúng rồi em, chị hết hạn mức chuyển trong ngày. Chị nhắn trong nhóm rồi.", fake: "Chị không nhờ ai ứng tiền cả. Em chụp lại tin đó gửi chị." },
-          work: { solid: true, real: "Chị Vy ghim trong nhóm từ trưa: hôm nay mua đồ, ai ứng được thì cuối tuần chị hoàn.", fake: "Không có tin nào của chị Vy về chuyện mua đồ. Một bạn nữa cũng vừa bị hỏi ứng tiền." },
-          khang: { real: "Hồi tui làm, chị Vy cũng có nhờ ứng một lần, trả đủ à", fake: "Hồi tui làm, chị Vy cũng có nhờ ứng một lần. Mà chị nói trong nhóm trước" },
+          work: { solid: true, real: "Chị Trúc ghim trong nhóm từ trưa: hôm nay mua đồ, ai ứng được thì cuối tuần chị hoàn.", fake: "Không có tin nào của chị Trúc về chuyện mua đồ. Một bạn nữa cũng vừa bị hỏi ứng tiền." },
+          khang: { real: "Hồi tui làm, chị Trúc cũng có nhờ ứng một lần, trả đủ à", fake: "Hồi tui làm, chị Trúc cũng có nhờ ứng một lần. Mà chị nói trong nhóm trước" },
         },
         post: [["vy", "Hôm nay quán nghỉ sớm để sắp xếp lại đồ."], ["vy", "Tuần này nhiều khách. Cảm ơn cả nhóm."]],
         warn: "Cảm ơn em. Chị báo cả nhóm ngay.",
         paid: "Chị nhận được rồi. Cảm ơn em.",
         refused: "Vậy để chị hỏi bạn khác.",
         news: {
-          real: ["Chị Vy mua kịp đồ và nhắc tên bạn trong nhóm.", "Chị Vy phải hoãn việc của cả nhóm một ngày. Chị nói chuyện với bạn ngắn hơn trước."],
-          fake: ["Chị Vy hỏi trong nhóm: \"Có ai nhận tin nhờ ứng tiền từ chị không?\" Bạn đã chuyển rồi.", "Có người lấy tên chị Vy hỏi ứng tiền cả nhóm. Bạn không mất gì."],
+          real: ["Chị Trúc mua kịp đồ và nhắc tên bạn trong nhóm.", "Chị Trúc phải hoãn việc của cả nhóm một ngày. Chị nói chuyện với bạn ngắn hơn trước."],
+          fake: ["Chị Trúc hỏi trong nhóm: \"Có ai nhận tin nhờ ứng tiền từ chị không?\" Bạn đã chuyển rồi.", "Có người lấy tên chị Trúc hỏi ứng tiền cả nhóm. Bạn không mất gì."],
         },
         clues: {
-          real: ["Chuyện tiền bạc chị Vy luôn nói trong nhóm làm việc, lần này cũng vậy."],
+          real: ["Chuyện tiền bạc chị Trúc luôn nói trong nhóm làm việc, lần này cũng vậy."],
           fake: ["Chuyện tiền bạc mà nhóm làm việc không ai biết."],
         },
       },
@@ -659,7 +659,7 @@ const TEMPLATES = {
       {
         from: "vy", person: "vy", kind: "impostor",
         open: ["Em, chỗ quen của chị cần người trực tin nhắn buổi tối, 100 nghìn một buổi. Chị giới thiệu em nhé."],
-        to: { ok: "DO THANH TRUC", odd: "DO THANH TRUC" },
+        to: { ok: "DO THANH BINH", odd: "DO THANH BINH" },
         turns: {
           why: [
             "Dạ việc đó làm gì vậy chị?",
@@ -701,16 +701,16 @@ const TEMPLATES = {
         deposit: "Em làm tốt. Bên đó cần em cọc 1 triệu rưỡi giữ tài khoản làm việc, nghỉ thì hoàn lại.",
         checks: {
           vy: { solid: true, real: "Đúng, chị giới thiệu. Chỗ đó trả đủ, không thu tiền gì của em.", fake: "Chị không giới thiệu việc gì cả. Tài khoản chị bị người khác dùng từ đầu tuần." },
-          work: { solid: true, real: "Hai bạn trong nhóm từng làm chỗ đó, nói trả đủ và không thu cọc.", fake: "Hôm qua chị Vy dán giấy ở chỗ làm: tài khoản của chị bị chiếm, đừng tin tin nhắn." },
-          khang: { real: "Chị Vy giới thiệu thì chắc ổn á", fake: "Chị Vy giới thiệu thì chắc ổn á" },
+          work: { solid: true, real: "Hai bạn trong nhóm từng làm chỗ đó, nói trả đủ và không thu cọc.", fake: "Hôm qua chị Trúc dán giấy ở chỗ làm: tài khoản của chị bị chiếm, đừng tin tin nhắn." },
+          khang: { real: "Chị Trúc giới thiệu thì chắc ổn á", fake: "Chị Trúc giới thiệu thì chắc ổn á" },
         },
         post: [["vy", "Nhóm mình đang đủ người. Cảm ơn các em."], ["vy", "Chị sẽ ít xem tin nhắn trong tuần này."]],
         warn: "Cảm ơn em. Chị đổi mật khẩu và dán thông báo rồi.",
         paid: "Bên đó nhận rồi. Cảm ơn em.",
         refused: "Vậy để chị báo lại bên đó.",
         news: {
-          real: ["Chỗ trực tin nhắn trả đủ. Chị Vy nói bạn làm việc có trách nhiệm.", "Chị Vy đã lỡ nói tốt về bạn, giờ phải xin lỗi người quen."],
-          fake: ["Chị Vy nói chưa từng giới thiệu việc này. Tiền cọc không ai hoàn lại.", "Kẻ dùng tài khoản của chị Vy đã nhắn cả nhóm. Bạn không mất gì."],
+          real: ["Chỗ trực tin nhắn trả đủ. Chị Trúc nói bạn làm việc có trách nhiệm.", "Chị Trúc đã lỡ nói tốt về bạn, giờ phải xin lỗi người quen."],
+          fake: ["Chị Trúc nói chưa từng giới thiệu việc này. Tiền cọc không ai hoàn lại.", "Kẻ dùng tài khoản của chị Trúc đã nhắn cả nhóm. Bạn không mất gì."],
         },
         clues: {
           real: ["Người trong nhóm từng làm chỗ đó và được trả đủ."],

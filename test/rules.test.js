@@ -163,7 +163,7 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   assert.equal(r.advance(s, 9e6), 0);
   s.wages = 1000;
   s.gone = ["vy"];
-  assert.equal(r.advance(s, 9e6), 0); // mất chị Vy thì không ai cho ứng
+  assert.equal(r.advance(s, 9e6), 0); // mất chị Trúc thì không ai cho ứng
   s.gone = [];
   s.worked = 8;
   assert.equal(r.work(s), false);
@@ -303,7 +303,7 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   assert.ok(r.work(s, 22500, 12000));
   assert.equal(s.money, 4600000 + 12000);
   assert.equal(s.wages, 160000 - 22500);
-  // Ngay trước tuần cao trào chị Vy trả lương sớm
+  // Ngay trước tuần cao trào chị Trúc trả lương sớm
   s.week = r.RULES.climaxWeek - 1;
   s.slots = 0;
   assert.equal(r.endWeek(s).wage, 137500);

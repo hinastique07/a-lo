@@ -216,7 +216,7 @@ function nextTurns(d) {
 }
 
 // Câu mở lời khi gọi hoặc tới hỏi người khác về một tin nhắn
-const NICK = { ...CALL, linh: "Linh" }, LATER_NAME = { me: "mẹ", di: "dì Thảo", vy: "chị Vy" };
+const NICK = { ...CALL, linh: "Linh" }, LATER_NAME = { me: "mẹ", di: "dì Thảo", vy: "chị Trúc" };
 function opener(d, who) {
   if (places[who]) return places[who].ask;
   const self = SELF[who] ?? "mình", you = CALL[who], hey = big(NICK[who]);
@@ -370,7 +370,7 @@ function bankApp() {
           ${debt ? `<li><span>Trả nợ ${g.loans.map((l) => people[l.person].name).join(", ")}</span><span>${vnd(debt)}</span></li>` : ""}
           <li class="sum"><span>Cần trả cuối tháng</span><span>${vnd(monthDue(g))}</span></li></ul>`
       : "";
-  const book = g.wages ? `<p class="payday"><span>Tiền công chị Vy đang ghi sổ<br><span class="small">${g.mode === "long" ? "Lãnh vào cuối tháng" : "Lãnh vào cuối tuần"}</span></span><b>${vnd(g.wages)}</b></p>` : "";
+  const book = g.wages ? `<p class="payday"><span>Tiền công chị Trúc đang ghi sổ<br><span class="small">${g.mode === "long" ? "Lãnh vào cuối tháng" : "Lãnh vào cuối tuần"}</span></span><b>${vnd(g.wages)}</b></p>` : "";
   const back = g.owed.length ? `<p class="small">Đang chờ người quen trả lại ${vnd(total(g.owed))}.</p>` : "";
   const list = g.tx
     .map((t) => `<li><span>${t.who ? `${people[t.who].name} trả lại tiền` : t.note}<br><span class="small">Tuần ${t.week}</span></span><span class="${t.amount > 0 ? "plus" : ""}">${t.amount > 0 ? "+" : ""}${vnd(t.amount)}</span></li>`)
@@ -391,7 +391,7 @@ function transferApp(d) {
        <ul class="rows"><li><span>Người nhận</span><b>${d.receiver}</b></li><li><span>Theo lời nhờ của</span><span>${threadName(threadOf(d))}</span></li>
        <li><span>Số dư hiện có</span><span>${vnd(g.money)}</span></li><li class="sum"><span>Còn lại sau khi chuyển</span><span>${vnd(g.money - amount)}</span></li></ul></div>${limit}
      ${amount < d.ask ? `<p>Ví không đủ ${vnd(d.ask)}${amount ? ", bấm xác nhận là chuyển hết số đang có" : ""}.${early ? ` Tiền công chưa lãnh còn ${vnd(g.wages)}.` : ""}</p>` : ""}
-     ${early ? button("pay", `Xin chị Vy ứng ${vnd(early)}, chuyển ${vnd(amount + early)}`, d.id + ":ung") : ""}
+     ${early ? button("pay", `Xin chị Trúc ứng ${vnd(early)}, chuyển ${vnd(amount + early)}`, d.id + ":ung") : ""}
      <p class="think"><b>${Story.beforePay(d)}</b> Tiền đã chuyển thì không tự lấy lại được.</p>
      <div class="two">${button("thread", "Khoan đã", threadOf(d))}${button("pay", "Xác nhận chuyển", d.id, "main", !amount)}</div>`,
     { back: "thread", arg: threadOf(d), cls: "bank" }

@@ -554,7 +554,7 @@ const World = (() => {
     const reach = (x, z) => { const a = p.g.rotation.y, dx = x - pos.x, dz = z - pos.z; return Math.hypot(dx - Math.sin(a) * 0.95, dz - Math.cos(a) * 0.95); }; // xa đầu xe bao nhiêu
     // Dừng khi khách lại gần, và phải ra xa hơn hẳn mới đi tiếp. Hai mốc khác nhau thì không bị đi dừng đi dừng
     const far = mode === "walk" ? Math.hypot(me.x - pos.x, me.z - pos.z) : 9;
-    p.wait = far < (p.wait ? 2.9 : 2.2) || p.talking || reach(dog.g.position.x, dog.g.position.z) < 0.85;
+    p.wait = far < (p.wait ? 2.9 : 2.2) || p.talking || reach(dog.g.position.x, dog.g.position.z) < 1.2;
     const turn = wrap(Math.atan2((0.35 - pos.x) * 0.8, p.way) - p.g.rotation.y);
     const spin = p.wait ? 0 : Math.max(-0.9, Math.min(0.9, turn * 2.5));
     p.spin = (p.spin ?? 0) + (spin - (p.spin ?? 0)) * Math.min(1, dt * 4);
@@ -568,15 +568,15 @@ const World = (() => {
     for (const w of cartWheels) w.rotation.x += (p.pace * dt) / 0.198;
   }
   // Lúc không ai sai thì Abi tự bày việc ra làm
-  const CHORES = ["hit", "hit", "gai", "duoi", "ngoi", "nam", "ngu"], LASTS = { hit: 4.5, gai: 3.2, duoi: 2.2, ngoi: 9, nam: 14, ngu: 26, run: 1.2, moi: 2.4 };
+  const CHORES = ["hit", "hit", "duoi", "ngoi", "nam", "ngu"], LASTS = { hit: 4.5, duoi: 2.8, ngoi: 9, nam: 14, ngu: 26, moi: 3 };
   function ownPlan(dt, away) {
     dog.rest -= dt;
     if (dog.rest > 0) return;
     const p = dog.g.position, near = away < 2.4 && mode === "walk", pickOne = (list) => { const other = list.filter((k) => k !== dog.plan); return other[Math.floor(Math.random() * other.length)]; }; // không làm lại y chang việc vừa xong
     const next = dog.plan === "ngu" ? "duoi" : near ? pickOne(["ngoi", "ngoi", "nam", "ngoi", "moi", "hit"]) : pickOne(now === "khuya" ? ["ngu", "ngu", "nam", "hit"] : CHORES);
-    if (mode === "tour") return void ((dog.plan = pickOne(["ngoi", "ngoi", "moi", "gai", "duoi"])), (dog.rest = LASTS[dog.plan])); // màn hình đầu: ngồi yên trước ống kính mà làm trò
+    if (mode === "tour") return void ((dog.plan = pickOne(["ngoi", "ngoi", "moi", "duoi"])), (dog.rest = LASTS[dog.plan])); // màn hình đầu: ngồi yên trước ống kính mà làm trò
     const settle = () => { dog.plan = next; dog.rest = LASTS[next] * (0.8 + Math.random() * 0.6); };
-    if (near || next === "duoi" || next === "gai" || Math.random() < 0.3) return settle();
+    if (near || next === "duoi" || Math.random() < 0.3) return settle();
     // Đi loanh quanh một chút rồi mới làm
     const [x, z] = [Math.random() * 2.6 - 1.3, Math.max(6, Math.min(36, p.z + (Math.random() - 0.5) * 9))];
     dog.task = { x, z, stop: 0.2, slow: true, done: settle };
@@ -588,7 +588,7 @@ const World = (() => {
     if (!floor) makeFloor();
     dog.happy = Math.max(0, dog.happy - dt);
     dog.follow = Math.max(0, dog.follow - dt);
-    dog.left = gags.chase ? 0 : Math.max(0, dog.left - dt); // thấy bóng là bỏ diễn
+    dog.left = gags.chase ? 0 : Math.max(0, dog.left - dt * (dog.pose === dog.trick && !dog.busy() ? 1 : 0.2)); // thấy bóng là bỏ diễn. Còn đang đứng lên ngồi xuống thì chưa tính giờ diễn mấy
     if (!dog.left) dog.trick = "";
     if (dog.sideOf !== dog.trick) dog.faced = false;
     const pos = dog.g.position, playing = watching === dog, walking = mode === "walk";
@@ -624,25 +624,33 @@ const World = (() => {
 
     // Quay mặt trước rồi mới bước, và luôn bước về phía mặt đang nhìn. Nhờ vậy không còn cảnh trượt ngang.
     let turn = 0;
-    if (way) turn = wrap(Math.atan2(way[0] - pos.x, way[1] - pos.z) - dog.g.rotation.y);
-    else if (walking && (playing || away < 2.6) && (playing && !dog.faced || !["lan", "chet", "ngu", "an"].includes(dog.trick || (playing ? "" : dog.plan)))) {
+    const across = camera.aspect < 1 ? 0.8 : 1.3; // màn hình dọc thì hẹp, nằm chéo cho vừa cả mặt
+    if (playing && !way && (dog.pose === "lan" || (dog.pose === "nam" && dog.from === "lan"))) {
+      // Lăn thì thân tự xoay ngang ra theo vai, lúc lật dậy thì xoay về, khỏi phải đứng lên quay người trước
+      const want = wrap(Math.atan2(me.x - pos.x, me.z - pos.z) + (dog.pose === "lan" ? across : 0.42) * dog.side - dog.g.rotation.y);
+      if (dog.age < 1.4) dog.g.rotation.y += Math.sign(want) * Math.min(Math.abs(want), dt * 1.1);
+    } else if (way) turn = wrap(Math.atan2(way[0] - pos.x, way[1] - pos.z) - dog.g.rotation.y);
+    else if (walking && (playing || away < 2.6) && (playing && !dog.faced || !["lan", "ngu"].includes(dog.trick || (playing ? "" : dog.plan)))) {
       // Trò nào nằm dài thì xoay ngang cho thấy hết người, trò nào bắt tay thì nhìn thẳng mặt
-      const aside = !playing ? 0 : ({ lan: 1.45, chet: 1.45, an: 0.8, nam: 0.9, moi: 0.8, duoi: 1, battay: 0, xin: 0, sua: 0.2 }[dog.trick] ?? 0.42);
+      const aside = !playing ? 0 : ({ moi: 0.7, duoi: 1, battay: 0, an: 0, vuot: 0.3 }[dog.trick] ?? 0.42);
       const ahead = Math.atan2(me.x - pos.x, me.z - pos.z);
       if (dog.sideOf !== dog.trick) { // mỗi trò chọn một bên, bên nào trống thì quay đầu qua đó để khỏi chui vô ghế
         const room = (a) => [-0.4, 0, 0.4].filter((d) => straight(pos.x, pos.z, pos.x + Math.sin(a + d) * 0.9, pos.z + Math.cos(a + d) * 0.9)).length;
         dog.sideOf = dog.trick;
         dog.side = room(ahead + aside) >= room(ahead - aside) ? 1 : -1;
+        // Lăn về phía xa bạn cho thấy cái bụng, vướng tường thì lăn về phía bạn
+        const lying = ahead + across * dog.side, clear = (f) => floor[cellOf(pos.x - Math.cos(lying) * f * 0.3, pos.z + Math.sin(lying) * f * 0.3)];
+        dog.wantFlop = clear(-dog.side) || !clear(dog.side) ? -dog.side : dog.side;
       }
       turn = wrap(ahead + aside * dog.side - dog.g.rotation.y);
-      const calmDown = playing ? (dog.faced ? 0.7 : 0.1) : 1.1; // lệch nhiều mới đứng dậy xoay, lệch ít thì chỉ quay đầu
+      const calmDown = playing ? (dog.faced ? 0.7 : dog.pose === "ngoi" ? 0.5 : 0.1) : 1.1; // lệch nhiều mới đứng dậy xoay, lệch ít thì chỉ quay đầu
       if (Math.abs(turn) < calmDown && Math.abs(dog.spin) < 0.6) (turn = 0), (dog.faced = true);
       else dog.faced = false;
-    } else if (mode === "tour") turn = wrap(Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z) + 0.3 - dog.g.rotation.y) * (dog.plan === "ngu" ? 0 : 0.5);
+    } else if (gags.chase?.pose) turn = wrap(Math.atan2(gags.chase.x - pos.x, gags.chase.z - pos.z) - dog.g.rotation.y) * 0.6;
+    else if (mode === "tour") turn = wrap(Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z) + 0.3 - dog.g.rotation.y) * (dog.plan === "ngu" ? 0 : 0.5);
     // Đang ngồi hay nằm thì đứng dậy đã, rồi mới xoay người hay bước đi
-    const turning = Math.abs(turn) > 0.05 && mode !== "tour", ready = dog.ready() || mode === "tour";
-    if (turning && dog.trick) dog.left += dt; // chưa xoay xong thì chưa tính giờ diễn
-    const rate = dog.trick === "xoay" && ready ? 5.4 : ready ? Math.max(-5.5, Math.min(5.5, turn * 7)) : 0;
+    const turning = Math.abs(turn) > 0.05 && mode !== "tour" && !gags.chase?.pose, ready = dog.ready() || mode === "tour";
+    const rate = ready ? Math.max(-5.5, Math.min(5.5, turn * 7)) : 0;
     dog.spin += (rate - dog.spin) * Math.min(1, dt * 11);
     dog.g.rotation.y += dog.spin * dt;
     const pace = way && ready ? Math.min(top, 0.55 + left * 2) * Math.max(0, Math.cos(turn)) ** 1.5 : 0;
@@ -663,8 +671,8 @@ const World = (() => {
     dog.stroke = Math.max(0, dog.stroke - dt * 2.5);
     dog.pet += ((dog.stroke > 0 ? 1 : 0) - dog.pet) * Math.min(1, dt * 6);
     const busy = way || gags.chase, close = walking && away < 2.2;
-    const idle = busy ? "dung" : playing ? "ngoi" : close && dog.begging ? "xin" : dog.follow ? (away < 1.6 ? "ngoi" : "dung") : dog.task ? "dung" : dog.plan;
-    dog.tick(dt, t, { speed: dog.speed, spin: dog.trick === "xoay" ? 0 : dog.spin, eye: !way && (mode === "tour" || away < 5) ? camera.position : null, idle, turning });
+    const idle = busy ? gags.chase?.pose ?? "dung" : playing || (close && dog.begging) ? "ngoi" : dog.follow ? (away < 1.6 ? "ngoi" : "dung") : dog.task ? "dung" : dog.plan;
+    dog.tick(dt, t, { speed: dog.speed, spin: dog.spin, eye: !way && (mode === "tour" || away < 5) ? camera.position : null, idle, turning, man: playing && walking ? { x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: me.yaw } : null });
   }
 
   // Điện thoại đặt trên bàn trong đêm đầu tiên
@@ -1009,14 +1017,15 @@ const World = (() => {
       else if (me.knock) fly(calm);
       else if (!me.fixed) walk(calm, free);
       if (watching) {
-        if (watching === dog) headAt.copy(dog.g.position).setY(innerHeight < 520 ? 0.12 : 0.2); // nhìn vô bụng nó, để cả con nằm trên khung chữ
+        const lying = dog.pose === "lan" || dog.pose === "nam", ahead = lying ? 0.25 : 0; // nằm dài thì ngắm về phía cái mặt
+        if (watching === dog) headAt.set(dog.g.position.x + Math.sin(dog.g.rotation.y) * ahead, lying ? 0.42 : 0.36, dog.g.position.z + Math.cos(dog.g.rotation.y) * ahead);
         else watching.head.getWorldPosition(headAt);
         const dx = headAt.x - me.x, dz = headAt.z - me.z;
         let turn = Math.atan2(-dx, -dz) - me.yaw;
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
         me.yaw += turn * Math.min(1, calm * 6);
         // Nhìn thấp hơn đầu một chút, để mặt người nằm ở nửa trên, chừa chỗ cho khung chữ
-        me.pitch += (Math.atan2(headAt.y - (watching === dog ? 0 : 0.2) - me.eye + crouch, Math.hypot(dx, dz)) - me.pitch) * Math.min(1, calm * 6);
+        me.pitch += (Math.atan2(headAt.y - (watching === dog ? 0 : 0.2) - me.eye + crouch, Math.hypot(dx, dz)) - (watching === dog ? (camera.fov * Math.PI / 180) * (115 / innerHeight) : 0) - me.pitch) * Math.min(1, calm * 6);
       }
       crouch += ((watching === dog || me.low ? Math.max(0, me.eye - LOW_EYE) : 0) - crouch) * Math.min(1, calm * 9); // chơi với chó thì ngồi xổm xuống
       camera.position.set(me.x, me.eye + me.lift - crouch + Math.sin(me.bob) ** 2 * 0.014, me.z); // sin² lên xuống tròn, không nảy cục như |sin|
@@ -1165,11 +1174,9 @@ const World = (() => {
       dog.g.position.set(0, 0, 31.6);
       dog.g.rotation.y = 0.3;
     },
-    // Abi diễn một trò trong vài giây
-    dogTrick(name, seconds = 4) {
-      Object.assign(dog, { trick: name, left: seconds, task: null });
-      dog.happy = name === "chet" ? 0 : 2.5;
-    },
+    // Abi diễn một trò. Không nói mấy giây thì diễn cho hết kịch bản của trò đó
+    dogTrick(name, seconds = dog.lasts(name)) { Object.assign(dog, { trick: name, left: seconds, task: null, happy: 2.5 }); },
+    dogBark() { dog.bark(); },
     dogFollow(seconds) { Object.assign(dog, { follow: seconds, trick: "", left: 0 }); },
     get dogFollows() { return dog.follow > 0; },
     // Sai Abi chạy tới một chỗ rồi gọi done
@@ -1182,9 +1189,9 @@ const World = (() => {
     },
     // Đưa tay vuốt: point là chỗ con trỏ trên màn hình. Trả về đang chạm vào đâu, hoặc null
     petDog(point) {
-      if (point) ray.setFromCamera(point, camera);
-      const hit = point ? dog.touch(ray.ray) : { zone: "dau" }; // không có con trỏ (bấm nút Vuốt đầu) thì coi như xoa đầu
-      if (hit) Object.assign(dog, { petZone: hit.zone, petSide: hit.side ?? dog.petSide, stroke: 1 });
+      ray.setFromCamera(point, camera);
+      const hit = dog.touch(ray.ray);
+      if (hit) Object.assign(dog, { petZone: hit.zone, petSide: hit.side ?? dog.petSide, stroke: 1.5 });
       return hit?.zone ?? null;
     },
     ride, wardrobe, isUp,

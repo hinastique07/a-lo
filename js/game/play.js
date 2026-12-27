@@ -250,7 +250,7 @@ function goalText() {
   if (run.momReady) return `Mẹ gọi. Mở điện thoại nghe máy${how}`;
   if (g.classes) return `Tuần này còn ${g.classes} buổi học. Qua trường, vô phòng A1 ngồi vào chỗ. Muốn lẹ thì mở điện thoại, vào Cổng trường`;
   if (g.slots === 0) return "Hết buổi rồi. Về phòng, tới giường ngủ qua tuần";
-  if (canWork(g)) return "Ra quán cà phê của chị Vy đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần";
+  if (canWork(g)) return "Ra quán cà phê của chị Trúc đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần";
   const friend = g.mode === "long" && NEIGHBOURS.find((p) => people[p] && isAround(p) && !g.met.includes(p));
   return friend ? `Tháng này làm đủ ca rồi. Rủ ${people[friend].name} ${where[friend]} đi chơi, hoặc về giường ngủ` : "Tháng này làm đủ ca rồi. Về giường ngủ qua tuần";
 }
@@ -329,7 +329,7 @@ if (World.ok) {
   const here = (p) => () => idle() && World.cast[p].g.visible;
   World.thing("Nghe điện thoại", [-4.42, 0.7, 17.68], [0.7, 0.5, 0.7], "dayOneCall", "", () => !!run.intro);
   World.thing("Nói chuyện với Khang", [-6.2, 0, 20.9], [0.7, 1.4, 0.8], "talkTo", "khang", here("khang"));
-  World.thing("Nói chuyện với chị Vy", [7.2, 0, 13.2], [0.8, 1.8, 0.8], "talkTo", "vy", here("vy"));
+  World.thing("Nói chuyện với chị Trúc", [7.2, 0, 13.2], [0.8, 1.8, 0.8], "talkTo", "vy", here("vy"));
   World.thing("Nói chuyện với Quân", [-12.1, 0, 50.5], [0.7, 1.8, 0.7], "talkTo", "quan", here("quan"));
   World.thing("Nói chuyện với Linh", [1.35, 0, 28.5], [0.7, 1.4, 0.7], "talkTo", "linh", here("linh"));
   World.thing("Nói chuyện với bác chủ trọ", [-1.75, 0, 25.8], [0.7, 1.4, 0.7], "talkTo", "bac", idle);
