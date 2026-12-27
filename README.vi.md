@@ -1,0 +1,121 @@
+<div align="center">
+
+<img src="img/readme/cover.jpg" alt="À lố: con hẻm trọ lúc chiều, có con gà và chó Abi" width="100%">
+
+# À lố
+
+**Ai cũng cần bạn giúp, nhưng không phải ai cũng là người bạn nghĩ.**
+
+### [▶ Chơi ngay trên trình duyệt](https://hinastique07.github.io/a-lo/)
+
+[English](README.md) · Game dự thi Cosmo Hacks
+
+</div>
+
+Bạn là sinh viên năm nhất, sống trong một xóm trọ 3D, đi làm thêm ở quán cà phê và nhận những lời nhờ vả qua điện thoại. Lời nhờ nào cũng đặt ra hai câu hỏi: **có đúng người không, và chuyện có thật không?**
+
+## Cách chơi
+
+1. **Nói chuyện:** hỏi tối đa ba câu, hỏi nữa là người ta bực.
+2. **Kiểm tra:** hỏi một người khác ở ngoài khung chat. Mỗi lần hỏi tốn một buổi.
+3. **Quyết định:** chuyển tiền, hoặc nói vì sao không chuyển.
+
+Từ chối hết cũng không xong, vì có người đang cần giúp thật.
+
+## Có gì trong game
+
+- **Hai cách chơi:** ván nhanh khoảng 5 phút, và ván 9 tháng tự lưu.
+- **12 lời nhờ từ 6 người quen:** mỗi ván trộn lại chuyện nào thật, chuyện nào giả.
+- **Bốn chuyện theo các chiêu lừa sinh viên mà nhóm gom lại:** link đề thi miễn phí, phòng trọ đòi cọc trước, "đại úy" gọi lúc 8 giờ tối, bàn phát quà đòi mượn điện thoại.
+- **Kẻ lừa đảo nhớ bài:** cuộc gọi cuối dùng lại chiêu bạn từng sập. Hỏi ngược cho hắn tự cúp máy.
+- **Đời sinh viên:** lên lớp, làm ca pha nước, tiền trọ cuối tháng, tiêu vặt có giới hạn.
+- **Khu phố đi lại được:** hẻm trọ, phố có xe chạy, trường đại học, bờ kênh, hơn 30 người, và một con chó tên Abi hay tha dép.
+- **Cuối ván:** đọc hồ sơ hắn viết về bạn, xem lại từng vụ và biết đáng lẽ nên hỏi ai.
+- **Mang về nhà:** tấm thẻ câu hỏi riêng của gia đình, và bài đo trước sau. Điểm chỉ lưu trên máy bạn.
+
+Game có hai cuộc gọi giả danh công an, một cuộc ép cài ứng dụng, một cuộc ép chuyển tiền. Cả hai đều có nút bỏ qua.
+
+## Điều khiển
+
+| | Máy tính | Điện thoại |
+|---|---|---|
+| Đi | `W` `A` `S` `D`, giữ `Shift` để chạy | Cần gạt bên trái |
+| Nhảy | Phím cách (`Space`) | Nút Nhảy ở góc phải |
+| Ngồi xuống, đứng lên | `Ctrl` hoặc `C` | Nút Ngồi |
+| Gọi Abi | `Q`, rồi giữ chuột mà xoa | Nút hình bàn chân, rồi lấy ngón tay xoa |
+| Nhìn | Chuột | Vuốt màn hình |
+| Bấm vào đồ vật, nói chuyện | `E` | Nút hiện trên màn hình |
+| Mở, cất điện thoại | `F` | Biểu tượng điện thoại ở góc |
+| Hiện con trỏ chuột | Bấm chuột giữa, bấm lần nữa để nhìn tiếp | Không cần |
+| Ẩn, hiện hướng dẫn | `H` | Nút Tắt trên thẻ |
+| Tạm dừng, thoát | `Esc` | Nút hai vạch ở góc trái |
+
+Máy không chạy được 3D thì game tự chuyển sang bản chỉ có điện thoại.
+
+## Cài như một app
+
+- **Android, máy tính:** mở link bằng Chrome, bấm "Cài lên máy".
+- **iPhone:** mở link bằng Safari, bấm Chia sẻ, chọn "Thêm vào MH chính".
+
+Mở game một lần khi có mạng, sau đó chơi được cả khi mất mạng.
+
+## Chạy trên máy
+
+Tải code về rồi bấm đúp `index.html`. Ba lệnh dưới đây cần Node.js: lệnh đầu kiểm tra luật chơi, lệnh thứ hai cho máy chơi hàng nghìn ván để xem luật có cân bằng không, lệnh cuối dò xem ván nhanh còn câu nào chưa có tiếng Anh.
+
+```
+node test/rules.test.js
+node test/simulate.js
+node test/en.test.js
+```
+
+## Code gồm những gì
+
+HTML, CSS và JavaScript thuần, không cần bước build. Phần 3D dùng three.js. Mọi hình khối, chất liệu và âm thanh trong game đều do code tạo ra, không có file hình 3D hay file nhạc nào.
+
+```
+index.html              trang duy nhất của game
+manifest.webmanifest    tên, biểu tượng khi cài như app
+sw.js                   cất sẵn file để chơi lúc mất mạng
+js/content/             chữ nghĩa: lời nhờ, tin nhắn, lời thoại
+js/game/                luật chơi, điện thoại, đi học, đi làm, âm thanh
+js/world/               khu phố 3D và mọi thứ trong đó
+css/  img/              giao diện và hình
+lib/                    three.js
+test/                   kiểm tra luật và độ cân bằng
+```
+
+| Thư mục | File | Việc |
+|---|---|---|
+| `js/content` | `cases.js` | 12 lời nhờ: lời nhắn, câu hỏi và câu trả lời riêng của từng chuyện, câu trả lời khi xác minh |
+| | `history.js` | Tin nhắn cũ trong khung chat, và câu hỏi lại chuyện cũ |
+| | `content.js` | Nhân vật, tin nhắn hằng ngày, quán cà phê, cao trào, kết cục |
+| | `hai.js` | Phần lầy: biển trong hẻm, danh hiệu, thoại hài |
+| | `story.js` | Câu hỏi ngược, chuyện của mẹ, Linh, Khang, tấm thẻ, bài đo |
+| | `en.js` | Bản tiếng Anh: từ điển Việt sang Anh, thay chữ ngay lúc hiện ra màn hình |
+| `js/game` | `rules.js` | Tiền, điểm quan hệ, buổi học, thời gian, trộn ván theo mã |
+| | `game.js` | Ván chơi, lưu ván, xử lý nút bấm |
+| | `apps.js`, `photos.js` | Tám app trong điện thoại, ảnh trong tin nhắn |
+| | `story.js` | Vẽ và chạy những phần đó |
+| | `play.js` | Nối thế giới 3D với điện thoại: đi lại, nói chuyện, dòng chữ trên màn hình |
+| | `lessons.js`, `shift.js` | Buổi học ở trường, ca đứng quầy |
+| | `guide.js` | Hướng dẫn từng bước cho người mới, bảng phím bấm |
+| | `fun.js` | Lúc nào thì hiện danh hiệu, câu nói, quảng cáo rởm |
+| | `sound.js` | Tiếng ting, mưa, tiếng xóm, nhạc đàn, giọng nói líu lo |
+| `js/world` | `world.js` | Máy quay, thời tiết, vòng lặp khung hình, va chạm |
+| | `scenery.js`, `lens.js` | Chất liệu, cách gom khối, hiệu ứng ống kính, nước và đường ướt soi bóng |
+| | `alley.js`, `nest.js` | Con hẻm, và đồ đạc trong phòng của nhân vật chính |
+| | `street.js`, `town.js` | Phố, bờ kênh, tiệm 11/7 và mấy xe hàng rong |
+| | `campus.js`, `rooms.js`, `houses.js` | Trường đại học, bên trong các tiệm, bộ món ghép nhà |
+| | `skyline.js`, `props.js`, `vehicles.js`, `life.js` | Nhà cao tầng và hầm chui, đồ lặt vặt, xe cộ, lá rụng và đàn cò |
+| | `people.js`, `faces.js`, `dog.js` | Người trong xóm, gương mặt, và con Abi |
+| | `toys.js`, `gags.js` | Bấm vào món nào thì chuyện gì xảy ra, bóng, vỏ chuối, gà |
+
+## Nguồn và ghi chú
+
+- [three.js](https://threejs.org) bản r160, giấy phép MIT, nằm trong `lib/three.min.js`.
+- Con hẻm và mọi nhân vật trong game là hư cấu. Áo đấu của nhân vật do người hâm mộ vẽ lại cho vui. Tên, logo và huy hiệu trên áo thuộc về chủ sở hữu, game không liên kết với câu lạc bộ, đội tuyển hay nhãn hàng nào.
+
+## Công cụ AI đã dùng
+
+Claude (Anthropic) hỗ trợ lên ý tưởng và thiết kế luật, viết phần lớn code, dựng cảnh 3D và viết nháp phần lớn lời thoại.

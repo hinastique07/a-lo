@@ -1,136 +1,112 @@
+<div align="center">
+
+<img src="img/readme/cover.jpg" alt="À lố: a rental alley in Vietnam at golden hour, with a rooster and a small dog named Abi" width="100%">
+
 # À lố
 
-Ai cũng cần bạn giúp, nhưng không phải ai cũng là người bạn nghĩ.
+**A 3D web game about the phone scams that target students in Vietnam.**
 
-**Chơi ngay:** https://hinastique07.github.io/a-lo/
+### [▶ Play in your browser](https://hinastique07.github.io/a-lo/)
 
-À lố là game web cho cuộc thi Cosmo Hacks. Bạn là sinh viên năm nhất, sống trong một xóm trọ 3D, đi làm thêm ở quán cà phê và nhận những lời nhờ vả qua điện thoại. Lời nhờ nào cũng đặt ra hai câu hỏi: **có đúng người không, và chuyện có thật không?** "Ting ting" là tiếng báo có tiền về tài khoản.
+Pick **English**, then **Quick game**. It takes about 5 minutes, with nothing to install.
 
-## In English
+[Tiếng Việt](README.vi.md) · Made for Cosmo Hacks
 
-**Play:** https://hinastique07.github.io/a-lo/ (pick **English** in the top right corner, then **Quick game**, about 5 minutes)
+</div>
 
-À lố (roughly "Hellooo?", said when you pick up the phone) is a 3D web game about phone scams that target students in Vietnam. You live in a small rental alley, work café shifts, and get requests for help on your phone. Each one raises two questions: **is this really the person you know, and is the story true?** Talk to them, call someone else to check, then decide.
+You are a first-year student living in a small rental alley. You work café shifts, you have rent to pay, and your phone keeps asking for help. Every request comes down to two questions:
 
-What to look for:
+> **Is this really the person you know? And is the story true?**
 
-- **Three steps, no menus to learn.** Chat (up to three questions, then they lose patience), check with someone outside the chat (each call costs a half-day, and you only have a few), then send or say why not.
-- **Four kinds of request.** It could be a real friend in need, a friend who is being scammed too, a true story from a fake sender, or a full fake. Each needs a different response, and refusing someone who really needs help costs you too.
-- **The final call.** The scammer uses the trick you fell for earlier. Question him back until he hangs up, or simply hang up.
-- **The replay.** At the end you see each case again, with the one person who could have told you the truth.
-- **The before-and-after check.** Five messages before the game, five after. It scores two things apart: avoiding risky messages, and still trusting normal ones. Scores stay on your device.
-- **The family card.** Pick a secret question only your family can answer and send it to them.
+"À lố" is roughly "Hellooo?", what you say when you pick up the phone.
 
-- The Quick game is fully in English. Going to class, the shops and the phone in the 9-month game are in English too. Its later messages, ads and scenes are still in Vietnamese, and so are the signs painted in the alley.
-- One scene has a fake police officer pressuring you to transfer money. It has a skip button.
-- No 3D on your device? The game switches to a phone-only version.
-- To run it locally, download the code and open `index.html`. There is no build step.
+| ![A chat with Linh, who asks to borrow 1.5 million đồng](img/readme/chat.jpg) | ![A fake police captain sends a misspelled summons during a call](img/readme/police-call.jpg) |
+|:---:|:---:|
+| A friend asks for money. Or someone using Linh's account does. | A "police captain" from District Three and a Half. |
+| ![A gift stall promoter asks for your phone and a face scan](img/readme/gift-stall.jpg) | ![The rental alley in the afternoon](img/readme/alley.jpg) |
+| Free teddy bear. They only need your phone and your face. | Home. Abi, the dog, is real. |
+| ![The street at night in the rain](img/readme/rain.jpg) | ![Colourful houses along the canal](img/readme/canal.jpg) |
+| The street changes with the time of day and the weather. | The end of the alley. |
 
-## Có gì trong game
+## How it plays
 
-- Hai cách chơi: bản nhanh một tuần, và ván 9 tháng tự lưu, chơi tiếp được.
-- Một khu phố 3D đi lại được: con hẻm có phòng trọ, quán cà phê, quán trà đá; đầu hẻm là phố có xe chạy, tiệm 11/7, mười hai tiệm bước vào được, và trường đại học có sân, lớp học, thư viện, căn tin; cuối hẻm là bờ kênh. Có sáng, chiều, tối, khuya, có mưa.
-- 12 lời nhờ từ 6 người quen. Mỗi ván trộn lại chuyện nào thật, chuyện nào giả. Từ chối nhầm người cần thật cũng phải trả giá.
-- Khung chat có sẵn tin nhắn cũ của nhiều tháng trước, mỗi ván một khác. Kéo lên so giọng, so tên tài khoản, tìm chữ, ghim tin, rồi hỏi lại chuyện cũ xem người bên kia có nhớ không.
-- Mỗi lời nhờ chỉ có ba bước: nói chuyện (tối đa ba câu, mỗi chuyện có lời thoại riêng), kiểm tra với người khác, rồi quyết định. Không chuyển thì chọn nói vì sao: không phải người đó, họ đang bị lừa, hay mình không giúp được.
-- Đi hỏi người khác thì tốn một buổi, nên phải chọn hỏi ai. Vụ nào cũng có ít nhất một cách ra sự thật, kể cả đi gặp tận mặt.
-- Mỗi tuần ba buổi lên lớp: nghe giảng, trả lời thầy lấy điểm cộng, hoặc tua cho nhanh. Cúp học thì có thêm giờ rảnh, cúp quá hai buổi một tháng là đóng tiền học lại.
-- Ca đứng quầy: pha đúng món, nghe loa báo tiền rồi mới đưa ly. Mỗi ca bốn tiếng, công 160.000đ, ghi sổ, cuối tháng mới lãnh.
-- Tiền và giờ nói rõ bằng số: mẹ gửi 3,6 triệu mỗi tháng, phải trả 4,4 triệu, tiêu vặt tối đa 100.000đ một tuần. Ăn hàng, nằm võng cũng trôi vài phút trên đồng hồ. Trước khi chuyển khoản, game cho biết chuyển xong tháng này còn đủ không.
-- Linh, Khang và mẹ đều có chuyện khó nói. Hỏi han đúng lúc thì họ kể, lơ đi thì họ im. Mất tiền rồi thì coi chừng văn phòng "lấy lại tiền giúp".
-- Cuộc gọi cuối, hỏi ngược từng câu cho hắn cúp máy trước.
-- Kẻ lừa đảo nhớ chiêu bạn từng sập và dùng lại. Biết chắc hắn là giả rồi thì được câu giờ hắn cho vui.
-- Hơn 30 người trong xóm, mỗi người một gương mặt, một giọng nói. Ra phố mua được đồ ăn, và mua nón lá, kính mát, khăn đỏ cho Abi.
-- Đồ vật chơi được: võng, máy gắp thú, cho cá ăn, trống trường, sạp báo, tủ sách.
-- Thân thiện với trẻ em: băng qua đường ngoài vạch trắng thì có thể bị xe quệt, nhưng chỉ té kiểu hoạt hình, thấy sao bay rồi được nhắc nhìn hai bên.
-- Tám app trong điện thoại, chuông tự hát "à lố" (đổi được sang bài trong máy bạn), 36 tấm biển dán trong hẻm, 31 danh hiệu, một khung thành bằng gạch, một chiếc xe buýt đi lạc và một con chó tên Abi hay tha dép. Huýt sáo là nó chạy tới, đưa tay vuốt chỗ nào nó phản ứng chỗ đó. Thân rồi thì nó làm sáu trò, nhặt bóng, đi theo bạn và đánh hơi ra chỗ lạ trong hẻm.
-- Bốn chuyện viết theo các chiêu lừa sinh viên mà nhóm gom lại: link đề thi miễn phí, phòng trọ đòi cọc trước, "đại úy" gọi lúc 8 giờ tối và bàn phát quà đòi mượn điện thoại. Ba chuyện có cả bản thật lẫn bản giả, nên phải kiểm tra chứ không đoán được.
-- Cuối game, bạn đọc hồ sơ hắn viết về bạn, xem lại từng vụ và biết đáng lẽ nên hỏi ai.
-- Làm được tấm thẻ có câu hỏi riêng của nhà mình để gửi cho người thân. Có bài đo năm tin nhắn trước và sau khi chơi, điểm chỉ lưu trên máy.
+1. **Talk.** Ask up to three questions. After that they lose patience.
+2. **Check.** Ask someone outside the chat. Each check costs a half-day, and you only have a few.
+3. **Decide.** Send the money, or say why not.
 
-Game có hai cuộc gọi giả danh công an, một cuộc ép cài ứng dụng, một cuộc ép chuyển tiền. Cả hai đều có nút bỏ qua.
+Refusing everyone doesn't work. Some friends really are in trouble, and turning them away costs you too.
 
-## Điều khiển
-
-| | Máy tính | Điện thoại |
+| | The story is true | The story is false |
 |---|---|---|
-| Đi | `W` `A` `S` `D`, giữ `Shift` để chạy | Cần gạt bên trái |
-| Nhảy | Phím cách (`Space`) | Nút Nhảy ở góc phải |
-| Ngồi xuống, đứng lên | `Ctrl` hoặc `C` | Nút Ngồi |
-| Gọi Abi | `Q`, rồi giữ chuột mà xoa | Nút hình bàn chân, rồi lấy ngón tay xoa |
-| Nhìn | Chuột | Vuốt màn hình |
-| Bấm vào đồ vật, nói chuyện | `E` | Nút hiện trên màn hình |
-| Mở, cất điện thoại | `F` | Biểu tượng điện thoại ở góc |
-| Hiện con trỏ chuột | Bấm chuột giữa, bấm lần nữa để nhìn tiếp | Không cần |
-| Ẩn, hiện hướng dẫn | `H` | Nút Tắt trên thẻ |
-| Tạm dừng, thoát | `Esc` | Nút hai vạch ở góc trái |
+| **It is really them** | A friend in need | A friend who is being scammed too |
+| **It is someone else** | A real story, borrowed by a stranger | Fake from start to finish |
 
-Máy không chạy được 3D thì game tự chuyển sang bản chỉ có điện thoại.
+## Worth a look
 
-## Cài như một app
+- **The scammer learns.** The final call reuses the trick you fell for earlier. Question him back until he hangs up, or simply hang up.
+- **The replay.** At the end you see each case again, with the person who could have told you the truth.
+- **The before-and-after check.** Five messages before the game and five after. It scores spotting risky messages and trusting normal ones separately, and scores stay on your device.
+- **The family card.** Pick a secret question only your family can answer, and send it to them.
+- **Everything is made in code.** Every 3D model, texture and sound is generated by the game. There are no model files and no audio files.
 
-- **Android, máy tính:** mở link bằng Chrome, bấm "Cài lên máy".
-- **iPhone:** mở link bằng Safari, bấm Chia sẻ, chọn "Thêm vào MH chính".
+## Is checking really the best strategy?
 
-Mở game một lần khi có mạng, sau đó chơi được cả khi mất mạng.
+`test/simulate.js` lets simple bots play the 9-month game, 1,500 times each:
 
-## Chạy trên máy
+| Strategy | Games won |
+|---|---:|
+| Believe everyone | 0% |
+| Refuse everyone | 1% |
+| Guess | 15% |
+| Check, then judge right 75% of the time | 69% |
+| Check, then judge right 90% of the time | 91% |
 
-Tải code về rồi bấm đúp `index.html`. Ba lệnh dưới đây cần Node.js: lệnh đầu kiểm tra luật chơi, lệnh thứ hai cho máy chơi hàng nghìn ván để xem luật có cân bằng không, lệnh cuối dò xem ván nhanh còn câu nào chưa có tiếng Anh.
+## Controls
 
-```
-node test/rules.test.js
-node test/simulate.js
-node test/en.test.js
-```
-
-## Code gồm những gì
-
-HTML, CSS và JavaScript thuần, không cần bước build. Phần 3D dùng three.js. Mọi hình khối, chất liệu và âm thanh trong game đều do code tạo ra, không có file hình 3D hay file nhạc nào.
-
-```
-index.html              trang duy nhất của game
-manifest.webmanifest    tên, biểu tượng khi cài như app
-sw.js                   cất sẵn file để chơi lúc mất mạng
-js/content/             chữ nghĩa: lời nhờ, tin nhắn, lời thoại
-js/game/                luật chơi, điện thoại, đi học, đi làm, âm thanh
-js/world/               khu phố 3D và mọi thứ trong đó
-css/  img/              giao diện và hình
-lib/                    three.js
-test/                   kiểm tra luật và độ cân bằng
-```
-
-| Thư mục | File | Việc |
+| | Computer | Phone |
 |---|---|---|
-| `js/content` | `cases.js` | 12 lời nhờ: lời nhắn, câu hỏi và câu trả lời riêng của từng chuyện, câu trả lời khi xác minh |
-| | `history.js` | Tin nhắn cũ trong khung chat, và câu hỏi lại chuyện cũ |
-| | `content.js` | Nhân vật, tin nhắn hằng ngày, quán cà phê, cao trào, kết cục |
-| | `hai.js` | Phần lầy: biển trong hẻm, danh hiệu, thoại hài |
-| | `story.js` | Câu hỏi ngược, chuyện của mẹ, Linh, Khang, tấm thẻ, bài đo |
-| | `en.js` | Bản tiếng Anh: từ điển Việt sang Anh, thay chữ ngay lúc hiện ra màn hình |
-| `js/game` | `rules.js` | Tiền, điểm quan hệ, buổi học, thời gian, trộn ván theo mã |
-| | `game.js` | Ván chơi, lưu ván, xử lý nút bấm |
-| | `apps.js`, `photos.js` | Tám app trong điện thoại, ảnh trong tin nhắn |
-| | `story.js` | Vẽ và chạy những phần đó |
-| | `play.js` | Nối thế giới 3D với điện thoại: đi lại, nói chuyện, dòng chữ trên màn hình |
-| | `lessons.js`, `shift.js` | Buổi học ở trường, ca đứng quầy |
-| | `guide.js` | Hướng dẫn từng bước cho người mới, bảng phím bấm |
-| | `fun.js` | Lúc nào thì hiện danh hiệu, câu nói, quảng cáo rởm |
-| | `sound.js` | Tiếng ting, mưa, tiếng xóm, nhạc đàn, giọng nói líu lo |
-| `js/world` | `world.js` | Máy quay, thời tiết, vòng lặp khung hình, va chạm |
-| | `scenery.js`, `lens.js` | Chất liệu, cách gom khối, hiệu ứng ống kính, nước và đường ướt soi bóng |
-| | `alley.js`, `nest.js` | Con hẻm, và đồ đạc trong phòng của nhân vật chính |
-| | `street.js`, `town.js` | Phố, bờ kênh, tiệm 11/7 và mấy xe hàng rong |
-| | `campus.js`, `rooms.js`, `houses.js` | Trường đại học, bên trong các tiệm, bộ món ghép nhà |
-| | `skyline.js`, `props.js`, `vehicles.js`, `life.js` | Nhà cao tầng và hầm chui, đồ lặt vặt, xe cộ, lá rụng và đàn cò |
-| | `people.js`, `faces.js`, `dog.js` | Người trong xóm, gương mặt, và con Abi |
-| | `toys.js`, `gags.js` | Bấm vào món nào thì chuyện gì xảy ra, bóng, vỏ chuối, gà |
+| Walk, run | `W` `A` `S` `D`, hold `Shift` | Left stick |
+| Look | Mouse | Swipe |
+| Talk, use things | `E` | On-screen button |
+| Open the phone | `F` | Phone icon |
+| Jump, sit | `Space`, `Ctrl` | Buttons on the right |
+| Call Abi | `Q` | Paw button |
+| Help, pause | `H`, `Esc` | Button at the top left |
 
-## Nguồn và ghi chú
+You can install the game like an app from the browser menu, and it works offline after the first visit. If your device can't run 3D, it switches to a phone-only version.
 
-- [three.js](https://threejs.org) bản r160, giấy phép MIT, nằm trong `lib/three.min.js`.
-- Con hẻm và mọi nhân vật trong game là hư cấu. Áo đấu của nhân vật do người hâm mộ vẽ lại cho vui. Tên, logo và huy hiệu trên áo thuộc về chủ sở hữu, game không liên kết với câu lạc bộ, đội tuyển hay nhãn hàng nào.
+## Good to know
 
-## Công cụ AI đã dùng
+- The Quick game is fully in English. In the 9-month game, many later messages and scenes are still in Vietnamese, and so are the signs in the alley.
+- Fake police officers pressure you in two calls, one of them only in the 9-month game. Both calls have a skip button.
 
-Claude (Anthropic) hỗ trợ lên ý tưởng và thiết kế luật, viết phần lớn code, dựng cảnh 3D và viết nháp phần lớn lời thoại.
+## Run it yourself
+
+Download the code and open `index.html`. There is no build step. The checks need Node.js:
+
+```
+node test/rules.test.js    # game rules
+node test/simulate.js      # balance, the table above
+node test/en.test.js       # missing English lines
+```
+
+Plain HTML, CSS and JavaScript, with three.js for 3D:
+
+```
+index.html     the only page
+js/content/    requests, messages, dialogue, the English dictionary
+js/game/       rules, phone, classes, café shifts, sound
+js/world/      the 3D neighbourhood and everyone in it
+css/  img/     interface and images
+lib/           three.js
+test/          rule checks and the simulation
+sw.js          offline play
+```
+
+A file-by-file guide is in the [Vietnamese README](README.vi.md#code-gồm-những-gì).
+
+## Credits
+
+- [three.js](https://threejs.org) r160, MIT licence.
+- **AI tools used:** Claude (Anthropic) helped with ideas and rule design, wrote most of the code, built the 3D scenes and drafted most of the dialogue.
+- The alley and its characters are fictional. The football and esports shirts are fan drawings made for fun. Names, logos and crests belong to their owners, and the game is not affiliated with any club, team or brand.
