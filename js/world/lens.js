@@ -145,6 +145,7 @@ function makeLens(renderer) {
   }
 
   const look = finalPass.uniforms;
+  let shotOf = null; // ảnh soi gương đang giữ là của mặt gương cao bao nhiêu
   const spot = new THREE.Vector3();
   const lens = {
     look,
@@ -152,6 +153,7 @@ function makeLens(renderer) {
     mirror: Scenery.MIRROR, // level: độ cao mặt gương, null là không soi
     sun: new THREE.Vector3(), sunColor: new THREE.Color(0, 0, 0), // hướng mặt trời, và tia nắng mạnh cỡ nào
     size(w, h) {
+      shotOf = null;
       shot.setSize(w, h);
       corners.forEach((t) => t.setSize(w >> 1, h >> 1));
       soft.forEach((pair, i) => pair.forEach((t) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))));
@@ -171,7 +173,10 @@ function makeLens(renderer) {
     },
     shot,
     render(scene, eye, target = null) {
-      if (lens.mirror.level !== null) reflectScene(scene, eye, lens.mirror.level);
+      // Chụp gương tốn gần bằng vẽ cả cảnh, nên hai khung hình mới chụp lại một lần
+      const { level } = lens.mirror;
+      if (level !== null && level !== shotOf) reflectScene(scene, eye, level), (shotOf = level);
+      else shotOf = null;
       renderer.setRenderTarget(shot);
       renderer.render(scene, eye);
       if (lens.corners) {

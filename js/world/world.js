@@ -11,6 +11,9 @@ const World = (() => {
     return { ok: false }; // máy không có 3D thì chơi bằng điện thoại như cũ
   }
 
+  // Đèn đang tắt hoặc đứng quá xa thì khỏi tính cho điểm ảnh đó. Bình thường three.js tính đủ mọi bóng đèn rồi nhân với 0
+  THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/(pointLight = pointLights\[ i \];)([^]*?RE_Direct\([^;]*;)/, "$1 if ( pointLight.color.r > 0.0 && distance( pointLight.position, geometryPosition ) < pointLight.distance ) {$2 }");
+
   const touch = matchMedia("(pointer: coarse)").matches;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(68, 1, 0.05, 170);
@@ -18,6 +21,7 @@ const World = (() => {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; // tự chọn lúc nào cần tính lại bóng
+  Scenery.drawParts(renderer);
   const lens = makeLens(renderer);
 
   const alley = buildAlley(scene);
@@ -53,7 +57,7 @@ const World = (() => {
   });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 18), sky);
   dome.frustumCulled = false;
-  dome.renderOrder = -1;
+  dome.renderOrder = 1; // vẽ sau cùng: chỗ nào nhà đã che thì khỏi tính mây
   scene.add(dome);
 
   // Ảnh trời thu nhỏ để đồ bóng, kính và mặt đường ướt phản chiếu
@@ -924,7 +928,7 @@ const World = (() => {
 
   let active = () => false, onAim = () => {}, onPlace = () => {};
   let aimed = null, place = "", last = 0, clock = 0, lastShadow = 0, zoom = 1, soft = 0;
-  let scale = 1, slow = [], lost = false, onLost = () => {};
+  let scale = 1, slow = [], first = 0, steady = false, fresh = true, lost = false, onLost = () => {};
   const paused = () => document.body.classList.contains("paused");
 
   function resize() {
@@ -937,30 +941,55 @@ const World = (() => {
     splashes.material.uniforms.big.value = dust.material.uniforms.big.value = b;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    fresh = true;
   }
   // Máy vẽ không kịp thì tự giảm độ nét, giảm nữa thì bỏ bớt hiệu ứng
   function keepSmooth(ms) {
-    if (ms > 160 || document.hidden || !document.hasFocus()) return; // cửa sổ khác đang ở trên thì trình duyệt tự vẽ chậm lại, không tính
+    if (steady || ms > 250) return;
     slow.push(ms);
-    if (slow.length < 70) return;
-    const middleOne = slow.sort((a, b) => a - b)[35];
+    if (slow.length < 50) return;
+    const middleOne = slow.sort((a, b) => a - b)[25];
     slow = [];
-    if (middleOne < 24 || scale < 0.5) return;
-    quality(scale * 0.8);
+    if (middleOne < 20.5) return; // dưới 50 hình một giây mới tính là chậm
+    first ||= middleOne;
+    if (scale > 0.5) return set(Math.max(0.5, scale * (middleOne > 40 ? 0.64 : 0.8)));
+    steady = true;
+    if (middleOne > first * 0.9) set(0.8); // giảm hết cỡ mà vẫn chậm y vậy thì không phải tại card đồ họa, trả lại hình đẹp
   }
+  // Người chơi tự chọn mức hình thì đo lại từ đầu
   function quality(value) {
+    slow = [];
+    [first, steady] = [0, false];
+    set(value);
+  }
+  let shadowGap = 0.045; // mấy giây tính bóng lại một lần
+  function set(value) {
     scale = value;
-    lens.rich(scale >= 0.7);
+    const rich = scale >= 0.7, best = scale >= 0.9;
+    lens.rich(rich);
+    shadowGap = touch ? 0.1 : best ? 0.045 : rich ? 0.066 : 0.12;
+    const size = touch || !best ? 2048 : 4096;
+    if (sun.shadow.mapSize.x !== size) {
+      sun.shadow.mapSize.setScalar(size);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+      renderer.shadowMap.needsUpdate = true;
+    }
     resize();
   }
 
   function frame(t) {
     requestAnimationFrame(frame);
+    // Màn hình 144 Hz, 240 Hz gọi hàm này 144, 240 lần một giây. Vẽ đủ chừng đó thì card đồ họa chạy hết công suất mà mắt không thấy khác,
+    // nên giữ trong khoảng 60 tới 100. Đang xem điện thoại hay qua cửa sổ khác thì 30, tạm dừng thì hình đứng yên, khỏi vẽ lại liên tục
+    const still = paused(), calm = document.body.classList.contains("phone-on") || !document.hasFocus();
     const ms = t - last;
+    if (!fresh && ms < (still ? 500 : calm ? 30 : 9.5)) return;
     last = t;
+    fresh = false;
     if (lost) return;
-    if (!paused()) {
-      keepSmooth(ms);
+    if (!still) {
+      if (!calm) keepSmooth(ms);
       const dt = Math.min(0.25, ms / 1000 || 0);
       update(dt, (clock += dt)); // đồng hồ riêng của xóm, để lúc tạm dừng thì mọi thứ đứng yên
     }
@@ -973,7 +1002,7 @@ const World = (() => {
   canvas.addEventListener("webglcontextrestored", () => {
     lost = false;
     reflect();
-    quality(Math.max(0.5, scale * 0.8));
+    set(Math.max(0.5, scale * 0.8));
     renderer.shadowMap.needsUpdate = true;
     onLost(false);
   });
@@ -985,6 +1014,8 @@ const World = (() => {
       if (!o.visible) hidden.push(o), (o.visible = true);
       if (o.frustumCulled) culled.push(o), (o.frustumCulled = false);
     });
+    for (const o of skipped) o.layers.mask = 1;
+    skipped.clear();
     renderer.setRenderTarget(lens.shot);
     const ready = renderer.compileAsync(scene, camera);
     renderer.setRenderTarget(null);
@@ -993,7 +1024,31 @@ const World = (() => {
     lens.render(scene, camera);
     for (const o of hidden) o.visible = false;
     for (const o of culled) o.frustumCulled = true;
+    // Món bằng ngón tay thì bóng của nó không ai thấy
+    scene.traverse((o) => { if (o.isMesh && o.castShadow && !o.isInstancedMesh && o.geometry.boundingSphere?.radius < 0.07) o.castShadow = false; });
     renderer.shadowMap.needsUpdate = true;
+  }
+
+  // Khỏi vẽ thứ có vẽ cũng không thấy: món nhỏ xíu ở tít xa, và tấm bảng đang quay lưng lại.
+  // Dùng layers chứ không dùng visible, vì visible có chỗ khác đang bật tắt
+  const TINY = 0.0045; // nhỏ hơn chừng này so với khoảng cách thì trên màn hình chỉ còn vài chấm
+  const spot = new THREE.Vector3(), way = new THREE.Vector3(), skipped = new Set();
+  let tidied = -9;
+  function tidy(t) {
+    if (t - tidied < 0.12) return;
+    tidied = t ?? -9;
+    scene.traverseVisible((o) => {
+      if (!o.isMesh || o.isInstancedMesh || !o.frustumCulled) return;
+      const g = o.geometry, e = o.matrixWorld.elements;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      spot.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).sub(camera.position);
+      const far = spot.length(), r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
+      const back = g.type === "PlaneGeometry" && o.material.side === THREE.FrontSide && !o.castShadow && way.set(e[8], e[9], e[10]).dot(spot) > 0.3;
+      const skip = back || r < far * TINY;
+      if (skip === skipped.has(o)) return;
+      o.layers.mask = skip ? 0 : 1;
+      skip ? skipped.add(o) : skipped.delete(o);
+    });
   }
 
   const headAt = new THREE.Vector3();
@@ -1049,6 +1104,7 @@ const World = (() => {
     lens.look.time.value = t % 10;
 
     follow();
+    tidy(t);
     weather(dt, t);
     CLOCK.value = t;
     // Soi gương tốn công vẽ gấp đôi nên chỉ làm lúc cần: đứng gần kênh, hoặc trời mưa mà đang ở ngoài. Máy yếu thì thôi
@@ -1094,7 +1150,7 @@ const World = (() => {
     const here = mode !== "walk" ? "title" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
     if (here !== place) onPlace((place = here));
     // Tính bóng theo giây chứ không theo khung hình, để màn 144 Hz không phải làm gấp đôi màn 60 Hz
-    if (t - lastShadow > (touch ? 0.1 : 0.033) && sun.intensity > 0.6) (lastShadow = t), (renderer.shadowMap.needsUpdate = true);
+    if (t - lastShadow > shadowGap && sun.intensity > 0.6) (lastShadow = t), (renderer.shadowMap.needsUpdate = true);
     const next = free && mode === "walk" ? pick() : null;
     if (next !== aimed) onAim((aimed = next));
   }
@@ -1111,6 +1167,7 @@ const World = (() => {
     camera.position.set(x, y, z);
     camera.rotation.set(pitch, yaw, 0);
     dome.position.copy(camera.position);
+    tidy();
     renderer.shadowMap.needsUpdate = true;
     const blur = lens.look.blur.value;
     lens.look.blur.value = 0;

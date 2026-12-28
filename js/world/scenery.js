@@ -627,7 +627,7 @@ const Scenery = (() => {
   // ---------- Gom khối ----------
 
   // Hộp có cạnh vát nhẹ, để cạnh bắt sáng như đồ thật
-  // Mọi hộp đều cùng 132 đỉnh, chỉ khác kích thước, nên tính khuôn một lần rồi nhân lên. Cả xóm có hàng ngàn hộp
+  // Mọi hộp đều cùng một bộ góc, chỉ khác kích thước, nên tính khuôn một lần rồi nhân lên. Cả xóm có hàng ngàn hộp
   const MOLD = (() => {
     const out = [], S = [-1, 1];
     const at = (p) => p.s.map((s, k) => s * (k === p.i ? 1 : 0.8));
@@ -649,19 +649,21 @@ const Scenery = (() => {
         for (const r of S) tri(P(0, s, q, r), P(1, s, q, r), P(2, s, q, r));
       }
     }
-    return out;
+    // Nhiều tam giác xài chung một góc: mỗi góc chỉ giữ một lần, rồi ghi lại tam giác nào nối những góc số mấy
+    const seen = new Map(), corners = [], order = out.map((p) => { const key = p.join(); if (!seen.has(key)) seen.set(key, corners.push(p) - 1); return seen.get(key); });
+    return { corners, order };
   })();
   function softBox(w, h, d, size) {
-    const c = Math.min(0.026, Math.min(w, h, d) * 0.22), k = size || 1, n = MOLD.length;
+    const c = Math.min(0.026, Math.min(w, h, d) * 0.22), k = size || 1, n = MOLD.corners.length;
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
     for (let j = 0; j < n; j++) {
-      const [i, sx, sy, sz, side] = MOLD[j], a = j * 3;
+      const [i, sx, sy, sz, side] = MOLD.corners[j], a = j * 3;
       const x = sx * (w / 2 - (i === 0 ? 0 : c)), y = sy * (h / 2 - (i === 1 ? 0 : c)), z = sz * (d / 2 - (i === 2 ? 0 : c));
       pos[a] = x, pos[a + 1] = y, pos[a + 2] = z;
       nor[a + i] = i === 0 ? sx : i === 1 ? sy : sz; // góc nào hướng theo mặt lớn của nó, cạnh vát thành cạnh bo tròn
       uv[j * 2] = (side === 0 ? z + d / 2 : x + w / 2) / k, uv[j * 2 + 1] = (side === 1 ? z + d / 2 : y + h / 2) / k;
     }
-    return shapeOf(pos, nor, uv);
+    return shapeOf(pos, nor, uv).setIndex(MOLD.order);
   }
   const shapeOf = (pos, nor, uv) => new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3)).setAttribute("normal", new THREE.BufferAttribute(nor, 3)).setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   // Nối nhiều mảng số thành một
@@ -674,20 +676,31 @@ const Scenery = (() => {
   // ---------- Đồ có hình khối riêng ----------
 
   function joined(list) {
-    const parts = list.map((g) => (g.index ? g.toNonIndexed() : g));
-    return shapeOf(...["position", "normal", "uv"].map((key) => chain(parts.map((g) => g.attributes[key].array))));
+    return shapeOf(...["position", "normal", "uv"].map((key) => chain(list.map((g) => g.attributes[key].array)))).setIndex(new THREE.BufferAttribute(orders(list), 1));
+  }
+  // Nối số thứ tự góc của nhiều hình: hình sau thì đếm tiếp từ hình trước
+  function orders(list) {
+    const counts = list.map((g) => g.attributes.position.count), out = new Uint32Array(list.reduce((n, g, i) => n + (g.index?.count ?? counts[i]), 0));
+    let at = 0, from = 0;
+    list.forEach((g, i) => {
+      const index = g.index?.array, n = index?.length ?? counts[i];
+      for (let j = 0; j < n; j++) out[at++] = from + (index ? index[j] : j);
+      from += counts[i];
+    });
+    return out;
   }
   // Kéo một đường gấp khúc [cao, nhô] chạy ngang w mét. mirror: làm luôn mặt sau
   function swept(w, line, size, smooth) {
-    const pos = [], nor = [], uv = [], n = line.length;
+    const pos = [], nor = [], uv = [], order = [], n = line.length;
     const normal = (i, j) => { const [a, b] = [line[i], line[j]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
     for (const s of [1, -1]) for (let i = 0; i < n - 1; i++) {
       const f = normal(i, i + 1), na = smooth ? normal(Math.max(0, i - 1), Math.min(n - 1, i + 1)) : f, nb = smooth ? normal(i, Math.min(n - 1, i + 2)) : f;
       const V = [[-1, line[i], na], [1, line[i], na], [1, line[i + 1], nb], [-1, line[i + 1], nb]];
-      for (const k of s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { const [a, [y, z], [ny, nz]] = V[k]; pos.push((a * w) / 2, y, s > 0 ? z : z - 0.004), nor.push(0, ny * s, nz * s), uv.push(((a + 1) * w) / 2 / size, (y - line[0][0]) / size); }
+      order.push(...(s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => pos.length / 3 + k));
+      for (const [a, [y, z], [ny, nz]] of V) { pos.push((a * w) / 2, y, s > 0 ? z : z - 0.004), nor.push(0, ny * s, nz * s), uv.push(((a + 1) * w) / 2 / size, (y - line[0][0]) / size); }
     }
     const g = new THREE.BufferGeometry();
-    return g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)), g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)), g;
+    return g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)), g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)), g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)), g.setIndex(order);
   }
   // Mỗi hàm dựng món đồ đứng, ngang w cao h dày t, tâm ở gốc
   const SHAPED = new Map([
@@ -767,7 +780,43 @@ const Scenery = (() => {
     return [[m, softBox(s, h, deep).translate(0, h / 2, 0)], [label, new THREE.BoxGeometry(s + 0.004, h * (0.2 + (shape * 7 % 1) * 0.25), deep + 0.004).translate(0, h * 0.52, 0)]];
   }
 
-  // Mẻ dựng: mọi khối cùng chất liệu được đổ chung thành một lưới, máy chỉ phải vẽ vài chục lần
+  // Mẻ dựng: mọi khối cùng chất liệu được đổ chung thành một lưới, máy chỉ phải vẽ vài chục lần.
+  // Nhưng gộp cả khu phố vào một lưới thì thấy một góc cũng phải tính trọn. Nên trong lưới, đồ được xếp theo từng ô vuông 16 mét,
+  // món nhỏ (con ốc, tay nắm cửa) nằm riêng một ngăn. Lúc vẽ chỉ đọc những ngăn trong tầm mắt, vẫn là một lần ra lệnh.
+  const CELL = 16, SMALL = [[0.09, 16], [0.3, 36]]; // món nhỏ hơn bao nhiêu mét thì đứng xa mấy mét là thôi vẽ
+  const sight = new THREE.Frustum(), lookAll = new THREE.Matrix4(), eyeAt = new THREE.Vector3();
+  let picked = null; // những ngăn sắp vẽ, null là vẽ trọn lưới
+  function partly(mesh, cells) {
+    const mine = { starts: new Int32Array(cells.length), counts: new Int32Array(cells.length), n: 0 };
+    // from: máy quay đang chụp (mắt người chơi, gương, hoặc mặt trời lúc tính bóng). eye: chỗ người chơi đứng
+    // k: tính bóng thì món nhỏ chỉ cần đổ bóng lúc đứng gần
+    const choose = (from, eye, k) => {
+      sight.setFromProjectionMatrix(lookAll.multiplyMatrices(from.projectionMatrix, from.matrixWorldInverse));
+      eyeAt.setFromMatrixPosition(eye.matrixWorld);
+      let n = 0, end = -1;
+      for (const { ball, start, count, reach } of cells) {
+        if (eyeAt.distanceTo(ball.center) - ball.radius > reach * k || !sight.intersectsSphere(ball)) continue;
+        if (start === end) mine.counts[n - 1] += count; // hai ngăn liền nhau thì đọc một lèo
+        else (mine.starts[n] = start * 4), (mine.counts[n++] = count);
+        end = start + count;
+      }
+      mine.n = n;
+      picked = mine;
+    };
+    mesh.onBeforeRender = (r, s, camera) => choose(camera, camera, 1);
+    mesh.onBeforeShadow = (r, o, camera, light) => choose(light, camera, 0.4);
+    mesh.onAfterRender = mesh.onAfterShadow = () => (picked = null);
+  }
+  // three.js bản này chưa cho vẽ vài khúc của một lưới, nên chen vào đúng chỗ nó ra lệnh. Máy không hỗ trợ thì vẽ trọn như cũ
+  function drawParts(renderer) {
+    const gl = renderer.getContext(), whole = gl.drawElements.bind(gl);
+    let many = gl.getExtension("WEBGL_multi_draw");
+    renderer.domElement.addEventListener("webglcontextrestored", () => (many = gl.getExtension("WEBGL_multi_draw")));
+    gl.drawElements = (mode, count, type, at) => {
+      if (!picked || !many) whole(mode, count, type, at);
+      else if (picked.n) many.multiDrawElementsWEBGL(mode, picked.counts, 0, type, picked.starts, 0, picked.n);
+    };
+  }
   function makeBatch(parent) {
     const heaps = new Map();
     const euler = new THREE.Euler(), tone = new THREE.Color();
@@ -775,16 +824,15 @@ const Scenery = (() => {
       shade: 1, // trong nhà thì tối hơn ngoài trời
       solids: [], // tường, bàn, tủ: không đi xuyên qua được
       add(m, geometry, matrix) {
-        const g = geometry.index ? geometry.toNonIndexed() : geometry;
+        const g = geometry.clone();
         if (matrix) g.applyMatrix4(matrix);
-        if (!heaps.has(m.base)) heaps.set(m.base, { position: [], normal: [], uv: [], color: [] });
-        const heap = heaps.get(m.base);
+        if (!heaps.has(m.base)) heaps.set(m.base, []);
         tone.set(m.color).multiplyScalar(batch.shade * (0.96 + paint() * 0.08));
         const n = g.attributes.position.count;
-        for (const key of ["position", "normal", "uv"]) heap[key].push(g.attributes[key].array.slice());
         const color = new Float32Array(n * 3);
         for (let i = 0; i < n * 3; i += 3) (color[i] = tone.r), (color[i + 1] = tone.g), (color[i + 2] = tone.b);
-        heap.color.push(color);
+        g.setAttribute("color", new THREE.BufferAttribute(color, 3));
+        heaps.get(m.base).push(g);
       },
       place: (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().makeRotationFromEuler(euler.set(rx, ry, rz)).setPosition(x, y, z),
       // y là mặt đáy của khối
@@ -853,14 +901,34 @@ const Scenery = (() => {
       },
       flush(shadow = true) {
         const made = [];
-        for (const [mat, heap] of heaps) {
+        const pour = (mat, heap, cells) => {
           const g = new THREE.BufferGeometry();
-          for (const [key, size] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) g.setAttribute(key, new THREE.BufferAttribute(chain(heap[key]), size));
+          for (const [key, size] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) g.setAttribute(key, new THREE.BufferAttribute(chain(heap.map((p) => p.attributes[key].array)), size));
+          g.setIndex(new THREE.BufferAttribute(orders(heap), 1));
           const mesh = new THREE.Mesh(g, mat);
           mesh.receiveShadow = true;
           mesh.castShadow = shadow && !mat.transparent;
           parent.add(mesh);
           made.push(mesh);
+          if (cells) partly(mesh, cells);
+        };
+        const size = new THREE.Vector3(), mid = new THREE.Vector3(), sizeOf = (p) => p.index?.count ?? p.attributes.position.count;
+        for (const [mat, heap] of heaps) {
+          if (!parent.isScene || heap.reduce((n, p) => n + p.attributes.position.count, 0) < 900) { pour(mat, heap); continue; } // ít quá thì khỏi chia
+          const cells = new Map();
+          for (const p of heap) {
+            p.computeBoundingBox(), p.boundingBox.getSize(size), p.boundingBox.getCenter(mid);
+            const tier = SMALL.findIndex(([most]) => Math.max(size.x, size.y, size.z) < most), key = [Math.floor(mid.x / CELL), Math.floor(mid.z / CELL), tier].join();
+            if (!cells.has(key)) cells.set(key, []);
+            cells.get(key).push(p);
+          }
+          let at = 0;
+          const parts = [...cells].map(([key, list]) => {
+            const box = new THREE.Box3(), start = at;
+            for (const p of list) box.union(p.boundingBox), (at += sizeOf(p));
+            return { ball: box.getBoundingSphere(new THREE.Sphere()), start, count: at - start, reach: SMALL[key.split(",")[2]]?.[1] ?? Infinity };
+          });
+          pour(mat, [...cells.values()].flat(), parts);
         }
         heaps.clear();
         return made;
@@ -869,5 +937,5 @@ const Scenery = (() => {
     return batch;
   }
 
-  return { paved, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, wares, inside, carved, ground, puddles };
+  return { drawParts, paved, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, wares, inside, carved, ground, puddles };
 })();
