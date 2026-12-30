@@ -27,6 +27,7 @@ Từ chối hết cũng không xong, vì có người đang cần giúp thật.
 - **Hai cách chơi:** ván nhanh khoảng 5 phút, và ván 9 tháng tự lưu.
 - **12 lời nhờ từ 6 người quen:** mỗi ván trộn lại chuyện nào thật, chuyện nào giả.
 - **Bốn chuyện theo các chiêu lừa sinh viên mà nhóm gom lại:** link đề thi miễn phí, phòng trọ đòi cọc trước, "đại úy" gọi lúc 8 giờ tối, bàn phát quà đòi mượn điện thoại.
+- **Bốn vụ tới bất chợt:** học bổng du học, dạy kèm, việc nhẹ tại nhà, voucher trà sữa. Vụ nào cũng có bản thật và bản giả. Im lặng thì bị hối, báo công an thì kẻ đó không quay lại.
 - **Kẻ lừa đảo nhớ bài:** cuộc gọi cuối dùng lại chiêu bạn từng sập. Hỏi ngược cho hắn tự cúp máy.
 - **Đời sinh viên:** lên lớp, làm ca pha nước, tiền trọ cuối tháng, tiêu vặt có giới hạn.
 - **Khu phố đi lại được:** hẻm trọ, phố có xe chạy, trường đại học, bờ kênh, hơn 30 người, và một con chó tên Abi hay tha dép.

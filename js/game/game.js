@@ -309,6 +309,7 @@ function monthScreen() {
     ${g.retake ? `<li><span>Học lại một môn vì cúp quá nhiều</span><span>-${vnd(g.retake)}</span></li>` : ""}
     ${g.prepaid ? `<li><span>Khoản đã đóng trước</span><span>+${vnd(g.prepaid)}</span></li>` : ""}
     ${debt ? `<li><span>Trả nợ ${g.loans.map((l) => people[l.person].name).join(", ")}</span><span>-${vnd(debt)}</span></li>` : ""}
+    ${creditDue(g) ? `<li><span>Trả góp khoản vay đứng tên bạn</span><span>-${vnd(creditDue(g))}</span></li>` : ""}
     <li class="sum"><span>${short > 0 ? "Còn thiếu" : "Còn lại"}</span><span>${vnd(Math.abs(short))}</span></li></ul>`;
   const drift = run.drifted.length ? `<p>Cả tháng bạn chưa gặp ${run.drifted.map((p) => people[p].name).join(", ")}. Mọi người bớt thân với bạn một chút.</p>` : `<p>Tháng này bạn gặp đủ mọi người.</p>`;
   const ask = who.length
@@ -510,7 +511,7 @@ function endPage(kind) {
   show(
     `<section class="page end"><h1 tabindex="-1">${heading}</h1><p class="lead">${text}</p>
       ${g.warned.length >= 3 ? `<p class="lesson">${endings.warner}</p>` : ""}
-      <ul class="rows"><li><span>Tiền còn lại sau khi trừ nợ</span><span>${vnd(g.money - total(g.loans))}</span></li>
+      <ul class="rows"><li><span>Tiền còn lại sau khi trừ nợ</span><span>${vnd(g.money - debts(g))}</span></li>
       <li><span>Người còn liên lạc</span><span>${6 - g.gone.length} trên 6</span></li></ul>
       ${Fun.summary()}
       ${crowd(g.gone)}${g.gone.includes("me") ? button("file", "Xem hồ sơ hắn viết về bạn", "", "main") : button("momEnd", "Còn một chuyện của mẹ", "", "main")}</section>`
@@ -687,6 +688,7 @@ const actions = {
   resume() {
     run = loadRun(store.get(SAVE));
     if (!run.started) return actions.dayOne(); // thoát giữa phần mở đầu thì nghe mẹ gọi lại từ đầu
+    if (run.back) return Story.overScreen();
     if (!World.ok || run.billDue) return homeScreen();
     World.goTo("phong");
     closePhone();
@@ -1089,6 +1091,7 @@ async function changeRing(file) {
 function act(name, arg = "") {
   Sound.stopRing(); // bấm gì cũng coi như đã nhấc máy hoặc cúp máy
   actions[name](arg);
+  Story.tick();
   Guide.saw(name);
   save();
   syncWorld();

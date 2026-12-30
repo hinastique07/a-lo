@@ -463,6 +463,69 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
     assert.deepEqual([g.money, g.traps], [4600000, []]);
     assert.equal(arcs.congan.threats.length, 4);
   }
+  // Vụ tới bất chợt: mỗi ván có cả thật lẫn giả, đi hết mọi ngả đều tới một kết
+  const any = Object.keys(arcs).filter((id) => arcs[id].any);
+  for (const id of any) {
+    const a = arcs[id];
+    assert.ok(a.goal && a.again.length && a.bust && a.ends.bo && a.ends.dung && ["sang", "chieu", "toi"].includes(a.hour), id);
+    for (const real of [true, false]) {
+      assert.ok(a.nag[real ? "real" : "fake"].length > 1, id);
+      const ends = new Set(), walk = (g, depth) => {
+        assert.ok(depth < 12, id);
+        if (g.story[id].end) return ends.add(g.story[id].end);
+        assert.ok(r.arcChoices(g, id, arcs).length >= 2, id + g.story[id].at);
+        r.arcChoices(g, id, arcs).forEach((_, i) => {
+          const next = structuredClone(g);
+          assert.ok(r.pickArc(next, id, i, arcs), id + g.story[id].at);
+          walk(next, depth + 1);
+        });
+      };
+      const g = r.newLongGame(3, templates);
+      r.openArc(g, id, arcs), (g.story[id].real = real);
+      walk(g, 0);
+      assert.ok(ends.has("dung") && ends.size > (real ? 1 : 2), id);
+      for (const end of ends) assert.ok(!real || !a.ends[end].trap, id + end); // bản thật thì không ai mất tiền
+    }
+  }
+  for (const seed of [1, 2, 3]) {
+    const g = r.newLongGame(seed, templates);
+    for (const id of any) r.openArc(g, id, arcs);
+    assert.ok([1, 2].includes(any.filter((id) => g.story[id].real).length));
+  }
+  // Im lặng: bị hối hết câu thì chuyện tự khép, không mất gì. Đang nói dở mà im thì tính là dừng lại
+  for (const talk of [false, true]) {
+    const g = r.newLongGame(3, templates), id = "giasu";
+    r.openArc(g, id, arcs), (g.story[id].real = false);
+    if (talk) r.pickArc(g, id, 0, arcs), assert.equal(r.hush(g, id, arcs), null); // vừa trả lời xong thì được nghỉ một buổi
+    for (const line of arcs[id].nag.fake) assert.equal(r.hush(g, id, arcs), line);
+    assert.equal(r.hush(g, id, arcs), null);
+    assert.deepEqual([g.story[id].end, g.money, r.canReport(g, id, arcs)], [talk ? "dung" : "bo", 4600000, talk]);
+  }
+  // Khoản vay đứng tên mình: tháng nào cũng bị trừ, đủ số tháng thì hết
+  {
+    const g = r.newLongGame(3, templates), id = "voucher", due = r.monthDue(g);
+    r.openArc(g, id, arcs), (g.story[id].real = false);
+    pick(g, id, (c) => c.to === "quan"), pick(g, id, (c) => c.to === "app"), pick(g, id, (c) => c.to === "ma"), pick(g, id, (c) => c.loan);
+    assert.deepEqual([g.story[id].end, g.lastTrap, g.story[id].paid, r.debts(g)], ["no", id, 1500000, 1500000]);
+    for (const left of [3, 2, 1, 0]) {
+      assert.equal(r.monthDue(g) - due, left ? 500000 : 0);
+      g.money = 9e6, assert.ok(r.payMonth(g));
+    }
+    // Chưa báo công an thì tám tuần sau có thể quay lại, báo rồi thì thôi
+    const again = (s) => Array.from({ length: 200 }, (_, i) => ((s.seed = i), r.surprise(s, arcs))).includes(id);
+    for (const x of any) g.story[x] ??= { end: "bo", real: true, week: 1 };
+    g.plan = [], g.week = 8, assert.ok(!again(g));
+    g.week = 10, assert.ok(again(g));
+    g.story[id].bust = 1, assert.ok(!again(g));
+  }
+  // Chuyển hết tiền theo nhóm việc nhẹ thì trắng tay
+  {
+    const g = r.newLongGame(3, templates);
+    r.openArc(g, "ctv", arcs), (g.story.ctv.real = false);
+    for (const to of ["thu", "uutien", "combo", "khoa", "thue"]) pick(g, "ctv", (c) => c.to === to);
+    pick(g, "ctv", (c) => c.pay === "het");
+    assert.deepEqual([g.money, g.story.ctv.end, content.endings[arcs.ctv.ends.trang.over].length, content.endings[arcs.congan.ends.batcoc.over].length], [0, "trang", 2, 2]);
+  }
   // Luật sư rởm chỉ tới sau khi mất tiền, và trả phí cho hắn thì hắn đem ra dọa ở cao trào
   assert.ok(!r.newArcs(s, arcs).includes("luatsu"));
   s.traps.push("muon"), s.money = 600000;

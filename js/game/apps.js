@@ -350,6 +350,7 @@ function bankApp() {
           ${g.retake ? `<li><span>Học lại một môn</span><span>${vnd(g.retake)}</span></li>` : ""}
           ${g.prepaid ? `<li><span>Khoản đã đóng trước</span><span>-${vnd(g.prepaid)}</span></li>` : ""}
           ${debt ? `<li><span>Trả nợ ${g.loans.map((l) => people[l.person].name).join(", ")}</span><span>${vnd(debt)}</span></li>` : ""}
+          ${creditDue(g) ? `<li><span>Trả góp khoản vay đứng tên bạn</span><span>${vnd(creditDue(g))}</span></li>` : ""}
           <li class="sum"><span>Cần trả cuối tháng</span><span>${vnd(monthDue(g))}</span></li></ul>`
       : "";
   const book = g.wages ? `<p class="payday"><span>Tiền công chị Trúc đang ghi sổ<br><span class="small">${g.mode === "long" ? "Lãnh vào cuối tháng" : "Lãnh vào cuối tuần"}</span></span><b>${vnd(g.wages)}</b></p>` : "";

@@ -40,7 +40,7 @@ function quickData() {
   const { openings, ...climax } = C.climax;
   add(climax, openings.muon, openings.viec, openings.none);
   add(C.file.trap.muon, C.file.trap.viec, C.file.noTrap, C.file.climax, C.file.why.muon, C.file.why.viec, C.file.why.none, C.file.last);
-  add(STORY, ["luatsu", "coctro", "congan"].map((id) => [C.file.trap[id], C.file.why[id], openings[id]])); // chuyện riêng thì dịch trọn, kể cả phần chỉ có trong ván dài
+  add(STORY, ["luatsu", "coctro", "congan", "hocbong", "giasu", "ctv", "voucher"].map((id) => [C.file.trap[id], C.file.why[id], openings[id]]), C.endings.batcoc, C.endings.trangtay); // chuyện riêng thì dịch trọn, kể cả phần chỉ có trong ván dài
   // Trong xóm: tuần đầu trời nắng, đang mùa nhập học, vật lạ luôn là "quayqua"
   add(X.names, X.where, X.ponder, X.look, X.keeps.me);
   for (const { cool, any, sang, toi, khuya, nhaphoc, warm, warned } of Object.values(X.chat)) add([cool, any, sang, toi, khuya, nhaphoc, warm, warned].filter(Boolean));
@@ -143,7 +143,7 @@ for (const s of data) assert.equal(Lang.t(s), s);
 
 Lang.set("en");
 // Dịch trọn: có trong từ điển, hoặc ghép được từ các mẩu trong từ điển. Tên riêng thì được giữ dấu.
-const NAMES = /[Cc]afé|Quân|[Tt]hảo|Bảy|Tư(?!ờ)|Sáu|Phúc|Hòa|Lâm|Trúc|Thư(?! viện)|Hưng|Dũng|Bảo|Tín|Tí|Nga|Nam|Ngân|Nhân|Nghĩa|Nước|CÀ PHÊ TRÚC|N\.V\.TÈO|bánh mì|Bánh mì|Minh Tâm|À lố|Ngô Bá Lạ|Ánh Sao|đồng|(?<=\d)đ|\(đ\)|Tiếng Việt|^đ$/g;
+const NAMES = /Trần Quang Hải|Hải|Hạnh|Bờ Kè|Vay Cái Rẹt|[Cc]afé|Quân|[Tt]hảo|Bảy|Tư(?!ờ)|Sáu|Phúc|Hòa|Lâm|Trúc|Thư(?! viện)|Hưng|Dũng|Bảo|Tín|Tí|Nga|Nam|Ngân|Nhân|Nghĩa|Nước|CÀ PHÊ TRÚC|N\.V\.TÈO|bánh mì|Bánh mì|Minh Tâm|À lố|Ngô Bá Lạ|Ánh Sao|đồng|(?<=\d)đ|\(đ\)|Tiếng Việt|^đ$/g;
 const isLeft = (s) => isVi(Lang.t(s).replace(NAMES, ""));
 const missing = [...new Set([...data.map((s) => ["dữ liệu", hole(s)]), ...code, ...quickJokes().map((s) => ["hai.js", s])].filter(([, s]) => isLeft(s)).map((x) => x.join(": ")))];
 assert.deepEqual(missing, [], "Còn câu của ván nhanh chưa có tiếng Anh, thêm vào EN trong en.js");

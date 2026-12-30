@@ -53,17 +53,40 @@ const Story = (() => {
       for (const line of arcs[id].open) say(arcs[id].who, "them", line.image ? line : line.replace("{tien}", vnd(paid)));
     }
   }
+  // Vụ tới bất chợt: qua mỗi buổi thì xem có ai nhắn tới không, và người đang chờ mà bạn im thì hối thêm một câu
+  function tick() {
+    const g = run?.game;
+    if (g?.mode !== "long" || run.intro || run.scene || run.over || run.back || run.billDue) return;
+    const now = g.week * 10 + stepOf(g);
+    if (run.tick === now) return;
+    run.tick = now;
+    const lines = openArcs(g).filter((id) => arcs[id].any).map((id) => [id, hush(g, id, arcs)]).filter(([, line]) => line);
+    const id = surprise(g, arcs);
+    if (id && [arcs[id].hour, "khuya"].includes(timeOf(g))) {
+      openArc(g, id, arcs);
+      lines.push(...arcs[id][g.story[id].again ? "again" : "open"].map((line) => [id, line]));
+    }
+    if (!lines.length) return;
+    for (const [from, line] of lines) say(arcs[from].who, "them", line);
+    newMessage();
+    if (screenEl.querySelector(".home")) homeScreen();
+  }
   // Hết tuần: chuyện nào bỏ lâu quá thì khép lại, chuyện nào vừa xong thì lên tin
   function close() {
     const g = run.game;
     lateArcs(g, arcs);
     for (const id of Object.keys(arcs)) {
       const s = g.story[id];
+      if (s?.bust === 1) {
+        s.bust = 2; // đã lên tin
+        run.news.push(["feed", STORY.report.title, arcs[id].bust, "home", ""]);
+      }
       if (!s?.end || s.told) continue;
       s.told = true;
+      if (s.end === "bo" && !s.real) Fun.award("mat_lanh");
       run.news.push(["feed", arcs[id].title ?? `Chuyện của ${people[id].name}`, arcEnd(g, id, arcs).news, "home", ""]);
       if (id === "congan" && !g.gone.includes("me")) {
-        const safe = s.end === "bao" || told();
+        const safe = ["bao", "me"].includes(s.end) || told();
         addPoints(g, "me", safe ? 5 : -5);
         for (const text of safe ? arcs.congan.momSafe : arcs.congan.momHit) say("me", "them", text);
       }
@@ -71,6 +94,8 @@ const Story = (() => {
   }
   function panel(key) {
     const id = arcIn(key);
+    const done = Object.keys(arcs).find((x) => arcs[x].who === key && canReport(run.game, x, arcs));
+    if (done) return `<p class="small wide">${STORY.report.ask}</p>${button("report", STORY.report.yes, done, "check")}${button("letGo", STORY.report.no, done)}`;
     if (!id) return "";
     const g = run.game, hint = arcs[id].hints?.[g.story[id].at];
     return `${hint ? `<p class="hint wide">${hint}</p>` : ""}${arcChoices(g, id, arcs).map((c, i) => button("arc", c.label ?? c.say, `${id}:${i}`, "wide", !canPick(g, c))).join("")}`;
@@ -80,6 +105,18 @@ const Story = (() => {
     return id && arcs[id].goal;
   };
 
+  // ---------- Kết giữa chừng: chơi lại được từ ngay trước lúc bấm sai ----------
+
+  // Lựa chọn này mà kết ván thì chép lại ván trước khi bấm. Ghi vào run.back sau khi bấm xong
+  const before = (id, c) => (arcs[id].ends[c?.end]?.over ? JSON.stringify(run) : null);
+  function overScreen(back, id) {
+    if (back) Object.assign(run, { back, lostBy: id, scene: false });
+    Sound.play("wrong");
+    const [heading, text] = CONTENT.endings[arcEnd(run.game, run.lostBy, arcs).over];
+    show(`<section class="page end"><h1 tabindex="-1">${heading}</h1><p class="lead">${text}</p>
+      ${button("goBack", "Quay lại ngay trước lúc đó", "", "main")}${button("goEnd", "Kết thúc ván ở đây")}</section>`);
+  }
+
   // ---------- Cuộc gọi công an giả, lúc hết tuần ----------
 
   const { congan } = arcs;
@@ -87,7 +124,7 @@ const Story = (() => {
   function policeRing() {
     const g = run.game;
     run.scene = true;
-    g.story.congan.at = "start"; // thoát giữa chừng thì hắn gọi lại từ đầu
+    Object.assign(g.story.congan, { at: "start", used: [] }); // thoát giữa chừng thì hắn gọi lại từ đầu
     onPowerOff = () => policeEnd("chan");
     vibrate();
     ring();
@@ -240,7 +277,7 @@ const Story = (() => {
   }
 
   return {
-    beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told, policeDue, policeRing, policeEnd,
+    beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told, policeDue, policeRing, policeEnd, tick, overScreen,
     actions: {
       askBack(arg) {
         const [step, how] = arg.split(":");
@@ -265,20 +302,59 @@ const Story = (() => {
       askWon: () => endScene("asked"),
       policeTalk: () => policeTalk(congan.open),
       policeSay(i) {
+        const back = before("congan", arcChoices(run.game, "congan", arcs)[i]);
         const c = pickArc(run.game, "congan", i, arcs);
+        if (back) {
+          clearInterval(pressure);
+          onPowerOff = null;
+          Sound.scene({ mood: "im" });
+          return overScreen(back, "congan");
+        }
         if (c?.end) return policeEnd(c.end);
         if (c) policeTalk(c.back);
       },
       arc(arg) {
-        const [id, i] = arg.split(":"), key = arcs[id].who;
-        const c = pickArc(run.game, id, i, arcs);
+        const [id, i] = arg.split(":"), key = arcs[id].who, g = run.game, had = g.money;
+        const next = arcChoices(g, id, arcs)[i], back = before(id, next), paid = next && payOf(g, next);
+        const c = pickArc(g, id, i, arcs);
         if (!c) return;
+        if (back) return overScreen(back, id);
         say(key, "me", c.say);
-        if (c.pay) say(key, "note", `Bạn đã chuyển ${vnd(c.pay)} cho ${threadName(key)}`);
+        if (paid) say(key, "note", `Bạn đã chuyển ${vnd(paid)} cho ${threadName(key)}`);
         if (c.note) say(key, "note", c.note);
-        c.back.slice(0, -1).forEach((t) => say(key, "them", t));
+        const got = g.money - had + paid;
+        if (got > 0) {
+          say(key, "note", `Ting ting! +${vnd(got)}`);
+          tingTing();
+        }
+        if (c.loan) say(key, "note", `Có khoản vay ${vnd(c.loan.each * c.loan.left)} đứng tên bạn. Mỗi tháng bạn bị trừ ${vnd(c.loan.each)}, trong ${c.loan.left} tháng.`);
+        const enter = c.to ? arcs[id].enter?.[c.to]?.[g.story[id].real ? "real" : "fake"] ?? [] : [];
+        const lines = [...c.back, ...enter], last = lines.at(-1), put = (t) => say(key, t.note ? "note" : "them", t.note ?? t);
+        lines.slice(0, -1).forEach(put);
         tellGone();
-        replyIn(key, c.back.at(-1));
+        if (!last.note) return replyIn(key, last);
+        put(last);
+        threadApp(key);
+      },
+      report(id) {
+        const { note, thanks, loan, from } = STORY.report, key = arcs[id].who, s = run.game.story[id];
+        s.bust = 1;
+        say(key, "note", note);
+        replyIn(key, s.end === "no" ? [thanks, loan] : thanks, from);
+      },
+      letGo(id) {
+        run.game.story[id].letGo = true;
+        threadApp(arcs[id].who, true);
+      },
+      goBack() {
+        const id = run.lostBy;
+        run = loadRun(JSON.parse(run.back));
+        if (id === "congan") policeRing();
+        else threadApp(arcs[id].who);
+      },
+      goEnd() {
+        run.back = null;
+        endGame(arcEnd(run.game, run.lostBy, arcs).over);
       },
       // Gặp ngoài hẻm thì mở lại đúng khung chat đang nói dở
       talkArc(who) {

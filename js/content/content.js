@@ -214,6 +214,10 @@ const CONTENT = {
       luatsu: "Em từng đóng 500 nghìn cho một văn phòng luật ma. Đó là bằng chứng em có dính tới đường dây.",
       coctro: "{tien} tiền cọc phòng em chuyển hôm trước đã vào tài khoản của đường dây. Linh cũng có tên trong hồ sơ.",
       congan: "Lần trước em cài ứng dụng rồi bỏ ngang, đúng không? Hồ sơ của em giờ nặng gấp đôi.",
+      hocbong: "Em chuyển {tien} vô một quỹ học bổng ma, đúng không? Quỹ đó là của đường dây rửa tiền.",
+      giasu: "Có khoản vay {tien} đứng tên em. Số tiền đó đã chạy vào tài khoản của đường dây.",
+      ctv: "Em chuyển {tien} cho Nhóm Ưu Tiên. Trong hồ sơ, em là cộng tác viên của đường dây.",
+      voucher: "Khoản vay {tien} mở bằng khuôn mặt của em đang nằm trong hồ sơ vụ án.",
       none: "Hồ sơ số 2047. Em là sinh viên năm nhất Đại học Ven Sông, đúng không?",
     },
     trialMoney: "Em còn nhận 100 nghìn từ nhóm đó. Đây là bằng chứng.",
@@ -563,6 +567,9 @@ const CONTENT = {
     passed: ["Qua được", "Bạn qua được năm nhất. Sít sao, nhưng qua được."],
     broke: ["Chuyến xe về quê", "Hết tiền phòng. Bạn xếp đồ vào đúng cái ba lô ngày đầu, hũ muối mè đã cạn."],
     alone: ["Không còn ai gọi", "9 giờ tối. Bạn nhìn điện thoại một lúc. Nó không reo."],
+    // Hai kết giữa chừng, bấm được "Quay lại lúc đó" (xem overScreen trong story.js)
+    batcoc: ["Bắt cóc qua điện thoại", "Bạn ngồi một mình trong phòng khách sạn, máy không được tắt. Cùng lúc đó hắn gọi cho mẹ, nói đang giữ bạn và đòi tiền chuộc. Cửa phòng không khóa. Thứ giữ bạn lại là một cuộc gọi."],
+    trangtay: ["Trắng tay", "Số dư còn 0đ. Lần nào hắn cũng nói chuyển thêm chút nữa là lấy lại được hết. Càng gỡ càng mất. Dừng ở lần đầu thì mất ít nhất."],
     // Kết buồn có một cảnh lặng trong phòng trước trang cuối
     quiet: {
       lonely: "9 giờ tối. Ví đầy. Điện thoại nằm trên bàn, không ai gọi. Bạn nghĩ xem nên gọi cho ai trước.",
@@ -633,6 +640,10 @@ const CONTENT = {
       luatsu: "Mất tiền rồi vẫn trả thêm tiền để đòi lại.",
       coctro: "Thấy hình phòng đẹp là cọc, chưa cần coi phòng.",
       congan: "Nghe xưng công an là cài ứng dụng theo.",
+      hocbong: "Được khen xuất sắc là chuyển tiền ký quỹ.",
+      giasu: "Muốn nhận tiền mà lại đi quét mặt ký vay.",
+      ctv: "Cho 60 nghìn trước là tin tới cùng.",
+      voucher: "Đưa điện thoại cho người lạ, đọc luôn cả mã.",
     },
     noTrap: "Chưa dính mồi nào. Khó chịu thật.",
     climax: {
@@ -651,6 +662,10 @@ const CONTENT = {
       luatsu: "Bạn đã trả phí để đòi lại tiền mất, nên cuộc gọi cuối biến khoản phí đó thành \"bằng chứng\".",
       coctro: "Bạn đã chuyển tiền cọc vì sợ mất phòng, nên cuộc gọi cuối biến khoản đó thành \"tiền của đường dây\".",
       congan: "Bạn đã nghe lời một lần, nên cuộc gọi cuối dùng lại đúng giọng đó.",
+      hocbong: "Bạn đã chuyển tiền ký quỹ, nên cuộc gọi cuối biến quỹ học bổng đó thành \"quỹ rửa tiền\".",
+      giasu: "Có khoản vay đứng tên bạn, nên cuộc gọi cuối đem đúng khoản đó ra dọa.",
+      ctv: "Bạn đã chuyển tiền cho nhóm việc nhẹ, nên cuộc gọi cuối coi bạn là người của đường dây.",
+      voucher: "Người ta đã vay bằng khuôn mặt của bạn, nên cuộc gọi cuối đem đúng khoản đó ra dọa.",
       none: "Bạn không sập bẫy nào, nên hắn hết mồi để nhắc và phải lấy uy quyền ra dọa.",
     },
     last: "Trong game, xác minh tốn một buổi làm. Ngoài đời, gọi lại chỉ tốn 1 phút.",
