@@ -541,4 +541,26 @@ for (const [who, lines] of Object.entries(content.xom.chat)) {
   if (who !== "school") assert.ok(Object.values(lines).flat().length >= 8, who);
 }
 
+// Ván nhanh có đúng một vụ học bổng giả: tới sau buổi đầu hoặc sau quyết định đầu, hết tuần thì khép lại
+{
+  const { arcs } = require("../js/content/story.js").STORY ?? require("../js/content/story.js");
+  for (const first of ["hoi", "tuchoi"]) {
+    const s = r.newQuickGame(), slot = r.arrivals(s, templates)[0], d = r.buildCase(slot, templates, content);
+    r.openCase(s, d);
+    assert.equal(r.surprise(s, arcs), null);
+    if (first === "hoi") s.slots -= 1;
+    else r.refuse(s, d, "lua");
+    assert.equal(r.surprise(s, arcs), "hocbong");
+    r.openArc(s, "hocbong", arcs);
+    assert.deepEqual([s.story.hocbong.real, r.surprise(s, arcs)], [false, null]);
+    r.endWeek(s);
+    assert.deepEqual([r.lateArcs(s, arcs), s.story.hocbong.end], [["hocbong"], "bo"]);
+  }
+  const s = r.newQuickGame(), pick = (test) => r.pickArc(s, "hocbong", r.arcChoices(s, "hocbong", arcs).findIndex(test), arcs);
+  r.openArc(s, "hocbong", arcs);
+  for (const to of ["thay", "kin", "tien"]) assert.ok(pick((c) => c.to === to));
+  assert.ok(pick((c) => c.end === "mat")); // tiền đầu ván nhanh vừa đủ để sập bẫy
+  assert.deepEqual([s.money, s.lastTrap, s.story.hocbong.paid], [0, "hocbong", 1000000]);
+}
+
 console.log("Luật chơi chạy đúng.");

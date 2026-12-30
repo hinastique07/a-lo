@@ -254,7 +254,7 @@ const STORY = {
           real: ["Hồ sơ còn thiếu chữ ký của phụ huynh, em bổ sung là đủ"],
           fake: ["Đợt này cạnh tranh lắm. Em giữ kín giùm thầy, đừng kể bạn bè, ba mẹ cũng khoan nói"],
         },
-        tien: { fake: ["Bước cuối: chứng minh tài chính. Em chuyển 2 triệu vô tài khoản ký quỹ, 30 phút sau hoàn lại đủ", "Trước 4 giờ rưỡi nha em, trễ là hệ thống tự khóa"] },
+        tien: { fake: ["Bước cuối: chứng minh tài chính. Em chuyển 1 triệu vô tài khoản ký quỹ, 30 phút sau hoàn lại đủ", "Trước 4 giờ rưỡi nha em, trễ là hệ thống tự khóa"] },
       },
       nodes: {
         start: [
@@ -275,18 +275,19 @@ const STORY = {
         ],
         tien: [
           { say: "Học bổng bao 100% mà em phải chuyển tiền trước ạ?", ask: true, back: ["Chuyển qua rồi chuyển lại thôi em. Coi như cho tiền đi chơi một vòng"] },
-          { say: "Dạ, em chuyển rồi", label: "Chuyển 2.000.000đ vô tài khoản ký quỹ", pay: 2000000, memo: "Ký quỹ học bổng", back: ["Thầy nhận rồi. 30 phút nữa em nhớ nhìn điện thoại", { note: "Bạn không nhắn được cho người này nữa." }], end: "mat" },
-          { say: "Dạ thôi, em không chuyển đâu", label: "Tắt app ngân hàng, không chuyển", back: ["Khoan em. Hay là 1 triệu cũng được"], end: "dung" },
+          { say: "Dạ, em chuyển rồi", label: "Chuyển 1.000.000đ vô tài khoản ký quỹ", pay: 1000000, memo: "Ký quỹ học bổng", back: ["Thầy nhận rồi. 30 phút nữa em nhớ nhìn điện thoại", { note: "Bạn không nhắn được cho người này nữa." }], end: "mat" },
+          { say: "Dạ thôi, em không chuyển đâu", label: "Tắt app ngân hàng, không chuyển", back: ["Khoan em. Hay là 500 nghìn cũng được"], end: "dung" },
         ],
       },
       ends: {
         dau: { gain: 1000000, memo: "Tiền hỗ trợ học bổng", news: "Bạn có tên trong danh sách học bổng, kèm 1 triệu tiền hỗ trợ. Mẹ đem khoe từ đầu xóm tới cuối xóm." },
         vach: { news: "Phòng công tác sinh viên dán thông báo: thầy Hải đó là giả. Thầy Hải thật bên khoa Toán hơi buồn." },
-        mat: { trap: true, news: "Thầy Hải biến mất cùng 2 triệu ký quỹ. Học bổng thật thì không bắt sinh viên chuyển tiền trước." },
+        mat: { trap: true, news: "Thầy Hải biến mất cùng 1 triệu ký quỹ. Học bổng thật thì không bắt sinh viên chuyển tiền trước." },
         dung: { real: { news: "Học bổng đó có thật, suất của bạn về tay bạn dự bị. Muốn chắc thì hỏi phòng công tác sinh viên một câu." }, fake: { news: "Bạn dừng đúng lúc. Thầy Hải kia đang đi tìm sinh viên ưu tú khác." } },
-        bo: { real: { news: "Bạn không trả lời thư nên trễ hạn. Suất học bổng về tay bạn dự bị." }, fake: { news: "Bạn đọc xong để đó. Thầy Hải nhắn thêm ba tin rồi tự nản." } },
+        bo: { real: { news: "Bạn không trả lời thư nên trễ hạn. Suất học bổng về tay bạn dự bị." }, fake: { news: "Bạn đọc xong để đó. Thầy Hải nhắn thêm mấy tin rồi tự nản." } },
       },
       bust: "Công an triệt phá nhóm gửi thư học bổng giả. Trong phòng có bốn chục con dấu, cái nào cũng khắc bằng củ khoai.",
+      clues: ["Học bổng thật không bắt bạn chuyển tiền trước", "Người ta dặn giấu ba mẹ thì càng phải kể cho ba mẹ"],
     },
     giasu: {
       who: "giasu", any: true, hour: "toi", last: 1, late: "bo", flip: 1, title: "Chuyện nhận dạy kèm",

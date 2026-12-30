@@ -44,7 +44,7 @@ Refusing everyone doesn't work. Some friends really are in trouble, and turning 
 ## Worth a look
 
 - **The scammer learns.** The final call reuses the trick you fell for earlier. Question him back until he hangs up, or simply hang up.
-- **Surprise messages.** A scholarship abroad, a tutoring job, easy work from home, a bubble tea voucher. Each one can be real or fake. Stay silent and they chase you; report the fake ones and they never come back.
+- **Surprise messages.** A scholarship abroad, a tutoring job, easy work from home, a bubble tea voucher. Each one can be real or fake. Stay silent and they chase you; report the fake ones and they never come back. The quick game includes the scholarship one.
 - **The replay.** At the end you see each case again, with the person who could have told you the truth.
 - **The before-and-after check.** Five messages before the game and five after. It scores spotting risky messages and trusting normal ones separately, and scores stay on your device.
 - **The family card.** Pick a secret question only your family can answer, and send it to them.

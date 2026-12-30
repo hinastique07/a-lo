@@ -90,7 +90,7 @@ function newQuickGame() {
     { id: "q1", tpl: "vien", v: 0, real: true, ...fixed },
     { id: "q2", tpl: "viec", v: 0, real: false, ...fixed },
   ];
-  s.classes = 0; // ván nhanh khỏi đi học: ba người nhờ, ba buổi để đi hỏi
+  s.classes = 0; // ván nhanh khỏi đi học: ba người nhờ và một vụ học bổng, ba buổi để đi hỏi
   return s;
 }
 
@@ -582,7 +582,9 @@ function newArcs(s, arcs) {
 }
 // Vụ tới bất chợt: mỗi tuần bốc một lần, có khi không có gì. Tuần nào có người nhờ hoặc có chuyện khác thì thôi.
 // Vụ giả chưa ai báo công an thì nghỉ tám tuần rồi có thể quay lại.
+// Ván nhanh chỉ có vụ học bổng, tới sau khi bạn đi hỏi ai đó hoặc quyết xong một chuyện.
 function surprise(s, arcs) {
+  if (s.mode === "quick") return !s.story.hocbong && (s.slots < RULES.slotsPerWeek || Object.values(s.cases).some((c) => c.outcome)) ? "hocbong" : null;
   if (s.mode !== "long" || s.week < 3 || s.week >= RULES.climaxWeek - 1 || openArcs(s).length) return null;
   if ([...s.plan, ...Object.values(arcs), ...Object.values(s.story)].some((x) => x.week === s.week)) return null;
   const random = dice(s, 9), roll = random();
@@ -594,9 +596,9 @@ function surprise(s, arcs) {
 }
 function openArc(s, id, arcs) {
   const { week, last, flip, any } = arcs[id], old = s.story[id];
-  s.story[id] = { at: "start", end: null, last: week ? last : s.week + last };
+  s.story[id] = { at: "start", end: null, last: week ? last : s.mode === "quick" ? s.week : s.week + last };
   if (any) Object.assign(s.story[id], { week: s.week, again: !!old, paid: old?.paid }); // paid giữ lại, vì cao trào còn nhắc số tiền lần trước
-  if (flip !== undefined) s.story[id].real = (s.seed + flip) % (any ? 3 : 2) === 0; // chuyện có hai bản thật và giả. Ván nào cũng có đúng một chuyện thật, một chuyện giả
+  if (flip !== undefined) s.story[id].real = s.mode === "long" && (s.seed + flip) % (any ? 3 : 2) === 0; // chuyện có hai bản thật và giả. Ván nào cũng có đúng một chuyện thật, một chuyện giả
 }
 // Chỗ nào bản thật khác bản giả thì ghi trong real hoặc fake, còn lại dùng chung
 const which = (s, id) => (s.story[id].real ? "real" : "fake");

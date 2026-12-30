@@ -523,7 +523,7 @@ const timesChecked = (c) => c.checked.length + c.asked.filter((what) => ["call",
 function dossier() {
   const g = run.game;
   const traps = [...new Set(g.traps)];
-  const calls = run.seen.reduce((n, d) => n + timesChecked(g.cases[d.id]), 0);
+  const calls = run.seen.reduce((n, d) => n + timesChecked(g.cases[d.id]), 0) + Object.values(g.story).filter((s) => s.end === "vach").length;
   const lines = [
     ...(traps.length ? traps.map((t) => file.trap[t]) : [file.noTrap]),
     calls ? `Có kiểm tra lại ${calls} lần. Loại này phiền.` : "Chưa kiểm tra lại lần nào.",
@@ -547,7 +547,7 @@ function fileScreen() {
     `<section class="page file"><h1 tabindex="-1">Hồ sơ của kẻ lừa đảo</h1>${dossier()}
       ${run.ending ? `<h2>Vì sao hắn mở đầu cuộc gọi như vậy?</h2><p>${file.why[g.lastTrap ?? "none"]}</p>` : ""}
       <h2>${long ? `Bạn quyết định đúng ${judged.length - shown.length} trên ${judged.length} vụ` : "Xem lại từng vụ"}</h2>
-      ${review ? `<ul class="results">${review}</ul>` : "<p>Không có vụ nào sai.</p>"}
+      ${review ? `<ul class="results">${review}${long ? "" : Story.arcReview()}</ul>` : "<p>Không có vụ nào sai.</p>"}
       ${long ? "" : Fun.gotAwards()}
       <p class="last-line">${file.last}</p>
       ${long ? `<p class="small">Mã ván: ${g.seed}</p>` : (run.quiz ? button("quizAgain", "Làm lại năm tin nhắn", "", "main") : "") + button("startLong", "Chơi trọn 9 tháng", "", run.quiz ? "" : "main")}
@@ -968,6 +968,7 @@ const actions = {
     const g = run.game;
     const before = g.money;
     const { shifts, wage, repaid } = endWeek(g);
+    Story.close();
     if (wage) tingTing();
     const row = (name, amount, sign = "") => `<li><span>${name}</span><span class="${sign && "plus"}">${sign}${vnd(amount)}</span></li>`;
     const money = `<ul class="rows">${row("Trong ví trước đó", before)}${repaid.map((o) => row(`${people[o.person].name} trả lại`, o.amount, "+")).join("")}
@@ -975,7 +976,7 @@ const actions = {
     const results = run.seen
       .map((d) => `<li class="story">${avatar(threadOf(d))}<b>${d.unknown ? "Dì Thảo" : people[d.from].name}</b><p>${d.news[g.cases[d.id].outcome === "helped" ? 0 : 1]}</p>${g.cases[d.id].warned ? `<p class="good">Bạn đã báo tin kịp lúc.</p>` : ""}</li>`)
       .join("");
-    show(`<section class="page"><h1 tabindex="-1">Cuối tuần</h1><ul class="results">${results}</ul>${money}${button("momNight", "9 giờ tối, mẹ gọi", "", "main")}</section>`, "20:15");
+    show(`<section class="page"><h1 tabindex="-1">Cuối tuần</h1><ul class="results">${results}${Story.arcResults()}</ul>${money}${button("momNight", "9 giờ tối, mẹ gọi", "", "main")}</section>`, "20:15");
   },
   eightMonths() {
     move(run.game, SAVED_LATER, "Để dành trong tám tháng");

@@ -13,12 +13,24 @@ const Story = (() => {
   }
 
   // Xem lại một vụ ở cuối ván: hai câu hỏi, và nơi nào hỏi một câu là ra
+  const tickMark = (name, ok) => `<span class="${ok ? "yes" : ""}">${name}: <b>${ok ? "có" : "không"}</b></span>`;
   function replay(d) {
-    const missed = missedCheck(run.game, d), tick = (name, ok) => `<span class="${ok ? "yes" : ""}">${name}: <b>${ok ? "có" : "không"}</b></span>`;
+    const missed = missedCheck(run.game, d);
     const place = missed && (missed.who === "portal" ? "Cổng trường" : (people[missed.who] ?? places[missed.who]).name);
-    return `<p class="two-asks">${tick("Đúng người", d.isThem)}${tick("Chuyện có thật", d.real || d.truth === "muon")}</p>
+    return `<p class="two-asks">${tickMark("Đúng người", d.isThem)}${tickMark("Chuyện có thật", d.real || d.truth === "muon")}</p>
       ${missed ? `<div class="missed"><b>${missed.inPerson ? `Nếu bạn tới gặp ${place}` : `Nếu bạn hỏi ${place}`}</b><p>"${missed.reply}"</p></div>` : ""}`;
   }
+  // Vụ tới bất chợt của ván nhanh, luôn là bản giả
+  const endedArcs = () => Object.keys(run.game.story).filter((id) => arcs[id]?.any && run.game.story[id].end);
+  function arcReview() {
+    return endedArcs().map((id) => {
+      const { end } = run.game.story[id], ok = !arcEnd(run.game, id, arcs).trap, check = Object.values(arcs[id].nodes).flat().find((c) => c.slots);
+      return `<li class="${ok ? "right" : "wrong"}"><b>${threadName(id)}: chuyện giả, bạn quyết định ${ok ? "đúng" : "sai"}</b>
+      <p class="small">"${arcs[id].open.find((l) => !l.image)}"</p><p class="two-asks">${tickMark("Đúng người", false)}${tickMark("Chuyện có thật", false)}</p>
+      ${end === "vach" ? "" : `<div class="missed"><p>${check.fake.note}</p></div>`}<ul>${arcs[id].clues.map((c) => `<li>${c}</li>`).join("")}</ul></li>`;
+    }).join("");
+  }
+  const arcResults = () => endedArcs().map((id) => `<li class="story">${avatar(id)}<b>${threadName(id)}</b><p>${arcEnd(run.game, id, arcs).news}</p>${run.game.story[id].bust ? `<p class="good">${arcs[id].bust}</p>` : ""}</li>`).join("");
   // Bao nhiêu vụ giả mà bạn nói trúng lý do: người khác giả danh, hay người thật đang bị lừa
   const readRight = () => run.seen.filter((d) => !d.real && run.game.cases[d.id].reason === (d.isThem ? "lua" : "sai")).length;
 
@@ -56,13 +68,13 @@ const Story = (() => {
   // Vụ tới bất chợt: qua mỗi buổi thì xem có ai nhắn tới không, và người đang chờ mà bạn im thì hối thêm một câu
   function tick() {
     const g = run?.game;
-    if (g?.mode !== "long" || run.intro || run.scene || run.over || run.back || run.billDue) return;
-    const now = g.week * 10 + stepOf(g);
-    if (run.tick === now) return;
+    if (!g || run.intro || run.scene || run.over || run.back || run.billDue) return;
+    const now = g.week * 10 + stepOf(g), passed = run.tick !== now, quick = g.mode === "quick";
+    if (!passed && !quick) return;
     run.tick = now;
-    const lines = openArcs(g).filter((id) => arcs[id].any).map((id) => [id, hush(g, id, arcs)]).filter(([, line]) => line);
+    const lines = (passed ? openArcs(g) : []).filter((id) => arcs[id].any).map((id) => [id, hush(g, id, arcs)]).filter(([, line]) => line);
     const id = surprise(g, arcs);
-    if (id && [arcs[id].hour, "khuya"].includes(timeOf(g))) {
+    if (id && (quick || [arcs[id].hour, "khuya"].includes(timeOf(g)))) {
       openArc(g, id, arcs);
       lines.push(...arcs[id][g.story[id].again ? "again" : "open"].map((line) => [id, line]));
     }
@@ -97,8 +109,9 @@ const Story = (() => {
     const done = Object.keys(arcs).find((x) => arcs[x].who === key && canReport(run.game, x, arcs));
     if (done) return `<p class="small wide">${STORY.report.ask}</p>${button("report", STORY.report.yes, done, "check")}${button("letGo", STORY.report.no, done)}`;
     if (!id) return "";
-    const g = run.game, hint = arcs[id].hints?.[g.story[id].at];
-    return `${hint ? `<p class="hint wide">${hint}</p>` : ""}${arcChoices(g, id, arcs).map((c, i) => button("arc", c.label ?? c.say, `${id}:${i}`, "wide", !canPick(g, c))).join("")}`;
+    const g = run.game, list = arcChoices(g, id, arcs), poor = list.some((c) => payOf(g, c) > g.money);
+    const hint = arcs[id].hints?.[g.story[id].at] ?? (poor ? `Ví bạn còn ${vnd(g.money)}, không đủ để chuyển.` : "");
+    return `${hint ? `<p class="hint wide">${hint}</p>` : ""}${list.map((c, i) => button("arc", c.label ?? c.say, `${id}:${i}`, "wide", !canPick(g, c))).join("")}`;
   }
   const goal = () => {
     const id = openArcs(run.game).find((x) => run.unread.includes(arcs[x].who));
@@ -277,7 +290,7 @@ const Story = (() => {
   }
 
   return {
-    beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told, policeDue, policeRing, policeEnd, tick, overScreen,
+    beforePay, replay, readRight, talkBack, drawCracks, cracks, weekly, close, panel, goal, momAsks, momCall, told, policeDue, policeRing, policeEnd, tick, overScreen, arcReview, arcResults,
     actions: {
       askBack(arg) {
         const [step, how] = arg.split(":");

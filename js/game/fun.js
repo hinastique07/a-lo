@@ -470,7 +470,7 @@ const Fun = (() => {
     if (run.ending === "asked") award("hoi_nguoc", true);
     if (Story.readRight() >= 3) award("doc_vi", true);
     const judged = run.seen.filter((d) => g.cases[d.id].outcome);
-    if (kind === "quick" && judged.length && judged.every((d) => (g.cases[d.id].outcome === "helped") === d.real)) award("dung_ca_ba", true);
+    if (kind === "quick" && judged.length && !g.traps.length && judged.every((d) => (g.cases[d.id].outcome === "helped") === d.real)) award("dung_ca_ba", true);
     if (!falls && !early() && run.ending !== "lost" && g.mode === "long") award("khong_bi_lua", true);
     if (g.secretsUsed.includes("me")) award("xac_minh_ca_me", true);
     if (kind === "broke" || !g.money) award("het_tien", true);
