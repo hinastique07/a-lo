@@ -8,6 +8,7 @@ const content = require("../js/content/content.js");
 const templates = require("../js/content/cases.js");
 const r = require("../js/game/rules.js");
 const { arcs } = require("../js/content/story.js");
+const { FAIRS } = require("../js/content/fairs.js");
 
 const RUNS = Number(process.argv[2]) || 3000;
 
@@ -70,6 +71,9 @@ function play(seed, decide, extra, style) {
     }
     if (r.lostPeople(s)) return "Mất người";
     talkStories(s, style);
+    // Sự kiện ở công viên: người hay tin thì đóng tiền, người xác minh thì tìm đúng bằng chứng, người lạnh lùng thì khỏi ghé
+    const f = FAIRS.find((x) => x.month === r.fairMonth(s));
+    if (f && style !== "từ chối" && !r.fairState(s, f).end) style === "tin" || f.real ? s.money >= f.pay && r.joinFair(s, f) : r.accuseFair(s, f, true);
 
     r.buySmall(s, 50000, 60, "Tiêu vặt"); // tuần nào cũng ăn hàng một nửa mức cho phép
     r.meet(s, "me") && (s.slots += 1); // nghe máy lúc 9 giờ không tốn buổi

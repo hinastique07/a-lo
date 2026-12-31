@@ -563,4 +563,33 @@ for (const [who, lines] of Object.entries(content.xom.chat)) {
   assert.deepEqual([s.money, s.lastTrap, s.story.hocbong.paid], [0, "hocbong", 1000000]);
 }
 
+// Sự kiện ở công viên: mỗi tháng một cái, đúng một manh mối chứng minh được, và tính đúng tiền
+{
+  const { FAIRS } = require("../js/content/fairs.js");
+  assert.deepEqual(FAIRS.map((f) => f.month), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  for (const f of FAIRS) {
+    const notes = [...f.folks.map((p) => p.note), f.look.note];
+    assert.equal(notes.length, 3, f.id);
+    assert.equal(notes.filter((n) => n.key).length, 1, f.id);
+    assert.ok(f.real ? f.good && f.nham : f.win && f.lose && f.away && notes.every((n) => n.key || n.miss), f.id);
+  }
+  const s = r.newLongGame(5, templates), at = (week) => ((s.week = week), r.fairMonth(s));
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 32, 33, 34, 35, 36].map(at), [0, 1, 1, 0, 0, 2, 0, 9, 9, 0, 0]);
+  assert.equal(r.fairMonth(r.newQuickGame()), 1);
+  // Tháng 1 mất tiền, tháng 2 nói sai hai lần thì hắn chuồn, tháng 4 nghi oan, tháng 6 coi giấy thấy thật rồi mới chơi
+  s.money = 1000000;
+  assert.deepEqual([r.joinFair(s, FAIRS[0]), s.money], ["mat", 800000]);
+  assert.deepEqual([r.accuseFair(s, FAIRS[1], false), r.accuseFair(s, FAIRS[1], false)], ["truot", "thoat"]);
+  assert.equal(r.accuseFair(s, FAIRS[3], false), "nham");
+  assert.deepEqual([r.accuseFair(s, FAIRS[5], true), r.joinFair(s, FAIRS[5]), s.money], ["khop", "that", 780000]);
+  // Lột mặt nạ chuyến cuối thì lấy lại đúng số đã mất. Tháng nào chưa ghé thì tính là bỏ lỡ
+  assert.deepEqual([r.accuseFair(s, FAIRS[8], true), s.money, r.unmasked(s)], ["vach", 980000, 1]);
+  s.week = 16;
+  assert.deepEqual(r.lateFairs(s, FAIRS).map((f) => f.month), [3]);
+  // Ván lưu từ hồi chưa có sự kiện vẫn mở được
+  const old = r.newLongGame(5, templates);
+  delete old.fairs;
+  assert.deepEqual(r.fillGame(old).fairs, {});
+}
+
 console.log("Luật chơi chạy đúng.");

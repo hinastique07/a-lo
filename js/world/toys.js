@@ -90,6 +90,7 @@ const Toys = (() => {
   // ---------- Đồ vật ----------
 
   const LINES = {
+    cachep: ["Con cá chép nhảy hoài chưa qua cổng. Năm nhất nhìn nó thấy hơi đồng cảm.", "Dưới hồ có mười hai đồng xu và một tờ đơn xin qua môn.", "Bảng ghi: xin đừng cho cá ăn mì gói. Chắc là có người cho rồi."],
     dan: ["Tưng... Dây số ba lạc giọng. Khang nói nghe vậy mới có hồn.", "Đánh được đúng một bài, mà bài đó cả dãy trọ thuộc giùm.", "Hợp âm Đô. Ngón tay kêu cứu, cây đàn thì không."],
     thutro: ["Hộp số 04 có đúng một tờ rơi: thông cống. Hộp nào cũng vậy.", "Thư gửi bác chủ trọ, đóng dấu tay, ghi tên người gửi đàng hoàng. Đỡ hồi hộp hơn tin nhắn."],
     chim: ["Chim của bác chủ trọ. Nó hót theo tiếng chuông điện thoại, làm cả xóm móc túi ra coi.", "Con chim nghiêng đầu nhìn lại. Hình như nó mới là người đi coi mình."],
@@ -123,7 +124,7 @@ const Toys = (() => {
     bongban: ["Đánh qua. Không ai đánh lại. Mình thắng, tỉ số một không.", "Giao bóng xoáy. Trái bóng xoáy thiệt, xoáy ra tới sân banh."],
     batquat: [["Bật quạt. Mát.", "Quạt quay lại rồi. Giấy tờ trên bàn bay lên chào."], ["Tắt quạt. Im ru.", "Quạt dừng. Nghe được cả tiếng thạch sùng."]],
   };
-  const SOUNDS = { thutro: "paper", loco: "jump", coituong: "clack", xoayvai: "squeak", dan: "dan", heodat: "coin", tuoicay: "pour", binhnuoc: "pour", dongho: "click", chuongxe: "belling", chiakhoa: "belling", okhoa: "clack", sachcu: "paper", noiquy: "paper", thuvien: "paper", choinet: "slip", bongban: "bonk", choca: "pour", tumat: "whoosh", trong: "trong", thungrac: "clack", hopthu: "clack", trada: "pour", sach: "paper", bao: "paper", meo: "meo", bocau: "flap", mi: "clack" };
+  const SOUNDS = { thutro: "paper", loco: "jump", coituong: "clack", xoayvai: "squeak", cachep: "pour", dan: "dan", heodat: "coin", tuoicay: "pour", binhnuoc: "pour", dongho: "click", chuongxe: "belling", chiakhoa: "belling", okhoa: "clack", sachcu: "paper", noiquy: "paper", thuvien: "paper", choinet: "slip", bongban: "bonk", choca: "pour", tumat: "whoosh", trong: "trong", thungrac: "clack", hopthu: "clack", trada: "pour", sach: "paper", bao: "paper", meo: "meo", bocau: "flap", mi: "clack" };
   const DOES = {
     choca: () => (town.fed = 7),
     xoayvai: () => town.moving.wheels.forEach((w) => (w.spin = 7)),

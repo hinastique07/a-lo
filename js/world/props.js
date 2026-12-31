@@ -492,5 +492,5 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
     town.out.moving.wheels.forEach((w, i) => ((w.spin = Math.max(0.12, (w.spin ?? 0) * (1 - dt * 0.6))), (w.rotation.z += dt * w.spin * (i ? -1 : 1))));
     naps.forEach((g, i) => (g.scale.y = 1 + Math.sin(t * 1.7 + i) * 0.014)); // thở đều
   }
-  return { update };
+  return { update, flags, planter, mural };
 }

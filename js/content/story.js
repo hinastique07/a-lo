@@ -112,6 +112,7 @@ const STORY = {
     // Link đề thi: thứ bị lấy là mật khẩu, không phải tiền
     dethi: {
       who: "quan", week: 9, last: 10, late: "qua", flip: 1, title: "Chuyện link đề thi",
+      clues: ["Đề thi không phát qua link lạ, kể cả khi lớp trưởng gửi", "Link bắt đăng nhập lại thì hỏi thẳng người gửi trước đã"],
       goal: "Quân gửi một cái link đề thi. Mở tin nhắn coi thử",
       open: ["Bạn ơi, nhóm lớp vừa có người gửi link bộ đề thi giữa kỳ, miễn phí", "Bấm vô phải đăng nhập mới tải được. Mình chưa dám bấm, bạn coi giúp mình nhé"],
       nodes: {
@@ -142,6 +143,7 @@ const STORY = {
     // Cọc phòng trọ: phòng có thật hay không thì tới tận nơi mới biết
     coctro: {
       who: "linh", week: 25, last: 26, late: "thoi", flip: 0, title: "Chuyện phòng trọ của Linh",
+      clues: ["Chưa coi phòng tận nơi thì chưa cọc", "Giá rẻ bất ngờ kèm câu giữ chỗ gấp là lúc phải chậm lại"],
       goal: "Linh kiếm được phòng trọ mới. Mở tin nhắn coi thử",
       open: ["Mày ơi tao kiếm được phòng gần trường nè, có 900 nghìn một tháng", { image: "Ảnh phòng trọ", caption: "Có máy lạnh, cửa sổ nằm bên trái" }, "Chủ nói cọc 500 nghìn giữ chỗ, chiều nay không cọc là người khác lấy. Mày cho tao mượn nha"],
       nodes: {
@@ -291,6 +293,7 @@ const STORY = {
     },
     giasu: {
       who: "giasu", any: true, hour: "toi", last: 1, late: "bo", flip: 1, title: "Chuyện nhận dạy kèm",
+      clues: ["Nhận tiền chỉ cần số tài khoản, không cần quét mặt hay mã OTP", "Bấm link lạ để nhận tiền thì thường là tiền đi, không phải tiền về"],
       goal: "Có người muốn mướn bạn làm gia sư. Mở tin nhắn coi thử",
       open: ["Chào em, chị cần gia sư cho bé lớp 6, một tuần ba buổi tối", "Chị đang đi làm xa, bé ở với bà ngoại. Lương 3 triệu một tháng, chị trả trước được luôn"],
       again: ["Chào em, chị Hạnh tìm gia sư bữa trước nè", "Bé nhà chị vẫn chưa có ai dạy. Lương vẫn 3 triệu, chị trả trước luôn"],
@@ -341,6 +344,7 @@ const STORY = {
     },
     ctv: {
       who: "ctv", any: true, hour: "toi", last: 1, late: "bo", flip: 2, title: "Chuyện việc nhẹ tại nhà",
+      clues: ["Làm việc mà phải nạp tiền trước thì đó không phải là việc", "Mấy lần đầu trả đủ là để lần sau bạn nạp nhiều hơn"],
       goal: "Có chỗ tuyển cộng tác viên nhắn bạn. Mở tin nhắn coi thử",
       open: ["Chào bạn, bên mình tuyển cộng tác viên làm thêm, 20 nghìn một đơn", "Việc nhẹ, làm xong nhận tiền liền"],
       again: ["Chào bạn, nhóm cộng tác viên trống một chỗ nè, vẫn 20 nghìn một đơn", "Việc nhẹ, làm xong nhận tiền liền"],
@@ -400,6 +404,7 @@ const STORY = {
     },
     voucher: {
       who: "voucher", any: true, hour: "chieu", last: 1, late: "bo", flip: 1, title: "Chuyện voucher trà sữa",
+      clues: ["Quét mặt với căn cước là đủ để vay tiền bằng tên bạn", "Quà miễn phí mà đòi giấy tờ thì quà đó đắt lắm"],
       goal: "Có người tặng voucher 200 nghìn trước cổng trường. Mở tin nhắn coi thử",
       open: ["Bạn ơi, bên mình tặng voucher trà sữa 200 nghìn cho sinh viên, chỉ cần cài một cái app", "Mình ngồi ở quán nước đối diện cổng trường. Ghé đi, hai phút là xong"],
       again: ["Bạn ơi, voucher 200 nghìn có đợt mới nha", "Mình vẫn ngồi ở quán nước đối diện cổng trường"],
@@ -454,6 +459,7 @@ const STORY = {
     // Tuần sau khi mất tiền thì có người lạ hứa lấy lại giùm. {tien} là số vừa mất
     luatsu: {
       who: "luatsu", last: 3, late: "thoat", title: "Chuyện văn phòng hoàn tiền",
+      clues: ["Người hứa lấy lại tiền mà thu phí trước là lừa lần hai", "Mất tiền thì báo công an và ngân hàng, không qua dịch vụ"],
       hints: { nghi: "Bạn chưa kể với ai số tiền đó. Người biết rõ nhất là người đã lấy nó." },
       goal: "Có số lạ hứa lấy lại tiền cho bạn. Mở tin nhắn coi thử",
       open: ["Chào bạn, bên mình là Văn phòng Hoàn Tiền Thần Tốc", "Bên mình thấy bạn vừa bị lừa {tien}. Đóng phí hồ sơ 500 nghìn, ba ngày sau tiền về đủ"],

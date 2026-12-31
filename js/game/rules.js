@@ -70,6 +70,7 @@ function baseGame(mode, seed) {
     absent: 0, marks: 0, retake: 0, // tháng này đã cúp mấy buổi, được mấy điểm cộng, tiền học lại phải đóng
     story: {}, away: [], // các chuyện riêng đang tới đâu (xem js/content/story.js), và ai đã đi xa
     spent: 0, minutes: 0, // tuần này đã tiêu vặt bao nhiêu, buổi này đã rong chơi mấy phút
+    fairs: {}, // sự kiện ở công viên bờ kênh, theo tháng: { notes, misses, end, paid } (xem js/content/fairs.js)
     diary: [], // tuần này đã làm gì, theo thứ tự: hoc, lam, hoi, bao, gap
   };
 }
@@ -432,6 +433,46 @@ function peelSticker(s) {
   else if (!s.gone.includes("vy")) addPoints(s, "vy", 2);
 }
 
+// ---------- Sự kiện ở công viên bờ kênh ----------
+
+// Mỗi tháng một sự kiện, mở tuần 2 và 3. Tháng cuối mở sớm một tuần, để xong trước cao trào. Ván nhanh thì có cái đầu tiên.
+const fairOpens = (month) => (month === 9 ? 0 : 1);
+function fairMonth(s) {
+  if (s.mode === "quick") return 1;
+  const month = Math.ceil(s.week / 4), late = (s.week - 1) % 4 - fairOpens(month);
+  return late === 0 || late === 1 ? month : 0;
+}
+const fairState = (s, f) => (s.fairs[f.month] ??= { notes: [], misses: 0, end: "", paid: 0 });
+function noteFair(s, f, id) {
+  const { notes } = fairState(s, f);
+  if (!notes.includes(id)) notes.push(id);
+}
+const thankAll = (s) => ["linh", "khang", "vy", "quan"].forEach((p) => s.gone.includes(p) || addPoints(s, p, 1));
+// Tin người đứng bàn chính: chuyện thật thì vui, chuyện giả thì mất tiền
+function joinFair(s, f) {
+  const st = fairState(s, f);
+  st.paid = Math.min(s.money, f.pay);
+  st.end = f.real ? "that" : "mat";
+  move(s, -st.paid, f.name);
+  if (f.real) thankAll(s);
+  return st.end;
+}
+// Đưa ra một manh mối để nói thẳng. Sai hai lần là hắn kịp chuồn. Trách nhầm người thật thì quê, trừ khi chính tờ giấy chứng minh họ thật
+function accuseFair(s, f, isKey) {
+  const st = fairState(s, f);
+  if (f.real) return isKey ? "khop" : (st.end = "nham");
+  if (!isKey) return ++st.misses < 2 ? "truot" : (st.end = "thoat");
+  thankAll(s);
+  st.end = "vach";
+  // Chuyến cuối hắn bị chặn lại, trả hết tiền đã lấy của bạn trong năm
+  st.back = f.month === 9 ? Object.values(s.fairs).reduce((sum, x) => sum + (x.end === "mat" ? x.paid : 0), 0) : 0;
+  if (st.back) move(s, st.back, "Bảy Màu trả lại tiền");
+  return "vach";
+}
+// Hết hạn mà chưa quyết định gì thì coi như bỏ lỡ
+const lateFairs = (s, fairs) => fairs.filter((f) => s.mode === "long" && s.week > (f.month - 1) * 4 + fairOpens(f.month) + 2 && !fairState(s, f).end && (fairState(s, f).end = "lo"));
+const unmasked = (s) => Object.values(s.fairs).filter((x) => x.end === "vach").length;
+
 // ---------- Ca đứng quầy ----------
 
 // Lên kịch bản một ca: chuyện rắc rối trong ngày và từng người khách.
@@ -696,7 +737,7 @@ function ending(s) {
 if (typeof module !== "undefined") {
   module.exports = {
     RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
-    stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
+    stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
   };
 }

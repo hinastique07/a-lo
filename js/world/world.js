@@ -205,7 +205,7 @@ const World = (() => {
       vertexShader: `attribute float tip; uniform float time, big; uniform vec3 eye; varying float show;
         uniform vec4 rooms[${ROOMS.length}];
         bool open(vec3 p) { for (int i = 0; i < ${ROOMS.length}; i++) if (p.x > rooms[i].x && p.x < rooms[i].y && p.z > rooms[i].z && p.z < rooms[i].w) return false;
-          return ((abs(p.x) < 2.3 || abs(p.x - 33.0) < 3.8) && p.z > 2.0 && p.z < 38.0) || p.z > 38.8 || p.z < 1.4; }
+          return ((abs(p.x) < 2.3 || abs(p.x - 33.0) < 3.8) && p.z > 2.0 && p.z < 38.0) || p.z > 38.8 || p.z < 1.4 || (p.x < -8.6 && p.z < 8.8); }
         void main() { vec3 p; show = 1.0; gl_PointSize = 1.0; ${vertex} }`,
       fragmentShader: `uniform float power; uniform vec3 tone; varying float show; void main() { ${fragment} }`,
     });
@@ -395,6 +395,9 @@ const World = (() => {
   within(18, person("ti", -11.2, 36.1, 0.3, { doing: "folder" })), within(18, person("disau", -22.3, 33.72, 0, { doing: "stir", prop: hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01)) }));
   within(18, person("miu", 12.2, 33.8, 0, { doing: "wipe" })), within(18, person("nga", 27.4, 33.75, 0)), within(18, person("ongsach", 15.95, 56.36, Math.PI, { sit: true, doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.17, 0.24, 0.03)) })), within(18, person("ba", -21.72, 55.4, Math.PI, { doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#c4573d"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) }));
   person("quay", 4.22, 50.3, Math.PI, {}, false);
+  // Người ở công viên: chỉ hiện khi có sự kiện, chỗ đứng do fair() sắp
+  const FAIR_FOLKS = ["mau", "nhi", "dat", "ut", "hau"];
+  for (const id of FAIR_FOLKS) person(id, -14.4, 5, Math.PI, {}, false);
   person("me", 0, 28, 0, { sit: true }, false);
   person("di", 0, 28, 0, { sit: true }, false);
   // Xe bánh mì của cô hàng rong
@@ -461,7 +464,7 @@ const World = (() => {
   const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "ti", "miu", "nga", "ongsach", "ba"].includes(id);
   // Mỗi tuần mọi người thay bộ khác, lệch nhau cho khỏi đổi đồng loạt
   function wardrobe(week) {
-    Object.keys(cast).forEach((id, i) => LOOKS[id].outfits && People.dress(cast[id], Math.floor((week + i) / 2) % (LOOKS[id].outfits.length + 1)));
+    Object.keys(cast).forEach((id, i) => LOOKS[id].outfits && !FAIR_FOLKS.includes(id) && People.dress(cast[id], Math.floor((week + i) / 2) % (LOOKS[id].outfits.length + 1)));
   }
   function walkTo(id, x, z) {
     const p = cast[id];
@@ -469,7 +472,7 @@ const World = (() => {
   }
   function stride(p, dt) {
     const { x, z, done } = p.goal, pos = p.g.position;
-    const dx = x - pos.x, dz = z - pos.z, far = Math.hypot(dx, dz), go = (p.running ? 2.9 : 1.45) * dt;
+    const dx = x - pos.x, dz = z - pos.z, far = Math.hypot(dx, dz), go = (p.fast ?? (p.running ? 2.9 : 1.45)) * dt;
     // Người đi dạo thì đứng lại nhường, không đi xuyên qua bạn
     if (p.patrol && [me, dog.g.position].some((o) => { const a = o.x - pos.x, b = o.z - pos.z; return Math.hypot(a, b) < 1 && a * dx + b * dz > 0; })) return void (p.walking = false);
     let turn = Math.atan2(dx, dz) - p.g.rotation.y;
@@ -607,7 +610,7 @@ const World = (() => {
     // Lâu ngày không gặp thì chạy ra đón
     dog.missed = walking && away < 3 ? 0 : dog.missed + dt;
     const free = !dog.task && !dog.trick && !gags.chase && !playing;
-    if (free && walking && active() && dog.missed > 25 && away < 7 && (Math.abs(me.x) < HEDGE || me.z > 38 || me.z < 2)) dog.task = { x: me.x, z: me.z, stop: 1.15, me: true, done: greet };
+    if (free && walking && active() && dog.missed > 25 && away < 7 && (Math.abs(me.x) < HEDGE || me.z > 38 || me.z < 2 || inPark(me.x, me.z))) dog.task = { x: me.x, z: me.z, stop: 1.15, me: true, done: greet };
     if (dog.task?.me) Object.assign(dog.task, { x: me.x, z: me.z });
 
     // Bóng với dép trước, rồi tới chỗ được sai đi, sau cùng mới tới bạn
@@ -732,6 +735,46 @@ const World = (() => {
       if (o.wall) o.wall.min.y = k === kind ? 0 : 50, o.wall.max.y = o.wall.min.y + 0.8; // dọn bàn đi thì đi qua chỗ đó được
     }
     cast.quay.g.visible = kind === "quayqua";
+  }
+  // Dựng gian hàng của một tháng ở công viên, null là dọn hết. folks: { người: { at: [x, z, hướng], y, doing, wear } }
+  let fairOn = null, folksOn = "";
+  function fair(id, folks = {}) {
+    if (folksOn !== (folksOn = id + JSON.stringify(folks))) for (const who of FAIR_FOLKS) {
+      const p = cast[who], f = folks[who];
+      if (p.chased) continue; // đang bỏ chạy thì để chạy cho xong
+      p.g.visible = !!f;
+      if (!f) continue;
+      const [x, z, turn] = f.at;
+      p.g.position.set(x, f.y ?? 0, z), (p.g.rotation.y = turn);
+      p.doing = f.doing ?? "stand";
+      if (p.wear !== (f.wear ?? 0)) People.dress(p, f.wear ?? 0), delete portraits[who];
+    }
+    if (id === fairOn) return;
+    fairOn = id;
+    for (const [k, { group, walls }] of Object.entries(alley.street.fairs)) {
+      group.visible = k === id;
+      for (const w of walls) (w.min.y = k === id ? 0 : 50), (w.max.y = w.min.y + w.up);
+    }
+    floor = null; // gian hàng đổi chỗ thì Abi dò đường lại
+    flowKey = "";
+  }
+  // Bị lột mặt nạ: hắn vọt ra khỏi gian hàng, Abi rượt theo, người trong sân nhảy cẫng lên. caught: bị chặn lại ở cổng
+  async function chase(who, caught) {
+    const p = cast[who], out = caught ? [] : [[-3, -2.8], [-0.3, 0.4], [-0.2, 9]];
+    Object.assign(p, { chased: true, running: true, fast: 4.3, stepRate: 13, doing: "stand", goal: null });
+    p.g.position.y = 0;
+    for (const id of FAIR_FOLKS) if (id !== who && id !== "hau" && cast[id].g.visible) cast[id].doing = "play";
+    if (Math.hypot(dog.g.position.x - p.g.position.x, dog.g.position.z - p.g.position.z) > 9) dog.g.position.set(-10.4, 0, -2.7);
+    const hunt = () => Object.assign(dog, { task: { x: p.g.position.x, z: p.g.position.z, stop: 0.8, done: () => {} }, trick: "", left: 0, follow: 0 });
+    hunt(), dog.bark();
+    let n = 0;
+    const timer = setInterval(() => (hunt(), ++n % 3 || dog.bark()), 350);
+    const start = p.g.position.z > 6 ? [[-15.6, 7], [-15.4, 5.3]] : [];
+    for (const [x, z] of [...start, [-12.2, 4.9], [-11.4, 2.2], [-10.6, -0.4], [-9.9, -1.4], ...out]) await walkTo(who, x, z);
+    clearInterval(timer);
+    p.g.visible = !!caught;
+    Object.assign(p, { chased: false, running: false, fast: undefined, stepRate: undefined });
+    dog.task = null;
   }
   const keepsakes = (ids) => Object.entries(alley.keepsakes).forEach(([k, o]) => (o.group.visible = ids.includes(k)));
 
@@ -866,6 +909,7 @@ const World = (() => {
     quan: [3.0, 11.5, WEST, -0.03],
     hem: [-1.2, 21.8, WEST, 0],
     lop: [0.18, 81.3, EAST, 0.02, 1.16],
+    congvien: [-9.2, -1.6, 1.95, 0], // dưới cổng chào, nhìn vô sân
     tanhoc: [-1, 77, 0.3, 0], // hành lang trước phòng A1, nhìn ra sân
   };
   let mode = "tour"; // tour: máy quay tự trôi ở trang đầu. feast: bữa lẩu cuối game. walk: người chơi tự đi
@@ -1099,7 +1143,7 @@ const World = (() => {
     zoom += ((watching ? 0.8 : mode === "tour" ? 0.72 : 1) - zoom) * Math.min(1, calm * 5);
     const fov = (camera.aspect < 1 ? 80 : 66) * zoom;
     if (Math.abs(fov - camera.fov) > 0.02) (camera.fov = fov), camera.updateProjectionMatrix();
-    soft += ((watching || document.body.classList.contains("phone-on") ? 0.9 : 0) - soft) * Math.min(1, calm * 6);
+    soft += (((watching && !watching.shock) || document.body.classList.contains("phone-on") ? 0.9 : 0) - soft) * Math.min(1, calm * 6);
     lens.look.blur.value = mode === "tour" ? 0 : soft;
     lens.look.time.value = t % 10;
 
@@ -1143,11 +1187,11 @@ const World = (() => {
     gags.stars(camera, t);
     moveDog(calm, t);
     alley.street.update(calm, t, mode === "walk" ? [[me.x, me.z, true], [dog.g.position.x, dog.g.position.z, false]] : []);
-    const far = mode === "walk" && ((me.z > 38 && (me.x < PHO.x0 + 0.7 || me.x > PHO.x1 - 0.7)) || (me.z < 2 && (me.x < KENH.x0 + 0.6 || me.x > KENH.x1 - 0.6)));
+    const far = mode === "walk" && ((me.z > 38 && (me.x < PHO.x0 + 0.7 || me.x > PHO.x1 - 0.7)) || ((me.z < 2 || inPark(me.x, me.z)) && (me.x < KENH.x0 + 0.6 || me.x > KENH.x1 - 0.6)));
     if (far && !atEdge) onGag("edge");
     atEdge = far;
 
-    const here = mode !== "walk" ? "title" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
+    const here = mode !== "walk" ? "title" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 || inPark(me.x, me.z) ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
     if (here !== place) onPlace((place = here));
     // Tính bóng theo giây chứ không theo khung hình, để màn 144 Hz không phải làm gấp đôi màn 60 Hz
     if (t - lastShadow > shadowGap && sun.intensity > 0.6) (lastShadow = t), (renderer.shadowMap.needsUpdate = true);
@@ -1182,7 +1226,7 @@ const World = (() => {
   function portrait(id) {
     const studio = new THREE.Scene();
     studio.background = new THREE.Color(LOOKS[id].bg);
-    const p = People.make(id);
+    const p = People.make(id, { wear: FAIR_FOLKS.includes(id) ? cast[id].wear : 0 });
     p.g.rotation.y = id.length % 2 ? 0.24 : -0.24;
     p.head.rotation.y = -p.g.rotation.y * 0.7;
     studio.add(p.g);
@@ -1218,7 +1262,7 @@ const World = (() => {
 
   return {
     ok: true, nest: alley.nest, scene, camera, me, blocked, input, things, cast, deskPhone, ODDS, KEEPSAKES,
-    warm, quality, thing, movingThing, pick, look, jump, goTo, setTime, setRain, lightsOut, setDoor, walkTo, face, mark, odd, keepsakes, gather, photo, portrait,
+    warm, quality, thing, movingThing, pick, look, jump, goTo, setTime, setRain, lightsOut, setDoor, walkTo, face, mark, odd, fair, chase, keepsakes, gather, photo, portrait,
     get time() { return now; },
     get rain() { return rain; },
     get door() { return door.open; },

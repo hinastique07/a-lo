@@ -110,7 +110,7 @@ function titleScreen() {
   run = null;
   pauseEl.close();
   onPowerOff = null;
-  talkEl.hidden = true;
+  talkEl.hidden = Fair.cardEl.hidden = true;
   hasCalled = false;
   clearTimeout(callTimer);
   clearInterval(pressure);
@@ -181,6 +181,7 @@ function startWeek() {
     Story.weekly();
     run.feed.length = Math.min(run.feed.length, 20);
   }
+  Fair.weekly();
 }
 
 function dailyMessage() {
@@ -213,7 +214,7 @@ function homeScreen() {
     .join("");
   show(
     `<section class="home at-${time}">
-      <div class="today"><div><h1 tabindex="-1">${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</h1><p class="small">${now()}</p></div><p class="money">${vnd(g.money)}${g.spent ? `<span class="small">Tiêu vặt còn ${vnd(pocketLeft(g))}</span>` : ""}</p></div>
+      <div class="today"><div><h1 tabindex="-1">${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</h1><p class="small">${now()} ${button("lich", "Lịch năm", "", "tolich")}</p></div><p class="money">${vnd(g.money)}${g.spent ? `<span class="small">Tiêu vặt còn ${vnd(pocketLeft(g))}</span>` : ""}</p></div>
       <div class="widget">
         ${slotsBar(true)}
         ${slotsNote()}
@@ -231,12 +232,14 @@ function homeScreen() {
 
 // Sang tuần mới: thức dậy trong phòng trọ
 function wake(text = `${weekName(run.game)}`) {
-  if ((run.game.mode === "long" && lostPeople(run.game)) || run.billDue || !World.ok) return homeScreen();
+  if ((run.game.mode === "long" && lostPeople(run.game)) || run.billDue) return homeScreen();
+  if (!World.ok) return homeScreen(), Fair.morning();
   fade(text, () => {
     World.setDoor(true);
     World.goTo("phong");
     closePhone();
     if (run.unread.length) newMessage();
+    Fair.morning();
   }, Fun.loading());
 }
 
@@ -259,9 +262,12 @@ function finishWeek() {
     // Lần tới gặp nhau, người trong hẻm sẽ nhắc chuyện này
     if (d.real) run.mood[d.person] = c.outcome;
     else if (c.outcome === "helped") NEIGHBOURS.forEach((p) => (run.mood[p] = "fell"));
-    run.news.push(["feed", d.unknown ? "Chuyện của dì Thảo" : `Chuyện của ${people[d.from].name}`, d.news[c.outcome === "helped" ? 0 : 1], "home", ""]);
+    const name = d.unknown ? "Chuyện của dì Thảo" : `Chuyện của ${people[d.from].name}`, news = d.news[c.outcome === "helped" ? 0 : 1];
+    run.news.push(["feed", name, news, "home", ""]);
+    if (!d.real) Fair.caught(c.outcome === "helped" ? "mat" : "bao", name, news, d.clues);
   }
   Story.close();
+  Fair.close();
   if (wage || repaid.length) tingTing();
 
   if ((g.week - 1) % 4 === 0) {
@@ -513,7 +519,7 @@ function endPage(kind) {
       ${g.warned.length >= 3 ? `<p class="lesson">${endings.warner}</p>` : ""}
       <ul class="rows"><li><span>Tiền còn lại sau khi trừ nợ</span><span>${vnd(g.money - debts(g))}</span></li>
       <li><span>Người còn liên lạc</span><span>${6 - g.gone.length} trên 6</span></li></ul>
-      ${Fun.summary()}
+      ${Fair.recap()}${Fun.summary()}
       ${crowd(g.gone)}${g.gone.includes("me") ? button("file", "Xem hồ sơ hắn viết về bạn", "", "main") : button("momEnd", "Còn một chuyện của mẹ", "", "main")}</section>`
   );
 }
@@ -574,6 +580,7 @@ const actions = {
   ...Toys.actions,
   ...Lessons.actions,
   ...Story.actions,
+  ...Fair.actions,
   title: titleScreen,
   home: homeScreen,
   wake: () => wake(),
@@ -1155,6 +1162,7 @@ async function boot() {
   World.start(canWalk, setAim, (now) => {
     place = now;
     if (!run?.scene) setMood();
+    if (run) goalEl.textContent = goalText();
   });
 }
 document.body.classList.toggle("touch", isTouch);

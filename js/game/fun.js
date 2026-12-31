@@ -10,10 +10,10 @@ const Fun = (() => {
   // ---------- Câu nói chen ngang ở dưới màn hình ----------
 
   // who để trống thì là bạn đang nghĩ thầm
-  function murmur(text, who) {
+  function murmur(text, who, as) {
     if (!text) return;
     clearTimeout(murmur.timer);
-    const name = CONTENT.people[who]?.name ?? CONTENT.xom.names[who];
+    const name = as ?? CONTENT.people[who]?.name ?? CONTENT.xom.names[who];
     murmurEl.innerHTML = name ? `<img src="${portrait(who)}" alt=""><p><b>${name}</b>${text}</p>` : `<p>${text}</p>`;
     murmurEl.className = name ? "voice" : "";
     murmurEl.hidden = false;

@@ -97,6 +97,7 @@ const Story = (() => {
       s.told = true;
       if (s.end === "bo" && !s.real) Fun.award("mat_lanh");
       run.news.push(["feed", arcs[id].title ?? `Chuyện của ${people[id].name}`, arcEnd(g, id, arcs).news, "home", ""]);
+      if (arcs[id].clues && !s.real) Fair.caught(arcEnd(g, id, arcs).trap ? "mat" : "bao", arcs[id].title, arcEnd(g, id, arcs).news, arcs[id].clues);
       if (id === "congan" && !g.gone.includes("me")) {
         const safe = ["bao", "me"].includes(s.end) || told();
         addPoints(g, "me", safe ? 5 : -5);

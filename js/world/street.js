@@ -3,7 +3,9 @@
 // Dùng lại đồ nghề của alley.js: kit là chỗ gom khối, sign là bảng hiệu, tree là cây...
 
 const PHO = { x0: -25, x1: 31.5, z0: 38.2, road: 44.5, z1: 51.6 }; // phố đi được từ x0 tới x1
-const KENH = { x0: -8.9, x1: 15, rail: -5 }; // bờ kè đi được từ lan can tới sau lưng xóm
+const KENH = { x0: -20.2, x1: 15, rail: -5 }; // bờ kè đi được từ lan can tới sau lưng xóm
+const PARK = { x0: -20.3, x1: -8.6, z1: 9 }; // công viên bờ kênh nối liền với bờ kè, xem park.js
+const inPark = (x, z) => x < PARK.x1 && z < PARK.z1;
 
 const VACH = [-5, 19.4]; // hai chỗ có vạch qua đường
 
@@ -227,8 +229,6 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     const S = H.STUFF;
     shop(-8.6, -2.45, 2.2, -1, 3, M.hong, { depth: 0.8, k: 21, ground: "go", win: "khung", roof: "bang", awn: "ngoi", name: { name: "ĐỒ CÂU CHÚ NĂM", sub: "Cần, lưỡi, mồi, phao", icon: "🎣", bg: "#1f5a4c", fg: "#ffffff", hot: "#e0a02c", look: "tron" } });
     shop(2.45, 8.6, 2.2, -1, 3, M.kem, { depth: 0.8, k: 22, ground: "kinh", win: "bancong", roof: "phap", awn: "bat", kind: "bong", name: { name: "CHÁO VỊT BỜ KÊNH", sub: "Cháo, gỏi, phở vịt", icon: "🦆", bg: "#d9571f", fg: "#fff3cf", hot: "#7a2a1a", look: "dai" } });
-    shop(-14.4, -8.6, 2.2, -1, 2, M.vang, { k: 23, ground: "nha", win: "chop", roof: "ngoi", awn: "khong" });
-    shop(-20.6, -14.4, 2.2, -1, 4, M.lam, { k: 24, ground: "sat", win: "lam", win2: "gach", roof: "santhuong", awn: "be" });
     shop(8.6, 14.4, 2.2, -1, 4, dye("wallTile", "#8d6a5a", 0.7), { k: 25, ground: "mo", inside: S.cafe, win: "kinh", roof: "tum", awn: "kinh", name: { name: "Cà Phê Võng", sub: "Nằm bao lâu cũng được", icon: "☕", bg: "#3a2a22", fg: "#f7e3b5", hot: "#d9a441", look: "co" } });
     shop(14.4, 20.6, 2.2, -1, 2, M.hong, { k: 26, ground: "nha", win: "vom", roof: "dauhoi", awn: "khong" });
     // Lan can kéo dài qua khỏi hai bức tường, đứng trong nhìn ra khỏi thấy cụt
@@ -491,6 +491,8 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const town = buildTown(scene, { kit, sign, stool, motorbike, H, lampAt });
   town.out.things.push(...things);
   const props = buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench, bobbing, town, lampAt });
+  const park = buildPark(scene, { kit, sign, H, shop, bench, shadeTree, lampAt, flags: props.flags, planter: props.planter, mural: props.mural });
+  town.out.things.push(...park.things);
   row(HAM.tay, -25.4, 38.7, 1), row(31, HAM.dong, 38.7, 1), row(HAM.tay, -27, 51.6, -1), row(31, HAM.dong, 51.6, -1);
   kit.flush(false);
   row(-59.6, -20.6, 2.2, -1);
@@ -507,5 +509,5 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const HOUR = { sang: 7.25, chieu: 15, toi: 19.2, khuya: 23.2, tat: 23.2 };
   // Đổi buổi hay đổ mưa: đồng hồ trường quay theo, bướm về ngủ, đom đóm ra
   api.mood = (time, rain) => ((campus.hour = HOUR[time] ?? 7.25), Object.assign(life.day, { time, rain }));
-  return Object.assign(api, { update, town, skyline, campus, life });
+  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs });
 }

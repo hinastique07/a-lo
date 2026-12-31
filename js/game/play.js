@@ -24,7 +24,7 @@ function sendHome(id) {
 
 const phoneIsOn = () => document.body.classList.contains("phone-on");
 const isTalking = () => !talkEl.hidden;
-const canWalk = () => !!run && !isPaused() && !phoneIsOn() && !isTalking() && !fadeEl.classList.contains("on");
+const canWalk = () => !!run && !isPaused() && !phoneIsOn() && !isTalking() && !Fair.showing && !fadeEl.classList.contains("on");
 
 function openPhone() {
   if (!phoneIsOn()) Fun.hush(); // mở máy lên thì cất câu đang nói dở, khỏi che màn hình
@@ -231,6 +231,7 @@ setInterval(() => World.ok && run?.intro && canWalk() && Sound.play("ring"), 420
 function goalText() {
   const g = run.game;
   if (Shift.on) return Shift.goal;
+  if (place === "kenh" && Fair.goal()) return Fair.goal();
   if (run.intro) return `Điện thoại trên bàn đang reo. Lại gần ${isTouch ? "rồi chạm vào nó" : "nó rồi bấm E"}`;
   const { where } = CONTENT.xom;
   const how = run.usedPhone ? "" : isTouch ? " (nút tròn góc phải)" : " (phím F)";
@@ -248,6 +249,7 @@ function goalText() {
   }
   if (Story.goal()) return Story.goal() + how;
   if (run.momReady) return `Mẹ gọi. Mở điện thoại nghe máy${how}`;
+  if (Fair.goal()) return Fair.goal();
   if (g.classes) return `Tuần này còn ${g.classes} buổi học. Qua trường, vô phòng A1 ngồi vào chỗ. Muốn lẹ thì mở điện thoại, vào Cổng trường`;
   if (g.slots === 0) return "Hết buổi rồi. Về phòng, tới giường ngủ qua tuần";
   if (canWork(g)) return "Ra quán cà phê của chị Trúc đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần";
@@ -297,7 +299,8 @@ function syncWorld() {
     World.keepsakes(g.keeps);
     World.dogWear(run.fun.abiDo ?? "");
     World.wardrobe(g.week ?? 0);
-    World.mark(Shift.on || run.intro ? [] : helpers());
+    const inFair = Fair.sync(); // gọi cả khi đang trong ca, để dọn sân
+    World.mark(Shift.on || run.intro ? [] : [...helpers(), ...inFair]);
   }
   const unread = run.unread.length + (run.momReady ? 1 : 0);
   document.getElementById("take").hidden = run.intro; // đêm đầu điện thoại còn nằm trên bàn
@@ -375,6 +378,10 @@ addEventListener("keydown", (e) => {
     return pause();
   }
   if (!run || isPaused() || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (Fair.showing) {
+    if (/^(Enter| |e|1)$/i.test(e.key)) e.preventDefault(), e.repeat || act("cardClose");
+    return;
+  }
   if (isTalking()) {
     const choice = talkEl.querySelectorAll("button")[Number(e.key) - 1];
     if (choice) choice.click();
