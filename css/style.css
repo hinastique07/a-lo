@@ -1140,6 +1140,7 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
 #bigcard.jobs li h3 { margin: 0; font-size: 1.125rem; line-height: 1.25; }
 #bigcard.jobs li p { margin: 2px 0 0; font-size: 1rem; line-height: 1.35; }
 #bigcard.jobs li .small { font-size: 0.9375rem; }
+#bigcard.jobs li > b { grid-column: 1 / -1; align-self: center; }
 #bigcard.jobs li .btn { grid-column: 1 / -1; align-self: end; min-height: 44px; margin: 0; }
 .quests .boss { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
 .quests .boss img { width: 52px; height: 52px; border-radius: 12px; background: var(--nen); object-fit: cover; }

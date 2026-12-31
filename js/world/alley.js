@@ -14,6 +14,7 @@ function buildAlley(scene) {
   const { box, tube, ball, rod, blade, leaves, cut, wall, add, place, solids } = kit;
   const PI = Math.PI;
   const out = { solids, glow: [], sway: [], spin: [], odds: {}, keepsakes: {}, sign };
+  const boards = [], BACK = new THREE.MeshLambertMaterial({ color: "#8d8272" }); // lưng của biển, để đứng phía sau không thấy nó biến mất
 
   // ---------- Bảng hiệu và giấy dán ----------
 
@@ -38,6 +39,13 @@ function buildAlley(scene) {
     mesh.rotation.set(0, facing, tilt, "YXZ");
     mesh.receiveShadow = true;
     parent.add(mesh);
+    if (!cut && !clear && !(frame && parent === scene)) {
+      if (parent === scene) boards.push([mesh, w, h]);
+      else {
+        const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(PI), BACK);
+        back.position.z = -0.004, back.receiveShadow = true, mesh.add(back);
+      }
+    }
     if (frame && parent === scene) {
       const [sx, sz] = [Math.sin(facing), Math.cos(facing)];
       box(M.sat, x - sx * 0.07, y - h / 2 - 0.03, z - sz * 0.07, Math.abs(sz) * (w + 0.06) + 0.12 * Math.abs(sx), h + 0.06, Math.abs(sx) * (w + 0.06) + 0.12 * Math.abs(sz));
@@ -925,6 +933,18 @@ function buildAlley(scene) {
     ]) sign([], x, y, z, w, h, facing, { bg: look === "raw" ? "transparent" : "#f5efe0", lit: false, kind: "anh", tilt, sharp: 620, art: look === "raw" ? Print.PRINTS[name] : Print.sheet(name, look) });
   }
 
+  // Đóng lưng cho biển ngoài trời. Hai tấm quay lưng sát nhau thì đã che cho nhau rồi
+  function backs() {
+    const b = makeBatch(scene), way = new THREE.Vector3(), other = new THREE.Vector3();
+    for (const [mesh] of boards) mesh.updateMatrix();
+    for (const [mesh, w, h] of boards) {
+      mesh.getWorldDirection(way);
+      if (boards.some(([o]) => o !== mesh && o.position.distanceTo(mesh.position) < 0.06 && o.getWorldDirection(other).dot(way) < -0.9)) continue;
+      b.add(w > 0.9 ? dye("wood", "#b08a5e") : dye("matte", "#8d8272"), new THREE.BoxGeometry(w, h, 0.014), mesh.matrix.clone().multiply(place(0, 0, -0.01)));
+    }
+    b.flush();
+  }
+
   const H = makeHouses(kit, sign, { plant, glow: out.glow });
   alley();
   grocery();
@@ -938,6 +958,7 @@ function buildAlley(scene) {
   oddities();
   feast();
   out.stages = buildStages(scene, { kit, sign, qrArt });
+  backs();
 
   // Cửa phòng 04 mở và đóng được. Bản lề ở z = 22,3
   const pivot = new THREE.Group();

@@ -383,7 +383,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (let i = 0; i < 4; i++) F.tube(M.than, u - 0.4 + i * 0.075, 0.9, d + 0.14, 0.022, 0.022, 0.025, { rx: PI / 2, sides: 12 });
       F.tube(M.than, u + 0.28, 0.87, d + 0.06, 0.07, 0.08, 0.025, { sides: 18 }), F.rod(M.inox, [u + 0.28, 0.89, d + 0.06], [u + 0.28, 1.14, d + 0.13], 0.009, 8), F.ball(M.than, u + 0.28, 1.17, d + 0.14, 0.038);
       F.box(M.trang, u + 0.62, 0.872, d + 0.04, 0.26, 0.008, 0.34, { ry: 0.12 });
-      for (const s of [-0.5, 0.42]) F.add(M.trangVoi, new THREE.CylinderGeometry(0.06, 0.2, 0.3, 24, 1, true), u + s, 2.35, b + 0.26, PI / 2), F.add(M.sat, new THREE.CylinderGeometry(0.05, 0.05, 0.12, 14), u + s, 2.35, b + 0.08, PI / 2), F.ball(M.sat, u + s, 2.35, b + 0.2, 0.05);
+      for (const s of [-0.5, 0.42]) F.add(M.trangVoi, new THREE.CylinderGeometry(0.06, 0.2, 0.3, 24, 1, true), u + s, 2.35, b + 0.26, PI / 2), F.add(M.beTong, new THREE.CylinderGeometry(0.055, 0.195, 0.3, 24, 1, true).scale(-1, 1, 1), u + s, 2.35, b + 0.26, PI / 2), F.add(M.sat, new THREE.CylinderGeometry(0.05, 0.05, 0.12, 14), u + s, 2.35, b + 0.08, PI / 2), F.ball(M.sat, u + s, 2.35, b + 0.2, 0.05);
       F.sign([["TIẾNG LOA HẺM 417", 1.1], ["nói ngắn, nói đúng, nói một lần", 0.75]], u, 1.78, b + 0.02, 1.7, 0.42, { bg: "#1f4f96", fg: "#ffffff", lit: false });
       // Trống đỏ trên giá, kệ giấy khen
       const x = side - 0.5, z = b + 0.45;

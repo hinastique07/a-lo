@@ -424,7 +424,8 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
       c.stun = Math.max(0, (c.stun ?? 0) - dt);
       for (const [x, z, player] of people) {
         const ahead = (x - p.x) * c.lane - c.half - 0.4;
-        if (Math.abs(z - p.z) > c.side + 0.6 || ahead < -c.half * 2 - 0.8 || ahead > room) continue;
+        // Đứng ngang hông xe rồi thì xe cứ chạy tiếp, chứ dừng đợi là hai bên kẹt nhau mãi
+        if (Math.abs(z - p.z) > c.side + (ahead < -0.4 ? 0.2 : 0.6) || ahead < -c.half * 2 - 0.8 || ahead > room) continue;
         if (player && ahead < 20) {
           seen = true;
           if (c.daze === undefined) (c.daze = c.pace > 2 && ahead > 1 && !api.rest && VACH.every((v) => Math.abs(x - v) > 2.6) && api.luck()), c.daze && Sound.play("horn");

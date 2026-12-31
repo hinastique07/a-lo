@@ -8,6 +8,7 @@ const Jobs = (() => {
 
   const long = () => run?.game.mode === "long";
   const mine = () => list[run.game.job];
+  const trial = () => run.game.week <= TRIAL;
   const pick = (from, n) => shuffle([...from], Math.random).slice(0, n);
   const roll = (from) => from[Math.floor(Math.random() * from.length)];
   const small = (name) => (/^(Habibo|Linh|Quân)/.test(name) ? name : name[0].toLowerCase() + name.slice(1));
@@ -17,16 +18,16 @@ const Jobs = (() => {
 
   function board() {
     if (!long() || run.intro || run.scene || Shift.on) return;
-    if (run.game.job) return questPage();
+    if (run.game.job && !trial()) return questPage();
     talkEl.hidden = true;
-    const rows = Object.entries(list).map(([id, x]) => `<li><img src="${portrait(x.boss)}" alt=""><div><h3>${x.name}</h3><p class="small">${x.at}</p><p>${x.play}</p><p class="small">${x.fit}</p></div>${button("takeJob", "Chọn", id, "main")}</li>`).join("");
+    const rows = Object.entries(list).map(([id, x]) => `<li><img src="${portrait(x.boss)}" alt=""><div><h3>${x.name}</h3><p class="small">${x.at}</p><p>${x.play}</p><p class="small">${x.fit}</p></div>${id === run.game.job ? "<b>Đang làm</b>" : button("takeJob", "Chọn", id, "main")}</li>`).join("");
     Fair.show("chapter jobs", `<div><h2 tabindex="-1">Chọn việc làm thêm</h2>
-      <p class="lead">Mỗi ca bốn tiếng, công ${vnd(RULES.shiftPay)}, cuối tháng lãnh. Chọn rồi là làm tới hết năm nhất. Truyện chính và cái kết của bạn đi theo nghề này.</p>
-      <ul>${rows}</ul>${button("cardClose", "Để nghĩ thêm")}</div>`);
+      <p class="lead">Mỗi ca bốn tiếng, công ${vnd(RULES.shiftPay)}, cuối tháng lãnh. Trong tháng 9 còn đổi được, sang tháng 10 là làm tới hết năm nhất. Truyện chính và cái kết của bạn đi theo nghề này.</p>
+      <ul>${rows}</ul>${button("cardClose", run.game.job ? "Thôi, làm chỗ cũ" : "Để nghĩ thêm")}</div>`);
   }
   function take(id) {
     const g = run.game, x = list[id];
-    if (!long() || g.job || !x) return;
+    if (!long() || (g.job && !trial()) || g.job === id || !x) return;
     g.job = id;
     act("cardClose");
     say(x.boss, "them", x.hi);
@@ -273,7 +274,7 @@ const Jobs = (() => {
   function questPage() {
     const g = run.game, x = mine(), n = clues();
     const main = x
-      ? `<div class="boss"><img src="${portrait(x.boss)}" alt=""><p><b>${x.name}</b><small>${x.at}</small></p></div><ol class="way">${chapters().map(chapterRow).join("")}</ol>
+      ? `<div class="boss"><img src="${portrait(x.boss)}" alt=""><p><b>${x.name}</b><small>${x.at}</small></p></div><ol class="way">${chapters().map(chapterRow).join("")}</ol>${trial() ? button("jobBoard", "Đổi việc, chỉ trong tháng 9") : ""}
         <p class="small">${g.path ? `Bạn đang ở nhánh <b>${path[g.path]}</b>.` : n ? `Đang giữ ${n} bằng chứng. Tới chương 3 bạn có thêm một đường đi.` : "Giữ được bằng chứng ở chương 1 hoặc 2 thì chương 3 dễ thở hơn. Chương 3 quyết định cái kết."}</p>`
       : `<p>Chưa có việc làm thêm nên chưa có lương, truyện chính cũng chưa bắt đầu.</p>${button("jobBoard", "Chọn việc làm thêm", "", "main")}`;
     const side = quests.filter((q) => World.ok || q.id === "cakhia").sort((a, b) => isDone(a) - isDone(b)).map((q) => `<li class="${isDone(q) ? "ok" : ""}"><b>${q.name} <span>${isDone(q) ? "Xong" : `${has(q)}/${q.need}`}</span></b><small>${isDone(q) ? q.done : `${nameOf(q.who)} nhờ. ${q.text} Thưởng ${vnd(q.money)}.`}</small></li>`).join("");

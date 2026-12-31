@@ -102,6 +102,7 @@ function makeLens(renderer) {
       vec3 near = texture2D(a, at).rgb;
       color = mix(color, near, blur * smoothstep(sharp, sharp + 0.045, k.y));
       vec3 light = max(near - 0.95, 0.0) * 0.5 + max(texture2D(b, at).rgb - 0.8, 0.0) * 0.7 + max(texture2D(c, at).rgb - 0.6, 0.0) * 0.8;
+      light /= 1.0 + light * 1.5; // tường trắng gặp nắng gắt thì lóa vừa thôi, không cháy trắng cả mảng
       color = (color + light * bloom + sunlight * texture2D(shaft, at).r) * tint * exposure;
       vec2 edge = at - 0.5;
       color *= 1.0 - dot(edge, edge) * (0.42 + dark * 1.7);

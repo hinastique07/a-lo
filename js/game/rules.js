@@ -77,10 +77,11 @@ function baseGame(mode, seed) {
   };
 }
 
+const TRIAL = 4; // tháng đầu là thử việc, đổi nghề được. Sang tháng 10 truyện chính bắt đầu thì thôi
 // Ván lưu từ bản cũ thiếu vài ô: ô nào thiếu thì lấy giá trị ban đầu
 function fillGame(saved) {
   const s = { ...baseGame(saved.mode, saved.seed), ...saved };
-  if (saved.job === undefined && (saved.week > 1 || saved.wages)) s.job = "cafe"; // hồi trước ai cũng làm ở quán chị Trúc
+  if (saved.job === undefined && (saved.week > TRIAL || saved.wages)) s.job = "cafe"; // hồi trước ai cũng làm ở quán chị Trúc
   // Ván lưu từ hồi mẹ chưa gửi tiền mỗi tháng thì nhận bù tháng đang chơi
   if (s.mode === "long" && saved.spent === undefined) s.money += RULES.allowance;
   return s;

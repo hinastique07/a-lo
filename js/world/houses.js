@@ -454,9 +454,18 @@ function makeHouses(kit, sign, { plant, glow }) {
 
   const WINS = ["chop", "kinh", "vom", "bancong", "khung", "lam", "gach", "tron"], ROOFS = ["bang", "ngoi", "phap", "santhuong", "ton", "dauhoi", "tum"], AWNS = ["ton", "bat", "ngoi", "be", "kinh"], GROUNDS = ["cuon", "kinh", "go", "sat", "nha"], LEAVES = [M.sach, M.sachVang, dye("louver", "#a5503c"), dye("louver", "#5a7fb0")];
   const BANDS = [M.gachDo, M.gachOp, M.gachTrang, dye("wallTile", "#54707f", 0.4), dye("wallTile", "#d9b46a", 0.4)];
+  const CASE = dye("gloss", "#c9cdc6");
   // Hai bên hông và sau lưng: cửa sổ nhỏ, ống nước, cục nóng, vệt mưa ố. Nhà kế bên cao hơn thì che mất, thấp hơn thì khỏi trơ vách
   function sides(F, w, floors, depth, mat, k) {
     const b = (m, u, y, d, bw, bh, t) => F.add(m, new THREE.BoxGeometry(bw, bh, t), u, y + bh / 2, d), top = floors * 3.1 + 0.3, stain = dark(mat, 0.86);
+    // Cục nóng máy lạnh: quạt, nan gió, giá đỡ. (nu, nd) là hướng mặt quạt quay ra
+    const cooler = (u, y, d, nu, nd) => {
+      const at = (side, up, out) => [u + nu * out + nd * side, y + up, d + nd * out + nu * side], put = (m, side, up, out, wide, high, deep) => { const [a, b2, c] = at(side, up, out); F.add(m, new THREE.BoxGeometry(nu ? deep : wide, high, nu ? wide : deep), a, b2, c); };
+      put(CASE, 0, 0.27, 0, 0.84, 0.54, 0.32), put(M.sat, 0, -0.03, 0.02, 0.9, 0.05, 0.36);
+      F.add(M.than, new THREE.CylinderGeometry(0.2, 0.2, 0.012, 18), ...at(-0.13, 0.27, 0.162), nu ? 0 : PI / 2, 0, nu ? PI / 2 : 0), F.add(M.sat, new THREE.TorusGeometry(0.2, 0.014, 4, 20), ...at(-0.13, 0.27, 0.172), 0, nu ? PI / 2 : 0, 0);
+      put(M.sat, -0.13, 0.27, 0.172, 0.4, 0.014, 0.014), put(M.sat, -0.13, 0.27, 0.172, 0.014, 0.4, 0.014);
+      for (let i = 0; i < 4; i++) put(M.sat, 0.26, 0.13 + i * 0.09, 0.163, 0.2, 0.03, 0.008);
+    };
     for (const s of [-1, 1]) {
       const u = s * (w / 2 + 0.02);
       for (let f = 1; f < floors; f++) {
@@ -464,12 +473,12 @@ function makeHouses(kit, sign, { plant, glow }) {
         b(M.trang, u, y - 0.06, d, 0.06, 1.12, 1.02), F.box(pane(f + k), u + s * 0.02, y, d, 0.06, 1, 0.9), b(M.beTong, u + s * 0.06, y - 0.12, d, 0.22, 0.07, 1.16);
         b(stain, u - s * 0.006, y - 1, d, 0.03, 0.86, 0.7);
         F.box(M.beTong, u + s * 0.2, y + 1.14, d, 0.44, 0.07, 1.3), F.box(M.trangVoi, u, f * 3.1 - 0.1, -depth / 2, 0.12, 0.16, depth + 0.02); // ô văng che mưa, gờ chia tầng
-        if ((f + k) % 2) b(M.trang, u + s * 0.17, y - 0.1, d - 1.5, 0.32, 0.5, 0.76), b(M.sat, u + s * 0.17, y - 0.16, d - 1.5, 0.36, 0.05, 0.86);
+        if ((f + k) % 2) cooler(u + s * 0.17, y - 0.1, d - 1.5, s, 0);
       }
       b(M.beTong, u + s * 0.03, 0.2, -depth * 0.86, 0.1, top - 0.3, 0.1), b(stain, u - s * 0.006, top - 1.5, -depth * 0.5, 0.03, 1.5, depth * 0.5);
     }
-    for (let f = 0; f < floors; f++) for (const s of [-0.26, 0.26]) b(M.trang, s * w, f * 3.1 + 1, -depth - 0.02, 1.06, 1.12, 0.06), b(pane(f + k + (s > 0 ? 1 : 0)), s * w, f * 3.1 + 1.06, -depth - 0.04, 0.94, 1, 0.06), (f + k) % 3 || b(M.trang, s * w * 0.1, f * 3.1 + 0.9, -depth - 0.18, 0.76, 0.5, 0.32);
-    b(M.beTong, 0, 0.2, -depth - 0.05, 0.1, top - 0.3, 0.1);
+    for (let f = 0; f < floors; f++) for (const s of [-0.26, 0.26]) b(M.trang, s * w, f * 3.1 + 1, -depth - 0.02, 1.06, 1.12, 0.06), b(pane(f + k + (s > 0 ? 1 : 0)), s * w, f * 3.1 + 1.06, -depth - 0.04, 0.94, 1, 0.06), s > 0 && !((f + k) % 3) && cooler(0, f * 3.1 + 2.2, -depth - 0.18, 0, -1); // trên đầu cửa sổ, không đè lên khung
+    b(M.beTong, w * 0.47, 0.2, -depth - 0.05, 0.1, top - 0.3, 0.1);
   }
   // Bảng hiệu nhà xa: mười hai tấm vẽ chung một tờ, mỗi nhà cắt lấy một ô, nên bao nhiêu nhà cũng chỉ tốn một lần vẽ
   const FAR_NAMES = [["TẠP HÓA BÀ BẢY", "Cái gì cũng có"], ["TIỆM MAY ÚT", "Sửa đồ lấy liền"], ["CƠM NHÀ LÀM", "Canh thêm miễn phí"], ["TIỆM GIÀY SỐ 7", "Đi là êm"], ["GIẶT ỦI SẠCH", "Trả đủ hai chiếc vớ"], ["TIỆM HOA LAN", "Hoa tươi mỗi sáng"], ["BÁNH KEM MƠ", "Có đèn cầy"], ["ĐỒNG HỒ ĐÚNG GIỜ", "Trễ thì đền"], ["PHÒNG KHÁM RĂNG", "Nhẹ tay lắm"], ["TIỆM CHÌA KHÓA", "Quên thì gọi"], ["QUÁN CHAY AN", "Rằm đông lắm"], ["MÁY LẠNH BA TÀI", "Mát rồi mới lấy tiền"]];

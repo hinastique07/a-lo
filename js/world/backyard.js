@@ -241,7 +241,7 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     for (const u of [-5.4, 0, 5.4]) for (const d of [-2.6, -5.8, -9]) light(F, u, high - 0.12, d, 1.8);
     fan(cx - 4, high - 0.1, 108.6), fan(cx + 4, high - 0.1, 108.6);
     H.plantIn(cx - 7.8, 104.9), H.plantIn(cx + 7.8, 104.9);
-    F.sign([["Ngồi hàng đầu", 1.1], ["không bị hỏi bài nhiều hơn đâu", 0.8]], -7.2, 2, -0.24, 1.5, 0.5, { bg: "#fdf6dc", fg: "#24413a", lit: false });
+    sign([["Ngồi hàng đầu", 1.1], ["không bị hỏi bài nhiều hơn đâu", 0.8]], -1.6, 2, 104.27, 1.5, 0.5, SOUTH, { bg: "#fdf6dc", fg: "#24413a", lit: false });
     thing("Lên sân khấu thuyết trình", [cx, 0.05, 113.4], [1.3, 1.2, 1.2], "trinh", "classInfo"), thing("Cầm micro hát thử", [lx, 1, lz], [0.7, 0.5, 0.6], "hatthu");
   }
 

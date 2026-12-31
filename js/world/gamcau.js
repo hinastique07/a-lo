@@ -156,11 +156,32 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     [["CÀ PHÊ", "#ffd98a"], ["GIAO HÀNG", "#f6b7a8"], ["TIỆM 11/7", "#bfe0c8"], ["DẠY KÈM", "#cfdcf4"]].forEach(([t, bg], i) => sign([[t, 1], ["Cần 1 bạn", 0.7]], 30.52 + i * 0.45, 1.25 + (i % 2) * 0.06, 66.245, 0.4, 0.5, SOUTH, { bg, fg: "#25272a", lit: false, tilt: (i % 3 - 1) * 0.05 }));
     thing("Xem bảng việc làm", [31.2, 0.4, 66.3], [2, 1.9, 0.5], "", "jobBoard");
     // Đống gạch, ống cống: chỗ Khang hay làm rớt đồ
-    for (let i = 0; i < 3; i++) { const z = 78.4 + (i < 2 ? i * 0.86 : 0.43), y = i < 2 ? 0.42 : 1.14; add(M.beTong, new THREE.TorusGeometry(0.36, 0.06, 8, 26), place(37.4, y, z, 0, EAST_)), add(M.beTong, new THREE.CylinderGeometry(0.41, 0.41, 1.9, 26, 1, true), place(36.5, y, z, 0, 0, PI / 2)), add(M.beTong, new THREE.TorusGeometry(0.36, 0.06, 8, 26), place(35.6, y, z, 0, EAST_)); }
-    wall(36.5, 0, 78.85, 2, 1.5, 1.8);
+    // Ống nào cũng có vỏ ngoài, lòng trong, hai mặt vành. Một đầu loe ra để nối ống
+    for (let i = 0; i < 3; i++) {
+      const z = 78.4 + (i < 2 ? i * 0.98 : 0.49), y = i < 2 ? 0.48 : 1.3, lie = (x) => place(x, y, z, 0, 0, PI / 2), skin = (r, long, x) => add(M.beTong, new THREE.CylinderGeometry(r, r, long, 40, 1, true), lie(x));
+      skin(0.42, 1.75, 36.4), skin(0.48, 0.3, 37.42);
+      add(dye("concrete", "#7d7a74"), new THREE.CylinderGeometry(0.33, 0.33, 2.05, 40, 1, true).scale(-1, 1, 1), lie(36.545));
+      for (const [x, r, way] of [[35.525, 0.42, WEST_], [37.57, 0.48, EAST_], [37.27, 0.48, WEST_]]) add(M.beTong, new THREE.RingGeometry(0.33, r, 40), place(x, y, z, 0, way));
+    }
+    wall(36.5, 0, 78.89, 2.1, 1.75, 2.1);
     for (let i = 0; i < 14; i++) box(M.gachDo, 40.8 - (i % 3) * 0.24, Math.floor(i / 6) * 0.09, 77.2 + Math.floor((i % 6) / 3) * 0.14, 0.22, 0.08, 0.11);
     for (const [x, z] of [[21.3, 70.2], [32.4, 70.2], [32.6, 59.4], [22.8, 77.6]]) tube(M.beTong, x, 0, z, 0.1, 0.14, 0.4), tube(M.sat, x, 0, z, 0.035, 0.05, 3, { sides: 10 }), ball(M.den1, x, 3.12, z, 0.16), tube(M.sat, x, 3.24, z, 0.05, 0.19, 0.08, { sides: 16 }), wall(x, 0, z, 0.22, 3, 0.22), lampAt.push([x, 3.12, z, 1, 5]);
   }
 
-  ground(), schoolGate(), laneOut(), depot(), house(), yard();
+  // Hai góc phía nam: bịt khe giữa mấy căn nhà, không thì nhìn lọt ra bãi đất trống sau lưng
+  function corners() {
+    // Cạnh chân cầu: nhà kho nhỏ, cửa sắt, đồng hồ điện, ống nước
+    const at = z1 + 0.35;
+    box(M.kem, 41.1, 0, at, 2.6, 7.2, 0.3), box(M.gachDo, 41.1, 0, at - 0.02, 2.62, 0.55, 0.34), box(white, 41.1, 7.2, at, 2.8, 0.14, 0.5), rod(M.sat, [40.05, 0, at - 0.2], [40.05, 7.1, at - 0.2], 0.05);
+    box(M.sat, 40.95, 0.02, at - 0.17, 1.02, 2.12, 0.05), box(M.xanhNhua, 40.95, 0.05, at - 0.2, 0.9, 2.02, 0.05), ball(M.inox, 40.6, 1.05, at - 0.25, 0.035);
+    box(H.pane(3), 40.95, 3.6, at - 0.16, 1, 1.1, 0.04), box(white, 40.95, 3.5, at - 0.2, 1.2, 0.08, 0.2);
+    sign([["KHO ĐỒ CỦA CẦU", 1.1], ["Có gì đâu mà ngó", 0.8]], 40.95, 2.38, at - 0.2, 1.1, 0.3, NORTH, { bg: "#eab63a", fg: "#25272a", lit: false });
+    // Cạnh tường trường: hàng rào gỗ, giàn lá
+    const fx = (x0 + 15.62) / 2;
+    for (let i = 0; i < 8; i++) box(i % 3 ? M.go : M.goSang, x0 + 0.22 + i * 0.2, 0, at - 0.1, 0.205, 2.25 + (i % 2) * 0.08, 0.05);
+    for (const y of [0.5, 1.8]) box(M.goToi, fx, y, at - 0.05, 1.7, 0.09, 0.06);
+    for (let i = 0; i < 5; i++) leaves(M.la, x0 + 0.2 + i * 0.34, 2.45 + (i % 2) * 0.2, at + 0.15, 0.32, 0.28, 0.3, 26, 0.24);
+  }
+
+  ground(), schoolGate(), laneOut(), depot(), house(), yard(), corners();
 }

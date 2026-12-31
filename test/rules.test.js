@@ -659,6 +659,7 @@ for (const [who, lines] of Object.entries(content.xom.chat)) {
   old.week = 6;
   delete old.job, delete old.raise, delete old.path, delete old.quests;
   assert.equal(r.fillGame(old).job, "cafe");
+    assert.equal(r.fillGame({ ...old, week: 2, wages: 0 }).job, ""); // còn trong tháng thử việc mà chưa làm ca nào thì tự chọn
 
   for (const job of Object.keys(JOBS.list)) {
     const mine = Object.keys(JOBS.arcs).filter((id) => JOBS.arcs[id].job === job);

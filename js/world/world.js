@@ -916,6 +916,11 @@ const World = (() => {
   }
   function walk(dt, free) {
     rise(dt);
+    // Lỡ lấn vào hông xe thì được đẩy nhẹ ra phía gần hơn
+    for (const { box } of alley.street.cars) if (!me.fall && into(box, me.x, me.z)) {
+      const z = me.z + (me.z * 2 < box.min.z + box.max.z ? -1 : 1) * 2.5 * dt;
+      if (!blocked(me.x, z, me.x, me.z)) me.z = z;
+    }
     if (me.fall) free = false;
     const k = free ? input.keys : new Set(), stick = free ? input.stick : [0, 0];
     let side = (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) - (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0) + stick[0];

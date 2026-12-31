@@ -252,6 +252,7 @@ function finishWeek() {
   const g = run.game;
   const { shifts, wage, repaid } = endWeek(g);
   for (let i = 0; i < shifts; i++) Fun.count("ca");
+  if (shifts) Stage.did("quay", "x"); // đi làm nốt cho hết tuần cũng là đi làm
   run.news = [];
   const { paid, early, book } = CONTENT.xom.shift.wages;
   if (wage) {
