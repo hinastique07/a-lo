@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="img/readme/cover.jpg" alt="À lố: con hẻm trọ lúc chiều, có con gà và chó Abi" width="100%">
+<img src="img/readme/cover.jpg" alt="À lố: con hẻm trọ lúc chiều, có Linh ngồi quán trà đá và chó Abi" width="100%">
 
 # À lố
 

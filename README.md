@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="img/readme/cover.jpg" alt="À lố: a rental alley in Vietnam at golden hour, with a rooster and a small dog named Abi" width="100%">
+<img src="img/readme/cover.jpg" alt="À lố: a rental alley in Vietnam at golden hour, with Linh at the iced-tea table and a small dog named Abi" width="100%">
 
 # À lố
 
