@@ -821,6 +821,7 @@ const Scenery = (() => {
     const heaps = new Map();
     const euler = new THREE.Euler(), tone = new THREE.Color();
     const batch = {
+      parent,
       shade: 1, // trong nhà thì tối hơn ngoài trời
       solids: [], // tường, bàn, tủ: không đi xuyên qua được
       add(m, geometry, matrix) {

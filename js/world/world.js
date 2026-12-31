@@ -351,7 +351,7 @@ const World = (() => {
   const cast = {};
   let passers = null; // người đi đường, xem passers.js
   function person(id, x, z, turn, options = {}, shown = true) {
-    const p = People.make(id, options);
+    const p = People.make(id, { ...options, later: true });
     p.g.position.set(x, 0, z);
     p.g.rotation.y = turn;
     p.g.visible = shown;
@@ -359,7 +359,7 @@ const World = (() => {
     scene.add(p.g);
     return (cast[id] = p);
   }
-  const hold = (side, build) => (p) => {
+  const hold = (side, build) => Object.assign((p) => {
     const g = new THREE.Group();
     g.position.set(...(p.grip ?? [0, -0.225, 0.02])); // giữa lòng bàn tay
     p.fore[side].add(g);
@@ -367,7 +367,7 @@ const World = (() => {
     const m = Scenery.makeBatch(g);
     build(m);
     m.flush();
-  };
+  }, { side });
   const { M, dye } = Scenery;
   const smartphone = (m) => (m.box(M.than, -0.02, -0.12, 0.035, 0.074, 0.15, 0.012), m.box(dye(new THREE.MeshBasicMaterial({ color: "#bfe0ff" })), -0.02, -0.113, 0.0285, 0.064, 0.136, 0.002));
   person("khang", -6.2, 20.9, 1.2, { sit: true, doing: "phone", prop: hold(1, smartphone) });
@@ -1284,6 +1284,10 @@ const World = (() => {
     for (const s of alley.spin) (s.now = (s.now ?? 1) + ((s.off ? 0 : 1) - (s.now ?? 1)) * Math.min(1, calm * 1.4)), (s[0].rotation[s[1]] += calm * s[2] * s.now);
     alley.sway.forEach((g, i) => (g.rotation.x = Math.sin(t * 1.3 + i) * 0.09 + Math.sin(t * 2.9 + i * 2) * 0.03 + (rain ? 0.12 : 0)));
 
+    // Nặn người: ai đứng sát ống kính thì phải có ngay, còn lại thì nặn dần
+    const folk = Object.values(cast);
+    People.tend(folk, camera.position);
+    for (let i = 0; i < 20 && folk.some((p) => (p.grow || p.next) && p.g.visible && p.g.position.distanceTo(camera.position) < 9); i++) People.tend(folk, camera.position, true);
     for (const [id, p] of Object.entries(cast)) {
       if (!p.g.visible) continue;
       if (id === "co" && !p.goal) {
@@ -1293,7 +1297,7 @@ const World = (() => {
       if (p.goal) stride(p, dt);
       // Người ở khu khác thì khỏi vẽ, khỏi cử động
       p.hips.visible = Math.hypot(p.g.position.x - camera.position.x, p.g.position.z - camera.position.z) < (mode === "walk" && me.z > 3 && me.z < 36 && Math.abs(p.g.position.x) > 8 ? 9 : p.near ?? 48);
-      if (!isUp(id)) p.hips.visible = false;
+      if (!isUp(id) || p.grow) p.hips.visible = false;
       if (p.hips.visible) People.animate(p, t, calm, mode === "walk" ? camera.position : null);
       if (p.mark?.visible) (p.mark.position.y = (p.sit ? 1.62 : 1.92) + Math.sin(t * 2.4) * 0.04), (p.mark.rotation.y = t * 1.8);
     }

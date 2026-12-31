@@ -1,4 +1,4 @@
-// Người trong xóm: dựng thân hình từ các khối tròn, có khớp vai, khuỷu, hông, gối để cử động.
+// Người trong xóm: bộ xương có khớp vai, khuỷu, hông, gối, với mọi cử động. Da thịt quần áo nặn trong body.js, cái đầu trong head.js.
 // Ngoại hình lấy từ LOOKS trong faces.js.
 
 const People = (() => {
@@ -45,126 +45,6 @@ const People = (() => {
   const pill = (r, len) => new THREE.CapsuleGeometry(r, len, 5, 12);
   const orb = (r, detail = 14) => new THREE.SphereGeometry(r, detail, Math.round(detail * 0.75));
 
-  // Khối đầu: quả cầu bóp nhỏ dần về cằm, rộng hẹp dài ngắn theo từng người. Mặt được chiếu phẳng từ phía trước.
-  function headShape({ w = 1, h = 1, jaw = 0.24, cheek = 0 } = {}) {
-    const g = new THREE.SphereGeometry(1, 30, 22);
-    const p = g.attributes.position, uv = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) {
-      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const low = Math.max(0, -y);
-      const puff = 1 + cheek * 0.075 * Math.exp(-(((y + 0.36) / 0.26) ** 2)); // má phính
-      x *= (1 - jaw * low * low) * 0.131 * w * puff;
-      z *= (1 - 0.14 * low * low) * 0.14;
-      y *= 0.158 * h;
-      p.setXYZ(i, x, y, z);
-      if (z > -0.01) uv.setXY(i, 0.5 + x / 0.31, 0.5 + y / (0.34 * h));
-      else uv.setXY(i, 0.03, 0.4);
-    }
-    g.computeVertexNormals();
-    return g;
-  }
-
-  // Mũi: mỗi kiểu là vài khối tròn chồng lên nhau
-  function noseParts([kind, k = 1], h) {
-    const add = (x, y, z, sx, sy, sz, rx = 0) => [orb(1, 12), at(x, y * h, z, { sx: sx * k, sy: sy * k, sz: sz * k, rx })];
-    return {
-      nut: () => [add(0, -0.034, 0.139, 0.0155, 0.016, 0.017)],
-      nho: () => [add(0, -0.036, 0.138, 0.0115, 0.012, 0.014)],
-      bet: () => [add(0, -0.036, 0.138, 0.017, 0.0155, 0.017), add(-0.0135 * k, -0.041, 0.134, 0.0095, 0.009, 0.011), add(0.0135 * k, -0.041, 0.134, 0.0095, 0.009, 0.011)],
-      dai: () => [add(0, -0.012, 0.137, 0.0088, 0.032, 0.013, -0.16), add(0, -0.037, 0.143, 0.0125, 0.0125, 0.0145)],
-      khoam: () => [add(0, -0.006, 0.14, 0.0095, 0.024, 0.0155), add(0, -0.03, 0.145, 0.0115, 0.02, 0.014, 0.35), add(0, -0.042, 0.139, 0.014, 0.0095, 0.013)],
-    }[kind]();
-  }
-
-  // Tóc: vài mảnh vỏ cầu ôm đầu, thêm búi, lọn, mái tùy kiểu
-  function hairParts(look) {
-    const list = [];
-    const h = look.hair;
-    const shell = (from, len, top, tall, [sx, sy, sz], y = 0, z = 0, rx = 0) =>
-      list.push([new THREE.SphereGeometry(1, 24, 14, from, len, top, tall), h, at(0, y, z, { sx, sy, sz, rx })]);
-    const PI = Math.PI;
-    const blob = (x, y, z, sx, sy, sz, rz = 0, rx = 0) => list.push([orb(1), h, at(x, y, z, { sx, sy, sz, rz, rx })]);
-    const style = ["luoitrai", "taibeo"].includes(look.hat) ? "duoinon" : look.style; // đội nón thì tóc trên đỉnh nằm gọn trong nón
-    if (style === "hoi") {
-      // Hói đỉnh: tóc chỉ còn vành hai bên với sau gáy, thêm vài sợi vắt ngang
-      shell(PI - 0.35, PI + 0.7, PI * 0.34, PI * 0.26, [0.143, 0.162, 0.152], 0.002, -0.006);
-      for (const s of [-1, 1]) blob(s * 0.128, 0.028, -0.012, 0.02, 0.05, 0.05), blob(s * 0.12, 0.052, -0.06, 0.03, 0.045, 0.05);
-      for (const z of [0.03, 0.005, -0.02]) list.push([new THREE.TorusGeometry(1, 0.018, 5, 18, 1.7).rotateZ(PI / 2 - 0.85), h, at(0, 0.004, z, { sx: 0.128, sy: 0.153 - Math.abs(z) * 0.12, sz: 0.15 })]);
-      return list;
-    }
-    if (style === "buzz") {
-      // Húi cua: một lớp mỏng ôm sát da đầu
-      shell(0, PI * 2, 0, PI * 0.45, [0.1375, 0.1675, 0.1505], 0.003, -0.004, -0.42);
-      shell(PI - 0.05, PI + 0.1, PI * 0.3, PI * 0.31, [0.137, 0.164, 0.149], 0.002, -0.003);
-      for (const s of [-1, 1]) blob(s * 0.1265, 0.03, 0.024, 0.009, 0.036, 0.02);
-      return list;
-    }
-    shell(0, PI * 2, 0, PI * 0.5, [0.141, 0.168, 0.153], 0.004, -0.007, -0.34); // chỏm
-    if (["short", "neat", "messy", "bun", "undercut", "duoinon", "duoingua", "haibim"].includes(style)) shell(PI - 0.12, PI + 0.24, PI * 0.3, PI * 0.34, [0.14, 0.162, 0.15], 0.002, -0.006);
-    if (style === "duoinon") for (const s of [-1, 1]) blob(s * 0.13, 0.02, 0.015, 0.013, 0.045, 0.032);
-    if (style === "neat") {
-      // Tóc rẽ ngôi: từng lọn vuốt sang một bên
-      for (const [x, y, z, sx, rz] of [[0.075, 0.118, 0.072, 0.062, -0.62], [0.045, 0.136, 0.082, 0.07, -0.42], [0.008, 0.148, 0.078, 0.076, -0.24], [0.02, 0.165, 0.04, 0.09, -0.16], [0.01, 0.17, -0.01, 0.1, -0.08]]) blob(x, y, z, sx, 0.026, 0.046, rz, 0.2);
-      blob(-0.07, 0.122, 0.074, 0.052, 0.03, 0.045, 0.72, 0.2);
-      blob(-0.105, 0.085, 0.05, 0.03, 0.05, 0.05, 0.3);
-      for (const s of [-1, 1]) blob(s * 0.13, 0.035, 0.022, 0.014, 0.045, 0.03);
-    }
-    if (style === "short") {
-      blob(0, 0.108, 0.012, 0.128, 0.076, 0.118, 0, 0.1);
-      for (const [x, y, z, sx, rz] of [[-0.066, 0.108, 0.07, 0.056, 0.5], [0.066, 0.108, 0.07, 0.056, -0.5], [-0.02, 0.122, 0.088, 0.062, 0.12], [0.035, 0.12, 0.086, 0.056, -0.2]]) blob(x, y, z, sx, 0.034, 0.046, rz, 0.24);
-      for (const s of [-1, 1]) blob(s * 0.13, 0.03, 0.02, 0.013, 0.04, 0.03);
-    }
-    if (style === "undercut") {
-      // Hai bên cạo ngắn, trên đỉnh vuốt ngược ra sau
-      for (const [x, z, rz] of [[-0.075, 0.03, 0.4], [-0.038, 0.045, 0.2], [0, 0.05, 0], [0.038, 0.045, -0.2], [0.075, 0.03, -0.4]]) blob(x, 0.158, z, 0.03, 0.034, 0.1, rz, -0.22);
-      for (const x of [-0.05, 0, 0.05]) blob(x, 0.15, -0.055, 0.045, 0.036, 0.06);
-    }
-    if (style === "messy") {
-      for (const [x, y, z, rz, rx, s] of [[-0.09, 0.115, 0.075, 0.7, 0.9, 1], [-0.045, 0.135, 0.095, 0.3, 1.2, 1.1], [0.005, 0.14, 0.1, -0.1, 1.25, 1.15], [0.055, 0.13, 0.092, -0.45, 1.1, 1.05], [0.098, 0.108, 0.06, -0.9, 0.8, 0.9], [-0.05, 0.178, 0.01, 0.35, 0.15, 0.9], [0.03, 0.185, -0.01, -0.2, -0.1, 1], [0.085, 0.165, -0.03, -0.7, -0.3, 0.85], [0, 0.165, -0.085, 0, -0.8, 0.9]])
-        list.push([new THREE.ConeGeometry(0.036 * s, 0.09 * s, 9), h, at(x, y, z, { rz, rx })]);
-      for (const [x, y, z, rz, rx] of [[-0.115, 0.075, 0.05, 1.5, 0.6], [0.12, 0.07, 0.045, -1.5, 0.6], [-0.02, 0.112, 0.118, 0.15, 1.9], [0.04, 0.108, 0.115, -0.25, 1.9], [-0.078, 0.095, 0.1, 0.5, 1.8], [-0.03, 0.17, 0.05, 0.2, 0.7], [0.04, 0.17, 0.05, -0.25, 0.7], [-0.09, 0.15, -0.04, 0.8, -0.2]])
-        list.push([new THREE.ConeGeometry(0.034, 0.1, 9), h, at(x, y, z, { rz, rx })]);
-      for (const s of [-1, 1]) blob(s * 0.13, 0.03, 0.02, 0.013, 0.045, 0.032);
-    }
-    if (["bun", "duoingua", "haibim"].includes(style)) {
-      blob(0.052, 0.115, 0.074, 0.076, 0.034, 0.05, -0.5, 0.25);
-      blob(-0.052, 0.115, 0.074, 0.076, 0.034, 0.05, 0.5, 0.25);
-    }
-    if (style === "bun") blob(0, 0.105, -0.155, 0.064, 0.06, 0.056);
-    if (style === "duoingua") {
-      // Đuôi ngựa cột cao, mái bằng
-      list.push([orb(0.026, 10), "#d8453f", at(0, 0.115, -0.152)]);
-      for (const [y, z, r] of [[0.1, -0.19, 0.046], [0.045, -0.21, 0.05], [-0.02, -0.213, 0.046], [-0.08, -0.205, 0.036], [-0.125, -0.195, 0.022]]) blob(0, y, z, r, 0.05, r * 0.85);
-      for (const x of [-0.06, -0.02, 0.02, 0.06]) blob(x, 0.082, 0.116 - Math.abs(x) * 0.35, 0.027, 0.036, 0.017, 0, 0.2);
-    }
-    if (style === "haibim") {
-      for (const s of [-1, 1]) {
-        list.push([orb(0.022, 9), "#ff6f91", at(s * 0.13, 0.05, -0.035)]);
-        for (const [x, y, r] of [[0.158, 0.02, 0.036], [0.172, -0.032, 0.034], [0.17, -0.082, 0.028], [0.16, -0.12, 0.018]]) blob(s * x, y, -0.035, r, 0.034, r);
-      }
-      for (const x of [-0.07, -0.025, 0.025, 0.07]) blob(x, 0.086, 0.114 - Math.abs(x) * 0.4, 0.03, 0.036, 0.017, 0, 0.2);
-    }
-    if (style === "long") {
-      shell(PI - 0.4, PI + 0.8, PI * 0.25, PI * 0.42, [0.148, 0.17, 0.16], 0, -0.008);
-      list.push([pill(0.1, 0.24), h, at(0, -0.13, -0.095, { sx: 1.18, sz: 0.55 })]);
-      for (const s of [-1, 1]) list.push([pill(0.026, 0.2), h, at(s * 0.126, -0.06, 0.035, { rz: s * 0.07 })]);
-      blob(0.06, 0.112, 0.082, 0.08, 0.03, 0.045, -0.62, 0.2);
-      blob(-0.07, 0.105, 0.078, 0.066, 0.03, 0.045, 0.75, 0.2);
-    }
-    if (style === "bob") {
-      shell(PI - 0.5, PI + 1, PI * 0.2, PI * 0.5, [0.156, 0.172, 0.166], -0.004, -0.008);
-      shell(PI / 2 - 0.95, 1.9, PI * 0.2, PI * 0.21, [0.143, 0.17, 0.153], -0.006, 0);
-      for (const s of [-1, 1]) blob(s * 0.128, -0.055, 0.02, 0.03, 0.085, 0.066);
-    }
-    if (style === "curly") {
-      const curls = [[0, 0.15, 0.06], [0.07, 0.14, 0.055], [-0.07, 0.14, 0.055], [0.035, 0.118, 0.105], [-0.035, 0.118, 0.105], [0.1, 0.09, 0.07], [-0.1, 0.09, 0.07]];
-      for (let i = 0; i < 22; i++) curls.push([Math.sin(i * 2.4) * 0.135, 0.12 - i * 0.013, -0.05 - Math.abs(Math.cos(i * 2.4)) * 0.075]);
-      for (const s of [-1, 1]) curls.push([s * 0.135, 0.02, 0.02], [s * 0.14, -0.05, 0.015], [s * 0.135, -0.12, 0.005]);
-      curls.forEach(([x, y, z], i) => list.push([orb(0.04 + (i % 3) * 0.006, 9), h, at(x, y, z)]));
-    }
-    return list;
-  }
-
   function hatMap() {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 128;
@@ -178,8 +58,6 @@ const People = (() => {
     return t;
   }
 
-  // Vị trí các sọc trên vai áo đấu, nằm đều hai bên đường giữa vai
-  const stripesOf = ({ stripes = 0 }) => Array.from({ length: stripes }, (_, i) => (i - (stripes - 1) / 2) * 0.018);
   const shape = (c, color, points) => {
     c.fillStyle = color;
     c.beginPath();
@@ -469,12 +347,9 @@ const People = (() => {
     return t;
   }
 
-  function make(id, { sit = false, doing = sit ? "sit" : "stand", prop, wear = 0 } = {}) {
-    const look = outfit(id, wear), face3 = look.face ?? {};
-    const { fat = 1, belly = 0, tall = 1, top = look.jersey ? "tee" : "shirt" } = look;
-    const { w: headW = 1, h: headH = 1 } = face3;
-    const long = look.long || ["hoodie", "jacket", "sweater", "baba", "aodai"].includes(top);
-    const wide = 1 + (fat - 1) * 0.6; // vai và chân nở ít hơn bụng
+  function make(id, { sit = false, doing = sit ? "sit" : "stand", prop, wear = 0, later = false, look = outfit(id, wear) } = {}) {
+    const { fat = 1, tall = 1, top } = look, { h: headH = 1 } = look.face ?? {};
+    const she = look.lash || tall < 0.9, wide = 1 + (fat - 1) * 0.6; // vai và chân nở ít hơn bụng
     const g = new THREE.Group();
     g.scale.setScalar(tall);
     const joint = (parent, x, y, z) => {
@@ -483,242 +358,139 @@ const People = (() => {
       parent.add(j);
       return j;
     };
-    const hips = joint(g, 0, sit ? 0.56 : 0.82, 0);
-    const chest = joint(hips, 0, 0, 0);
-    const slim = look.lash ? 0.93 : 1;
-
-    // Thân
-    const line = [[0.002, -0.075], [0.139, -0.07], [0.143, 0], [0.128 * slim, 0.14], [0.15 * slim, 0.32], [0.153, 0.41], [0.115, 0.475], [0.056, 0.505], [0.05, 0.5]].map(([r, y]) => [r * (y < 0.36 ? fat : y < 0.45 ? wide : 1), y]);
-    // Bụng: đẩy phần trước quanh rốn ra
-    const swell = (shape) => {
-      const p = shape.attributes.position;
-      if (belly) for (let i = 0; i < p.count; i++) if (p.getZ(i) > 0) p.setZ(i, p.getZ(i) * (1 + belly * 11 * Math.exp(-(((p.getY(i) - 0.09) / 0.14) ** 2))));
-      return shape;
-    };
-    const lathe = (scale, from = 0, turn = Math.PI * 2, sides = 20) =>
-      swell(new THREE.LatheGeometry(line.slice(1, -1).map(([r, y]) => new THREE.Vector2(r * scale, y)), sides, from, turn));
-    const skirt = (points, from = 0, turn = Math.PI * 2) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r * fat, y)), 22, from, turn);
-    const collar = look.apron ? "#cfc9b8" : look.jersey && look.jersey.kit !== "mu" ? look.jersey.trim : look.shirt;
-    const body = [
-      [swell(new THREE.LatheGeometry(line.map(([r, y]) => new THREE.Vector2(r, y)), 20)), look.shirt, at(0, 0, 0, { sz: 0.7 })],
-      [new THREE.CylinderGeometry(0.046, 0.05, 0.12, 12), look.skin, at(0, 0.53, 0.004)],
-      [new THREE.TorusGeometry(0.056, 0.013, 7, 16), collar, at(0, 0.503, 0.004, { rx: Math.PI / 2, sz: 1 })],
-      [orb(0.13 * fat), top === "dress" ? look.shirt : look.pants, at(0, -0.045, 0, { sx: 0.98, sy: 0.7, sz: 0.68 })],
-      // Cầu vai: nối thân với hai tay áo cho liền dáng
-      [new THREE.CapsuleGeometry(0.061, 0.25 * wide, 8, 18), look.sleeveless ? look.skin : look.shirt, at(0, 0.42, -0.002, { rz: Math.PI / 2, sz: 1.16 })],
-    ];
-    const front = (y) => 0.7 * (y < 0.25 ? 0.137 * fat : 0.156 * wide) * slim + 0.001;
-    if (look.sleeveless) for (const s of [-1, 1]) body.push([new THREE.CapsuleGeometry(0.066, 0.03, 6, 14), look.shirt, at(s * 0.075, 0.425, -0.002, { rz: Math.PI / 2, sz: 1.14 })]);
-    if (look.apron) {
-      body.push([lathe(1.07, -1.05, 2.1, 12), look.apron, at(0, -0.05, 0, { sz: 0.74, sy: 0.86 })]);
-      body.push([new THREE.BoxGeometry(0.11, 0.055, 0.012), new THREE.Color(look.apron).multiplyScalar(0.7), at(0, 0.09, 0.105 * fat + belly * 1.05)]);
-      for (const s of [-1, 1]) body.push([new THREE.BoxGeometry(0.018, 0.15, 0.012), look.apron, at(s * 0.065, 0.42, 0.098, { rx: -0.42, rz: s * 0.16 })]);
-      if (!sit) body.push([skirt([[0.158, 0.085], [0.17, 0.02], [0.17, -0.12], [0.166, -0.27]], -1.15, 2.3), look.apron, at(0, 0, 0, { sz: 0.84 })]);
-    }
-    if (look.tie) {
-      body.push([new THREE.BoxGeometry(0.03, look.vest ? 0.14 : 0.22, 0.012), look.tie, at(0, look.vest ? 0.36 : 0.32, 0.112, { rx: look.vest ? -0.12 : 0.04 })]);
-      body.push([orb(0.02, 8), look.tie, at(0, 0.45, 0.095)]);
-    }
-    // Cổ áo bẻ của sơ mi và áo thun có cổ
-    if (["shirt", "polo", "vest"].includes(top) && !look.blank) for (const s of [-1, 1]) body.push([new THREE.BoxGeometry(0.052, 0.03, 0.008), look.shirt, at(s * 0.034, 0.488, 0.062, { rx: -0.62, rz: s * 0.5, ry: s * 0.45 })]);
-    const holes = { shirt: [0.1, 0.2, 0.3, 0.4], polo: [0.36, 0.42], baba: [0.02, 0.12, 0.22, 0.32, 0.41] }[top];
-    if (holes && !look.apron && !look.tie && !look.blank) for (const y of holes) body.push([orb(0.008, 6), "#f4efe4", at(0, y, front(y) * (1 + belly * 8 * Math.exp(-(((y - 0.09) / 0.14) ** 2))))]);
-    if (top === "hoodie") body.push([new THREE.TorusGeometry(0.082, 0.034, 9, 20, Math.PI * 1.35), look.shirt, at(0, 0.485, -0.012, { rx: Math.PI / 2 + 0.3, rz: Math.PI * 0.825 })]);
-    if (["sweater", "hoodie", "jacket"].includes(top)) body.push([new THREE.TorusGeometry(0.142 * fat, 0.016, 7, 24), new THREE.Color(look.shirt).multiplyScalar(0.82), at(0, -0.045, 0, { rx: Math.PI / 2, sy: 0.72 })]);
-    if (top === "aodai") body.push([new THREE.CylinderGeometry(0.054, 0.06, 0.04, 16, 1, true), look.shirt, at(0, 0.52, 0.004)]);
-    if (top === "baba" && !sit) body.push([skirt([[0.144, 0], [0.156, -0.08], [0.16, -0.17]]), look.shirt, at(0, 0, 0, { sz: 0.78 })]);
-    if (look.scarf) {
-      body.push([new THREE.TorusGeometry(0.07, 0.024, 8, 18), look.scarf, at(0, 0.5, 0.008, { rx: Math.PI / 2 - 0.15 })]);
-      body.push([pill(0.02, 0.1), look.scarf, at(0.045, 0.42, 0.108, { rz: 0.16, sz: 0.5, rx: -0.12 })]);
-    }
-    if (look.lanyard) {
-      for (const s of [-1, 1]) body.push([new THREE.BoxGeometry(0.008, 0.2, 0.004), "#d8453f", at(s * 0.03, 0.4, 0.108, { rz: s * 0.3, rx: -0.12 })]);
-      body.push([new THREE.BoxGeometry(0.06, 0.08, 0.006), "#ffffff", at(0, 0.27, 0.112)], [new THREE.BoxGeometry(0.06, 0.02, 0.007), "#2f7ab8", at(0, 0.298, 0.1125)]);
-    }
-    if (look.bag) {
-      body.push([new THREE.TorusGeometry(0.2, 0.0075, 5, 30), look.bag, at(0, 0.22, 0, { rx: 0, ry: 0.0, rz: 0.6, sx: 0.8, sy: 1.25, sz: 1 }).premultiply(at(0, 0, 0, { rx: 0 }))]);
-      body.push([new THREE.BoxGeometry(0.06, 0.13, 0.17), look.bag, at(0.2 * fat, -0.05, 0.02, { rz: 0.08 })], [new THREE.BoxGeometry(0.066, 0.06, 0.176), new THREE.Color(look.bag).multiplyScalar(0.8), at(0.2 * fat, -0.01, 0.02, { rz: 0.08 })]);
-    }
-    if (look.backpack) {
-      const dark = new THREE.Color(look.backpack).multiplyScalar(0.72);
-      body.push([pill(0.1, 0.16), look.backpack, at(0, 0.25, -0.165, { sx: 1.2, sz: 0.72 })], [pill(0.062, 0.08), dark, at(0, 0.17, -0.232, { sx: 1.25, sz: 0.5 })]);
-      for (const s of [-1, 1]) body.push([new THREE.TorusGeometry(0.12, 0.013, 6, 16, Math.PI * 1.1), dark, at(s * 0.092, 0.33, -0.03, { ry: Math.PI / 2, rz: 0, sy: 1.25, sz: 1.3 })]);
-    }
-    if (look.jersey?.kit === "mu") {
-      const { trim } = look.jersey;
-      body.push([new THREE.CylinderGeometry(0.057, 0.088, 0.046, 24, 1, true, 0.3, Math.PI * 2 - 0.6), look.shirt, at(0, 0.5, 0.004)]);
-      body.push([new THREE.CylinderGeometry(0.0785, 0.0885, 0.014, 24, 1, true, 0.3, Math.PI * 2 - 0.6), trim, at(0, 0.4855, 0.004)]);
-      body.push([new THREE.TorusGeometry(0.087, 0.0025, 6, 30, Math.PI * 2 - 0.6), "#16161a", at(0, 0.479, 0.004, { rx: Math.PI / 2, rz: Math.PI / 2 + 0.3 })]);
-    }
-    if (look.jersey) for (const z of stripesOf(look.jersey)) for (const s of [-1, 1]) body.push([new THREE.CapsuleGeometry(0.0045, 0.072, 4, 8), look.jersey.trim, at(s * 0.12, 0.486 - z * z * 6, z, { rz: s * 1.31 })]);
-    chest.add(bake(body));
-    // Áo có hình: một lớp vải ôm ngoài thân, tay áo cũng lấy chung tấm vải nếu là hoa văn đều
-    const woven = look.cloth && look.cloth.kind !== "print";
-    const clothMat = (look.jersey || look.cloth || look.vest || ["hoodie", "jacket"].includes(top)) && rim(new THREE.MeshLambertMaterial({ map: clothMap(look), side: top === "dress" ? THREE.DoubleSide : THREE.FrontSide }));
-    const drape = (parent, shape, sz = 1) => {
-      const mesh = new THREE.Mesh(shape, clothMat);
-      mesh.scale.z = sz;
-      mesh.castShadow = mesh.receiveShadow = true;
-      parent.add(mesh);
-      return mesh;
-    };
-    if (clothMat) drape(chest, lathe(look.vest || top === "jacket" ? 1.045 : 1.015, -Math.PI / 2, Math.PI * 2, 32), look.vest || top === "jacket" ? 0.73 : 0.71);
-    const flaps = [];
-    if (top === "dress" && !sit) {
-      const shape = skirt([[0.13, 0.03], [0.158, -0.08], [0.2, -0.24], [0.222, -0.34]], -Math.PI / 2);
-      woven ? drape(hips, shape, 0.86) : hips.add(bake([[shape, look.shirt, at(0, 0, 0, { sz: 0.86 })]]));
-    }
-    if (top === "aodai" && !sit) for (const s of [1, -1]) {
-      const flap = joint(hips, 0, 0, 0);
-      flap.add(bake([[skirt([[0.144, 0.01], [0.15, -0.16], [0.166, -0.4], [0.176, -0.62]], s > 0 ? -1.15 : Math.PI - 1.15, 2.3), look.shirt, at(0, 0, 0, { sz: 0.78 })]]));
-      flaps.push(flap);
-    }
-
-    // Tay
-    const arms = [], fore = [], dark = new THREE.Color(look.shirt).multiplyScalar(0.82);
+    const hips = joint(g, 0, sit ? 0.56 : 0.82, 0), chest = joint(hips, 0, 0, 0);
+    const arms = [], fore = [], thighs = [], shins = [], feet = [], flaps = [];
     for (const s of [-1, 1]) {
-      const shoulder = joint(chest, s * 0.156 * wide, 0.42, 0);
-      const sleeve = new THREE.CylinderGeometry(0.0565, long ? 0.046 : 0.056, long ? 0.23 : 0.15, 16);
-      shoulder.add(bake([
-        [orb(0.0575), look.sleeveless ? look.skin : look.shirt, at(0, -0.006, 0)],
-        ...(look.sleeveless ? [] : [[sleeve.clone(), look.shirt, at(s * 0.002, long ? -0.12 : -0.085, 0)]]),
-        [pill(look.sleeveless ? 0.042 : 0.037, 0.17), long ? look.shirt : look.skin, at(0, -0.14, 0)],
-        ...(look.jersey ? [[new THREE.CylinderGeometry(0.0575, 0.0575, 0.014, 16), look.jersey.trim, at(s * 0.002, -0.155, 0)]] : []),
-        ...(top === "polo" ? [[new THREE.CylinderGeometry(0.0572, 0.0572, 0.016, 16), dark, at(s * 0.002, -0.152, 0)]] : []),
-        ...(look.jersey?.kit === "mu" ? [
-          [new THREE.CylinderGeometry(0.0582, 0.0582, 0.004, 16), "#16161a", at(s * 0.002, -0.155, 0)],
-          ...stripesOf(look.jersey).flatMap((z) => {
-            const r = Math.sqrt(0.0585 ** 2 - z * z);
-            return [
-              [new THREE.TorusGeometry(r, 0.0045, 6, 10, Math.PI / 2), look.jersey.trim, at(0, -0.006, z, { ry: s < 0 ? Math.PI : 0 })],
-              [new THREE.CapsuleGeometry(0.0045, 0.13, 4, 8), look.jersey.trim, at(s * r, -0.075, z)],
-            ];
-          }),
-        ] : []),
-      ]));
-      if (woven && !look.sleeveless) {
-        const uv = sleeve.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.36, uv.getY(i) * 0.4 + 0.3);
-        drape(shoulder, sleeve.applyMatrix4(at(s * 0.002, long ? -0.12 : -0.085, 0, { sx: 1.02, sz: 1.02 })));
-      }
-      const elbow = joint(shoulder, 0, -0.245, 0);
-      elbow.add(bake([
-        [pill(long ? 0.036 : 0.033, 0.16), long ? look.shirt : look.skin, at(0, -0.1, 0)],
-        ...(long ? [[new THREE.CylinderGeometry(0.0375, 0.0365, 0.03, 14), dark, at(0, -0.178, 0)]] : []),
-        // Bàn tay: lòng bàn tay, bốn ngón khum lại, ngón cái
-        [orb(0.036), look.skin, at(0, -0.216, 0.002, { sx: 0.72, sy: 1, sz: 0.98 })],
-        ...[0, 1, 2, 3].map((i) => [pill(0.0092, 0.026), look.skin, at(-s * 0.005, -0.247 + Math.abs(i - 1.4) * 0.003, 0.021 - i * 0.0145, { rz: -s * 0.22 })]),
-        look.thumbUp && s > 0 ? [pill(0.0125, 0.04), look.skin, at(-0.004, -0.212, 0.054, { rx: 1.45 })] : [pill(0.0105, 0.03), look.skin, at(-s * 0.012, -0.214, 0.038, { rx: 0.75 })],
-      ]));
-      if (woven && long) {
-        const tube = new THREE.CylinderGeometry(0.037, 0.037, 0.16, 14, 1, true), uv = tube.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.26, uv.getY(i) * 0.3);
-        drape(elbow, tube.applyMatrix4(at(0, -0.085, 0)));
-      }
-      arms.push(shoulder);
-      fore.push(elbow);
+      arms.push(joint(chest, s * 0.156 * wide * (she ? 0.88 : 0.98), 0.42, 0)), fore.push(joint(arms.at(-1), 0, -0.245, 0));
+      thighs.push(joint(hips, s * 0.074 * wide, -0.04, 0)), shins.push(joint(thighs.at(-1), 0, -0.375, 0)), feet.push(joint(shins.at(-1), 0, -0.33, 0));
     }
+    if (top === "aodai" && !sit) flaps.push(joint(hips, 0, 0, 0), joint(hips, 0, 0, 0));
+    const head = joint(chest, 0, 0.575, 0.006), skull = joint(head, 0, 0.135 * headH, 0);
 
-    // Chân. bare là mặc váy: cả chân để trần
-    const thighs = [], shins = [], feet = [];
-    const shoe = look.feet ?? "#33261f", sandal = shoe === "dep";
-    for (const s of [-1, 1]) {
-      const hip = joint(hips, s * 0.074 * wide, -0.04, 0);
-      hip.add(bake([[pill((look.bare ? 0.056 : 0.07) * wide, 0.27), look.bare ? look.skin : look.pants, at(0, -0.18, 0)]]));
-      const knee = joint(hip, 0, -0.375, 0);
-      const bare = look.shorts || look.bare;
-      knee.add(bake([
-        [pill((bare ? 0.047 : 0.057) * wide, 0.25), bare ? look.skin : look.pants, at(0, -0.16, 0)],
-        ...(look.shorts ? [[pill(0.064 * wide, 0.07), look.pants, at(0, 0, 0)]] : []),
-        ...(bare && !sandal ? [[new THREE.CylinderGeometry(0.046, 0.043, 0.07, 14), "#f4f1ea", at(0, -0.29, 0)]] : []),
-      ]));
-      const ankle = joint(knee, 0, -0.33, 0);
-      ankle.add(bake(sandal ? [
-        [orb(0.05), look.skin, at(0, -0.04, 0.036, { sx: 0.86, sy: 0.5, sz: 1.85 })],
-        [pill(0.045, 0.1), "#2c62b3", at(0, -0.066, 0.038, { rx: Math.PI / 2, sx: 1.08, sz: 0.2 })],
-        ...[-1, 1].map((k) => [pill(0.0085, 0.06), "#1f4a8a", at(k * 0.02, -0.024, 0.07, { rx: 1.05, rz: k * 0.42 })]),
-      ] : [
-        [orb(0.055), shoe, at(0, -0.04, 0.036, { sx: 0.95, sy: 0.62, sz: 1.85 })],
-        [pill(0.047, 0.105), "#e9e5da", at(0, -0.064, 0.038, { rx: Math.PI / 2, sx: 1.1, sz: 0.24 })],
-        ...[0.05, 0.075].map((z) => [new THREE.BoxGeometry(0.036, 0.005, 0.009), "#f4f1ea", at(0, -0.009 - (z - 0.05) * 0.35, z, { rx: 0.3 })]),
-      ]));
-      thighs.push(hip);
-      shins.push(knee);
-      feet.push(ankle);
-    }
-
-    // Đầu
-    const head = joint(chest, 0, 0.575, 0.006);
-    const skull = joint(head, 0, 0.135 * headH, 0);
-    const faceMat = rim(new THREE.MeshLambertMaterial());
-    const drawn = {};
-    // Gương mặt nào cần tới mới vẽ: rest, shut (nhắm mắt), talk (há miệng), oh (giật mình)
-    // mood: đang vui, lo, giận... (xem MOODS). glance: liếc qua trái hay phải
-    const faceMap = (what, mood = "", glance = 0) => {
-      const kind = what + mood + glance;
-      if (drawn[kind]) return drawn[kind];
-      const cv = document.createElement("canvas");
-      cv.width = cv.height = 512;
-      const c = cv.getContext("2d");
-      c.scale(2, 2);
-      drawFace(c, look, what === "shut" ? "shut" : "open", { talk: "talk", oh: "oh" }[what] ?? "rest", mood, glance);
-      const t = new THREE.CanvasTexture(cv);
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
-      return (drawn[kind] = t);
-    };
-    faceMat.map = faceMap("rest");
-    const face = new THREE.Mesh(headShape(look.face), faceMat);
-    face.castShadow = true;
-    skull.add(face);
-    const grow = at(0, 0, 0, { sx: headW, sy: headH });
-    const extra = [...hairParts(look).map(([s, c, m]) => [s, c, m.premultiply(grow)]), ...noseParts(face3.nose ?? ["nut", 1], headH).map(([s, m]) => [s, look.skin, m])];
-    for (const s of [-1, 1]) {
-      extra.push([orb(1, 10), look.skin, at(s * 0.13 * headW, -0.014, -0.004, { sx: 0.016, sy: 0.032, sz: 0.022 })]);
-      if (face3.ears) extra.push([orb(0.0085, 8), face3.ears, at(s * 0.139 * headW, -0.05, 0.002)]);
-    }
-    if (look.glasses) {
-      const r = look.round ? 0.037 : 0.034;
-      for (const s of [-1, 1]) {
-        extra.push([new THREE.TorusGeometry(r, 0.0042, 6, look.round ? 24 : 20), look.glasses, at(s * 0.043, -0.012, 0.139, { ry: s * 0.22, sy: look.round ? 1 : 0.82 })]);
-        const a = s * 0.077, b = s * 0.134 * headW, long = Math.hypot(b - a, 0.13); // gọng: từ mép kính ra sau vành tai
-        extra.push([new THREE.CylinderGeometry(0.003, 0.003, long, 5).rotateX(Math.PI / 2), look.glasses, at((a + b) / 2, -0.009, 0.067, { ry: Math.atan2(a - b, 0.13) })]);
-      }
-      extra.push([new THREE.CylinderGeometry(0.0035, 0.0035, 0.022, 5), look.glasses, at(0, -0.008, 0.149, { rz: Math.PI / 2 })]);
-    }
-    if (look.headband) extra.push([new THREE.TorusGeometry(0.139, 0.0065, 8, 30), look.headband, at(0, 0.072, -0.004, { rx: Math.PI / 2 + 0.14, sx: headW * 0.95, sy: 1.03, sz: 2.6 })]);
-    const cap = look.capColor, half = [1, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.5];
-    if (look.hat === "luoitrai") {
-      extra.push([new THREE.SphereGeometry(...half), cap, at(0, 0.058, -0.008, { sx: 0.151 * headW, sy: 0.128, sz: 0.163, rx: -0.1 })]);
-      extra.push([new THREE.CylinderGeometry(0.115, 0.115, 0.012, 24, 1, false, -1.35, 2.7), new THREE.Color(cap).multiplyScalar(0.8), at(0, 0.068, 0.115, { sx: 1.05, sz: 0.95, rx: 0.16 })]);
-      extra.push([orb(0.013, 8), "#f2efe6", at(0, 0.186, -0.02)]);
-    }
-    if (look.hat === "taibeo") {
-      extra.push([new THREE.CylinderGeometry(0.118, 0.15, 0.115, 24), cap, at(0, 0.115, -0.006, { sx: headW })]);
-      extra.push([new THREE.CylinderGeometry(0.15, 0.235, 0.05, 28, 1, true), cap, at(0, 0.05, -0.004, { sx: headW })]);
-      extra.push([new THREE.CylinderGeometry(0.147, 0.153, 0.024, 24, 1, true), "#3b3a2a", at(0, 0.078, -0.006, { sx: headW })]);
-    }
-    skull.add(bake(extra));
-    if (look.hat === "nonla") {
-      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.21, 28, 1, true), new THREE.MeshLambertMaterial({ map: hatMap(), side: THREE.DoubleSide }));
-      hat.position.set(0, 0.17 * headH, -0.01);
-      hat.castShadow = true;
-      skull.add(hat);
-    }
-
-    const p = { id, g, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap, wear, make: { sit, prop }, frame: look.kid ? { from: 1.62 * tall, to: 1.55 * tall, far: 1.5 } : { from: 1.53 * tall, to: 1.49 * tall, far: 1.62 }, sit, doing, talking: false, step: 0, phase: (id.length * 7 + id.charCodeAt(0)) % 10, blinkAt: 1 };
+    const p = { id, g, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, wear, make: { sit, prop }, frame: look.kid ? { from: 1.62 * tall, to: 1.55 * tall, far: 1.5 } : { from: 1.53 * tall, to: 1.49 * tall, far: 1.62 }, sit, doing, talking: false, step: 0, phase: (id.length * 7 + id.charCodeAt(0)) % 10, blinkAt: 1 };
     if (prop) prop(p);
+    // Nặn da thịt lên bộ xương, hai lượt: thân trước, đầu sau. Mỗi lượt tốn vài chục phần ngàn giây nên cả xóm thì nặn dần, xem tend
+    p.grow = () => {
+      p.grow = growHead;
+      g.updateWorldMatrix(true, true);
+      // Áo có hình thì có tấm vải vẽ riêng, còn lại dùng chung một chất liệu
+      const cloth = (look.jersey || look.cloth || look.vest || ["hoodie", "jacket"].includes(top)) && Sculpt.flesh({ map: clothMap(look) });
+      Body.make(look, { bones: { hips, chest, arms, fore, thighs, shins, feet, head, flaps }, cloth, sit, grip: prop?.side === undefined ? [] : [prop.side] });
+
+    };
+    const growHead = () => {
+      p.grow = null;
+      g.updateWorldMatrix(true, true);
+      if (look.still) return Head.make(look, skull);
+
+      // Gương mặt nào cần tới mới vẽ: rest, talk (há miệng), oh (giật mình). mood: đang vui, lo, giận... (xem MOODS)
+      const drawn = {}, faceMat = Sculpt.flesh();
+      const faceMap = (what, mood = "") => {
+        if (drawn[what + mood]) return drawn[what + mood];
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 512;
+        const c = cv.getContext("2d");
+        c.scale(2, 2);
+        drawFace(c, look, "", { talk: "talk", oh: "oh" }[what] ?? "rest", mood);
+        const t = new THREE.CanvasTexture(cv);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 4;
+        return (drawn[what + mood] = t);
+      };
+      faceMat.map = faceMap("rest");
+      const { set: setFace } = Head.make(look, skull, faceMat);
+      if (look.hat === "nonla") {
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.21, 40, 6, true), new THREE.MeshLambertMaterial({ map: hatMap(), side: THREE.DoubleSide }));
+        hat.position.set(0, 0.17 * headH, -0.01);
+        hat.castShadow = true;
+        skull.add(hat);
+      }
+      Object.assign(p, { faceMat, faceMap, setFace });
+    };
+    if (!later) finish(p);
     return p;
   }
 
+  const finish = (p) => { while (p.grow) p.grow(); };
+
   // Thay đồ: dựng thân mới rồi lắp vào đúng chỗ người cũ đang đứng
   function dress(p, wear) {
-    if (wear === p.wear) return;
-    const { g, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap } = make(p.id, { ...p.make, wear });
+    if (wear !== p.wear) (p.wear = wear), (p.next = make(p.id, { ...p.make, wear, later: true }));
+  }
+  function swap(p) {
+    const n = p.next;
+    if (n.grow) return n.grow();
+    p.next = null;
+    const { g, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap, setFace, held } = n;
+    if (p.brolly) chest.add(p.brolly.g);
     p.g.remove(p.hips);
-    p.hips.traverse((o) => o.isMesh && (o.geometry.dispose(), o.material !== skinMat && (o.material.map?.dispose(), o.material.dispose())));
+    p.hips.traverse((o) => o.isMesh && (o.geometry.dispose(), o.material !== skinMat && o.material !== Sculpt.skinMat && (o.material.map?.dispose(), o.material.dispose())));
     for (const child of [...g.children]) p.g.add(child);
-    Object.assign(p, { wear, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap });
+    Object.assign(p, { grow: null, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap, setFace, held });
+  }
+  // Ai chưa nặn, chưa thay áo thì tới lượt: đang thấy với gần ống kính nặn trước, mỗi lần gọi một người
+  // Làm xong một việc thì nghỉ gấp mấy lần thời gian vừa tốn, để hình không khựng. now: cần ngay, khỏi nghỉ
+  const seats = [];
+  let rest = 0;
+  function tend(folk, eye, now) {
+    const from = performance.now();
+    if (!now && from < rest) return;
+    let best = null, near = Infinity;
+    for (const p of folk) {
+      if (!p.grow && !p.next) continue;
+      const far = Math.hypot(p.g.position.x - eye.x, p.g.position.z - eye.z) + (p.g.visible ? 0 : 500);
+      if (far < near) (near = far), (best = p);
+    }
+    if (near > 25 && seats.length) seats.shift()();
+    else if (best) best.next ? swap(best) : best.grow();
+    rest = performance.now() + (performance.now() - from) * (near < 25 ? 3 : 9);
+  }
+
+  // Người ngồi yên trên xe: tạo dáng một lần rồi đúc thành khối liền, máy khỏi tính xương mỗi khung hình.
+  // at: chỗ đặt mông. hands, feet: tay chân với tới đâu (tính từ mông, trái trước phải sau). grade: độ mịn
+  const statueMat = Sculpt.flesh();
+  function still(parent, look, { at: spot, scale = 1, hands, feet, lean = 0, nod = 0, turn = 0, grade = 1 }) {
+    seats.push(() => {
+      Sculpt.grade = grade;
+      const p = make("still", { look: { ...look, still: true, blank: false }, sit: true }), v = new THREE.Vector3(), n = new THREE.Vector3();
+      Sculpt.grade = 1;
+      p.hips.position.set(0, 0, 0);
+      p.chest.rotation.x = lean, p.head.rotation.set(nod - lean, turn, 0);
+      // Khớp trên xoay cho khớp dưới chạm đúng chỗ. way: khuỷu tay gập ra trước (-1), đầu gối gập ra sau (1)
+      const bend = (upper, lower, a, b, goal, way) => {
+        upper.parent.updateWorldMatrix(true, false);
+        const to = upper.parent.worldToLocal(new THREE.Vector3(...goal)).sub(upper.position), d = Math.min(to.length(), a + b - 0.004), k = Math.acos(Math.max(-1, Math.min(1, (d * d - a * a - b * b) / (2 * a * b))));
+        lower.rotation.x = k * way;
+        upper.quaternion.setFromUnitVectors(new THREE.Vector3(0, -(a + b * Math.cos(k)), -b * Math.sin(k) * way).normalize(), to.normalize());
+      };
+      for (const i of [0, 1]) {
+        bend(p.arms[i], p.fore[i], 0.245, 0.225, hands[i], -1), bend(p.thighs[i], p.shins[i], 0.375, 0.33, feet[i], 1);
+        p.shins[i].updateWorldMatrix(true, false);
+        p.feet[i].quaternion.copy(p.shins[i].getWorldQuaternion(new THREE.Quaternion()).invert());
+      }
+      p.g.scale.setScalar(scale), p.g.updateMatrixWorld(true);
+      const pos = [], nor = [], col = [], bong = [], index = [], bone = new THREE.Matrix4(), all = new THREE.Matrix4();
+      p.g.traverse((m) => {
+        if (!m.isSkinnedMesh) return;
+        const { position, normal, color, bong: wet, skinIndex, skinWeight } = m.geometry.attributes, first = pos.length / 3;
+        const turns = m.skeleton.bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, m.skeleton.boneInverses[i]).multiply(m.bindMatrix));
+        for (let i = 0; i < position.count; i++) {
+          all.elements.fill(0);
+          for (let j = 0; j < 4; j++) { const w = skinWeight.getComponent(i, j); if (w) (bone.copy(turns[skinIndex.getComponent(i, j)])), bone.elements.forEach((e, k) => (all.elements[k] += e * w)); }
+          v.fromBufferAttribute(position, i).applyMatrix4(all), n.fromBufferAttribute(normal, i).transformDirection(all);
+          pos.push(v.x, v.y, v.z), nor.push(n.x, n.y, n.z), col.push(color.getX(i), color.getY(i), color.getZ(i)), bong.push(wet.getX(i));
+        }
+        for (const i of m.geometry.index.array) index.push(first + i);
+        m.geometry.dispose();
+      });
+      const g = new THREE.BufferGeometry();
+      for (const [k, list, size] of [["position", pos, 3], ["normal", nor, 3], ["color", col, 3], ["bong", bong, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(list, size));
+      g.setIndex(index);
+      const mesh = new THREE.Mesh(g, statueMat);
+      mesh.position.set(...spot);
+      mesh.castShadow = grade === 1, mesh.receiveShadow = true;
+      parent.add(mesh);
+    });
   }
 
   // Tư thế: góc của từng khớp. Dấu trừ là đưa ra phía trước.
@@ -832,11 +604,13 @@ const People = (() => {
 
     // Chớp mắt và mấp máy miệng
     if (t > p.blinkAt + 0.13) p.blinkAt = t + 1.6 + ((t * 977) % 1) * 3.4;
-    // Rảnh thì mắt lâu lâu liếc ngang một cái
-    const look = p.mood || p.talking ? 0 : Math.sin(t * 0.7 + p.phase * 5) > 0.93 ? 1 : Math.sin(t * 0.53 + p.phase * 3) > 0.94 ? -1 : 0;
-    const next = p.shock > t ? p.faceMap("oh") : p.faceMap(t > p.blinkAt ? "shut" : p.talking && Math.sin(t * 17) + Math.sin(t * 11.3) > 0 ? "talk" : "rest", p.mood, t > p.blinkAt ? 0 : look);
+    // Rảnh thì mắt lâu lâu liếc ngang một cái. Đang nhìn bạn thì mắt tới trước, đầu theo sau
+    const feel = MOODS[p.mood], shock = p.shock > t, shut = t > p.blinkAt, idle = p.mood || p.talking ? 0 : Math.sin(t * 0.7 + p.phase * 5) > 0.93 ? 1 : Math.sin(t * 0.53 + p.phase * 3) > 0.94 ? -1 : 0;
+    const lag = Math.max(-0.3, Math.min(0.3, (turn - p.chest.rotation.y - p.head.rotation.y) * 0.8));
+    p.setFace({ lids: shut ? 0 : shock ? 1.3 : feel?.up ?? 1, gaze: idle * 0.4 + lag, gazeY: p.nod2 ?? 0, tilt: shock ? -0.2 : feel?.tilt ?? 0, by: shock ? -9 : feel?.by ?? 0, one: feel?.one ?? 0, low: p.mood === "vui" ? 0.25 : 1 }, Math.min(1, dt * 14));
+    const next = shock ? p.faceMap("oh") : p.faceMap(p.talking && Math.sin(t * 17) + Math.sin(t * 11.3) > 0 ? "talk" : "rest", p.mood);
     if (p.faceMat.map !== next) p.faceMat.map = next;
   }
 
-  return { make, dress, animate, bake, at, pill, orb };
+  return { make, dress, tend, still, animate, bake, at, pill, orb };
 })();

@@ -361,8 +361,8 @@ function drawFace(c, look, eyes = "open", mouth = "rest", mood = "", glance = 0)
   };
   const FOLD = "rgba(110, 52, 28, 0.34)", INK = "#241510";
   const has = (m) => marks.includes(m);
-  spot(128, 60, 120, "rgba(70, 25, 10, 0.16)"); // bóng tóc đổ xuống trán
-  spot(128, 250, 80, "rgba(70, 25, 10, 0.2)");
+  // eyes để trống: người 3D có mắt, mũi, lông mày nặn thật, tranh chỉ còn miệng với má
+  if (eyes) spot(128, 60, 120, "rgba(70, 25, 10, 0.16)"), spot(128, 250, 80, "rgba(70, 25, 10, 0.2)"); // bóng tóc đổ xuống trán
 
   const { shape = "tron", s: big = 1, gap = 37, y: ey = 137, tilt = 0, iris = "#54341f" } = eye;
   const [ew, up0, low, ball] = EYES[shape].map((v) => v * big), up = up0 * (feel?.up ?? 1);
@@ -372,6 +372,7 @@ function drawFace(c, look, eyes = "open", mouth = "rest", mood = "", glance = 0)
     const x = 128 + s * gap;
     spot(x + s * 10, ey + 34, has("mahong") ? 30 : 25, `rgba(232, 86, 74, ${has("mahong") ? 0.46 : look.lash ? 0.3 : 0.2})`);
     if (has("quangtham")) spot(x, ey + 15, 21, "rgba(82, 50, 70, 0.34)");
+    if (eyes) {
     if (eye.shadow) spot(x, ey - 12, 25, eye.shadow);
     c.save();
     c.translate(x, ey);
@@ -414,6 +415,7 @@ function drawFace(c, look, eyes = "open", mouth = "rest", mood = "", glance = 0)
     const { w = 7, long = 17, arch = 7, tilt: slope = 0, y: by = -30, color = look.hair } = brow, tx = x + s * 1, ty = ey + by + (feel?.by ?? 0) + (s > 0 ? feel?.one ?? 0 : 0), out = Math.sin(slope + (feel?.tilt ?? 0)) * long;
     curve(color, look.lash ? Math.min(w, 7) : w, tx - s * long, ty + out + 2, tx, ty - arch, tx + s * long, ty - out + 1);
     if (brow.bushy) for (let i = -3; i <= 3; i++) curve(color, 3, tx + i * 5, ty - 1, tx + i * 5 + s * 2, ty - 7, tx + i * 5 + s * 6, ty - 9 + Math.abs(i));
+    }
     if (has("chanchim")) for (const d of [-0.5, 0.1, 0.65]) curve(FOLD, 2.6, x + s * (ew + 5), ey + 4 + d * 6, x + s * (ew + 11), ey + 4 + d * 13, x + s * (ew + 16), ey + 3 + d * 20);
     if (has("nepmui")) curve(FOLD, 3.4, 128 + s * 19, 170, 128 + s * 33, 181, 128 + s * 32, 201);
   }
@@ -425,8 +427,8 @@ function drawFace(c, look, eyes = "open", mouth = "rest", mood = "", glance = 0)
   for (const m of marks) if (m.startsWith("noturuoi")) { const [, a, b] = m.split(":"); oval("#4a2a1c", +a, +b, 2.6, 2.6); }
   // Bóng dưới mũi, theo cỡ mũi
   const nw = { nut: 7, bet: 11, dai: 6.5, khoam: 8, nho: 5 }[nose[0]] * nose[1];
-  curve("rgba(140, 66, 40, 0.5)", 3.6, 128 - nw, 171, 128, 177, 128 + nw, 171);
-  if (nose[0] === "bet" || nose[0] === "khoam") for (const s of [-1, 1]) oval("rgba(80, 34, 24, 0.5)", 128 + s * nw * 0.48, 172.5, 2.6, 1.6);
+  if (eyes) curve("rgba(140, 66, 40, 0.5)", 3.6, 128 - nw, 171, 128, 177, 128 + nw, 171);
+  if (eyes && nose[0] === "bet" || nose[0] === "khoam") for (const s of [-1, 1]) oval("rgba(80, 34, 24, 0.5)", 128 + s * nw * 0.48, 172.5, 2.6, 1.6);
 
   const { kind = "cuoi", w: mw = 17, y: my = 196, lip = look.lash ? "#c0544c" : "#9c4a3c", full = 0, curve: dip = 10 } = lips;
   if (mouth === "talk" && feel?.bend > 0) {

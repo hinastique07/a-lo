@@ -63,8 +63,8 @@ function makePassers({ person, hold, camera, me, dog, cast, cars, clear, free, f
     Object.assign(p, { passer: true, near: 34, order: i, node: null, slack: 0, life: 0, stay: 0, met: -99, hail: 0, base: 1.12 + (i % 4) * 0.13 });
     if (id === "ongdao") p.base = 0.78;
     if (["dicho", "thoho", "giaohang", "mebim", "cauthu"].includes(id)) p.load = 0.13; // tay xách đồ thì dang ra một chút
-    // Bóng của bàn tay, bàn chân thì không ai để ý, bỏ bớt cho nhẹ
-    for (const part of [...p.fore, ...p.feet]) part.traverse((o) => (o.castShadow = false));
+    // Bóng của món đồ cầm tay thì không ai để ý, bỏ bớt cho nhẹ
+    for (const part of p.fore) part.traverse((o) => (o.castShadow = false));
     return p;
   });
   const COLORS = [["#2f6ac0", "#2f6ac0"], ["#e0b83f", "#f7f1e3"], ["#d8453f", "#f7f1e3"], ["#33363d", "#33363d"], ["#e58fb0", "#f9dfe8"], ["#4f9f7a", "#4f9f7a"]];

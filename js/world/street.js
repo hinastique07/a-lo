@@ -311,35 +311,21 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     {
       // Người chèo đò, đứng sau lái
       const m = makeBatch(sailing);
-      rider(m, "#7a4a30", "#2c2a30", [0, 0.46, -1.7], false);
-      m.add(dye("cloth", "#e2cd94"), new THREE.ConeGeometry(0.3, 0.2, 20), m.place(0, 1.98, -1.7));
+      People.still(sailing, { skin: "#b9835a", hair: "#3a3432", shirt: "#7a4a30", pants: "#2c2a30", style: "short", top: "baba", long: true, feet: "dep", face: {} }, { at: [0, 1.28, -1.7], lean: 0.12, nod: 0.05, hands: [[0.1, 0.36, 0.3], [0.32, 0.02, 0.14]], feet: [[-0.09, -0.74, 0.1], [0.09, -0.74, -0.08]] });
+      m.add(dye("cloth", "#e2cd94"), new THREE.ConeGeometry(0.32, 0.21, 28), m.place(0, 2.17, -1.62, 0.05));
       m.rod(M.goSang, [0.2, 1.5, -1.5], [0.9, -0.1, -2.7], 0.022);
       for (let i = 0; i < 9; i++) m.ball([M.cam, M.xanhLa, M.vangTuoi][i % 3], R(0.3, -0.3), 0.55, R(1.2, -0.6), 0.14);
       m.flush();
     }
   }
 
-  // Người ngồi xe, chỉ là khối liền, không cử động tay chân. sit: ngồi hay đứng
-  function rider(m, shirt, pants, [x, y, z], sit = true, helmet = null) {
-    const skin = dye("matte", "#d6a57c"), s1 = dye("matte", shirt), p1 = dye("matte", pants);
-    const hip = sit ? y : y + 0.78, P = (a, b, c) => [x + a, hip + b, z + c];
-    m.add(s1, new THREE.CapsuleGeometry(0.155, 0.34, 6, 14), m.place(...P(0, 0.32, 0.03), 0.08).scale(new THREE.Vector3(1, 1, 0.75)));
-    m.ball(skin, ...P(0, 0.76, 0.07), 0.125, 1.2);
-    // Mắt, lông mày, khẩu trang như ai chạy xe ngoài phố cũng đeo
-    for (const s of [-1, 1]) m.ball(M.trang, ...P(s * 0.046, 0.79, 0.176), 0.024, 1.1, 1, 0.5), m.ball(M.than, ...P(s * 0.046, 0.788, 0.186), 0.014, 1.15, 1, 0.5), m.rod(M.than, P(s * 0.026, 0.828, 0.18), P(s * 0.07, 0.826, 0.168), 0.006, 5), m.rod(M.trang, P(s * 0.085, 0.73, 0.16), P(s * 0.124, 0.78, 0.06), 0.004, 4);
-    m.ball(dye("cloth", pants === "#2c3038" ? "#dfeaf0" : "#9fc6d6"), ...P(0, 0.715, 0.118), 0.1, 0.72, 0.92, 0.82);
-    if (helmet) m.add(dye("gloss", helmet), new THREE.SphereGeometry(0.165, 18, 10, 0, PI * 2, 0, PI * 0.56), m.place(...P(0, 0.79, 0.055), 0.1));
-    for (const s of [-1, 1]) {
-      const hand = sit ? P(s * 0.29, 0.29, 0.62) : P(s * 0.2, 0.16, 0.25), elbow = sit ? P(s * 0.27, 0.24, 0.3) : P(s * 0.26, 0.3, 0);
-      m.rod(s1, P(s * 0.17, 0.5, 0.03), elbow, 0.05);
-      m.rod(skin, elbow, hand, 0.037);
-      m.ball(skin, ...hand, 0.045);
-      const knee = sit ? P(s * 0.15, 0.02, 0.4) : P(s * 0.09, -0.38, 0.02), foot = sit ? P(s * 0.14, -0.44, 0.24) : P(s * 0.09, -0.76, 0);
-      m.rod(p1, P(s * 0.09, 0.02, 0), knee, 0.075);
-      m.ball(p1, ...knee, 0.075);
-      m.rod(p1, knee, foot, 0.055);
-      m.box(M.than, foot[0], foot[1] - 0.05, foot[2] + 0.05, 0.09, 0.07, 0.24);
-    }
+  // Người chạy xe: ngồi hai tay cầm lái, đội mũ bảo hiểm, đeo khẩu trang như ai chạy xe ngoài phố cũng đeo
+  const RIDERS = [["#c99068", "short"], ["#ecc09a", "long"], ["#d6a075", "short"], ["#b9835a", "short"], ["#e2b088", "short"], ["#f0c8a3", "long"], ["#c08a62", "short"]];
+  let riders = 0;
+  function rider(m, shirt, pants, at, helmet) {
+    const [skin, style] = RIDERS[riders++ % RIDERS.length], she = style === "long";
+    const look = { skin, hair: "#1f1c20", shirt, pants, style, lash: she, top: she ? "hoodie" : "shirt", long: true, feet: she ? "#f1efe8" : "#33261f", hat: "baohiem", capColor: helmet, mask: pants === "#2c3038" ? "#dfeaf0" : "#9fc6d6", face: { w: 1 + (riders % 3) * 0.03, eye: { shape: ["tron", "hanh", "mi"][riders % 3] } } };
+    People.still(m.parent, look, { at, scale: 0.95, lean: 0.2, nod: 0.02, hands: [[-0.31, 0.2, 0.55], [0.31, 0.2, 0.55]], feet: [[-0.15, -0.42, 0.24], [0.15, -0.42, 0.24]] });
   }
 
   // ---------- Xe cộ ----------
@@ -358,7 +344,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   function bike(lane, off, x, speed, color, shirt, helmet, load) {
     vehicle(lane, off, x, speed, 1.9, 0.7, (m, g) => {
       motorbike(0, 0, color, 0, 0, m);
-      rider(m, shirt, "#2f3440", [0, 0.86, -0.22], true, helmet);
+      rider(m, shirt, "#2f3440", [0, 0.86, -0.22], helmet);
       load?.(m, g);
     });
   }
