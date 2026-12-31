@@ -964,21 +964,28 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
 #bigcard.chapter .lead { font-size: 1.25rem; }
 #bigcard .when { padding: 12px 16px; border-radius: 12px; background: #fff3d1; }
 #bigcard .when b { display: block; font-size: 1.125rem; }
-.steps { display: flex; gap: 6px; }
+.steps { display: flex; gap: 6px; max-width: 100%; }
 .steps i { width: 30px; height: 6px; border-radius: 3px; background: var(--ke); }
 .steps .done { background: var(--ve); }
 .steps .now { background: var(--den); }
 @media (max-width: 640px) {
   #bigcard > div { grid-template-columns: minmax(0, 1fr); }
-  #bigcard figure { min-height: 190px; }
-  #bigcard img { object-position: 50% 30%; }
+  #bigcard figure { min-height: 270px; }
+  #bigcard img { height: calc(100% - 50px); object-position: 50% 38%; }
   #bigcard .tell { padding: 18px 20px 20px; }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  #bigcard { padding: 8px 14px; }
+  #bigcard figure { min-height: 150px; }
+  #bigcard .tell { gap: 8px; padding: 14px 20px 16px; }
+  #bigcard dd { margin-bottom: 2px; }
+  #bigcard img { object-position: 50% 32%; }
 }
 @media (max-height: 460px) and (min-width: 641px) { #bigcard .tell { gap: 7px; padding: 14px 22px; } #bigcard h2 { font-size: 1.25rem; } }
 .found { display: inline-block; margin-top: 8px; color: var(--ve); font-size: 1rem; font-weight: 600; }
 
 /* Lịch năm nhất */
-.tolich.btn { display: inline-block; width: auto; min-height: 28px; margin: 3px 0 0 4px; padding: 2px 11px; border-radius: 16px; background: rgb(255 255 255 / 0.22); color: #fff; font-size: 0.875rem; }
+.tolich.btn { display: inline-block; width: auto; min-height: 28px; margin: 3px 0 0; padding: 2px 11px; border-radius: 16px; background: rgb(255 255 255 / 0.22); color: #fff; font-size: 0.875rem; }
 .t-lich { --khoet: #7a4fb0; }
 .year { display: grid; padding: 0; list-style: none; }
 .year li { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 10px; padding: 12px 0; }
