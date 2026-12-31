@@ -255,7 +255,7 @@ function goalText() {
   if (run.momReady) return `Mẹ gọi. Mở điện thoại nghe máy${how}`;
   if (Fair.goal()) return Fair.goal();
   if (g.mode === "long") return Stage.goal() || Stage.rest();
-  if (g.classes) return `Tuần này còn ${g.classes} buổi học. Qua trường, vô phòng A1 ngồi vào chỗ. Muốn lẹ thì mở điện thoại, vào Cổng trường`;
+  if (g.classes) return `Tuần này còn ${g.classes} buổi học. ${Lessons.goal()}. Muốn lẹ thì mở điện thoại, vào Cổng trường`;
   if (g.slots === 0) return "Hết buổi rồi. Về phòng, tới giường ngủ qua tuần";
   return canWork(g) ? "Ra quán cà phê của chị Trúc đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần" : "Tháng này làm đủ ca rồi. Về giường ngủ qua tuần";
 }

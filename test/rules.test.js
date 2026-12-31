@@ -345,6 +345,14 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   assert.ok(s.tx.some((t) => t.who === "me" && t.amount === 1000000));
 }
 
+// Ba buổi trong tuần là ba kiểu, tuần chẵn tuần lẻ khác nhau ở buổi cuối. Ném bóng thì so với vạch xanh
+{
+  const kinds = (week) => [3, 2, 1].map((classes) => r.classKind({ week, classes }));
+  assert.deepEqual([kinds(1), kinds(2)], [["nghe", "may", "bong"], ["nghe", "may", "trinh"]]);
+  assert.equal(r.classKind({ week: 1, classes: 0 }), "bong"); // hết buổi rồi vẫn không được hỏng
+  assert.deepEqual([0.4, 0.5, 0.6, 0.39, 0.61].map((at) => r.shotOf(at, 0.5, 0.2)), ["vo", "vo", "vo", "ngan", "dai"]);
+}
+
 // Đi học: ba buổi mỗi tuần, tính riêng với buổi trống
 {
   const s = r.newLongGame(5, templates), cost = r.monthDue(s);
@@ -467,6 +475,7 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   const any = Object.keys(arcs).filter((id) => arcs[id].any);
   for (const id of any) {
     const a = arcs[id];
+    assert.ok(a.ward.real && a.ward.fake && ["kien", "van", "lien"].includes(a.ward.who), id); // ra đồn hay nhà tổ dân phố thì ai cũng có câu trả lời
     assert.ok(a.goal && a.again.length && a.bust && a.ends.bo && a.ends.dung && ["sang", "chieu", "toi"].includes(a.hour), id);
     for (const real of [true, false]) {
       assert.ok(a.nag[real ? "real" : "fake"].length > 1, id);
@@ -490,7 +499,7 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   for (const seed of [1, 2, 3]) {
     const g = r.newLongGame(seed, templates);
     for (const id of any) r.openArc(g, id, arcs);
-    assert.ok([1, 2].includes(any.filter((id) => g.story[id].real).length));
+    assert.ok([2, 3].includes(any.filter((id) => g.story[id].real).length));
   }
   // Im lặng: bị hối hết câu thì chuyện tự khép, không mất gì. Đang nói dở mà im thì tính là dừng lại
   for (const talk of [false, true]) {

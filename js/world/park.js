@@ -2,7 +2,7 @@
 // Phần cố định (cây, ghế, cá chép, cổng chào) lúc nào cũng có. Gian hàng của từng tháng nằm trong nhóm riêng,
 // tới tháng nào thì hiện nhóm đó (World.fair), tháng khác thì máy khỏi vẽ.
 
-function buildPark(scene, { kit, sign, H, shop, bench, shadeTree, lampAt, flags, planter, mural }) {
+function buildPark(scene, { kit, sign, H, shop, room, bench, shadeTree, lampAt, flags, planter, mural }) {
   const { M, R, dye, makeBatch } = Scenery;
   const { box, tube, ball, rod, blade, leaves, wall, add, place } = kit;
   const PI = Math.PI, SOUTH = 0, NORTH = PI, EAST_ = PI / 2, WEST_ = -PI / 2;
@@ -33,7 +33,7 @@ function buildPark(scene, { kit, sign, H, shop, bench, shadeTree, lampAt, flags,
 
   function nha() {
     shop(x0 - 0.3, -16.7, z1, -1, 3, M.xanh, { k: 31, ground: "nha", win: "chop", roof: "ngoi", awn: "khong" });
-    shop(-16.7, -11.9, z1, -1, 2, M.vang, { k: 32, ground: "kinh", win: "vom", roof: "dauhoi", awn: "ngoi", kind: "hop", name: { name: "NHÀ VĂN HÓA XÓM", sub: "Đánh cờ, tập hát, họp tổ dân phố", icon: "🏮", bg: "#a8242c", fg: "#ffe08a", hot: "#1f4f96", look: "dai" } });
+    shop(-16.7, -11.9, z1, -1, 2, M.vang, { k: 32, room: room("todanpho", { floor: M.gachBong }), win: "vom", roof: "dauhoi", awn: "ngoi", kind: "hop", name: { name: "NHÀ VĂN HÓA XÓM", sub: "Văn phòng tổ dân phố hẻm 417", icon: "🏮", bg: "#a8242c", fg: "#ffe08a", hot: "#1f4f96", look: "dai" } });
     shop(-11.9, x1, z1, -1, 4, M.hong, { k: 33, ground: "sat", win: "lam", win2: "gach", roof: "santhuong", awn: "be" });
     // Vách nhà bên đông: cả mảng tường là tranh, phía trên có cửa sổ thật
     const F = H.frame(x1, (back + 0.75 + z1) / 2, WEST_), long = z1 - back - 0.75, mat = M.kem;

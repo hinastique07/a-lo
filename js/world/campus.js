@@ -201,28 +201,26 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     for (const [x, s] of [[west, -1], [far, 1]]) for (let f = 1; f < 3; f++) for (const z of [back + 1.8, back + 4.6]) box(white, x + s * 0.02, G + (f - 1) * H2 + 0.85, z, 0.06, 1.6, 1.6), box(pane(f + z), x + s * 0.045, G + (f - 1) * H2 + 0.93, z, 0.06, 1.44, 1.44);
     for (const x of [-15, 4, 14 - 0.4]) rod(M.trang, [x, 0, porch - 0.22], [x, TOP - 0.1, porch - 0.22], 0.045, 10);
 
-    // Vách phòng học tầng trệt. Phòng A1 với thư viện có cửa thật, phòng nhạc thì khóa
+    // Vách phòng học tầng trệt. Phòng A1, thư viện, phòng nhạc đều có cửa thật
     kit.shade = 0.97;
     const W = [0.95, 2.45];
     run(ocher, west, -12, back, G, [[-19.4, 1.7, ...W], [-16.9, 1.7, ...W], [-13.7, 1.25, 0, 2.35, true]]);
     run(ocher, -6, 4, back, G, [[LOP.door, 1.25, 0, 2.35, true], [-2.4, 1.7, ...W], [0.1, 1.7, ...W], [2.6, 1.7, ...W]]);
-    run(ocher, 4, far, back, G, []);
-    for (const x of [-19.4, -16.9, -2.4, 0.1, 2.6]) openWindow(x, W[0], back, 1.7, 1.5);
-    for (const x of [-13.7, LOP.door]) {
+    run(ocher, 4, far, back, G, [[5.8, 1.7, ...W], [9, 1.25, 0, 2.35, true], [12.2, 1.7, ...W]]);
+    for (const x of [-19.4, -16.9, -2.4, 0.1, 2.6, 5.8, 12.2]) openWindow(x, W[0], back, 1.7, 1.5);
+    for (const x of [-13.7, LOP.door, 9]) {
       for (const s of [-1, 1]) box(green, x + s * 0.66, 0, back, 0.1, 2.42, 0.28), box(M.cua, x + s * 1.02, 0.02, back - 0.16, 0.66, 2.3, 0.05); // hai cánh mở áp vô tường
       box(green, x, 2.35, back, 1.42, 0.1, 0.28);
     }
-    for (const x of [5.6, 12.4]) paintedWindow(x, W[0], back - 0.1, 5);
-    box(M.cua, 9, 0, back - 0.13, 1.2, 2.3, 0.07), box(green, 9, 2.3, back - 0.14, 1.4, 0.1, 0.1), rod(M.inox, [9.4, 1.0, back - 0.2], [9.4, 1.25, back - 0.2], 0.015);
-    sign([["PHÒNG NHẠC", 1.2], ["đang tập, mời đứng nghe ké", 0.7]], 9, 2.66, back - 0.13, 1.7, 0.42, NORTH, { bg: "#7a4a8a", fg: "#ffffff", lit: false });
+    sign([["PHÒNG NHẠC", 1.2], ["đang tập, mời vô nghe ké", 0.7]], 9, 2.66, back - 0.13, 1.7, 0.42, NORTH, { bg: "#7a4a8a", fg: "#ffffff", lit: false });
     sign([["PHÒNG A1", 1.3], ["Lớp của bạn", 0.7]], LOP.door, 2.72, back - 0.13, 1.3, 0.42, NORTH, { bg: "#1f4f96", fg: "#ffffff", lit: false });
     sign([["THƯ VIỆN", 1.3], ["Nói nhỏ thôi", 0.7]], -13.7, 2.72, back - 0.13, 1.5, 0.42, NORTH, { bg: "#2f6b52", fg: "#ffffff", lit: false });
     // Vách trong, sàn, trần
     for (const x of [west + 0.1, -12, -6, 4, far - 0.1]) box(wallIn, x, 0, (back + end) / 2, 0.2, G, end - back, { solid: true });
-    box(wallIn, mid, 0, end - 0.1, long, G, 0.2, { solid: true });
+    run(wallIn, west, far, end - 0.1, G, [[gx, 1.7, 0, 2.6, true]]); // cửa sảnh đi ra sân sau
     box(H.CEIL, mid, G - 0.12, (back + end) / 2, long, 0.06, end - back);
-    for (const [a0, a1, m] of [[west, -12, M.go], [-12, -6, M.gachBong], [-6, 4, dye("floorTile", "#e9dcc4", 0.6)]]) box(m, (a0 + a1) / 2, -0.1, (back + end) / 2, a1 - a0, 0.107, end - back);
-    for (const [a0, a1] of [[west + 0.2, -12.1], [-11.9, -6.1], [-5.9, 3.9]]) for (const z of [back + 0.115, end - 0.215]) z > 80 && box(M.ve, (a0 + a1) / 2, 0, z, a1 - a0, 1, 0.03); // chân tường sơn xanh
+    for (const [a0, a1, m] of [[west, -12, M.go], [-12, -6, M.gachBong], [-6, 4, dye("floorTile", "#e9dcc4", 0.6)], [4, far, M.goSang]]) box(m, (a0 + a1) / 2, -0.1, (back + end) / 2, a1 - a0, 0.107, end - back);
+    for (const [a0, a1] of [[west + 0.2, -12.1], [-11.9, gx - 0.85], [gx + 0.85, -6.1], [-5.9, 3.9], [4.1, far - 0.2]]) for (const z of [back + 0.115, end - 0.215]) z > 80 && box(M.ve, (a0 + a1) / 2, 0, z, a1 - a0, 1, 0.03); // chân tường sơn xanh
     kit.shade = 1;
     for (let x = west + 1.5; x < far; x += 3.4) light(x, G - 0.3, (porch + back) / 2, 0.9);
   }
@@ -239,6 +237,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     // Mái chóp ngói, trên đỉnh có con gà gió
     add(tile, new THREE.ConeGeometry((w + 1) * 0.72, 2.8, 4, 1, false, PI / 4).scale(1, 1, (d + 1) / (w + 1)), place(gx, top + 1.6, zc));
     rod(M.sat, [gx, top + 2.8, zc], [gx, top + 4, zc], 0.03), rod(M.sat, [gx - 0.4, top + 3.6, zc], [gx + 0.4, top + 3.6, zc], 0.02), ball(M.dong, gx, top + 3.05, zc, 0.11);
+    sign([["SÂN SAU ▲", 1.2], ["phòng máy, giảng đường, sân bóng rổ", 0.7]], gx, 2.92, end - 0.215, 2.2, 0.42, NORTH, { bg: "#1f4f96", fg: "#ffffff", lit: false });
     sign([["TRƯỜNG ĐẠI HỌC VEN SÔNG", 1]], gx, y0 + 0.92, z - 0.05, 5, 0.62, NORTH, { bg: "#1f4f96", fg: "#ffe9b0", frame: true });
     sign([["Học thật, chơi thật, tin thì kiểm lại", 1]], gx, y0 + 0.4, z - 0.05, 4.2, 0.26, NORTH, { bg: "transparent", fg: "#8a4a2a", lit: false, weight: 700 });
     // Ba cửa sổ vòm rồi tới đồng hồ
@@ -249,11 +248,11 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     out.hands = [[0.5, 0.04], [0.72, 0.026]].map(([long, r]) => { const g = new THREE.Group(), m = makeBatch(g); m.rod(M.than, [0, -0.1, 0], [0, long, 0], r, 6), m.flush(), g.position.set(gx, cy, z - 0.2), (g.rotation.y = PI), scene.add(g); return g; });
 
     // Sảnh: tủ cúp, bảng danh dự, cầu thang
-    const F = H.frame(gx, end - 0.2, NORTH);
+    const F = H.frame(-6.1, 81.4 - 1.6, WEST_); // tủ cúp dựa vách bên, chừa cửa ra sân sau
     F.box(M.goToi, 1.6, 0, 0.24, 2.2, 0.5, 0.46), F.box(M.kinh, 1.6, 0.5, 0.24, 2.16, 1.5, 0.42), F.box(M.goToi, 1.6, 2, 0.24, 2.24, 0.1, 0.5), F.wall(1.6, 0, 0.24, 2.2, 2, 0.5);
     for (const y of [0.52, 1.02, 1.52]) for (let i = 0; i < 5; i++) { const u = 0.75 + i * 0.42, m = [M.dong, M.inox, M.dong][(i + Math.round(y * 2)) % 3]; F.box(M.goToi, u, y, 0.24, 0.14, 0.05, 0.14), F.tube(m, u, y + 0.05, 0.24, 0.02, 0.05, 0.1), F.tube(m, u, y + 0.15, 0.24, 0.085, 0.04, 0.14, { sides: 16 }), [-1, 1].forEach((s) => F.add(m, new THREE.TorusGeometry(0.045, 0.01, 5, 12), u + s * 0.09, y + 0.24, 0.24)); }
     F.sign([["TỦ CÚP", 1.2], ["Giải nhì kéo co, ba năm liền", 0.7]], 1.6, 2.34, 0.05, 1.8, 0.4, { bg: "#7a2a22", fg: "#ffe08a", lit: false });
-    F.sign([["GƯƠNG SINH VIÊN", 1.2], ["Gọi lại số quen trước khi chuyển tiền", 0.8], ["Cứu được ba triệu cho cả nhóm", 0.8]], -1.7, 1.7, 0.03, 2, 0.9, { bg: "#fdf6dc", fg: "#8a2a22", lit: false });
+    H.frame(gx, end - 0.2, NORTH).sign([["GƯƠNG SINH VIÊN", 1.2], ["Gọi lại số quen trước khi chuyển tiền", 0.8], ["Cứu được ba triệu cho cả nhóm", 0.8]], -1.92, 1.7, 0.03, 1.7, 0.9, { bg: "#fdf6dc", fg: "#8a2a22", lit: false });
     for (let i = 0; i < 9; i++) box(M.beTong, -11.35, i * 0.3, 80.2 + i * 0.36, 1.1, 0.3, 0.38);
     for (let i = 0; i < 9; i += 2) rod(M.sat, [-10.76, i * 0.3 + 0.3, 80.2 + i * 0.36], [-10.76, i * 0.3 + 1.15, 80.2 + i * 0.36], 0.015, 5);
     rod(M.goToi, [-10.76, 1.15, 80.2], [-10.76, 3.55, 83.1], 0.035), wall(-11.35, 0, 81.7, 1.2, 3, 3.4);
@@ -306,7 +305,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     for (const x of [-2.6, 1.4]) for (const z of [79.9, 82.7]) light(x, G - 0.22, z, 1.4, 1);
     fan(-0.8, G - 0.12, 80.2), fan(-0.8, G - 0.12, 82.4);
     ROOMS.push({ x0, x1, z0, z1, lamp: [-1, 3, 81.3], lop: true });
-    thing("Vô chỗ ngồi học", [-0.1, 0.4, 81.3], [1.1, 0.9, 1.3], "", "classInfo");
+    thing("Vô chỗ ngồi học", [-0.1, 0.4, 81.3], [1.1, 0.9, 1.3], "nghe", "classInfo");
     thing("Đọc nội quy lớp", [x1 - 0.14, 1.3, 81.2], [0.2, 1, 1.5], "noiquy");
   }
 
@@ -398,6 +397,8 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
   const from = scene.children.length;
   block(), tower(), kit.flush();
   lop(), thuVien(), canTin(), kit.flush();
+  const yardBack = buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, thing, spin });
+  Object.assign(out, { screen: yardBack.screen, slide: yardBack.slide, yard: yardBack });
   const inside = scene.children.slice(from).filter((o) => o.isGroup);
 
   // Viết lên bảng: dòng đầu là tên môn, các dòng sau là nội dung
@@ -422,6 +423,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     for (let i = 0; i < p.count; i++) { const u = (p.getX(i) + 0.95) / 1.9; p.setZ(i, Math.sin(t * 4.2 - u * 7 + p.getY(i)) * 0.13 * u); }
     (p.needsUpdate = true), cloth.computeVertexNormals();
     for (const g of spin) g.rotation.y += dt * 5;
+    if (you.z > 78) yardBack.update(dt, t);
     out.hands[0].rotation.z = -(out.hour ?? 7.25) * (PI / 6), (out.hands[1].rotation.z = -((out.hour ?? 7.25) % 1) * PI * 2);
   };
   return out;

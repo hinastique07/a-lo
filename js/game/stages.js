@@ -82,7 +82,7 @@ const Stage = (() => {
     if (!long()) return "";
     const g = run.game, x = here(), can = { quay: canWork(g), hoc: g.classes > 0, ban: g.slots > 0, goime: false };
     const t = x.tasks.find((y) => y.go && !isDone(y) && (can[y.id] ?? true));
-    if (t) return `${t.go}${t.need > 1 ? ` (${taskCount(g, t)}/${t.need})` : ""}`;
+    if (t) return `${t.go}${t.need > 1 ? ` (${taskCount(g, t)}/${t.need})` : ""}${t.id === "hoc" ? `. ${Lessons.goal()}` : ""}`;
     return "";
   }
   // Hết việc của chặng: gợi ý chung, khỏi nhắc hoài chuyện đi học đi làm
@@ -94,7 +94,7 @@ const Stage = (() => {
 
   // ---------- Việc phải làm ----------
 
-  const SPOT = { chao: "hem", quay: "quan", ban: "tradda", hoc: "tanhoc", ve: "dauhem", qua: "tiem", abi: "hem", hen: "tradda", dan: "truong" };
+  const SPOT = { chao: "hem", quay: "quan", ban: "tradda", ve: "dauhem", qua: "tiem", abi: "hem", hen: "tradda", dan: "truong" };
   const busy = () => !run || run.intro || run.scene || Shift.on;
   const tet = () => long() && here().id === "tet" && !busy();
   const wants = (id) => long() && !busy() && here().tasks.some((t) => t.id === id && !isDone(t));
@@ -442,7 +442,7 @@ const Stage = (() => {
       const t = here().tasks.find((x) => x.id === id);
       if (t.fair) return t.fair.includes(fairMonth(run.game)) ? Fair.actions.goFair() : toast(`Sự kiện này mở ở công viên bờ kênh, tháng ${t.fair.map(calendarMonth).join(" và tháng ")}. Tới lúc đó game sẽ báo.`);
       if (id === "goime") return run.momReady ? phoneApp() : toast("Mẹ gọi vào tối đầu tháng. Thấy cuộc gọi thì nghe máy nha.");
-      if (World.ok) return fade(t.go.split(",")[0], () => (closePhone(), World.goTo(SPOT[id])));
+      if (World.ok) return fade(t.go.split(",")[0], () => (closePhone(), World.goTo(id === "hoc" ? Lessons.spot() : SPOT[id])));
       const flat = { chao: messagesApp, ban: contactsApp, hoc: portalApp, ve: () => act("ticket"), qua: () => act("giftMom"), abi: () => act("leaveAbi"), dan: () => act("poster"), hen: () => ask("", "Hẹn với ai?", [...Object.keys(PACT).filter((p) => !run.game.gone.includes(p) && !run.game.did.hen?.includes(p)).map((p) => ["pact", people[p].name, p]), ["stageLeave", "Để sau"]], "Câu hỏi bí mật") };
       if (id !== "quay") return flat[id]();
       if (work(run.game)) did("quay", "x"), timeline();

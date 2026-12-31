@@ -30,7 +30,7 @@ const STAGES = [
     tasks: [
       { id: "chodo", fair: [3], text: "Ghé Chợ đồ cũ sinh viên", gain: "Nhi ra phụ, thêm 20 giây" },
       { id: "ban", need: 2, text: "Rủ 2 người bạn đi chơi", gain: "Bạn bè đỡ lời, được nhìn lộn thêm 2 lần", go: "Rủ một người bạn trong hẻm đi chơi" },
-      { id: "hoc", need: 2, text: "Trả lời đúng 2 câu trên lớp", gain: "Thầy Nghĩa cho mượn đèn soi, dùng 3 lần", go: "Qua trường, vô phòng A1 học một buổi" },
+      { id: "hoc", need: 2, text: "Kiếm 2 điểm cộng trên lớp", gain: "Thầy Nghĩa cho mượn đèn soi, dùng 3 lần", go: "Qua trường học một buổi" },
     ],
     win: "Khách vô đủ, vé giả ở ngoài. Quỹ mua được 40 cái áo ấm cho trường vùng cao.",
     half: "Đêm nhạc vẫn vui, có điều hơi chật. Đếm lại thì ghế ít hơn người.",

@@ -411,6 +411,14 @@ const Sound = (() => {
     whoosh(at) {
       hiss(bus.effects, { at, hz: 380, to: 1500, q: 0.8, vol: 0.34, attack: 0.16, decay: 0.45 });
     },
+    // Phấn gõ rồi kéo trên bảng
+    phan(at) {
+      for (let i = 0; i < 6; i++) hiss(bus.effects, { at: at + i * 0.11 + between(0, 0.03), hz: between(2600, 4200), q: 2, vol: 0.1, attack: 0.004, decay: 0.06 });
+    },
+    // Cả khán đài vỗ tay
+    votay(at) {
+      for (let i = 0; i < 70; i++) hiss(bus.effects, { at: at + between(0, 1.5), hz: between(900, 2200), q: 1.1, vol: between(0.04, 0.13), attack: 0.002, decay: 0.035, pan: between(-0.7, 0.7) });
+    },
     // Bồ câu vỗ cánh
     flap(at) {
       for (let i = 0; i < 16; i++) hiss(bus.effects, { at: at + i * 0.062 + between(0, 0.02), hz: between(700, 1100), vol: 0.2 * (1 - i / 18), attack: 0.012, decay: 0.045 });
@@ -522,7 +530,7 @@ const Sound = (() => {
 
   // Giọng kiểu thú nói: mỗi nhịp là một âm tiết thật cắt thật ngắn, đọc đều như máy may, rồi tua nhanh cho cao và tròn.
   // Không thu ai hết. Từng âm tiết được nặn ra từ hai thứ như người thật: dây thanh rung, và khoang miệng đổi dáng.
-  const VOICES = { linh: 262, vy: 236, me: 214, di: 222, co: 204, khang: 142, quan: 158, bac: 108, school: 186, khach: 134, khach2: 192, khach3: 122, khach4: 244, habibo: 136, quay: 256, mau: 150, nhi: 250, dat: 138, ut: 206, hau: 112, ngoai: 176, sau: 184, mai: 252, tu: 198, hung: 150, chay: 162, thay: 126, ti: 166, disau: 194, miu: 258, nga: 226, ongsach: 112, ba: 130 };
+  const VOICES = { linh: 262, vy: 236, me: 214, di: 222, co: 204, khang: 142, quan: 158, bac: 108, school: 186, khach: 134, khach2: 192, khach3: 122, khach4: 244, habibo: 136, quay: 256, mau: 150, nhi: 250, dat: 138, ut: 206, hau: 112, ngoai: 176, sau: 184, mai: 252, tu: 198, hung: 150, chay: 162, thay: 126, coha: 232, phat: 140, nam: 168, bao: 180, tam: 116, goi1: 226, goi2: 128, goi3: 208, kien: 118, van: 234, lien: 190, hs1: 246, hs2: 144, hs3: 226, ti: 166, disau: 194, miu: 258, nga: 226, ongsach: 112, ba: 130 };
   // Dấu: [cao độ lúc đầu, lúc cuối]
   const TONES = { "\u0301": [1, 1.2], "\u0300": [0.94, 0.84], "\u0309": [0.95, 0.88], "\u0303": [0.96, 1.16], "\u0323": [0.92, 0.8] };
   // Miệng mở kiểu nào thì vang ở ba khúc nào [hz]
@@ -634,6 +642,9 @@ const Sound = (() => {
       at += /[.!?…]$/.test(word) ? 0.17 : /[,:;]$/.test(word) ? 0.09 : 0.012;
     });
   }
+
+  // Tám phím đàn piano: Đô tới Đô
+  [60, 62, 64, 65, 67, 69, 71, 72].forEach((midi, i) => (EFFECTS["phim" + i] = (at) => [1, 2, 3, 4].forEach((k) => tone(bus.bell, { at, hz: hzOf(midi) * k, type: "triangle", vol: 0.3 / k ** 1.8, attack: 0.004, decay: 1.6 / k ** 0.6 }))));
 
   function play(name) {
     // Đang chưa mở được loa thì bỏ qua, để lúc mở không bị mấy tiếng cũ kêu dồn một lượt.

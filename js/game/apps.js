@@ -321,7 +321,8 @@ function phoneApp(caseId = "") {
     `${run.momReady ? `<div class="card call-card">${avatar("me")}<span class="grow"><b>Mẹ</b><br>Gọi lúc 9 giờ tối</span>${button("mom", "Nghe máy", "", "main")}</div>` : ""}
      <p class="small">${about ? `Hỏi về chuyện của ${threadName(threadOf(about))}. ` : ""}Mỗi cuộc gọi hỏi chuyện mất một buổi. ${slotsText()}.</p>
      <h2>Người quen</h2><ul class="list">${PEOPLE_IDS.map((p) => row(p, people[p].name, people[p].role)).join("")}</ul>
-     <h2>Nơi khác</h2><ul class="list">${Object.entries(places).map(([id, p]) => row(id, p.name, p.role)).join("")}</ul>`,
+     <h2>Nơi khác</h2><ul class="list">${Object.entries(places).map(([id, p]) => row(id, p.name, p.role)).join("")}</ul>
+     ${caseId ? "" : `<h2>Ra tận nơi hỏi</h2><p class="small">Không mất buổi nào, chỉ tốn vài phút rảnh.</p>${button("wardGo", "Ra đồn công an phường", "kien")}${button("wardGo", "Ra nhà tổ dân phố", "lien")}`}`,
     caseId ? { back: "thread", arg: threadOf(about), cls: "dialer" } : { cls: "dialer" }
   );
 }

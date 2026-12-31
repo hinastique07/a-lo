@@ -116,7 +116,9 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
   }
   function south() {
     line(15.4, 41, 80.6, NORTH);
-    flats(-34, 96, NORTH, 16, 11, 8, "#e3c9a0", "#b8563f", 1), old(-10, 90, NORTH, 26, 5, "#e6cf96", 2), glassy(12, 104, NORTH, 14, 12, 13, "#6d8796", 3);
+    // Sân sau trường ăn tới z = 116, nên ba phía của nó có nhà phố che chân, nhà cao lùi ra sau
+    line(-22.6, 15.6, 118.2, NORTH), line(87.4, 117, 16.3, WEST_), line(85.6, 117, -23.3, EAST_);
+    flats(-40, 98, NORTH, 16, 11, 8, "#e3c9a0", "#b8563f", 1), old(-10, 126, NORTH, 26, 5, "#e6cf96", 2), glassy(16, 130, NORTH, 14, 12, 13, "#6d8796", 3);
     flats(32, 98, NORTH, 17, 11, 9, "#d9e0dc", "#3f8f82", 4), site(60, 104, NORTH, 15, 11, 9), flats(72, 100, NORTH, 16, 11, 11, "#ecd2c0", "#c2643f", 5), flats(94, 106, NORTH, 15, 11, 8, "#cfd9e4", "#4a6fa5", 6);
   }
   function east() {
@@ -200,7 +202,7 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
     sign(lines, x - s * 0.06, 1.55, 49.9, 2.3, 0.62, face, { bg: "#1f4f96", fg: "#ffffff", lit: false });
     for (const q of [-1, 1]) rod(M.sat, [x, 0, 49.9 + q * 0.9], [x, 1.8, 49.9 + q * 0.9], 0.028);
     // Cọc tiêu dẫn vô miệng hầm
-    for (let i = 1; i < 6; i++) for (const z of [41.1, 47.9]) tube(M.trang, x + s * i * 1.7, 0, z, 0.05, 0.06, 0.8), tube(M.do, x + s * i * 1.7, 0.5, z, 0.055, 0.055, 0.16);
+    for (let i = 1; i < 6; i++) if (Math.abs(i * 1.7) < Math.abs((s > 0 ? HAM.dong : HAM.tay) - x)) for (const z of [41.1, 47.9]) tube(M.trang, x + s * i * 1.7, 0, z, 0.05, 0.06, 0.8), tube(M.do, x + s * i * 1.7, 0.5, z, 0.055, 0.055, 0.16);
   }
 
   // Phía tây: hầm chui qua một ngọn đồi, trên đồi có chữ HẺM 417

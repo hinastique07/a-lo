@@ -54,7 +54,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
 
   // ---------- Đồ dùng chung ----------
 
-  const thing = (F, label, u, y, d, w, h, t, arg) => { const [x, , z] = F.P(u, 0, d); things.push({ label, at: [x, y, z], size: [w, h, t], arg }); };
+  const thing = (F, label, u, y, d, w, h, t, arg, act) => { const [x, , z] = F.P(u, 0, d); things.push({ label, at: [x, y, z], size: [w, h, t], arg, act }); };
   const counter = (F, u, d, w, t, m, top = M.goSang, h = 0.92) => (F.box(m, u, 0, d, w, h, t), F.box(top, u, h, d, w + 0.08, 0.05, t + 0.08), F.wall(u, 0, d, w, h + 0.05, t));
   function table(F, u, d, w, t, m = M.go, h = 0.74, leg = M.sat) {
     F.box(m, u, h - 0.04, d, w, 0.04, t), F.wall(u, 0, d, w, h, t);
@@ -310,6 +310,97 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (let i = 0; i < 10; i++) F.box(dye("matte", ["#c89b62", "#eab63a", "#dcebf7"][i % 3]), -0.7 + i * 0.28, 0.9, b + 0.2, 0.2, R(0.2, 0.12), 0.2);
       for (const u of [-1, 0.4, 1.8]) F.rod(M.than, [u, G - 0.1, -0.5], [u, 2.72, -0.5], 0.006, 4), F.ball(M.den1, u, 2.66, -0.5, 0.06);
       thing(F, "Mua bóng đèn 25K", 0.4, 0.9, b + 0.2, w - 2, 0.9, 0.5, "bongden");
+    },
+    // Đồn công an phường: quầy trực ban, ghế chờ, bàn đường dây nóng, tủ tang vật, bảng nhận mặt
+    congan(F, w, D) {
+      const b = -D + 0.24, side = w / 2 - 0.24, green = gloss("#3f6b4f"), navy = gloss("#1f4f96");
+      counter(F, -0.5, -3.3, 3.4, 0.62, green, M.goSang, 0.98);
+      F.sign([["TRỰC BAN", 1]], -0.5, 0.56, -2.975, 1.7, 0.36, { bg: "#fdf6dc", fg: "#234a34", lit: false, frame: false });
+      F.box(M.than, -1.5, 1.03, -3.4, 0.24, 0.02, 0.18), F.box(M.than, -1.5, 1.11, -3.42, 0.5, 0.32, 0.03), F.box(SCREEN("#bfe0ff"), -1.5, 1.13, -3.438, 0.46, 0.28, 0.006), F.box(M.than, -1.5, 1.03, -3.42, 0.05, 0.1, 0.04); // màn hình quay vô trong
+      F.box(M.trang, -0.5, 1.03, -3.22, 0.44, 0.025, 0.3), F.box(navy, -0.5, 1.032, -3.06, 0.46, 0.012, 0.02), F.rod(navy, [-0.3, 1.065, -3.28], [-0.42, 1.065, -3.16], 0.008, 6); // sổ trực
+      F.box(M.do, 0.55, 1.03, -3.32, 0.22, 0.07, 0.2), F.rod(M.do, [0.45, 1.13, -3.32], [0.65, 1.13, -3.32], 0.028, 10), bell(F, 0.95, 1.03, -3.14);
+      F.sign([["CÔNG AN PHƯỜNG BỜ KÊNH", 1.3], ["Tiếp dân tại quầy này, không tiếp qua cuộc gọi video", 0.72]], -0.5, 2.24, b + 0.02, 4.4, 0.86, { bg: "#a8242c", fg: "#ffe08a", lit: true });
+      // Ghế chờ dọc vách trái, máy bấm số, bình nước
+      for (let i = 0; i < 4; i++) chair(F, -side + 0.36, -1.15 - i * 0.56, 0, navy), F.box(navy, -side + 0.18, 0.6, -1.15 - i * 0.56, 0.035, 0.34, 0.42);
+      F.box(M.trang, -1.5, 0, -0.75, 0.34, 1.1, 0.3), F.box(SCREEN("#ff6a4a"), -1.5, 0.86, -0.595, 0.22, 0.12, 0.006), F.box(M.than, -1.5, 0.66, -0.595, 0.16, 0.03, 0.006), F.wall(-1.5, 0, -0.75, 0.34, 1.1, 0.3);
+      F.sign([["LẤY SỐ", 1]], -1.5, 1.2, -0.61, 0.34, 0.14, { bg: "#1f4f96", fg: "#ffffff", lit: false, frame: false });
+      F.box(M.trang, side - 0.28, 0, -0.62, 0.34, 0.98, 0.34), F.tube(gloss("#9fd0e6"), side - 0.28, 0.98, -0.62, 0.14, 0.14, 0.34, { sides: 20 }), F.box(M.do, side - 0.32, 0.74, -0.44, 0.04, 0.05, 0.05), F.box(navy, side - 0.22, 0.74, -0.44, 0.04, 0.05, 0.05), F.wall(side - 0.28, 0, -0.62, 0.34, 1.3, 0.34);
+      // Bảng nhận mặt: cùng một người, mỗi lần một bộ đồ
+      const L = H.frame(...pt(F, -side, -2), F.facing + PI / 2);
+      frameArt(L, 0, 1.78, 0.02, 2.5, 1.04, { bg: "#f7f3e6" }, (k, W, h) => {
+        H.put(k, "NHÌN QUEN KHÔNG?", W / 2, h * 0.11, W * 0.8, h * 0.13, { color: "#a8242c", weight: 800 });
+        [["Phát quà", "#e0762f", "tron"], ["Tuyển dụng", "#25272a", "cao"], ["Bán vé", "#2f78c4", "luoi"], ["Từ thiện", "#2f8f55", "non"]].forEach(([name, color, hat], i) => {
+          const x = W * (0.14 + i * 0.24), y = h * 0.5;
+          k.fillStyle = "#ffffff", k.fillRect(x - W * 0.1, h * 0.21, W * 0.2, h * 0.62), (k.fillStyle = color), k.beginPath(), k.ellipse(x, h * 0.83, W * 0.075, h * 0.17, 0, PI, 0), k.fill();
+          (k.fillStyle = "#e5b48c"), k.beginPath(), k.ellipse(x, y, W * 0.042, h * 0.12, 0, 0, 7), k.fill();
+          k.fillStyle = "#2b2124", k.fillRect(x - W * 0.026, y - h * 0.02, W * 0.012, h * 0.022), k.fillRect(x + W * 0.014, y - h * 0.02, W * 0.012, h * 0.022);
+          (k.strokeStyle = "#2b2124"), (k.lineWidth = h * 0.014), k.beginPath(), k.arc(x, y + h * 0.02, h * 0.05, 0.3, PI - 0.3), k.stroke(), (k.fillStyle = color);
+          if (hat === "non") k.beginPath(), k.moveTo(x - W * 0.065, y - h * 0.07), k.lineTo(x, y - h * 0.24), k.lineTo(x + W * 0.065, y - h * 0.07), k.fill();
+          else if (hat === "cao") k.fillRect(x - W * 0.036, y - h * 0.22, W * 0.072, h * 0.15), k.fillRect(x - W * 0.055, y - h * 0.09, W * 0.11, h * 0.025);
+          else k.beginPath(), k.ellipse(x, y - h * 0.06, W * 0.045, h * 0.1, 0, PI, 0), k.fill(), hat === "luoi" && k.fillRect(x, y - h * 0.08, W * 0.07, h * 0.025);
+          H.put(k, name, x, h * 0.9, W * 0.19, h * 0.085, { color: "#2b2d30", weight: 700 });
+        });
+      });
+      // Bàn đường dây nóng bên phải: máy tính, điện thoại đỏ, tai nghe. Người chơi ngồi quay lưng ra cửa
+      const u = side - 1.2, d = -2.5;
+      table(F, u, d, 1.7, 0.72, M.goSang), chair(F, u, d + 0.72, 1, navy);
+      F.box(M.than, u - 0.36, 0.74, d - 0.14, 0.2, 0.015, 0.14), F.box(M.than, u - 0.36, 0.75, d - 0.16, 0.04, 0.12, 0.03), F.box(M.than, u - 0.36, 0.84, d - 0.16, 0.54, 0.34, 0.025), F.sign([["ĐƯỜNG DÂY NÓNG", 1.1], ["đang có người gọi", 0.8]], u - 0.358, 1.01, d - 0.142, 0.49, 0.29, { bg: "#173f73", fg: "#ffffff", frame: false });
+      F.box(M.do, u + 0.36, 0.74, d - 0.02, 0.24, 0.07, 0.2), F.rod(M.do, [u + 0.25, 0.85, d - 0.02], [u + 0.47, 0.85, d - 0.02], 0.028, 10), F.box(M.trang, u + 0.02, 0.742, d + 0.12, 0.28, 0.008, 0.2);
+      F.add(M.than, new THREE.TorusGeometry(0.085, 0.012, 8, 22, PI), u + 0.66, 0.76, d + 0.06, -PI / 2), F.ball(M.than, u + 0.575, 0.77, d + 0.06, 0.03), F.ball(M.than, u + 0.745, 0.77, d + 0.06, 0.03);
+      // Bàn chị Vân phía sau
+      const u2 = side - 1.15, d2 = -4.55;
+      table(F, u2, d2, 1.5, 0.66, M.goSang), chair(F, u2, d2 - 0.76, -1, navy), F.box(M.inox, u2 + 0.15, 0.74, d2, 0.36, 0.02, 0.25), F.box(M.inox, u2 + 0.15, 0.76, d2 + 0.13, 0.36, 0.24, 0.015, { rx: 0.2 }), cup(F, u2 - 0.42, 0.74, d2 + 0.08, gloss("#7a4a2a"), 1.2);
+      for (let i = 0; i < 3; i++) F.box(dye("matte", ["#e8d9a8", "#cfe0ee", "#f3d3c8"][i]), u2 - 0.5, 0.74 + i * 0.03, d2 - 0.14, 0.3, 0.028, 0.22, { ry: i * 0.12 });
+      // Tủ hồ sơ, tủ tang vật
+      for (const x of [side - 0.32, side - 2]) { F.box(M.sat, x, 0, b + 0.28, 0.54, 1.4, 0.5), F.wall(x, 0, b + 0.28, 0.54, 1.4, 0.5); for (let i = 0; i < 4; i++) F.box(M.trangVoi, x, 0.06 + i * 0.335, b + 0.535, 0.48, 0.3, 0.012), F.box(M.than, x, 0.24 + i * 0.335, b + 0.55, 0.14, 0.03, 0.02); }
+      const t = -side + 0.98, z = b + 0.42;
+      showcase(F, t, z, 1.7, 0.6, M.go, 1.3), F.wall(t, 0, z, 1.7, 1.3, 0.6);
+      F.sign([["TỦ TANG VẬT", 1.1], ["cái nào cũng giả, đừng xin", 0.7]], t, 1.62, b + 0.02, 1.7, 0.4, { bg: "#234a34", fg: "#fdf6dc", lit: false });
+      for (let i = 0; i < 4; i++) F.ball(dye("matte", "#b98a52"), t - 0.62 + i * 0.17, 0.86, z + 0.06, 0.07, 0.85), F.tube(M.do, t - 0.62 + i * 0.17, 0.794, z + 0.06, 0.045, 0.045, 0.012, { sides: 14 }); // con dấu khắc bằng khoai
+      for (let i = 0; i < 3; i++) F.box(M.than, t + 0.16 + i * 0.16, 0.792, z + 0.05, 0.1, 0.19, 0.014, { rx: -0.35 }), F.box(SCREEN(["#8fd0ff", "#ffd37a", "#ff9c9c"][i]), t + 0.16 + i * 0.16, 0.802, z + 0.059, 0.085, 0.165, 0.004, { rx: -0.35 });
+      for (let i = 0; i < 3; i++) F.sign([], t - 0.5 + i * 0.36, 0.62, z + 0.12, 0.24, 0.24, { lit: false, frame: false, art: (k, W, h) => { k.fillStyle = "#ffffff", k.fillRect(0, 0, W, h), (k.fillStyle = "#1b1d20"); for (let q = 0; q < 49; q++) (q * 7 + i * 5) % 3 && k.fillRect(W * (0.09 + (q % 7) * 0.12), h * (0.09 + Math.floor(q / 7) * 0.12), W * 0.1, h * 0.1); } });
+      F.ball(gloss("#e0852f"), t + 0.62, 0.5, z, 0.11), F.ball(gloss("#e0852f"), t + 0.62, 0.68, z + 0.01, 0.085), F.ball(gloss("#e0852f"), t + 0.55, 0.75, z, 0.03), F.ball(gloss("#e0852f"), t + 0.69, 0.75, z, 0.03);
+      const Q = H.frame(...pt(F, side, -3.3), F.facing - PI / 2);
+      frameArt(Q, 0, 1.82, 0.02, 1.5, 0.94, { lines: [["LỠ RỒI THÌ SAO?", 1.2, "#a8242c"], ["1. Gọi ngân hàng khóa thẻ", 0.9], ["2. Giữ tin nhắn, đừng xóa", 0.9], ["3. Ra đây, có quạt có nước", 0.9]], bg: "#fdfdf8", fg: "#1d2b28" });
+      F.plant(-side + 0.3, -0.45, 1.15, "dai"), fan(F, -0.5, -1.9), fan(F, side - 1.2, -3.6);
+      thing(F, "Bấm lấy số thứ tự", -1.5, 0.6, -0.72, 0.4, 0.7, 0.4, "bocso"), thing(F, "Coi bảng nhận mặt", -side + 0.05, 1.2, -2, 0.3, 1.2, 2.5, "nhanmat"), thing(F, "Coi tủ tang vật", t, 0.45, z + 0.1, 1.7, 0.9, 0.7, "tangvat"), thing(F, "Rót ly nước lọc", side - 0.28, 0.5, -0.55, 0.45, 0.9, 0.45, "nuocloc");
+      thing(F, "Ngồi trực đường dây nóng, 20 phút", u + 0.1, 0.74, d, 1.5, 0.5, 0.6, "", "hotline");
+    },
+    // Nhà văn hóa xóm: bàn họp phủ khăn đỏ, thùng thư phản ánh, bàn loa phát thanh, trống
+    todanpho(F, w, D) {
+      const b = -D + 0.24, side = w / 2 - 0.24, red = cloth("#b8242c");
+      table(F, 0.3, -2.5, 1.9, 0.86, M.go), F.box(red, 0.3, 0.742, -2.5, 1.96, 0.012, 0.92);
+      for (const s of [-1, 1]) F.box(red, 0.3, 0.5, -2.5 + s * 0.465, 1.96, 0.25, 0.012), F.box(red, 0.3 + s * 0.985, 0.5, -2.5, 0.012, 0.25, 0.92);
+      for (const s of [-1, 1]) F.box(M.go, 0.3 + s * 0.52, 0.754, -2.42, 0.46, 0.03, 0.34), F.sign([[s < 0 ? "LỪA" : "THẬT", 1]], 0.3 + s * 0.52, 0.85, -2.62, 0.34, 0.15, { bg: s < 0 ? "#a8242c" : "#2f6b52", fg: "#ffffff", lit: false, frame: false });
+      for (let i = 0; i < 9; i++) F.box(dye("matte", ["#fdf6dc", "#f3d3c8", "#dbe8f2"][i % 3]), 0.3 + (i % 3 - 1) * 0.5, 0.786 + i * 0.004, -2.42, 0.22, 0.005, 0.15, { ry: i * 0.7 });
+      F.tube(M.trang, 0.3, 0.755, -2.74, 0.075, 0.06, 0.12, { sides: 18 }), F.ball(M.trang, 0.3, 0.885, -2.74, 0.025);
+      for (const x of [-0.35, 0.95]) seat(F, x, -3.22, M.do);
+      seat(F, 0.3, -1.72, M.do);
+      // Bàn loa: âm ly, micro, hai cái loa sắt treo tường
+      const u = -side + 0.95, d = b + 0.42;
+      counter(F, u, d, 1.7, 0.56, M.go, M.goSang, 0.82);
+      F.box(M.sat, u - 0.42, 0.87, d - 0.04, 0.56, 0.2, 0.34), F.box(SCREEN("#ffb54a"), u - 0.56, 0.98, d + 0.135, 0.16, 0.05, 0.006);
+      for (let i = 0; i < 4; i++) F.tube(M.than, u - 0.4 + i * 0.075, 0.9, d + 0.14, 0.022, 0.022, 0.025, { rx: PI / 2, sides: 12 });
+      F.tube(M.than, u + 0.28, 0.87, d + 0.06, 0.07, 0.08, 0.025, { sides: 18 }), F.rod(M.inox, [u + 0.28, 0.89, d + 0.06], [u + 0.28, 1.14, d + 0.13], 0.009, 8), F.ball(M.than, u + 0.28, 1.17, d + 0.14, 0.038);
+      F.box(M.trang, u + 0.62, 0.872, d + 0.04, 0.26, 0.008, 0.34, { ry: 0.12 });
+      for (const s of [-0.5, 0.42]) F.add(M.trangVoi, new THREE.CylinderGeometry(0.06, 0.2, 0.3, 24, 1, true), u + s, 2.35, b + 0.26, PI / 2), F.add(M.sat, new THREE.CylinderGeometry(0.05, 0.05, 0.12, 14), u + s, 2.35, b + 0.08, PI / 2), F.ball(M.sat, u + s, 2.35, b + 0.2, 0.05);
+      F.sign([["TIẾNG LOA HẺM 417", 1.1], ["nói ngắn, nói đúng, nói một lần", 0.75]], u, 1.78, b + 0.02, 1.7, 0.42, { bg: "#1f4f96", fg: "#ffffff", lit: false });
+      // Trống đỏ trên giá, kệ giấy khen
+      const x = side - 0.5, z = b + 0.45;
+      F.tube(gloss("#b8242c"), x, 0.47, z, 0.27, 0.27, 0.5, { rx: PI / 2, sides: 28 }), F.tube(dye("matte", "#ecd9b0"), x, 0.714, z + 0.252, 0.25, 0.25, 0.012, { rx: PI / 2, sides: 28 });
+      for (let i = 0; i < 16; i++) F.ball(M.dong, x + Math.cos(i * PI / 8) * 0.262, 0.72 + Math.sin(i * PI / 8) * 0.262, z + 0.24, 0.014);
+      for (const s of [-1, 1]) F.box(M.goToi, x + s * 0.3, 0, z, 0.06, 0.9, 0.06), F.box(M.goToi, x + s * 0.3, 0, z, 0.08, 0.06, 0.6);
+      F.box(M.goToi, x, 0.4, z, 0.6, 0.05, 0.06), F.wall(x, 0, z, 0.7, 1, 0.6);
+      F.sign([["HẺM VĂN HÓA", 1.2], ["ba năm liền không ai đọc mã OTP", 0.72]], x - 0.12, 1.95, b + 0.02, 1.35, 0.5, { bg: "#ffe08a", fg: "#a8242c", lit: false });
+      // Thùng thư phản ánh cạnh cửa, bảng tin bên vách
+      const P = H.frame(...pt(F, side, -1.3), F.facing - PI / 2);
+      P.box(gloss("#c2353c"), 0, 0.95, 0.16, 0.5, 0.56, 0.3), P.box(M.than, 0, 1.36, 0.314, 0.3, 0.03, 0.006), P.wall(0, 0.9, 0.16, 0.5, 0.6, 0.3), P.sign([["THÙNG THƯ", 1.1], ["tổ dân phố", 0.8]], 0, 1.16, 0.318, 0.4, 0.2, { bg: "#ffe08a", fg: "#a8242c", lit: false, frame: false });
+      const L = H.frame(...pt(F, -side, -2), F.facing + PI / 2);
+      frameArt(L, 0, 1.7, 0.02, 2, 1.1, { lines: [["TIN CỦA TỔ", 1.3, "#1f4f96"], ["Chủ nhật quét hẻm, ai ngủ quên thì quét chiều", 0.8], ["Góp quỹ: tới đây ký sổ, không chuyển khoản", 0.8, "#a8242c"], ["Ai thấy dép trái màu xanh thì báo Khang", 0.8]], bg: "#fdf6dc", fg: "#23262a" });
+      for (let i = 0; i < 3; i++) chair(F, -side + 0.36, -1.3 - i * 0.56, 0, gloss("#2f6b52")), F.box(gloss("#2f6b52"), -side + 0.18, 0.6, -1.3 - i * 0.56, 0.035, 0.3, 0.4);
+      fan(F, 0.2, -2.6);
+      thing(F, "Đánh trống tổ dân phố", x, 0.45, z + 0.1, 0.6, 0.6, 0.5, "trongto"), thing(F, "Đọc bảng tin của tổ", -side + 0.05, 1.1, -2, 0.3, 1.2, 2, "bangtin");
+      thing(F, "Đọc loa phát thanh, 15 phút", u + 0.1, 0.86, d, 1.6, 0.5, 0.6, "", "loudspeak"), thing(F, "Soạn thùng thư phản ánh, 20 phút", side - 0.16, 0.9, -1.3, 0.4, 0.7, 0.6, "", "sortMail"), thing(F, "Soạn thùng thư phản ánh, 20 phút", 0.3, 0.74, -2.42, 1.5, 0.3, 0.5, "", "sortMail");
     },
     // Quán chè của ngoại bán kênh, dùng cho căn nào chưa có đồ riêng
   };

@@ -108,6 +108,8 @@ function titleScreen() {
   save();
   if (Shift.on) Shift.quit();
   Stage.quit();
+  Lessons.quit();
+  Ward.quit();
   run = null;
   pauseEl.close();
   onPowerOff = null;
@@ -580,6 +582,8 @@ const actions = {
   ...Fun.actions,
   ...Toys.actions,
   ...Lessons.actions,
+  ...Practice.actions,
+  ...Ward.actions,
   ...Story.actions,
   ...Fair.actions,
   ...Stage.actions,

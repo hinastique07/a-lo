@@ -422,6 +422,10 @@ h2 { font-size: 1.0625rem; line-height: 1.3; margin-top: 12px; }
 .page h1 { font-size: 1.875rem; line-height: 1.15; }
 .good { color: var(--ve); font-weight: 600; }
 .page:not(.file) > .btn.main { position: sticky; bottom: 6px; z-index: 1; flex: none; }
+/* Thanh canh lực ném bóng: vạch xanh đứng yên, trái bóng chạy qua chạy lại */
+.nem { position: relative; display: block; height: 34px; margin: 12px 0 4px; border-radius: 17px; background: #e4ded0; box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.18); }
+.nem i { position: absolute; inset-block: 0; border-radius: 17px; background: #3f9d5c; }
+.nem b { position: absolute; top: 50%; left: 0; width: 28px; height: 28px; border: 2px solid #7a3412; border-radius: 50%; background: #ee8434; translate: -50% -50%; }
 .page .lesson { padding: 14px 18px; border-radius: 14px; background: #fff3d1; font-weight: 600; }
 .last-line { padding-top: 16px; border-top: 1px solid var(--ke); font-size: 1.25rem; line-height: 1.35; font-weight: 600; text-wrap: balance; }
 

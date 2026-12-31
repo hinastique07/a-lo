@@ -28,8 +28,10 @@ Từ chối hết cũng không xong, vì có người đang cần giúp thật.
 - **12 lời nhờ từ 6 người quen:** mỗi ván trộn lại chuyện nào thật, chuyện nào giả.
 - **Bốn chuyện theo các chiêu lừa sinh viên mà nhóm gom lại:** link đề thi miễn phí, phòng trọ đòi cọc trước, "đại úy" gọi lúc 8 giờ tối, bàn phát quà đòi mượn điện thoại.
 - **Một công viên, chín sự kiện:** mỗi tháng bờ kênh mở một thứ mới, như ngày hội câu lạc bộ, hội chợ việc làm, bến vé Tết. Bảy Màu cứ thay đồ đổi tên quay lại. Hỏi quanh, tìm đúng một manh mối chứng minh được rồi vạch mặt hắn trước cả sân. Có ba sự kiện là thật, nghi bừa thì quê. Ván nhanh có sự kiện đầu tiên.
-- **Bốn vụ tới bất chợt:** học bổng du học, dạy kèm, việc nhẹ tại nhà, voucher trà sữa. Vụ nào cũng có bản thật và bản giả. Im lặng thì bị hối, báo công an thì kẻ đó không quay lại. Ván nhanh có vụ học bổng.
+- **Tám vụ tới bất chợt:** học bổng du học, dạy kèm, việc nhẹ tại nhà, voucher trà sữa, cán bộ phường giả, quỹ từ thiện, tiền điện, người bạn mới quen. Vụ nào cũng có bản thật và bản giả. Im lặng thì bị hối, báo công an thì kẻ đó không quay lại. Ván nhanh có vụ học bổng.
+- **Đồn công an và nhà tổ dân phố:** đi bộ ra tận nơi hỏi thì không mất buổi nào. Ở đó còn có ba việc phụ: trực đường dây nóng, soạn thùng thư thật giả, đọc loa cho cả hẻm nghe.
 - **Kẻ lừa đảo nhớ bài:** cuộc gọi cuối dùng lại chiêu bạn từng sập. Hỏi ngược cho hắn tự cúp máy.
+- **Đi học thiệt:** sau tháp đồng hồ là sân sau có hồ sen, phòng máy, sân bóng rổ, giảng đường lớn, phòng nhạc và góc câu lạc bộ. Mỗi tuần có buổi nghe giảng kèm điểm danh, buổi phòng máy chỉ ra chỗ đáng ngờ trên màn hình, rồi tới ném bóng rổ hoặc thuyết trình có khán giả hỏi.
 - **Đời sinh viên:** lên lớp, làm ca pha nước, tiền trọ cuối tháng, tiêu vặt có giới hạn.
 - **Khu phố đi lại được:** hẻm trọ, phố có xe chạy, trường đại học, bờ kênh, hơn 30 người, và một con chó tên Abi hay tha dép.
 - **Cuối ván:** đọc hồ sơ hắn viết về bạn, xem lại từng vụ và biết đáng lẽ nên hỏi ai.
@@ -101,6 +103,7 @@ test/                   kiểm tra luật và độ cân bằng
 | | `story.js` | Vẽ và chạy những phần đó |
 | | `play.js` | Nối thế giới 3D với điện thoại: đi lại, nói chuyện, dòng chữ trên màn hình |
 | | `lessons.js`, `shift.js` | Buổi học ở trường, ca đứng quầy |
+| | `ward.js` | Đồn công an, nhà tổ dân phố: hỏi trực tiếp, trình báo, ba việc phụ |
 | | `guide.js` | Hướng dẫn từng bước cho người mới, bảng phím bấm |
 | | `fun.js` | Lúc nào thì hiện danh hiệu, câu nói, quảng cáo rởm |
 | | `sound.js` | Tiếng ting, mưa, tiếng xóm, nhạc đàn, giọng nói líu lo |

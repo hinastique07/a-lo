@@ -170,7 +170,7 @@ const CONTENT = {
     ["Hội sinh viên xa nhà", "Gọi về nhà chưa mọi người? Mình vừa gọi, mẹ mình khóc."],
   ],
   portal: [
-    ["Lịch học", "Mỗi tuần ba buổi ở phòng A1, tầng trệt, bên trái cổng. Một tháng vắng quá hai buổi là phải học lại, đóng 900 nghìn."],
+    ["Lịch học", "Mỗi tuần ba buổi: nghe giảng ở phòng A1, thực hành ở phòng máy, rồi thể dục hoặc thuyết trình ở sân sau. Một tháng vắng quá hai buổi là phải học lại, đóng 900 nghìn."],
     ["Học bổng chuyên cần", "Cả tháng không vắng buổi nào và có từ bốn điểm cộng trở lên thì được 300 nghìn."],
     ["Học phí", "Bạn đã hoàn thành học phí học kỳ này."],
     ["Nhắc nhở", "Nhà trường không thu tiền qua tài khoản cá nhân ngoài các khoản lớp trưởng gom có danh sách."],
@@ -218,6 +218,10 @@ const CONTENT = {
       hocbong: "Em chuyển {tien} vô một quỹ học bổng ma, đúng không? Quỹ đó là của đường dây rửa tiền.",
       giasu: "Có khoản vay {tien} đứng tên em. Số tiền đó đã chạy vào tài khoản của đường dây.",
       ctv: "Em chuyển {tien} cho Nhóm Ưu Tiên. Trong hồ sơ, em là cộng tác viên của đường dây.",
+      dinhdanh: "Ứng dụng em cài hôm trước đã chuyển {tien} cho đường dây. Máy của em giờ là tang vật.",
+      quy: "Em góp {tien} vô một quỹ ma, đúng không? Quỹ đó nuôi cả đường dây rửa tiền.",
+      dien: "Em nhập thẻ vô trang tiền điện giả, đúng không? {tien} đó đang nằm trong hồ sơ của tôi.",
+      tinh: "Người tên Khánh khai em góp {tien} vô ứng dụng rửa tiền. Khánh nói em tự nguyện.",
       voucher: "Khoản vay {tien} mở bằng khuôn mặt của em đang nằm trong hồ sơ vụ án.",
       none: "Hồ sơ số 2047. Em là sinh viên năm nhất Đại học Ven Sông, đúng không?",
     },
@@ -258,7 +262,7 @@ const CONTENT = {
 
   // Chuyện trong xóm: nói chơi, đồ vật để xem, ca làm ở quán
   xom: {
-    names: { bac: "Bác chủ trọ", ngoai: "Bà ngoại", co: "Cô bánh mì", school: "Phòng đào tạo", khach: "Anh Phúc", khach2: "Bạn Hòa", khach3: "Anh Lâm", khach4: "Chị Thư", me: "Mẹ", habibo: "Habibo", sau: "Bà Sáu áo quần", mai: "Chị Mai hoa", tu: "Dì Tư chè", hung: "Anh Hưng bánh tráng", chay: "Anh Dũng chạy bộ", thay: "Thầy Nghĩa", ti: "Anh Tí làm tóc", disau: "Dì Sáu hủ tiếu", miu: "Bạn Miu trà sữa", nga: "Chị Nga bánh ngọt", ongsach: "Ông Bảy bán sách", ba: "Chú Ba tạp hóa", mau: "Người lạ", nhi: "Nhi", dat: "Đạt", ut: "Cô Út", hau: "Chú Hậu dân phòng", quay: "Bạn phát quà" },
+    names: { bac: "Bác chủ trọ", ngoai: "Bà ngoại", co: "Cô bánh mì", school: "Phòng đào tạo", khach: "Anh Phúc", khach2: "Bạn Hòa", khach3: "Anh Lâm", khach4: "Chị Thư", me: "Mẹ", habibo: "Habibo", sau: "Bà Sáu áo quần", mai: "Chị Mai hoa", tu: "Dì Tư chè", hung: "Anh Hưng bánh tráng", chay: "Anh Dũng chạy bộ", thay: "Thầy Nghĩa", coha: "Cô Hà phòng máy", phat: "Thầy Phát thể dục", nam: "Bạn Nam ghi ta", bao: "Bạn Bảo cờ vua", tam: "Bác Tám làm vườn", kien: "Chú Kiên trực ban", van: "Chị Vân an ninh mạng", lien: "Bác Liên tổ trưởng", ti: "Anh Tí làm tóc", disau: "Dì Sáu hủ tiếu", miu: "Bạn Miu trà sữa", nga: "Chị Nga bánh ngọt", ongsach: "Ông Bảy bán sách", ba: "Chú Ba tạp hóa", mau: "Người lạ", nhi: "Nhi", dat: "Đạt", ut: "Cô Út", hau: "Chú Hậu dân phòng", quay: "Bạn phát quà" },
     // Đứng ở đâu, dùng cho dòng chỉ việc trên màn hình
     where: { khang: "trong phòng trọ", vy: "ở quán cà phê", quan: "ở trường bên kia đường", linh: "ở bàn trà đá", bac: "trước nhà trọ" },
 
@@ -644,6 +648,10 @@ const CONTENT = {
       hocbong: "Được khen xuất sắc là chuyển tiền ký quỹ.",
       giasu: "Muốn nhận tiền mà lại đi quét mặt ký vay.",
       ctv: "Cho 60 nghìn trước là tin tới cùng.",
+      dinhdanh: "Nghe chữ cán bộ là bấm Cho phép hết.",
+      quy: "Có lòng tốt, mà không hỏi quỹ đứng tên ai.",
+      dien: "Sợ tối nên đọc mã cho sáng.",
+      tinh: "Nghe lời ngọt là nạp tiền.",
       voucher: "Đưa điện thoại cho người lạ, đọc luôn cả mã.",
     },
     noTrap: "Chưa dính mồi nào. Khó chịu thật.",
@@ -666,6 +674,10 @@ const CONTENT = {
       hocbong: "Bạn đã chuyển tiền ký quỹ, nên cuộc gọi cuối biến quỹ học bổng đó thành \"quỹ rửa tiền\".",
       giasu: "Có khoản vay đứng tên bạn, nên cuộc gọi cuối đem đúng khoản đó ra dọa.",
       ctv: "Bạn đã chuyển tiền cho nhóm việc nhẹ, nên cuộc gọi cuối coi bạn là người của đường dây.",
+      dinhdanh: "Bạn đã cài ứng dụng của cán bộ giả, nên cuộc gọi cuối biến máy của bạn thành \"tang vật\".",
+      quy: "Bạn đã góp vì thương người, nên cuộc gọi cuối biến lòng tốt đó thành \"nuôi đường dây\".",
+      dien: "Bạn đã đọc mã vì sợ cúp điện, nên cuộc gọi cuối đem đúng khoản đó ra hù.",
+      tinh: "Bạn đã nạp tiền vì tin người mới quen, nên cuộc gọi cuối đem chính người đó ra \"khai\" bạn.",
       voucher: "Người ta đã vay bằng khuôn mặt của bạn, nên cuộc gọi cuối đem đúng khoản đó ra dọa.",
       none: "Bạn không sập bẫy nào, nên hắn hết mồi để nhắc và phải lấy uy quyền ra dọa.",
     },

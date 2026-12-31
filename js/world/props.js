@@ -239,15 +239,15 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
     parasol(28.3, 50.15, "#3f9152", "#f3f1ea", 2.25, 1.15);
     for (const [x, z] of [[25.7, 49.6], [25.4, 50.5], [29.5, 50.5]]) stool(x, z, M.do);
     // Sạp báo
-    const S = H.frame(22.4, 40.2, SOUTH);
+    const S = H.frame(21.3, 40.2, SOUTH); // chừa lối đi giữa sạp với máy gắp thú
     S.box(M.go, 0, 0.62, 0, 1.4, 0.05, 0.6), S.wall(0, 0, 0, 1.4, 0.7, 0.6);
     for (const s of [-1, 1]) for (const d of [-0.24, 0.24]) S.box(M.goToi, s * 0.64, 0, d, 0.05, 0.62, 0.05);
     for (let i = 0; i < 10; i++) { const u = -0.56 + (i % 5) * 0.28, d = i < 5 ? 0.14 : -0.14; for (let k = 0; k < 3; k++) S.box(M.giay, u + R(0.006, -0.006), 0.67 + k * 0.02, d, 0.24, 0.019, 0.25, { ry: R(0.03, -0.03) }); }
     const page = new THREE.Group();
-    page.position.set(22.4, 0.734, 40.2), page.rotation.x = -PI / 2, scene.add(page);
+    page.position.set(21.3, 0.734, 40.2), page.rotation.x = -PI / 2, scene.add(page);
     sign([], 0, 0, 0, 1.4, 0.6, SOUTH, { bg: "transparent", lit: false, frame: false, parent: page, sharp: 700, art: frontPages });
     S.sign([["BÁO HÔM NAY", 1.2], ["tin nóng, đọc cho nguội", 0.7]], 0, 0.42, 0.31, 1.2, 0.34, { bg: "#b8323a", fg: "#ffffff", lit: false, frame: false });
-    parasol(23.45, 40.75, "#2f6ac0", "#f3f1ea", 2.15, 1.05), thing("Lật tờ báo", [22.4, 0.5, 40.2], [1.4, 0.6, 0.8], "bao");
+    parasol(22.85, 40.75, "#2f6ac0", "#f3f1ea", 2.15, 1.05), thing("Lật tờ báo", [21.3, 0.5, 40.2], [1.4, 0.6, 0.8], "bao");
 
     // Thùng trà đá miễn phí cạnh trường
     box(M.go, -16.6, 0.6, 51.1, 0.9, 0.04, 0.46), wall(-16.6, 0, 51.1, 0.9, 1.1, 0.46);
@@ -260,7 +260,7 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
 
     parcels(3.6, 51.15, 3), parcels(4.25, 51.2, 2), gas(14.9, 51.2, "#e0762f"), gas(15.28, 51.2, "#5b6fae"), jug(20.4, 51.2), jug(20.75, 51.15), jug(20.58, 51.17, 0.42);
     crates(-24.71, 39.05, 2, ["#3f9152"]), gas(-24.3, 39.05, "#e0762f"), crates(26.2, 39.02, 2, ["#e58fb0", "#f0b93a"]), jug(25.1, 39.0), jug(25.4, 39.05);
-    planter(32.9, 40.5, 1.4), planter(28.9, 40.5, 1.4, false, 2), planter(-8.9, 40.55, 1.3, false, 1);
+    planter(28.9, 40.5, 1.4, false, 2), planter(-8.9, 40.55, 1.3, false, 1);
 
     // Băng rôn vắt ngang phố
     for (const facing of [EAST_, WEST_]) sign(facing > 0 ? [["CHÀO MỪNG TÂN SINH VIÊN", 1.15], ["Trường Đại học Ven Sông", 0.7]] : [["QUA ĐƯỜNG NHÌN HAI BÊN", 1.15], ["ở đâu cũng vậy, không riêng ở đây", 0.7]], -11.6 + (facing > 0 ? 0.02 : -0.02), 5.5, 45.1, 7.4, 1.05, facing, { bg: "#c32f35", fg: "#fff2c4", lit: false, frame: false });

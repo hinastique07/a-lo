@@ -112,7 +112,7 @@ const Story = (() => {
     if (!id) return "";
     const g = run.game, list = arcChoices(g, id, arcs), poor = list.some((c) => payOf(g, c) > g.money);
     const hint = arcs[id].hints?.[g.story[id].at] ?? (poor ? `Ví bạn còn ${vnd(g.money)}, không đủ để chuyển.` : "");
-    return `${hint ? `<p class="hint wide">${hint}</p>` : ""}${list.map((c, i) => button("arc", c.label ?? c.say, `${id}:${i}`, "wide", !canPick(g, c))).join("")}`;
+    return `${hint ? `<p class="hint wide">${hint}</p>` : ""}${list.map((c, i) => button("arc", c.label ?? c.say, `${id}:${i}`, "wide", !canPick(g, c))).join("")}${arcs[id].ward && !g.story[id].ward ? button("wardGo", { kien: "Ra đồn công an phường hỏi, 20 phút", van: "Ra đồn công an phường hỏi, 20 phút", lien: "Ra nhà tổ dân phố hỏi, 20 phút" }[arcs[id].ward.who], arcs[id].ward.who, "wide") : ""}`;
   }
   const goal = () => {
     const id = openArcs(run.game).find((x) => run.unread.includes(arcs[x].who));

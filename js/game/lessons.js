@@ -1,4 +1,4 @@
-// Đi học: mỗi tuần ba buổi. Vô lớp nghe thầy hỏi một câu, trả lời xong thì tua tới lúc tan học.
+// Đi học: mỗi tuần ba buổi, ba kiểu. Buổi nghe giảng nằm ở đây: điểm danh, chép bảng, trả lời một câu. Hai kiểu kia nằm bên practice.js.
 // Luật (vắng mấy buổi thì học lại, mấy điểm cộng thì có học bổng) nằm trong rules.js. File này lo câu hỏi và những gì hiện ra.
 
 const Lessons = (() => {
@@ -33,6 +33,21 @@ const Lessons = (() => {
     ["Ngữ văn", ["\"Trúng thưởng xe máy\"", "\"đóng phí nhận giải 800K\""], "Tin nhắn báo em trúng xe máy, đóng 800 nghìn phí nhận giải. Câu này sai ở đâu?",
       ["Trúng thưởng mà phải trả tiền", "Thiếu dấu chấm câu", "Xe máy viết hoa chữ X"], "Đúng. Quà mà phải trả tiền trước thì gọi là bán hàng. Còn không có hàng thì em biết gọi là gì rồi đó.", "Dấu câu thầy trừ nửa điểm. Lỗi nặng là nhận quà mà phải trả tiền trước."],
   ];
+  // Điểm danh đầu giờ, chỉ để vui: thầy gọi, hai cách trả lời, thầy đáp lại câu nào
+  const ROLL = [
+    ["Điểm danh. Bàn giữa, có mặt không em?", ["Dạ có", "Có mặt, có cả tập. Thầy mừng."], ["Dạ có, mà hồn thì chưa", "Hồn tới trễ thầy vẫn tính có mặt. Kêu nó vô lẹ."]],
+    ["Điểm danh. Tuấn đâu? Tuấn?", ["La giùm: Dạ, Tuấn có!", "Tuấn bữa nay giọng giống em ghê. Thấy chưa, giọng giả được, nghe giọng thôi thì khoan tin."], ["Dạ, Tuấn còn ngoài cổng", "Nói thật là được. Thầy ghi Tuấn đi trễ, khỏi ghi em nói giùm."]],
+    ["Bữa nay điểm danh bằng mã QR. Ai quét rồi?", ["Coi mã dẫn đi đâu rồi mới quét", "Giỏi. Mã nào cũng coi nó dẫn đi đâu trước."], ["Em quét đại rồi", "Quét đại ra trang bán dép. Mã đó thầy dán thử, mã thật nằm bên này."]],
+    ["Hôm nay sao lớp đông bất thường vậy?", ["Dạ, tại phòng này có quạt", "Lý do nào tới lớp cũng là lý do tốt."], ["Dạ, nghe đồn có kiểm tra", "Tin đồn đó thầy tung ra. Chưa ai kiểm lại mà cả lớp chạy tới rồi."]],
+  ];
+  // Mỗi kiểu học ở đâu: tên phòng, dòng chỉ đường, nút đi thẳng tới đó, tan học thì đứng đâu
+  const ROOMS_OF = {
+    nghe: { name: "Lớp A1", where: "Buổi này nghe giảng ở phòng A1, dãy trước.", go: "Tới phòng A1 học luôn", goal: "Buổi này nghe giảng: vô phòng A1 ngồi vào chỗ", out: "tanhoc" },
+    may: { name: "Phòng máy", where: "Buổi này thực hành ở phòng máy, sân sau.", go: "Tới phòng máy học luôn", goal: "Buổi này thực hành: đi xuyên sảnh ra sân sau, vô phòng máy", out: "raphongmay" },
+    bong: { name: "Sân bóng rổ", where: "Buổi này học thể dục ở sân bóng rổ, sân sau.", go: "Ra sân bóng rổ học luôn", goal: "Buổi này thể dục: đi xuyên sảnh ra sân sau, tới giỏ bóng", out: "nemro" },
+    trinh: { name: "Giảng đường lớn", where: "Buổi này thuyết trình ở giảng đường lớn, sân sau.", go: "Tới giảng đường thuyết trình luôn", goal: "Buổi này thuyết trình: ra sân sau, lên sân khấu giảng đường", out: "ragiangduong" },
+  };
+  const room = () => ROOMS_OF[classKind(run.game)];
   const DAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
   const day = () => DAYS[stepOf(run.game)];
   const THAY = "Thầy Nghĩa";
@@ -47,49 +62,81 @@ const Lessons = (() => {
   };
 
   // Có 3D thì thầy đứng nói, không thì hiện trong Cổng trường
-  function page(who, text, options, name) {
+  function page(who, text, options, name, { title = now ? ROOMS_OF[now.kind].name : "Lớp học", back = "portal" } = {}) {
     if (World.ok) return talk(who, text, options, name);
-    app("Lớp A1", `<div class="lesson"><p>${text}</p>${options.map(([a, label, arg], i) => button(a, label, arg, options.length < 2 ? "main" : "")).join("")}</div>`, { back: "portal", cls: "portal" });
+    app(title, `<div class="lesson"><p>${text}</p>${options.map(([a, label, arg], i) => button(a, label, arg, options.length < 2 ? "main" : "")).join("")}</div>`, { back, cls: "portal" });
   }
   const out = ["endLesson", "Để sau"];
-  function info() {
+  // from: đang đứng ở phòng nào mà hỏi. Để trống thì hỏi trong điện thoại
+  function info(from) {
     if (!run || run.intro) return;
-    if (!left()) return page("", `Tuần này học đủ ba buổi rồi. ${report()}`, [["endLesson", "Đứng dậy"]], "Lớp A1");
-    page("", `${day()}. Tuần này còn ${left()} buổi học, mỗi buổi bốn tiếng.<br>${report()}`, [
-      ["goClass", "Vô học buổi này"],
+    if (!left()) return page("", `Tuần này học đủ ba buổi rồi. ${report()}`, [["endLesson", "Đứng dậy"]], "Lịch học");
+    page("", `${day()}. Tuần này còn ${left()} buổi học, mỗi buổi bốn tiếng.<br><b>${room().where}</b> ${report()}`, [
+      ["goClass", from === classKind(run.game) ? "Vô học buổi này" : room().go],
       ...(left() > 1 ? [["allClass", `Học liền ${left()} buổi, tua cho nhanh`]] : []),
       ["cutClass", "Cúp một buổi, lấy giờ làm chuyện khác"],
       out,
-    ], "Lớp A1");
+    ], "Lịch học");
   }
 
   let now = null; // bài đang học
   function start() {
     if (!canGo()) return;
     if (World.ok) closePhone(), (talkEl.hidden = true);
+    const kind = classKind(run.game), game = run.game;
+    if (kind !== "nghe") {
+      now = { kind, at: game };
+      return fade(`${day()}. ${room().name}`, () => run?.game === game && Practice.start(kind, grade), next(["Đi ngang hồ sen, con cá chép nhìn theo như giám thị.", "Bạn cùng nhóm nhắn: tới liền. Tin gửi từ trên giường.", "Sân sau rộng tới mức đi trễ cũng có lý do."]));
+    }
     const n = (run.lesson = (run.lesson ?? Math.floor(Math.random() * LESSONS.length)) + 1) % LESSONS.length;
-    const [title, board, ask, answers] = LESSONS[n];
-    now = { n, at: run.game };
-    const order = answers.map((a, i) => [Math.random(), a, i]).sort((a, b) => a[0] - b[0]);
+    const [title] = LESSONS[n], roll = ROLL[(run.roll = (run.roll ?? Math.floor(Math.random() * ROLL.length)) + 1) % ROLL.length];
+    now = { kind, n, roll, at: game };
     fade(`${day()}. ${title}`, () => {
-      if (World.ok) World.goTo("lop"), World.street.campus.write(Lang.t(title), board.map(Lang.t));
-      page("thay", ask, order.map(([, a, i]) => ["answerClass", a, i]));
+      if (run?.game !== game) return;
+      if (World.ok) World.goTo("lop"), World.street.campus.write(Lang.t(title), []);
+      page("thay", roll[0], [1, 2].map((i) => ["rollCall", roll[i][0], i]));
     }, next(["Chỗ ngồi đẹp nhất lớp: không quá gần thầy, không quá gần quạt.", "Bạn bàn trên mượn cây viết. Cây viết đó sẽ không về nữa.", "Tiếng phấn, tiếng quạt, và tiếng ai đó mở bịch bánh tráng."]));
   }
   let turn = -1;
   const next = (list) => list[(turn = turn + 1) % list.length];
 
+  // Điểm danh xong thì thầy viết bảng, từng dòng một
+  function rollCall(i) {
+    if (!now?.roll) return;
+    const [title, board] = LESSONS[now.n], mine = now, said = now.roll[+i][1];
+    now.roll = null;
+    if (World.ok) board.forEach((_, k) => setTimeout(() => now === mine && (World.street.campus.write(Lang.t(title), board.slice(0, k + 1).map(Lang.t)), Sound.play("phan")), 350 + k * 900));
+    page("thay", said, [["askClass", "Chép bài"]]);
+  }
+  function askClass() {
+    if (now?.kind !== "nghe") return;
+    const [title, board, ask, answers] = LESSONS[now.n], order = answers.map((a, i) => [Math.random(), a, i]).sort((a, b) => a[0] - b[0]);
+    if (World.ok) World.street.campus.write(Lang.t(title), board.map(Lang.t));
+    page("thay", ask, order.map(([, a, i]) => ["answerClass", a, i]));
+  }
   function answer(i) {
-    if (!now || now.at !== run.game) return;
-    const right = +i === 0, lesson = LESSONS[now.n];
-    now = null;
-    if (!attend(run.game, right)) return;
+    if (now?.kind !== "nghe") return;
+    const right = +i === 0;
+    grade(right, "thay", LESSONS[now.n][right ? 4 : 5]);
+  }
+  // Hết phần chơi của buổi học: ghi điểm danh, điểm cộng, rồi nghe lời nhận xét
+  function grade(right, who, text) {
+    if (!now || now.at !== run?.game || !attend(run.game, right)) return;
+    now.over = true;
     Sound.play(right ? "win" : "wrong");
     if (right) Stage.did("hoc", `${run.game.week}:${run.game.classes}`);
     Fun.count("hoc");
-    page("thay", `${lesson[right ? 4 : 5]}${right ? "<br><b>Được một điểm cộng.</b>" : ""}`, [["classOver", left() ? "Học tới hết giờ" : "Học tới hết giờ, xong tuần này"]]);
+    page(who, `${text}${right ? "<br><b>Được một điểm cộng.</b>" : ""}`, [["classOver", left() ? "Học tới hết giờ" : "Học tới hết giờ, xong tuần này"]]);
   }
-  const over = () => fade("Bốn tiếng sau", () => { if (World.ok) World.goTo("tanhoc"), endTalk(); else portalApp(); toast(left() ? `Tan học. Tuần này còn ${left()} buổi.` : "Tan học. Tuần này học đủ rồi."); }, next(["Trống đánh cái là lớp trống trơn. Thầy còn chưa nói hết câu.", "Vở ghi được hai dòng, một dòng là tên quán bún.", "Học xong đói bụng. Kiến thức nặng thiệt."]));
+  const over = () => {
+    if (!now?.over) return;
+    const { out: door } = ROOMS_OF[now.kind];
+    now = null;
+    Sound.play("trong");
+    fade("Bốn tiếng sau", () => { Practice.quit(); if (World.ok) World.goTo(door), endTalk(); else portalApp(); toast(left() ? `Tan học. Tuần này còn ${left()} buổi.` : "Tan học. Tuần này học đủ rồi."); }, next(["Trống đánh cái là lớp trống trơn. Thầy còn chưa nói hết câu.", "Vở ghi được hai dòng, một dòng là tên quán bún.", "Học xong đói bụng. Kiến thức nặng thiệt."]));
+  };
+  // Về trang đầu giữa buổi học thì buổi đó còn nguyên
+  const quit = () => ((now = null), Practice.quit());
 
   // Học liền cho hết tuần: đủ buổi, mà ngồi cho có nên không có điểm cộng
   function all() {
@@ -119,14 +166,14 @@ const Lessons = (() => {
     const dots = (n, max, cls) => `<span class="ticks ${cls}" aria-hidden="true">${Array.from({ length: Math.max(n, max) }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
     return `<div class="study"><p class="study-day"><b>${day()}</b><span>${left() ? `Còn ${left()} buổi học tuần này` : "Tuần này học đủ rồi"}</span></p>
       <dl><div><dt>Buổi cúp</dt><dd>${dots(g.absent, maxAbsent + 1, "bad")}${g.absent}, quá ${maxAbsent} là học lại</dd></div><div><dt>Điểm cộng</dt><dd>${dots(g.marks, goodMarks, "good")}${g.marks} trên ${goodMarks}, đủ thì có học bổng</dd></div></dl>
-      ${left() ? `${button("goClass", "Đi học buổi này", "", "main")}<div class="two">${button("allClass", left() > 1 ? `Tua hết ${left()} buổi` : "Tua hết buổi")}${button("cutClass", "Cúp một buổi")}</div>` : ""}</div>`;
+      ${left() ? `<p class="small">${room().where}</p>${button("goClass", "Đi học buổi này", "", "main")}<div class="two">${button("allClass", left() > 1 ? `Tua hết ${left()} buổi` : "Tua hết buổi")}${button("cutClass", "Cúp một buổi")}</div>` : ""}</div>`;
   }
 
   const actions = {
-    classInfo: info, goClass: start, answerClass: answer, classOver: over, allClass: all,
+    classInfo: info, goClass: start, rollCall, askClass, answerClass: answer, classOver: over, allClass: all,
     cutClass() { if (World.ok && canGo()) closePhone(); cut(); },
     cutClassSure: cutSure,
     endLesson: () => (World.ok ? endTalk() : portalApp()),
   };
-  return { actions, card, day, LESSONS };
+  return { actions, card, day, page, quit, LESSONS, spot: () => room().out, goal: () => (left() ? room().goal : "") };
 })();

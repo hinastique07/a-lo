@@ -306,6 +306,11 @@ function spend(s, what) {
   s.diary.push(what);
 }
 
+// Buổi học kế tiếp trong tuần là kiểu gì: nghe giảng, phòng máy, rồi tuần lẻ ra sân bóng, tuần chẵn thuyết trình
+const classKind = (s) => ["nghe", "may", s.week % 2 ? "bong" : "trinh"][Math.max(0, Math.min(2, RULES.classesPerWeek - s.classes))];
+// Ném bóng: trái bóng trên thanh nằm ở at (0 tới 1), vạch xanh có tâm ở mid và rộng wide
+const shotOf = (at, mid, wide) => (Math.abs(at - mid) <= wide / 2 ? "vo" : at < mid ? "ngan" : "dai");
+
 // Đi học một buổi. right: trả lời đúng câu thầy hỏi thì được điểm cộng
 function attend(s, right = false) {
   if (!s.classes) return false;
@@ -772,7 +777,7 @@ function ending(s) {
 if (typeof module !== "undefined") {
   module.exports = {
     RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
-    stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
+    stepOf, timeOf, classKind, shotOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
     stageOf, noteTask, taskCount, taskDone, bigDue, endBig, TET,
   };

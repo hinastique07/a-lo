@@ -269,14 +269,14 @@ const World = (() => {
   // Bóng nắng chỉ tính được một vùng quanh bạn, nên vùng đó phải đi theo. Nhích từng nấc 3 mét để viền bóng không run
   const nap = (v, low, high) => Math.max(low, Math.min(high, Math.round(v / 3) * 3));
   function follow() {
-    const { x, z } = camera.position, at = sun.target.position, tx = nap(x, -15, mode === "walk" ? 27 : 15), tz = mode === "walk" ? nap(z, 3, 72) : 21;
+    const { x, z } = camera.position, at = sun.target.position, tx = nap(x, -15, mode === "walk" ? 27 : 15), tz = mode === "walk" ? nap(z, 3, 105) : 21;
     if (tx !== at.x || tz !== at.z) {
       at.set(tx, 0, tz);
       sun.position.copy(state.dir).normalize().multiplyScalar(50).add(at);
       renderer.shadowMap.needsUpdate = true;
     }
     const lamp = lamps.find((l) => l.roam).light.position;
-    const at2 = z > 200 ? [0, 2.3, QUE + 0.7] : me.fixed && x < -10 ? [-10.5, 2.6, -0.5] : inStore(x, z) ? [19.6, 2.8, 35] : roomAt(x, z)?.lamp ?? (z > 20 ? [Math.max(-20, Math.min(28, x)), 5.6, Math.max(44.5, Math.min(74, z))] : [Math.max(-7, Math.min(13, x)), 4, -2.2]);
+    const at2 = z > 200 ? [0, 2.3, QUE + 0.7] : me.fixed && x < -10 && z < 10 ? [-10.5, 2.6, -0.5] : inStore(x, z) ? [19.6, 2.8, 35] : roomAt(x, z)?.lamp ?? (x > 3 && z > 88 && z < 104 ? [8.3, 5.6, 93] : z > 20 ? [Math.max(-20, Math.min(28, x)), 5.6, Math.max(44.5, Math.min(114, z))] : [Math.max(-7, Math.min(13, x)), 4, -2.2]);
     lamp.set(...at2);
   }
 
@@ -294,7 +294,7 @@ const World = (() => {
       const flicker = lampOn[i] > 0.05 && lampOn[i] < 0.95 ? 0.5 + 0.5 * Math.sin(t * 60 + i) : 1;
       lampOn[i] += ((stage >= l.off ? 0 : 1) - lampOn[i]) * Math.min(1, dt * 2.6);
       l.light.intensity = l.power * state[l.kind] * lampOn[i] * flicker;
-      if (l.roam && (me.fixed || inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, camera.position.z > 200 ? 9 : 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
+      if (l.roam && ((me.fixed && me.z < 40) || inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, camera.position.z > 200 ? 9 : roomAt(camera.position.x, camera.position.z)?.bright ?? 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
     });
     sky.uniforms.time.value = t;
     if (!moving && !drying && stage < 0) return;
@@ -392,6 +392,19 @@ const World = (() => {
   const within = (near, p) => ((p.near = near), p);
   within(20, person("thay", -4.75, 80.15, EAST, { doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#8a3f35"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.03)) }));
   within(16, person("hs1", -1.48, 79.75, WEST, { sit: true })), within(16, person("hs2", -1.48, 82.87, WEST, { sit: true, doing: "phone", prop: hold(1, smartphone) })), within(16, person("hs3", 0.14, 82.87, WEST, { sit: true }));
+  // Sân sau: cô Hà phòng máy, thầy Phát thể dục, hai bạn câu lạc bộ, bác Tám làm vườn
+  within(20, person("coha", -15.9, 96.9, Math.PI * 0.75, { doing: "folder", prop: hold(0, (m) => m.box(M.than, 0.03, -0.14, 0.03, 0.22, 0.16, 0.012)) })), within(34, person("phat", 5.7, 98.3, 1.5, { doing: "folder", prop: hold(0, (m) => m.ball(M.cam, 0.02, -0.16, 0.06, 0.12)) }));
+  within(30, person("nam", 4.55, 114.1, Math.PI, { sit: true, doing: "fan" })), within(30, person("bao", 8.75, 114.6, -Math.PI / 2, { sit: true }));
+  within(30, person("tam", 9.25, 109.1, 1.3, { doing: "stir", prop: hold(1, (m) => (m.rod(M.goSang, [0, -0.02, 0.3], [0, -0.1, -0.85], 0.013), m.box(M.sat, 0, -0.14, -0.86, 0.14, 0.12, 0.02))) }));
+  {
+    // Cây đàn nằm trên đùi bạn Nam, cần đàn chĩa qua tay trái
+    const g = new THREE.Group(), m = Scenery.makeBatch(g), wood = dye("gloss", "#c98f3f");
+    for (const [y, r] of [[0, 0.16], [0.21, 0.12]]) m.tube(wood, 0, y, 0, r, r, 0.08, { sides: 24, rx: Math.PI / 2 });
+    m.tube(M.than, 0, 0.15, 0.042, 0.045, 0.045, 0.008, { sides: 18, rx: Math.PI / 2 }), m.box(M.goToi, 0, 0.3, 0.035, 0.045, 0.42, 0.025), m.box(M.than, 0, 0.71, 0.03, 0.08, 0.12, 0.025), m.box(M.goToi, 0, -0.07, 0.045, 0.1, 0.025, 0.012);
+    m.flush(), g.position.set(-0.08, 0.78, 0.25), (g.rotation.z = -1.25), cast.nam.g.add(g);
+  }
+  // Đồn công an và nhà tổ dân phố
+  within(24, person("kien", 35.1, 34.45, 0, { doing: "folder", prop: hold(0, (m) => (m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.02), m.box(M.trang, 0.03, -0.13, 0.044, 0.17, 0.25, 0.006))) })), within(24, person("van", 38.8, 33.35, 0, { sit: true })), within(24, person("lien", -15.7, 12.7, Math.PI - 0.5, { doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#a8242c"), 0.03, -0.14, 0.03, 0.18, 0.25, 0.03)) }));
   within(18, person("ti", -11.2, 36.1, 0.3, { doing: "folder" })), within(18, person("disau", -22.3, 33.72, 0, { doing: "stir", prop: hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01)) }));
   within(18, person("miu", 12.2, 33.8, 0, { doing: "wipe" })), within(18, person("nga", 27.4, 33.75, 0)), within(18, person("ongsach", 15.95, 56.36, Math.PI, { sit: true, doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.17, 0.24, 0.03)) })), within(18, person("ba", -21.72, 55.4, Math.PI, { doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#c4573d"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) }));
   person("quay", 4.22, 50.3, Math.PI, {}, false);
@@ -462,7 +475,7 @@ const World = (() => {
     }
   }
   // Khuya thì mấy sạp nghỉ. Còn Habibo trực đêm
-  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "ti", "miu", "nga", "ongsach", "ba"].includes(id);
+  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "coha", "phat", "nam", "bao", "tam", "van", "lien", "ti", "miu", "nga", "ongsach", "ba"].includes(id);
   // Mỗi tuần mọi người thay bộ khác, lệch nhau cho khỏi đổi đồng loạt
   function wardrobe(week) {
     Object.keys(cast).forEach((id, i) => LOOKS[id].outfits && !FAIR_FOLKS.includes(id) && People.dress(cast[id], Math.floor((week + i) / 2) % (LOOKS[id].outfits.length + 1)));
@@ -493,7 +506,7 @@ const World = (() => {
   const dog = Object.assign(Dog.make(scene), { follow: 0, task: null, plan: "ngoi", rest: 6, missed: 30, speed: 0, spin: 0, stroke: 0, up: false, down: false, begging: false });
   // Tìm đường cho Abi: chia nền xóm thành ô 0,2 m, rồi loang từ đích ra từng vòng như nước đổ.
   // Mỗi ô nhớ mình cách đích mấy bước, nên Abi cứ bước sang ô có số nhỏ hơn là tới nơi.
-  const CELL = 0.2, COLS = 292, ROWS = 478, WESTMOST = -25.6, NORTHMOST = -10;
+  const CELL = 0.2, COLS = 334, ROWS = 636, WESTMOST = -25.6, NORTHMOST = -10;
   const cellOf = (x, z) => Math.max(0, Math.min(ROWS - 1, Math.round((z - NORTHMOST) / CELL))) * COLS + Math.max(0, Math.min(COLS - 1, Math.round((x - WESTMOST) / CELL)));
   const spotOf = (c) => [WESTMOST + (c % COLS) * CELL, NORTHMOST + Math.floor(c / COLS) * CELL];
   const SIDES = [1, -1, COLS, -COLS];
@@ -937,6 +950,16 @@ const World = (() => {
     lop: [0.18, 81.3, EAST, 0.02, 1.16],
     congvien: [-9.2, -1.6, 1.95, 0], // dưới cổng chào, nhìn vô sân
     tanhoc: [-1, 77, 0.3, 0], // hành lang trước phòng A1, nhìn ra sân
+    may: [-16.3, 91.7, EAST, -0.3, 1.16], // ngồi trước máy của mình trong phòng máy
+    tongdai: [38.76, 37.02, 0, -0.16, 1.16], // bàn đường dây nóng trong đồn công an
+    radon: [35.1, 36.75, 0, 0], // giữa sảnh đồn
+    loa: [-13.1, 13.35, Math.PI, -0.04], // trước micro nhà tổ dân phố
+    phanthu: [-14.6, 10.75, Math.PI, -0.42, 1.2], // ngồi bàn phân thư
+    ratodanpho: [-14.6, 10.35, Math.PI, 0],
+    raphongmay: [-13.9, 94.4, WEST, 0], // cửa phòng máy, nhìn ra hồ sen
+    nemro: [8.3, 97.2, Math.PI, 0.1], // vạch ném phạt
+    sankhau: [-9, 113.3, 0, -0.04], // trên sân khấu, nhìn xuống khán đài
+    ragiangduong: [-9, 102.8, 0, 0],
     dauhem: [8.2, 42.2, 0.25, -0.06], // trước máy bán vé Tết
     tiem: [18.4, 35.9, WEST * -1, 0], // trong tiệm 11/7, trước quầy
     truong: [-13.6, 49.2, Math.PI, 0], // trước bảng thông báo
@@ -1290,6 +1313,7 @@ const World = (() => {
   keepsakes([]);
   glide = 0.999;
   resize();
+  addEventListener("resize", resize); // xoay điện thoại hay kéo cửa sổ thì vẽ lại đúng khung
   update(0.02, 0.1);
   update(0.02, 0.2);
 

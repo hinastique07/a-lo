@@ -240,6 +240,7 @@ const STORY = {
     // Trong nodes, ask là câu hỏi chỉ hiện một lần, when "real" hay "fake" là chỉ có ở bản đó. loan: khoản vay đứng tên bạn, mỗi tháng trừ each, trong left tháng.
     hocbong: {
       who: "hocbong", any: true, hour: "sang", last: 1, late: "bo", flip: 0, title: "Chuyện học bổng du học",
+      ward: { who: "van", real: "Quỹ này có thật, tên có trong danh sách của trường. Em nộp hồ sơ được, họ không thu đồng nào.", fake: "Học bổng thật không bắt ai chuyển tiền trước. Cái quỹ này mới lập trang được ba ngày." },
       goal: "Có thư báo bạn được học bổng du học. Mở tin nhắn coi thử",
       open: ["[KHẨN] Thông báo đề cử dự tuyển Học bổng Trao đổi, bao 100% chi phí", { image: "Thông báo đính kèm", caption: "Quyết định đề cử, có dấu đỏ" }, "Em trả lời trong hôm nay để nhận hướng dẫn nhé"],
       again: ["[KHẨN] Học bổng Trao đổi còn trống một suất, vẫn bao 100% chi phí", "Em trả lời trong hôm nay để nhận hướng dẫn nhé"],
@@ -293,6 +294,7 @@ const STORY = {
     },
     giasu: {
       who: "giasu", any: true, hour: "toi", last: 1, late: "bo", flip: 1, title: "Chuyện nhận dạy kèm",
+      ward: { who: "van", real: "Số này là của chị Hạnh thật, có con học lớp 6. Em qua dạy thử, nhớ báo bạn cùng phòng biết em đi đâu.", fake: "Nhận tiền chỉ cần số tài khoản. Bắt em bấm link hay quét mặt là họ đang vay tiền bằng tên em." },
       clues: ["Nhận tiền chỉ cần số tài khoản, không cần quét mặt hay mã OTP", "Bấm link lạ để nhận tiền thì thường là tiền đi, không phải tiền về"],
       goal: "Có người muốn mướn bạn làm gia sư. Mở tin nhắn coi thử",
       open: ["Chào em, chị cần gia sư cho bé lớp 6, một tuần ba buổi tối", "Chị đang đi làm xa, bé ở với bà ngoại. Lương 3 triệu một tháng, chị trả trước được luôn"],
@@ -344,6 +346,7 @@ const STORY = {
     },
     ctv: {
       who: "ctv", any: true, hour: "toi", last: 1, late: "bo", flip: 2, title: "Chuyện việc nhẹ tại nhà",
+      ward: { who: "kien", real: "Tiệm sách Con Mọt có thật, chú hay ghé mua truyện. Làm xong họ trả tiền tại chỗ.", fake: "Nhóm này phường nghe báo ba vụ rồi. Mấy lần đầu trả đủ, tới lần lớn là khóa." },
       clues: ["Làm việc mà phải nạp tiền trước thì đó không phải là việc", "Mấy lần đầu trả đủ là để lần sau bạn nạp nhiều hơn"],
       goal: "Có chỗ tuyển cộng tác viên nhắn bạn. Mở tin nhắn coi thử",
       open: ["Chào bạn, bên mình tuyển cộng tác viên làm thêm, 20 nghìn một đơn", "Việc nhẹ, làm xong nhận tiền liền"],
@@ -404,6 +407,7 @@ const STORY = {
     },
     voucher: {
       who: "voucher", any: true, hour: "chieu", last: 1, late: "bo", flip: 1, title: "Chuyện voucher trà sữa",
+      ward: { who: "kien", real: "Bàn đó có xin phép đàng hoàng. Em tự tải ứng dụng trên máy mình, đừng đưa máy cho ai là được.", fake: "Không ai xin phép đặt bàn ở đó hết. Đưa máy cho người lạ bấm là họ vay tiền bằng mặt em." },
       clues: ["Quét mặt với căn cước là đủ để vay tiền bằng tên bạn", "Quà miễn phí mà đòi giấy tờ thì quà đó đắt lắm"],
       goal: "Có người tặng voucher 200 nghìn trước cổng trường. Mở tin nhắn coi thử",
       open: ["Bạn ơi, bên mình tặng voucher trà sữa 200 nghìn cho sinh viên, chỉ cần cài một cái app", "Mình ngồi ở quán nước đối diện cổng trường. Ghé đi, hai phút là xong"],
@@ -456,9 +460,198 @@ const STORY = {
       },
       bust: "Công an triệt phá nhóm mượn điện thoại sinh viên để vay tiền. Voucher của tụi nó hết hạn từ năm ngoái.",
     },
+    dinhdanh: {
+      who: "dinhdanh", any: true, hour: "sang", last: 1, late: "bo", flip: 0, title: "Chuyện bổ sung giấy cư trú",
+      clues: ["Cán bộ phường không gửi link để cài ứng dụng", "Ứng dụng xin đọc tin nhắn và điều khiển màn hình là để rút tiền"],
+      ward: { who: "kien", real: "Có, anh Khoa ngồi bàn số 2 đó. Em xin bác chủ trọ ký tờ xác nhận rồi đem ra, không tốn đồng nào.", fake: "Phường mình không gửi link cho ai cài hết. Mà ở đây cũng không có ai tên Khoa xin quyền đọc tin nhắn của em." },
+      goal: "Có người xưng cán bộ phường nhắn bạn. Mở tin nhắn coi thử",
+      open: ["Chào em, anh Khoa bên phường đây. Giấy cư trú của em còn thiếu", "Em bổ sung trong tuần này giúp anh nha"],
+      again: ["Chào em, anh Khoa bên phường nè. Giấy cư trú của em lại thiếu nữa rồi", "Em bổ sung trong tuần này giúp anh nha"],
+      nag: {
+        real: ["Em rảnh lúc nào thì ghé, đồn trực cả ngày", "Tuần này em chưa ghé được thì tuần sau nha"],
+        fake: ["Trễ hôm nay là khóa căn cước đó em", "Anh gia hạn cho em tới tối, lần cuối", "Tối rồi. Anh gia hạn lần cuối thêm lần nữa"],
+      },
+      enter: {
+        cach: {
+          real: ["Em đem giấy ra đồn cuối phố, hai phút là xong. Không có phí gì hết"],
+          fake: ["Em bấm vô đây cài ứng dụng nha: dinh-danh-sieu-toc", "Làm trên máy cho tiện, khỏi ra phường xếp hàng"],
+        },
+        quyen: { fake: [{ note: "Ứng dụng mới cài xin quyền đọc tin nhắn và điều khiển màn hình." }, "Em bấm Cho phép hết nha. Màn hình tối đi là đang cập nhật, em đừng đụng vô"] },
+      },
+      nodes: {
+        start: [
+          { say: "Anh ngồi bàn số mấy vậy?", real: { back: ["Bàn số 2, ngay sau quầy trực ban. Em ghé giờ nào cũng được"] }, fake: { back: ["Anh đi công tác suốt nên... anh ít ngồi"] }, to: "cach" },
+          { say: "Em thiếu giấy gì vậy anh?", real: { back: ["Thiếu tờ xác nhận chỗ ở, bác chủ trọ ký là được"] }, fake: { back: ["Thiếu nhiều lắm, nói qua tin nhắn không hết"] }, to: "cach" },
+          { say: "Dạ, em bổ sung liền", real: { back: ["Cảm ơn em"] }, fake: { back: ["Em ngoan quá, dễ làm việc ghê"] }, to: "cach" },
+        ],
+        cach: [
+          { say: "Sao ứng dụng này không có trên kho hả anh?", ask: true, when: "fake", back: ["Mới quá nên cái kho nó chưa hay em ơi"] },
+          { say: "Để em hỏi phường đã", label: "Gọi đồn công an phường, mất một buổi", slots: 1, ask: true, real: { note: "Chú Kiên trực ban: \"Khoa ngồi bàn số 2 đó em. Đem giấy ra ký là xong.\"", back: ["Ừ em, hỏi cho chắc. Vậy là tốt"] }, fake: { note: "Chú Kiên trực ban: \"Phường không gửi link cài ứng dụng cho ai hết. Em chụp lại đoạn này giùm chú.\"", back: ["Ủa, anh là phường mà em gọi phường chi nữa?"], end: "vach" } },
+          { say: "Dạ, em cài xong rồi", label: "Bấm link, cài ứng dụng", when: "fake", back: ["Giỏi. Còn đúng một bước nữa"], to: "quyen" },
+          { say: "Dạ, em đem giấy ra liền", label: "Đem giấy ra đồn nộp", when: "real", back: ["Đủ rồi em. Về học đi, đừng để trễ giờ"], end: "xong" },
+          { say: "Dạo này em bận quá anh", real: { back: ["Khi nào rảnh em ghé cũng được"] }, fake: { back: ["Bận cỡ nào mà không bấm được một cái link?"] }, end: "dung" },
+        ],
+        quyen: [
+          { say: "Bổ sung giấy cư trú mà đọc tin nhắn của em chi vậy?", ask: true, back: ["Để coi... em có nhắn gì về chỗ ở không"] },
+          { say: "Dạ, em cho phép hết rồi", label: "Bấm Cho phép hết", pay: "du", memo: "Ứng dụng lạ tự chuyển đi", back: ["Đang cập nhật. Em đi uống ly nước, đừng nhìn máy"], end: "mat" },
+          { say: "Em tắt mạng, xóa ứng dụng rồi", label: "Tắt mạng, xóa ứng dụng", back: ["Ơ, đang 99 phần trăm mà em"], end: "dung" },
+        ],
+      },
+      ends: {
+        vach: { news: "Chú Kiên dán hình cái ứng dụng giả lên cửa đồn. Ai đi ngang cũng đọc, trừ anh Khoa giả." },
+        xong: { news: "Giấy cư trú của bạn đủ rồi. Anh Khoa thật khen chữ ký của bác chủ trọ đẹp như bằng khen." },
+        mat: { trap: true, news: "Màn hình tối đi năm phút, sáng lại thì ví vơi một mớ. Cán bộ thật không bắt ai cài ứng dụng qua link." },
+        dung: { real: { news: "Anh Khoa có thật. Bác chủ trọ đi nộp giùm giấy cho bạn, tiện đường mua xôi." }, fake: { news: "Bạn không cho phép nên cái ứng dụng đó nằm im, rồi đi luôn vô thùng rác." } },
+        bo: { real: { news: "Bạn quên bổ sung giấy cư trú. Bác chủ trọ đi nộp giùm, về nhắc bạn ba lần." }, fake: { news: "Anh Khoa giả gia hạn lần cuối bảy lần, rồi tự nghỉ." } },
+      },
+      bust: "Công an triệt phá nhóm giả cán bộ phường. Bảng tên của cả nhóm in chung một chữ Khoa.",
+    },
+    quy: {
+      who: "quy", any: true, hour: "chieu", last: 1, late: "bo", flip: 1, title: "Chuyện quỹ giúp xóm ngập",
+      clues: ["Quỹ của tổ dân phố không đứng tên riêng một người lạ", "Góp rồi mà còn đòi thêm phí thì dừng lại liền"],
+      ward: { who: "lien", real: "Có quỹ thiệt con. Cô Thắm nhà 417/9, giữ sổ chung với bác. Con góp thì ký tên ở đây, bác đưa biên lai.", fake: "Tổ mình đâu có thu qua tài khoản riêng. Bác cũng không biết cô Thắm nào hết, mà bác thì biết cả hẻm." },
+      goal: "Có người xin góp quỹ giúp xóm dưới. Mở tin nhắn coi thử",
+      open: ["Cô Thắm bên tổ dân phố nè con. Xóm dưới bị ngập, tổ mình đang góp quỹ mua mì với áo mưa", "Con góp bao nhiêu cũng quý"],
+      again: ["Cô Thắm bên tổ dân phố nè con. Xóm dưới lại ngập nữa", "Con góp bao nhiêu cũng quý"],
+      nag: {
+        real: ["Chiều mai xe chở đồ đi, con rảnh thì ghé", "Con bận thì thôi, có lòng là quý rồi"],
+        fake: ["Xe sắp chạy rồi con ơi", "Còn thiếu của mình con thôi đó", "Xe chạy rồi, mà cô kêu nó quay lại đợi con"],
+      },
+      enter: {
+        gop: {
+          real: ["Con ra nhà văn hóa ký sổ với bác Liên, ai góp cũng có biên lai. Góp đồ thay tiền cũng được"],
+          fake: ["Con chuyển vô tài khoản này nha, tên HOANG VAN TEO, cháu cô đứng giùm", "Còn thiếu đúng 300 nghìn là đủ một chuyến xe"],
+        },
+        nua: { fake: ["Trời ơi, ngân hàng giữ tiền của con lại rồi. Con chuyển thêm 500 nghìn phí gỡ, tối cô trả lại đủ 800"] },
+      },
+      nodes: {
+        start: [
+          { say: "Nhà cô ở số mấy, sao con chưa gặp?", real: { back: ["Nhà 417/9, cửa xanh, có con mèo mập nằm chắn lối đi"] }, fake: { back: ["Cô mới dọn về, mà cũng sắp dọn đi"] }, to: "gop" },
+          { say: "Góp ở đâu vậy cô?", real: { back: ["Ở nhà văn hóa xóm, ngay công viên bờ kênh"] }, fake: { back: ["Chuyển khoản cho lẹ con, đi bộ chi cho mỏi chân"] }, to: "gop" },
+          { say: "Dạ, con góp liền", real: { back: ["Cảm ơn con nhiều"] }, fake: { back: ["Con tốt quá, hỏi ít nữa là hoàn hảo"] }, to: "gop" },
+        ],
+        gop: [
+          { say: "Quỹ của tổ mà sao đứng tên người khác vậy cô?", ask: true, when: "fake", back: ["Tên tổ dài quá, ngân hàng ghi không hết con ơi"] },
+          { say: "Góp dép cũ được không cô?", ask: true, when: "real", back: ["Được con, sạch là được. Nhớ cho đủ đôi, tuần trước có người góp đúng một chiếc"] },
+          { say: "Để con hỏi bác Liên đã", label: "Gọi bác Liên tổ trưởng, mất một buổi", slots: 1, ask: true, real: { note: "Bác Liên tổ trưởng: \"Có quỹ thiệt, sổ nằm trên bàn bác. Ký tên là bác đưa biên lai.\"", back: ["Ừ con, hỏi chị Liên là đúng rồi"] }, fake: { note: "Bác Liên tổ trưởng: \"Tổ không thu qua tài khoản riêng. Con gửi số đó cho bác, bác đọc lên loa.\"", back: ["Thôi con đừng phiền chị Liên, chị bận lắm"], end: "vach" } },
+          { say: "Con chuyển 300 nghìn rồi đó cô", label: "Chuyển 300.000đ", when: "fake", pay: 300000, memo: "Quỹ giúp xóm ngập", back: ["Quý hóa quá con ơi"], to: "nua" },
+          { say: "Dạ, con ra ký sổ góp 50 nghìn", label: "Ra ký sổ, góp 50.000đ", when: "real", pay: 50000, memo: "Góp quỹ tổ dân phố", back: ["Bác Liên khen chữ con đẹp nhất trang đó nha"], end: "gop" },
+          { say: "Kỳ này con chưa góp được", real: { back: ["Không sao đâu con, giữ mà ăn học"] }, fake: { back: ["Có 300 nghìn mà cũng suy nghĩ nữa hả con"] }, end: "dung" },
+        ],
+        nua: [
+          { say: "Góp quỹ mà cũng có phí gỡ nữa hả cô?", ask: true, back: ["Phí này cũng là lòng tốt đó con"] },
+          { say: "Con chuyển thêm rồi đó", label: "Chuyển thêm 500.000đ", pay: 500000, memo: "Phí gỡ tiền góp", back: ["Còn phí gỡ của cái phí gỡ nữa con"], end: "mat" },
+          { say: "Con dừng ở đây thôi", label: "Dừng lại, chịu mất 300 nghìn", back: ["Con bỏ xóm dưới thiệt hả con?"], end: "hut" },
+        ],
+      },
+      ends: {
+        vach: { news: "Bác Liên đọc số tài khoản giả lên loa ba lần. Xe hủ tiếu cũng dừng lại nghe." },
+        gop: { all: 1, news: "Xe chở mì với áo mưa tới xóm dưới rồi. Trong danh sách góp có tên bạn, viết đúng chính tả." },
+        mat: { trap: true, news: "Cô Thắm giả khóa tài khoản. Quỹ thật vẫn nằm trong cuốn sổ của bác Liên, ai muốn coi cũng được." },
+        hut: { trap: true, news: "Bạn mất 300 nghìn mà giữ được 500. Lòng tốt không sai, chỉ có cái số tài khoản sai." },
+        dung: { real: { news: "Quỹ giúp xóm dưới có thật, đủ một chuyến xe rồi. Lần sau bạn góp cũng được." }, fake: { news: "Cô Thắm giả thiếu đúng 300 nghìn. Hỏi ai cũng thiếu đúng 300 nghìn." } },
+        bo: { real: { news: "Xe chở đồ tới xóm dưới rồi. Bạn lỡ đợt này, bác Liên nói mai mốt còn." }, fake: { news: "Chiếc xe của cô Thắm giả sắp chạy suốt một tuần mà chưa chạy." } },
+      },
+      bust: "Công an triệt phá nhóm giả quỹ từ thiện. Tiền thu được đã trả về đúng xóm ngập.",
+    },
+    dien: {
+      who: "dien", any: true, hour: "toi", last: 1, late: "bo", flip: 2, title: "Chuyện báo cúp điện",
+      clues: ["Trả tiền điện thì vô ứng dụng chính chủ, không gõ số thẻ vô link", "Mã ngân hàng ghi chữ CHUYỂN là tiền sắp đi"],
+      ward: { who: "lien", real: "Có đó con. Bảo trì trạm điện sáng mai, giấy có dấu dán ngoài cổng. Không ai phải đóng gì hết.", fake: "Tiền điện bác chủ trọ đóng từ mùng năm rồi. Đứa nào đòi nữa thì con kêu nó gặp bác." },
+      goal: "Có tin báo phòng bạn sắp cúp điện. Mở tin nhắn coi thử",
+      open: ["Điện lực khu vực xin báo: nhà số 417 nằm trong danh sách sắp cúp điện", "Bạn trả lời tin này để biết thêm chi tiết"],
+      again: ["Điện lực khu vực xin báo: nhà số 417 lại nằm trong danh sách sắp cúp điện", "Bạn trả lời tin này để biết thêm chi tiết"],
+      nag: {
+        real: ["Nhắc bạn sạc đầy điện thoại trước 8 giờ sáng", "Trạm sửa xong thì điện có lại, bạn khỏi làm gì"],
+        fake: ["Thợ đang trên đường tới cắt", "Thợ tới đầu hẻm rồi", "Thợ đi lộn hẻm. Bạn còn mười phút"],
+      },
+      enter: {
+        no: {
+          real: ["Lịch có dán ngoài cổng nhà trọ. Bạn sạc sẵn điện thoại là được"],
+          fake: ["Bạn nợ 640 nghìn. Đóng qua link này thì khỏi cắt: dien-luc-khu-vuc-cua-ban", "Nhập số thẻ là xong. Thợ đang leo cột rồi đó"],
+        },
+        ma: { fake: [{ note: "Tin nhắn mới từ ngân hàng: \"Mã 640217 để CHUYỂN 640.000đ. Không đọc mã này cho ai.\"" }, "Bạn đọc sáu số vừa tới để giữ điện lại nha"] },
+      },
+      nodes: {
+        start: [
+          { say: "Cúp vì chuyện gì vậy?", real: { back: ["Bảo trì trạm, sáng mai từ 8 giờ tới 11 giờ"] }, fake: { back: ["Vì bạn nợ hai tháng. Hai tiếng nữa là cắt"] }, to: "no" },
+          { say: "Mã khách hàng nhà tôi là số mấy?", real: { back: ["Bốn số cuối là 0417, bạn so với hóa đơn giấy thử"] }, fake: { back: ["Mã đó bạn phải biết chứ, bên mình hỏi bạn mới đúng"] }, to: "no" },
+          { say: "Trời, tối nay tôi còn bài tập", real: { back: ["Tối nay vẫn có điện, bạn làm bài bình thường"] }, fake: { back: ["Vậy bạn đóng lẹ rồi học tiếp"] }, to: "no" },
+        ],
+        no: [
+          { say: "Giờ này mà thợ còn leo cột hả?", ask: true, when: "fake", back: ["Thợ bên mình thích leo lúc mát trời"] },
+          { say: "Cúp vậy đồ trong tủ lạnh có sao không?", ask: true, when: "real", back: ["Ba tiếng thì không sao. Đừng mở ra coi hoài là được"] },
+          { say: "Để tôi hỏi bác chủ trọ đã", label: "Gọi bác chủ trọ, mất một buổi", slots: 1, ask: true, real: { note: "Bác chủ trọ: \"Có, giấy dán ngoài cổng đó con. Lo sạc điện thoại đi.\"", back: ["Dạ, bạn hỏi cho chắc cũng tốt"] }, fake: { note: "Bác chủ trọ: \"Tiền điện bác đóng từ mùng năm. Đứa nào đòi nữa thì kêu nó gặp bác.\"", back: ["Bác chủ trọ khó tính lắm, bạn đừng hỏi"], end: "vach" } },
+          { say: "Tôi nhập số thẻ rồi", label: "Bấm link, nhập số thẻ", when: "fake", back: ["Thợ đang đứng giữa cột đợi bạn đó"], to: "ma" },
+          { say: "Cảm ơn, để tôi sạc pin sẵn", label: "Sạc pin, chép bài trước", when: "real", back: ["Cảm ơn bạn đã thông cảm"], end: "san" },
+          { say: "Cúp thì tôi thắp đèn cầy", real: { back: ["Dạ, bạn nhớ coi chừng lửa"] }, fake: { back: ["Đèn cầy đâu có mạng cho bạn xài"] }, end: "dung" },
+        ],
+        ma: [
+          { say: "Đóng tiền điện mà sao mã ghi là chuyển tiền?", ask: true, back: ["Chuyển điện hay chuyển tiền thì cũng là chuyển thôi bạn"] },
+          { say: "Sáu bốn không, hai một bảy", label: "Đọc sáu số", pay: 640000, memo: "Trang tiền điện giả", back: ["Thợ leo xuống rồi. Leo xuống đếm tiền"], end: "mat" },
+          { say: "Tôi khóa thẻ rồi", label: "Khóa thẻ, không đọc mã", back: ["Vậy ai trả tiền thang cho thợ?"], end: "dung" },
+        ],
+      },
+      ends: {
+        vach: { news: "Bác chủ trọ nhắn lại cho số đó một câu. Số đó im luôn tới giờ." },
+        san: { news: "Sáng cúp điện đúng ba tiếng. Bạn chép xong bài từ tối, cả dãy trọ mượn chép lại." },
+        mat: { trap: true, news: "Điện thì vẫn sáng, ví thì tối. Không có ông thợ nào leo cột hết." },
+        dung: { real: { news: "Lịch cúp điện đó có thật. Ba tiếng không quạt, cả dãy trọ ra hẻm ngồi, vui như hội." }, fake: { news: "Tới sáng điện vẫn sáng. Ông thợ chắc còn ngồi trên cột." } },
+        bo: { real: { news: "Sáng cúp điện mà bạn quên sạc pin. Khang cho mượn cục sạc, còn đúng 4%." }, fake: { news: "Hai tiếng sau không ai cắt gì hết. Hai ngày sau cũng vậy." } },
+      },
+      bust: "Công an triệt phá nhóm giả điện lực. Cả nhóm không ai dám leo thang.",
+    },
+    tinh: {
+      who: "tinh", any: true, hour: "toi", last: 1, late: "bo", flip: 0, title: "Chuyện người bạn mới quen",
+      clues: ["Chưa gặp mặt mà rủ bỏ tiền đầu tư thì đó là kịch bản, không phải duyên", "Số tiền lời trong ứng dụng chỉ là chữ, rút ra được mới là tiền"],
+      ward: { who: "van", real: "Tài khoản này xài bốn năm rồi, bạn bè toàn sinh viên Ven Sông. Em hẹn gặp chỗ đông người như công viên là ổn.", fake: "Tấm hình đó là của một người mẫu nước ngoài. Tuần này chị gặp nó lần thứ ba, mỗi lần một cái tên." },
+      goal: "Có người lạ nhắn làm quen. Mở tin nhắn coi thử",
+      open: ["Chào bạn, mình là Khánh. Hôm trước mình thấy bạn ở công viên bờ kênh", "Mình làm quen được không?"],
+      again: ["Chào bạn, mình là Khánh nè. Lâu quá không thấy bạn ở công viên bờ kênh", "Mình làm quen lại được không?"],
+      nag: {
+        real: ["Chắc bạn bận. Khi nào rảnh nhắn mình cũng được", "Tuần này nhóm mình vẫn chơi cờ ngoài công viên nha"],
+        fake: ["Mình đợi tin bạn từ sáng giờ", "Mình không ăn không ngủ được. À mình có ngủ chút xíu", "Bạn ơi, cơ hội này còn đúng tối nay thôi"],
+      },
+      enter: {
+        quen: {
+          real: ["Thứ Bảy nhóm mình chơi cờ ở công viên bờ kênh, bạn ghé cho đông. Rủ thêm bạn của bạn cũng được"],
+          fake: ["Mới nói chuyện có chút xíu mà mình thấy hợp bạn quá", "Mình chỉ bạn ứng dụng này nha. Bỏ 500 nghìn, tối nay thành 1 triệu 3"],
+        },
+        lai: { fake: [{ note: "Trong ứng dụng, 500 nghìn hiện thành 1 triệu 300 nghìn. Nút Rút tiền màu xám, bấm không được." }, "Thấy chưa, bạn mát tay ghê. Muốn rút thì đóng 800 nghìn tiền thuế trước nha"] },
+      },
+      nodes: {
+        start: [
+          { say: "Hôm đó mình đi với ai?", real: { back: ["Với một con chó đen, nó tha chiếc dép. Khó quên lắm"] }, fake: { back: ["Mình chỉ nhìn thấy có bạn thôi"] }, to: "quen" },
+          { say: "Bạn học ở đâu vậy?", real: { back: ["Ven Sông luôn, khoa Thủy sản. Người mình hơi có mùi cá, mong bạn thông cảm"] }, fake: { back: ["Mình học nước ngoài về, giờ ngồi nhà đếm tiền lời"] }, to: "quen" },
+          { say: "Ok, làm quen nha", real: { back: ["Hay quá"] }, fake: { back: ["Mình vui muốn khóc luôn á"] }, to: "quen" },
+        ],
+        quen: [
+          { say: "Gọi video nói chuyện chút được không?", ask: true, real: { back: ["Được, đợi mình lau kính xíu"] }, fake: { back: ["Máy mình hư camera rồi. Hư đúng cái camera thôi"] } },
+          { say: "Đợi mình chút nha", label: "Gọi chị Vân an ninh mạng hỏi thử, mất một buổi", slots: 1, ask: true, real: { note: "Chị Vân an ninh mạng: \"Tài khoản này xài bốn năm rồi, bạn bè toàn sinh viên Ven Sông. Gặp chỗ đông người là ổn.\"", back: ["Ừ, bạn cứ thong thả"] }, fake: { note: "Chị Vân an ninh mạng: \"Hình đó là của một người mẫu nước ngoài. Tuần này chị gặp nó lần thứ ba.\"", back: ["Bạn đi đâu lâu vậy? Bạn hỏi ai hả?"], end: "vach" } },
+          { say: "Mình bỏ thử 500 nghìn rồi đó", label: "Nạp 500.000đ vô ứng dụng", when: "fake", pay: 500000, memo: "Nạp ứng dụng đầu tư", back: ["Bạn tin mình vậy là mình cảm động lắm"], to: "lai" },
+          { say: "Thứ Bảy mình ghé", label: "Ra công viên chơi cờ, mất một buổi", when: "real", slots: 1, back: ["Hẹn bạn thứ Bảy nha. Mình giữ cho bạn cái ghế không gãy"], end: "ban" },
+          { say: "Thôi, dạo này mình bận học", real: { back: ["Ok bạn, gặp ở trường thì chào nhau cái"] }, fake: { back: ["Học làm chi, đầu tư với mình nè"] }, end: "dung" },
+        ],
+        lai: [
+          { say: "Sao không trừ thuế vô tiền lời luôn?", ask: true, back: ["Ứng dụng này sống tình cảm lắm, không nỡ trừ của ai"] },
+          { say: "Mình đóng thuế rồi đó", label: "Đóng 800.000đ tiền thuế", pay: 800000, memo: "Thuế ứng dụng đầu tư", back: ["Còn thuế của tiền thuế nữa thôi bạn"], end: "mat" },
+          { say: "Mình dừng ở đây", label: "Dừng lại, chịu mất 500 nghìn", back: ["Bạn hết thương mình rồi hả?"], end: "hut" },
+        ],
+      },
+      ends: {
+        vach: { news: "Chị Vân gửi cảnh báo tấm hình đó cho cả phường. Người mẫu trong hình cũng gửi lời cảm ơn." },
+        ban: { all: 1, news: "Khánh có thật, khoa Thủy sản, đánh cờ dở mà cười to. Bạn có thêm một nhóm để ngồi chung." },
+        mat: { trap: true, news: "Ứng dụng đầu tư đóng cửa, Khánh cũng đóng cửa. Trong ứng dụng thì bạn vẫn đang giàu." },
+        hut: { trap: true, news: "Bạn mất 500 nghìn rồi dừng. Khánh đợi tiền thuế thêm hai ngày, rồi đi thương người khác." },
+        dung: { real: { news: "Khánh có thật, học khoa Thủy sản. Bữa nào gặp ở trường, bạn ấy vẫn chào." }, fake: { news: "Bạn không bỏ đồng nào. Khánh vừa đổi tên thành Trang, vẫn xài tấm hình cũ." } },
+        bo: { real: { news: "Nhóm cờ của Khánh vẫn chơi mỗi thứ Bảy, còn trống một cái ghế." }, fake: { news: "Khánh nhắn một mình ba ngày liền. Nói chuyện với chính mình mà vẫn đòi tiền." } },
+      },
+      bust: "Công an triệt phá nhóm giả làm quen rồi rủ đầu tư. Bốn Khánh ngồi chung một phòng, không ai tên Khánh.",
+    },
     // Tuần sau khi mất tiền thì có người lạ hứa lấy lại giùm. {tien} là số vừa mất
     luatsu: {
       who: "luatsu", last: 3, late: "thoat", title: "Chuyện văn phòng hoàn tiền",
+      ward: { who: "kien", fake: "Không nơi nào thu phí trước để lấy lại tiền giùm. Đó là lừa lần hai, em đưa tin nhắn cũ đây chú ghi nhận." },
       clues: ["Người hứa lấy lại tiền mà thu phí trước là lừa lần hai", "Mất tiền thì báo công an và ngân hàng, không qua dịch vụ"],
       hints: { nghi: "Bạn chưa kể với ai số tiền đó. Người biết rõ nhất là người đã lấy nó." },
       goal: "Có số lạ hứa lấy lại tiền cho bạn. Mở tin nhắn coi thử",
@@ -482,7 +675,7 @@ const STORY = {
       },
     },
   },
-  threadOf: { luatsu: "Văn phòng hoàn tiền", hocbong: "Ban Học bổng Trao đổi", giasu: "Chị Hạnh tìm gia sư", ctv: "Tuyển cộng tác viên", voucher: "Bạn phát voucher" },
+  threadOf: { luatsu: "Văn phòng hoàn tiền", hocbong: "Ban Học bổng Trao đổi", giasu: "Chị Hạnh tìm gia sư", ctv: "Tuyển cộng tác viên", voucher: "Bạn phát voucher", dinhdanh: "Anh Khoa bên phường", quy: "Cô Thắm góp quỹ", dien: "Điện lực khu vực", tinh: "Khánh" },
 
   // Xong một vụ giả thì hỏi có đi báo không. Báo rồi thì kẻ đó không quay lại nữa
   report: {
