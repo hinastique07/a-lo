@@ -1,6 +1,6 @@
 // Sự kiện mỗi tháng ở công viên bờ kênh: hỏi người, coi manh mối, rồi nói thẳng hoặc tin.
 // Nội dung nằm ở js/content/fairs.js, luật nằm ở rules.js, cảnh dựng nằm ở js/world/park.js.
-// Kèm hai thứ dùng chung cho cả năm: tấm thẻ lớn giữa màn hình (card), và trang Lịch năm nhất.
+// Kèm hai thứ dùng chung cho cả năm: tấm thẻ lớn giữa màn hình (card, show), và từng dòng sự kiện tháng trong trang Đường năm nhất (row).
 
 const Fair = (() => {
   const cardEl = document.getElementById("bigcard");
@@ -119,31 +119,39 @@ const Fair = (() => {
     },
     // Đóng tấm thẻ
     cardClose() {
-      cardEl.hidden = true;
-      const next = after;
-      after = null;
+      const next = hide();
       next?.();
       lockMouse();
     },
-    lich: calendar,
   };
   const wait = (ms) => new Promise((done) => setTimeout(done, ms * (Fair.pace ?? 1)));
 
   // ---------- Tấm thẻ lớn ----------
 
   let after = null;
-  const STAMP = { vach: ["Đã vạch mặt", "win"], that: ["Chuyện thật", "true"], mat: ["Mất tiền", "lose"], thoat: ["Hắn chuồn mất", "lose"], nham: ["Nghi oan", "lose"], bao: ["Đã chặn được", "win"] };
-  function card({ who, end, name, text, trick, next, tips, done }) {
-    const [stamp, tone] = STAMP[end];
+  const STAMP = { vach: ["Đã vạch mặt", "win"], that: ["Chuyện thật", "true"], mat: ["Mất tiền", "lose"], thoat: ["Hắn chuồn mất", "lose"], win: ["Làm tốt lắm", "win"], half: ["Tạm ổn", "true"], lose: ["Chưa kịp", "lose"], nham: ["Nghi oan", "lose"], bao: ["Đã chặn được", "win"] };
+  // Hiện một tấm thẻ bất kỳ, đóng lại thì chạy done
+  function show(cls, html, done = null) {
     if (document.pointerLockElement) document.exitPointerLock();
     after = done;
-    cardEl.className = tone;
-    cardEl.innerHTML = `<div><figure><img src="${portrait(LOOKS[who] ? who : "la")}" alt=""><figcaption>${stamp}</figcaption></figure>
-      <div class="tell"><h2 tabindex="-1">${name}</h2><p>${text}</p>
-      ${tips ? `<ul>${tips.map((c) => `<li>${c}</li>`).join("")}</ul>` : `<dl><dt>${tone === "true" || end === "nham" ? "Chuyện này" : "Chiêu này"}</dt><dd>${trick}</dd><dt>Lần sau</dt><dd>${next}</dd></dl>`}
-      ${button("cardClose", "Nhớ rồi", "", "main")}</div></div>`;
+    cardEl.className = cls;
+    cardEl.innerHTML = html;
     cardEl.hidden = false;
+    cardEl.scrollTop = 0;
     cardEl.querySelector("h2").focus({ preventScroll: true });
+  }
+  function hide() {
+    const next = after;
+    cardEl.hidden = true;
+    after = null;
+    return next;
+  }
+  function card({ who, end, name, text, trick, next, tips, done }) {
+    const [stamp, tone] = STAMP[end];
+    show(tone, `<div><figure><img src="${portrait(LOOKS[who] ? who : "la")}" alt=""><figcaption>${stamp}</figcaption></figure>
+      <div class="tell"><h2 tabindex="-1">${name}</h2><p>${text}</p>
+      ${tips ? `<ul>${tips.map((c) => `<li>${c}</li>`).join("")}</ul>` : `<dl><dt>${end === "that" || end === "nham" ? "Chuyện này" : "Chiêu này"}</dt><dd>${trick}</dd><dt>Lần sau</dt><dd>${next}</dd></dl>`}
+      ${button("cardClose", "Nhớ rồi", "", "main")}</div></div>`, done);
   }
   function result(f, end) {
     const st = state(f), n = unmasked(run.game);
@@ -156,14 +164,11 @@ const Fair = (() => {
     const g = run.game, month = monthOf(g.week), f = fairOf(month);
     if (g.mode !== "long" || (g.week - 1) % 4 || run.chapter === month) return;
     run.chapter = month;
-    if (document.pointerLockElement) document.exitPointerLock();
-    cardEl.className = "chapter";
-    cardEl.innerHTML = `<div><p class="steps" aria-hidden="true">${FAIRS.map((x) => `<i class="${x.month < month ? "done" : x.month === month ? "now" : ""}"></i>`).join("")}</p>
+    if (Stage.opens(g.week)) return Stage.chapter(Stage.opens(g.week));
+    show("chapter", `<div><p class="steps" aria-hidden="true">${FAIRS.map((x) => `<i class="${x.month < month ? "done" : x.month === month ? "now" : ""}"></i>`).join("")}</p>
       <h2 tabindex="-1">${monthName(month)}</h2><p class="lead">${f.intro}</p>
       ${World.ok ? `<p class="when"><b>${f.name}</b> Công viên bờ kênh, tuần ${fairOpens(month) + 1} và tuần ${fairOpens(month) + 2}</p>` : ""}
-      ${button("cardClose", "Vô tháng mới", "", "main")}</div>`;
-    cardEl.hidden = false;
-    cardEl.querySelector("h2").focus({ preventScroll: true });
+      ${button("cardClose", "Vô tháng mới", "", "main")}</div>`);
   }
 
   // Sáng đầu tuần: vụ lừa của tuần trước ngã ngũ ra sao, rồi mới tới tên tháng mới. Mỗi tuần nhiều nhất một thẻ, ưu tiên vụ mất tiền
@@ -199,18 +204,16 @@ const Fair = (() => {
   function monthName(month) {
     return `Tháng ${calendarMonth(month)}`;
   }
-  function calendar() {
-    const g = run.game, long = g.mode === "long", month = long ? monthOf(Math.min(g.week, RULES.weeks)) : 1;
-    const rows = FAIRS.filter((f) => long || f.month === 1).map((f) => {
-      const end = g.fairs[f.month]?.end, open = now() === f, [label, tone] = RESULT[end] ?? [f.month > month ? "" : open ? "Đang mở" : f.month < month ? "" : `Mở tuần ${fairOpens(f.month) + 1}`, open ? "open" : ""];
+  // Một dòng trong đường thời gian: tháng đó có sự kiện gì, mình xử lý lời nhờ ra sao
+  function row(m) {
+    const g = run.game, f = fairOf(m), long = g.mode === "long", month = long ? monthOf(Math.min(g.week, RULES.weeks)) : 1;
+    const end = g.fairs[f.month]?.end, open = now() === f, [label, tone] = RESULT[end] ?? [open ? "Đang mở" : f.month < month || !World.ok ? "" : `Mở tuần ${fairOpens(f.month) + 1}`, open ? "open" : ""];
       const cases = run.seen.filter((d) => monthOf(g.cases[d.id].week) === f.month && g.cases[d.id].outcome), right = cases.filter((d) => (g.cases[d.id].outcome === "helped") === d.real).length;
       const tales = Object.keys(g.story).filter((id) => g.story[id].end && monthOf(g.story[id].week ?? 1) === f.month).map((id) => `${threadName(STORY.arcs[id].who)}: ${arcEnd(g, id, STORY.arcs).trap ? "dính bẫy" : "đã lo xong"}`);
       const more = [cases.length && `Xử lý đúng ${right} trên ${cases.length} lời nhờ`, ...tales].filter(Boolean);
       return `<li class="${f.month < month ? "done" : f.month === month ? "now" : ""}"><b>${long ? monthName(f.month) : "Tuần này"}</b>
-        <div><p>${f.month > month ? "Chưa tới" : f.name}${label ? ` <span class="${tone}">${label}</span>` : ""}</p>${more.length ? `<p class="small">${more.join(". ")}</p>` : ""}
+        <div><p>${f.name}${label ? ` <span class="${tone}">${label}</span>` : ""}</p>${more.length ? `<p class="small">${more.join(". ")}</p>` : ""}
         ${open && !end ? button("goFair", "Ra công viên", "", "main") : ""}</div></li>`;
-    }).join("");
-    app("Lịch năm nhất", `<ol class="year">${rows}</ol><p class="small">${long ? "Có người khoanh đỏ mỗi tối: 9 giờ, gọi về nhà." : "Chơi trọn 9 tháng thì mỗi tháng có một sự kiện khác."}</p>`);
   }
   // Một dòng cho trang kết
   const recap = () => (World.ok ? `<li><span>Lột mặt nạ Bảy Màu</span><span>${unmasked(run.game)} trên ${FAIRS.filter((f) => !f.real).length} lần</span></li>` : "");
@@ -222,5 +225,5 @@ const Fair = (() => {
     for (const f of FAIRS) World.thing(f.look.label, f.look.at, f.look.size, "fairLook", "", () => free() && now() === f && !state(f).end);
   }
 
-  return { actions, sync, goal, weekly, close, morning, caught, recap, get showing() { return !cardEl.hidden; }, cardEl };
+  return { actions, card, show, hide, row, sync, goal, weekly, close, morning, caught, recap, get showing() { return !cardEl.hidden; }, cardEl };
 })();

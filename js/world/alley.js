@@ -937,6 +937,7 @@ function buildAlley(scene) {
   posters();
   oddities();
   feast();
+  out.stages = buildStages(scene, { kit, sign, qrArt });
 
   // Cửa phòng 04 mở và đóng được. Bản lề ở z = 22,3
   const pivot = new THREE.Group();

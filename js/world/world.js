@@ -276,7 +276,7 @@ const World = (() => {
       renderer.shadowMap.needsUpdate = true;
     }
     const lamp = lamps.find((l) => l.roam).light.position;
-    const at2 = inStore(x, z) ? [19.6, 2.8, 35] : roomAt(x, z)?.lamp ?? (z > 20 ? [Math.max(-20, Math.min(28, x)), 5.6, Math.max(44.5, Math.min(74, z))] : [Math.max(-7, Math.min(13, x)), 4, -2.2]);
+    const at2 = z > 200 ? [0, 2.3, QUE + 0.7] : me.fixed && x < -10 ? [-10.5, 2.6, -0.5] : inStore(x, z) ? [19.6, 2.8, 35] : roomAt(x, z)?.lamp ?? (z > 20 ? [Math.max(-20, Math.min(28, x)), 5.6, Math.max(44.5, Math.min(74, z))] : [Math.max(-7, Math.min(13, x)), 4, -2.2]);
     lamp.set(...at2);
   }
 
@@ -294,7 +294,7 @@ const World = (() => {
       const flicker = lampOn[i] > 0.05 && lampOn[i] < 0.95 ? 0.5 + 0.5 * Math.sin(t * 60 + i) : 1;
       lampOn[i] += ((stage >= l.off ? 0 : 1) - lampOn[i]) * Math.min(1, dt * 2.6);
       l.light.intensity = l.power * state[l.kind] * lampOn[i] * flicker;
-      if (l.roam && (inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
+      if (l.roam && (me.fixed || inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, camera.position.z > 200 ? 9 : 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
     });
     sky.uniforms.time.value = t;
     if (!moving && !drying && stage < 0) return;
@@ -400,6 +400,7 @@ const World = (() => {
   for (const id of FAIR_FOLKS) person(id, -14.4, 5, Math.PI, {}, false);
   person("me", 0, 28, 0, { sit: true }, false);
   person("di", 0, 28, 0, { sit: true }, false);
+  person("ngoai", 0, 28, 0, { sit: true }, false);
   // Xe bánh mì của cô hàng rong
   const cartWheels = [];
   {
@@ -736,6 +737,28 @@ const World = (() => {
     }
     cast.quay.g.visible = kind === "quayqua";
   }
+  // Cảnh của các sự kiện lớn: ma, ve, nha. null là cất hết. Trả về cảnh vừa bày ra (xem stages.js)
+  let stageOn = null;
+  function setStage(id) {
+    const { stages } = alley;
+    if (id === stageOn) return stages[id];
+    stageOn = id;
+    if (typeof stages[id] === "function") stages[id] = stages[id]();
+    for (const [k, { group, walls }] of Object.entries(stages)) {
+      if (!group) continue;
+      group.visible = k === id;
+      for (const w of walls) (w.min.y = k === id ? 0 : 50), (w.max.y = w.min.y + w.up);
+    }
+    const home = id === "nha";
+    for (const [who, x, z, turn] of [["me", -1.15, -0.25, 1.35], ["di", 1.15, -0.25, -1.35], ["ngoai", 0, -1.2, 0]]) {
+      cast[who].g.visible = home;
+      if (home) cast[who].g.position.set(x, 0, QUE + z), (cast[who].g.rotation.y = turn), (cast[who].doing = who === "di" ? "tea" : "sit");
+    }
+    glide = Math.min(glide, 0.98); // bảng đèn mới dựng thì sáng theo giờ đang chơi
+    floor = null;
+    flowKey = "";
+    return stages[id];
+  }
   // Dựng gian hàng của một tháng ở công viên, null là dọn hết. folks: { người: { at: [x, z, hướng], y, doing, wear } }
   let fairOn = null, folksOn = "";
   function fair(id, folks = {}) {
@@ -914,13 +937,18 @@ const World = (() => {
     lop: [0.18, 81.3, EAST, 0.02, 1.16],
     congvien: [-9.2, -1.6, 1.95, 0], // dưới cổng chào, nhìn vô sân
     tanhoc: [-1, 77, 0.3, 0], // hành lang trước phòng A1, nhìn ra sân
+    dauhem: [8.2, 42.2, 0.25, -0.06], // trước máy bán vé Tết
+    tiem: [18.4, 35.9, WEST * -1, 0], // trong tiệm 11/7, trước quầy
+    truong: [-13.6, 49.2, Math.PI, 0], // trước bảng thông báo
+    soatve: [-11.4, -1.25, EAST * -1, 0], // cổng công viên, nhìn ra lối vào
+    que: [0, QUE + 1.4, 0, -0.1, 1.2], // ngồi trước mâm cơm ở nhà
   };
   let mode = "tour"; // tour: máy quay tự trôi ở trang đầu. feast: bữa lẩu cuối game. walk: người chơi tự đi
   let watching = null; // đang nói chuyện với ai thì máy quay nhìn người đó
   let gags = null, onGag = () => {}, atEdge = false; // atEdge: đang đụng chỗ hết đường đi
   function goTo(name) {
     const [x, z, yaw, pitch, eye = 1.52] = SPOTS[name];
-    Object.assign(me, { x, z, yaw, pitch, eye, bob: 0, vx: 0, vz: 0, y: 0, vy: 0, lift: 0, fall: 0, low: false, fixed: name === "quay", ride: null, knock: null, air: 0, sway: 0 });
+    Object.assign(me, { x, z, yaw, pitch, eye, bob: 0, vx: 0, vz: 0, y: 0, vy: 0, lift: 0, fall: 0, low: false, aim: name === "soatve" ? 0.52 : 0.2, fixed: ["quay", "soatve", "que"].includes(name), ride: null, knock: null, air: 0, sway: 0 });
     crouch = 0;
     leaveFeast();
     mode = "walk";
@@ -1128,7 +1156,7 @@ const World = (() => {
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
         me.yaw += turn * Math.min(1, calm * 6);
         // Nhìn thấp hơn đầu một chút, để mặt người nằm ở nửa trên, chừa chỗ cho khung chữ
-        me.pitch += (Math.atan2(headAt.y - (watching === dog ? 0 : 0.2) - me.eye + crouch, Math.hypot(dx, dz)) - (watching === dog ? (camera.fov * Math.PI / 180) * (115 / innerHeight) : 0) - me.pitch) * Math.min(1, calm * 6);
+        me.pitch += (Math.atan2(headAt.y - (watching === dog ? 0 : me.aim ?? 0.2) - me.eye + crouch, Math.hypot(dx, dz)) - (watching === dog ? (camera.fov * Math.PI / 180) * (115 / innerHeight) : 0) - me.pitch) * Math.min(1, calm * 6);
       }
       crouch += ((watching === dog || me.low ? Math.max(0, me.eye - LOW_EYE) : 0) - crouch) * Math.min(1, calm * 9); // chơi với chó thì ngồi xổm xuống
       camera.position.set(me.x, me.eye + me.lift - crouch + Math.sin(me.bob) ** 2 * 0.014, me.z); // sin² lên xuống tròn, không nảy cục như |sin|
@@ -1196,7 +1224,7 @@ const World = (() => {
     if (far && !atEdge) onGag("edge");
     atEdge = far;
 
-    const here = mode !== "walk" ? "title" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 || inPark(me.x, me.z) ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
+    const here = mode !== "walk" ? "title" : me.z > 200 ? "phong" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 || inPark(me.x, me.z) ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
     if (here !== place) onPlace((place = here));
     // Tính bóng theo giây chứ không theo khung hình, để màn 144 Hz không phải làm gấp đôi màn 60 Hz
     if (t - lastShadow > shadowGap && sun.intensity > 0.6) (lastShadow = t), (renderer.shadowMap.needsUpdate = true);
@@ -1267,7 +1295,7 @@ const World = (() => {
 
   return {
     ok: true, nest: alley.nest, scene, camera, me, blocked, input, things, cast, deskPhone, ODDS, KEEPSAKES,
-    warm, quality, thing, movingThing, pick, look, jump, goTo, setTime, setRain, lightsOut, setDoor, walkTo, face, mark, odd, fair, chase, keepsakes, gather, photo, portrait,
+    warm, quality, thing, movingThing, pick, look, jump, goTo, setTime, setRain, lightsOut, setDoor, walkTo, face, mark, odd, fair, stage: setStage, chase, keepsakes, gather, photo, portrait,
     get time() { return now; },
     get rain() { return rain; },
     get door() { return door.open; },

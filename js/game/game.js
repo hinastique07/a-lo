@@ -45,7 +45,7 @@ function show(html, time) {
   if (time) clockEl.textContent = time;
   // mode quyết định khung bên ngoài: trang đầu, tờ giấy kể chuyện, hay điện thoại
   document.body.dataset.mode = screenEl.querySelector(".title") ? "title" : screenEl.querySelector(".page") ? "page" : "phone";
-  document.body.classList.toggle("with-nav", !!screenEl.querySelector(".app, .home"));
+  document.body.classList.toggle("with-nav", !!screenEl.querySelector(".app:not(.event), .home"));
   openPhone();
   screenEl.querySelector("h1")?.focus({ preventScroll: true });
 }
@@ -107,6 +107,7 @@ const weekName = (g) => `Tháng ${calendarMonth(monthOf(g.week))}, tuần ${((g.
 function titleScreen() {
   save();
   if (Shift.on) Shift.quit();
+  Stage.quit();
   run = null;
   pauseEl.close();
   onPowerOff = null;
@@ -353,7 +354,7 @@ const skipButton = () => button("skip", "Bỏ qua, không mất tiền", "", "sk
 
 function ringClimax() {
   run.scene = true;
-  run.asked = {};
+  run.asked = STAGES.at(-1).tasks[2].fair.some((m) => run.game.fairs[m]?.notes.length) ? { biet: "good" } : {}; // ghé lễ chia tay thì biết trước một câu hắn hay nói hớ
   deadline = 90;
   onPowerOff = () => endScene("power");
   vibrate();
@@ -581,6 +582,7 @@ const actions = {
   ...Lessons.actions,
   ...Story.actions,
   ...Fair.actions,
+  ...Stage.actions,
   title: titleScreen,
   home: homeScreen,
   wake: () => wake(),
@@ -588,7 +590,7 @@ const actions = {
   endPage,
   closePhone,
   togglePhone() {
-    if (!phoneIsOn()) return run.intro || Shift.on || isTalking() ? toast(run.intro ? "Điện thoại đang ở trên bàn." : "Đang trong ca, cất điện thoại đã.") : actions.takePhone();
+    if (!phoneIsOn()) return run.intro || Shift.on || Stage.on || isTalking() ? toast(run.intro ? "Điện thoại đang ở trên bàn." : Stage.on ? "Đang bận tay, lát nữa coi điện thoại." : "Đang trong ca, cất điện thoại đã.") : actions.takePhone();
     if (canClose()) {
       closePhone();
       lockMouse();
@@ -807,6 +809,7 @@ const actions = {
   chat(arg) {
     const [key, i] = arg.split(":"), [text, answer, who] = saidChat(key, i);
     say(key, "me", text);
+    if (!World.ok) Stage.did("chao", key); // không có hẻm để đi thì nhắn tin hỏi thăm cũng tính là chào
     replyIn(key, answer, who);
   },
   chatFace(arg) {
@@ -844,6 +847,7 @@ const actions = {
   mom() {
     run.momReady = false;
     run.game.met.push("me");
+    Stage.did("goime", "x");
     Fun.count("me");
     if (Story.momAsks()) return Story.momCall("home", "Chào mẹ, con ngủ đây");
     callScreen("me", "Đang nói chuyện", `<p class="say">${Fun.gag("me") ?? Fun.momExtra()}</p><p class="say">${CONTENT.momCalls[monthOf(run.game.week) - 1]}</p>${button("home", "Chào mẹ, con ngủ đây", "", "main")}`);
@@ -867,6 +871,7 @@ const actions = {
   meetFace(p) {
     const isNew = !run.game.keeps.includes(p);
     if (!meet(run.game, p)) return;
+    Stage.did("ban", p);
     talk(p, people[p].meet[run.game.week % people[p].meet.length], [[isNew ? "takeKeep" : "endTalk", "Hôm nay vui ghê", p]], "Một buổi với " + people[p].name);
     if (isNew) noteKeep(p);
   },
@@ -905,7 +910,7 @@ const actions = {
   board() {
     const [name, text] = CONTENT.xom.look.bang;
     const d = askable().find((x) => x.checks.portal && !hasAsked(run.game, x, "portal"));
-    talk("", text, [...(d && run.game.slots ? [["boardLookup", "Tra khoản thu đang được hỏi, mất một buổi", d.id]] : []), ["endTalk", "Đọc xong"]], name);
+    talk("", text, [...(Stage.wants("dan") ? [["poster", "Dán một tờ cảnh báo"]] : []), ...(d && run.game.slots ? [["boardLookup", "Tra khoản thu đang được hỏi, mất một buổi", d.id]] : []), ["endTalk", "Đọc xong"]], name);
   },
   boardLookup(id) {
     actions.lookup(id);
@@ -932,6 +937,7 @@ const actions = {
   },
   quickShift() {
     if (!work(run.game)) return;
+    Stage.did("quay", "x");
     Fun.count("ca");
     shiftOver(() => talk("vy", `Hết ca rồi. ${bookLine()}<br>${Fun.boss()}`, [["endTalk", "Em cảm ơn chị"]]));
   },
@@ -953,6 +959,7 @@ const actions = {
   meet(p) {
     const isNew = !run.game.keeps.includes(p);
     if (!meet(run.game, p)) return;
+    Stage.did("ban", p);
     if (isNew) noteKeep(p);
     personApp(p);
     toast(`${people[p].meet[run.game.week % people[p].meet.length]}${isNew ? ` ${CONTENT.xom.keeps[p].give}` : ""}`);
@@ -965,11 +972,12 @@ const actions = {
     if (g.mode === "quick") return actions.quickSummary();
     if (g.week === RULES.climaxWeek && !run.ending) return ringClimax();
     if (Story.policeDue()) return Story.policeRing();
+    if (Stage.due()) return Stage.ring();
     finishWeek();
   },
   meetAndEnd(p) {
     if (!run.game.keeps.includes(p)) noteKeep(p);
-    meet(run.game, p);
+    if (meet(run.game, p)) Stage.did("ban", p);
     actions.endWeek();
   },
   quickSummary() {

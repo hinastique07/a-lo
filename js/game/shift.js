@@ -209,6 +209,7 @@ const Shift = (() => {
     close();
     store.set("ting-ting-da-lam", true);
     work(run.game, lost, tips);
+    Stage.did("quay", "x");
     Fun.count("ca");
     Sound.play("ting");
     const bill = [tips && `Khách cho thêm ${vnd(tips)}, em cầm luôn.`, lost && `Trừ ${vnd(lost)} tiền ly.`, bookLine()].filter(Boolean).join(" ");

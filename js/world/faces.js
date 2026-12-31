@@ -162,6 +162,10 @@ const LOOKS = {
     skin: "#cb966c", hair: "#d8d5ce", shirt: "#6f8fb8", pants: "#7d7f86", bg: "#cddcec", style: "bun", age: true, lash: true, tall: 0.92, fat: 1.02, long: true, top: "baba", feet: "#f1efe8",
     face: { w: 0.98, h: 0.98, jaw: 0.22, cheek: 0.3, eye: { shape: "cuoi", s: 0.88, gap: 36, tilt: -0.16 }, brow: { w: 3.5, long: 15, arch: 6, tilt: -0.16, color: "#cfcbc2" }, nose: ["nut", 1], mouth: { kind: "cuoi", w: 16, lip: "#a85a50" }, marks: ["trannhan", "chanchim", "nepmui", "domoi"] },
   },
+  ngoai: {
+    skin: "#c48e66", hair: "#e9e7e2", shirt: "#7a3f58", pants: "#25272a", bg: "#ecd3c0", style: "bun", age: true, lash: false, tall: 0.88, fat: 0.96, long: true, top: "baba", feet: "dep",
+    face: { w: 0.96, h: 1, jaw: 0.3, cheek: 0.2, eye: { shape: "cuoi", s: 0.82, gap: 35, tilt: -0.24 }, brow: { w: 2.8, long: 14, arch: 8, tilt: -0.24, color: "#dedad2" }, nose: ["bet", 1.05], mouth: { kind: "cuoi", w: 19, lip: "#9c4a44" }, marks: ["trannhan", "chanchim", "nepmui", "domoi", "mahong"] },
+  },
   chay: {
     skin: "#c99068", hair: "#1d1a1c", shirt: "#e8583a", pants: "#25272a", bg: "#f2c8b4", style: "undercut", shorts: true, tall: 1.08, fat: 1.02, top: "tee", sleeveless: true, headband: "#f3f1ea", feet: "#f0b93a",
     face: { w: 1, h: 1.04, jaw: 0.1, eye: { shape: "hanh", s: 0.95, gap: 37, tilt: 0.12 }, brow: { w: 8.5, long: 18, arch: 4, tilt: 0.16 }, nose: ["dai", 1.05], mouth: { kind: "rang", w: 20 }, marks: ["raucam"] },

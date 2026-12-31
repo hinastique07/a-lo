@@ -72,6 +72,7 @@ function baseGame(mode, seed) {
     spent: 0, minutes: 0, // tuần này đã tiêu vặt bao nhiêu, buổi này đã rong chơi mấy phút
     fairs: {}, // sự kiện ở công viên bờ kênh, theo tháng: { notes, misses, end, paid } (xem js/content/fairs.js)
     diary: [], // tuần này đã làm gì, theo thứ tự: hoc, lam, hoi, bao, gap
+    did: {}, big: {}, // việc của từng chặng đã làm với ai, và kết quả các sự kiện lớn (xem js/content/stages.js)
   };
 }
 
@@ -719,8 +720,42 @@ function lateArcs(s, arcs) {
 
 // ---------- Cao trào và kết cục ----------
 
-// Mẹ gọi nếu mẹ còn đủ thân. Không thì người thân nhất còn lại.
+// ---------- Năm chặng của năm nhất ----------
+
+const stageOf = (s, stages) => stages.find((x) => s.week <= x.to) ?? stages.at(-1);
+// Ghi một việc vừa làm. key là làm với ai: gặp hoài một người thì chỉ tính một lần. Trả về true khi việc đó vừa đủ
+function noteTask(s, id, key, stages) {
+  const task = s.mode === "long" && stageOf(s, stages).tasks.find((t) => t.id === id);
+  if (!task || taskDone(s, task) || s.did[id]?.includes(key)) return false;
+  (s.did[id] ??= []).push(key);
+  return taskDone(s, task);
+}
+const visited = (s, month) => !!s.fairs[month] && (s.fairs[month].notes.length > 0 || !["", "lo"].includes(s.fairs[month].end));
+const taskCount = (s, t) => (t.fair ? Number(t.fair.some((month) => visited(s, month))) : s.did[t.id]?.length ?? 0);
+const taskDone = (s, t) => taskCount(s, t) >= (t.need ?? 1);
+// Cuối tuần này có sự kiện lớn nào chưa chơi không
+const bigDue = (s, stages) => s.mode === "long" && stages.find((x) => x.at === s.week && x.win && !s.big[x.id]);
+
+const TET = { ticket: 250000, gift: 100000, late: 400000, luck: 500000, extra: 300000 };
+// grade: win, half, lose, hoặc skip nếu bỏ qua. lost: những người đã mất tiền trong đêm mất tài khoản
+function endBig(s, id, grade, lost = []) {
+  s.big[id] = grade;
+  if (grade === "skip") return 0;
+  if (grade === "win") thankAll(s);
+  const money = {
+    maqr: grade === "lose" ? -Math.min(s.money, 150000) : 0,
+    soatve: grade === "win" ? 200000 : 0,
+    tet: TET.luck + (s.did.abi ? TET.extra : 0) - (s.did.ve ? 0 : TET.late),
+    taikhoan: 0,
+  }[id];
+  if (money) move(s, money, { maqr: "Trả tiền vào mã giả", soatve: "Bồi dưỡng đội soát vé", tet: s.did.ve ? "Lì xì Tết" : "Lì xì, trừ tiền xe dù" }[id]);
+  for (const p of lost) addPoints(s, p, -8);
+  return money;
+}
+
+// Mẹ gọi nếu mẹ còn đủ thân, hoặc mấy tháng cuối có nói chuyện với mẹ. Không thì người thân nhất còn lại.
 function whoCalls(s) {
+  if (s.did.goime && !s.gone.includes("me")) return "me";
   const close = PEOPLE_IDS.filter((p) => s.points[p] >= RULES.trust && !s.gone.includes(p));
   if (close.includes("me")) return "me";
   return close.reduce((best, p) => (best === null || s.points[p] > s.points[best] ? p : best), null);
@@ -739,5 +774,6 @@ if (typeof module !== "undefined") {
     RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
     stepOf, timeOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
+    stageOf, noteTask, taskCount, taskDone, bigDue, endBig, TET,
   };
 }

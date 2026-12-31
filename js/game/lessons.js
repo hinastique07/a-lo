@@ -85,6 +85,7 @@ const Lessons = (() => {
     now = null;
     if (!attend(run.game, right)) return;
     Sound.play(right ? "win" : "wrong");
+    if (right) Stage.did("hoc", `${run.game.week}:${run.game.classes}`);
     Fun.count("hoc");
     page("thay", `${lesson[right ? 4 : 5]}${right ? "<br><b>Được một điểm cộng.</b>" : ""}`, [["classOver", left() ? "Học tới hết giờ" : "Học tới hết giờ, xong tuần này"]]);
   }

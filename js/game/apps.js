@@ -334,7 +334,7 @@ function chooseTopic(who) {
 const holdHint = () => `<p class="hint hold-hint">Giữ nút nguồn màu vàng bên phải điện thoại trong một giây.</p>`;
 function callScreen(id, note, body, name = people[id]?.name ?? places[id]?.name ?? "Số không lưu") {
   show(
-    `<section class="call">${run?.scene ? skipButton() : ""}<div class="face ${id ? "" : "stranger"}">${avatar(id)}</div>
+    `<section class="call">${run?.scene && !Stage.on ? skipButton() : ""}<div class="face ${id ? "" : "stranger"}">${avatar(id)}</div>
       <div class="below"><h1 tabindex="-1">${name}</h1><p class="note">${note}</p>
       <div class="talk">${body}</div></div></section>`
   );

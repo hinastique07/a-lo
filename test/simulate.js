@@ -9,6 +9,7 @@ const templates = require("../js/content/cases.js");
 const r = require("../js/game/rules.js");
 const { arcs } = require("../js/content/story.js");
 const { FAIRS } = require("../js/content/fairs.js");
+const { STAGES } = require("../js/content/stages.js");
 
 const RUNS = Number(process.argv[2]) || 3000;
 
@@ -87,6 +88,13 @@ function play(seed, decide, extra, style) {
         s.money = 0;
         s.robbed = true;
       }
+    }
+    // Bốn sự kiện lớn: người xác minh làm việc trước nên hay thắng, người tin tất cả thì không kịp, người lạnh lùng thì bỏ qua
+    const big = r.bigDue(s, STAGES);
+    if (big) {
+      const grade = style === "tin" ? "lose" : style === "từ chối" ? "skip" : random() < 0.7 ? "win" : "half";
+      if (big.id === "tet" && grade !== "skip") for (const [id, price] of [["ve", r.TET.ticket], ["qua", r.TET.gift]]) if (s.money >= price) (s.money -= price), (s.did[id] = ["x"]);
+      r.endBig(s, big.id, grade, grade === "win" ? [] : ["khang", "quan"].filter((p) => !s.gone.includes(p)));
     }
     if (extra) {
       r.handleOdd(s, extra === "đúng");

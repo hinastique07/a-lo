@@ -998,3 +998,129 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
 .year .bad { background: #fbe0de; color: #8f1d1d; }
 .year .open { background: #fff3d1; color: var(--muc); }
 .year .btn { margin-top: 8px; }
+
+/* ---------- Năm chặng của năm nhất ---------- */
+
+/* Góc trái màn hình: sự kiện sắp tới và ba việc của chặng */
+.quest { width: max-content; max-width: 310px; margin: 8px 0 0 -10px; padding: 9px 12px 11px 10px; border-radius: 12px; background: rgb(0 0 0 / 0.42); font-size: 0.9375rem; text-shadow: none; }
+.quest ul { display: grid; gap: 3px; margin-top: 4px; padding: 0; list-style: none; }
+.quest li { position: relative; padding-left: 22px; line-height: 1.3; }
+.quest li::before, .todo li::before { content: ""; position: absolute; left: 0; top: 0.16em; width: 13px; height: 13px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 4px; }
+.quest li.ok { opacity: 0.7; text-decoration: line-through; }
+.quest li.ok::before { border: 0; background: #6fce7f; }
+.quest li.ok::after, .todo li.ok::after { content: ""; position: absolute; left: 4.500px; top: calc(0.16em + 2px); width: 3px; height: 6px; border: solid #123b25; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+
+.todo { display: grid; gap: 10px; padding: 0; list-style: none; }
+.todo li { position: relative; padding-left: 26px; line-height: 1.35; }
+.todo li::before { width: 16px; height: 16px; border-color: var(--mo); }
+.todo li.ok::before { border: 0; background: #6fce7f; }
+.todo li.ok::after { left: 5.500px; width: 4px; height: 8px; }
+.todo b { display: block; font-weight: 600; }
+.todo b span { color: var(--mo); font-variant-numeric: tabular-nums; }
+.todo small { display: block; color: var(--mo); font-size: 0.9375rem; }
+.todo .btn { width: auto; min-height: 40px; margin-top: 6px; padding: 6px 16px; }
+.need { color: var(--mo); font-size: 0.9375rem; }
+
+/* Trang Đường năm nhất: một đường chạy dọc, mỗi chặng một trạm */
+.way { display: grid; padding: 0; list-style: none; }
+.way > li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding-bottom: 26px; scroll-margin-top: 76px; }
+.way > li:not(:last-child)::before { content: ""; position: absolute; left: 13.500px; top: 30px; bottom: 0; width: 3px; background: var(--ke); }
+.way > .done:not(:last-child)::before { background: var(--ve); }
+.way > li > i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ke); color: var(--muc); font-style: normal; font-weight: 700; }
+.way > .done > i { background: var(--ve); color: #fff; }
+.way > .now > i { background: var(--den); box-shadow: 0 0 0 5px rgb(255 194 46 / 0.3); }
+.way > li > div { display: grid; gap: 10px; min-width: 0; }
+.way h2 { margin: 1px 0 -8px; font-size: 1.25rem; line-height: 1.3; }
+.way .boss { display: flex; align-items: flex-start; gap: 12px; }
+.way .boss img, #bigcard .when img { width: 52px; height: 52px; flex: none; border-radius: 12px; background: var(--nen); object-fit: cover; }
+.way > li:not(.now) .boss img { width: 40px; height: 40px; }
+.way .boss p { min-width: 0; line-height: 1.4; }
+.way .boss span { display: inline-block; padding: 0 8px; border-radius: 8px; background: var(--nen); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.way .boss .ok { background: #dcefe6; color: var(--ve-dam); }
+.way .boss .bad { background: #fbe0de; color: #8f1d1d; }
+.way > .now .boss .open { background: #fff3d1; }
+.way .boss small { display: block; margin-top: 2px; color: var(--mo); font-size: 0.9375rem; }
+.way .year { margin-top: 2px; border-top: 1px solid var(--ke); font-size: 0.9375rem; }
+.way .year li { grid-template-columns: 74px minmax(0, 1fr); padding: 9px 0; }
+
+/* Thẻ mở chặng và thẻ vào sự kiện */
+#bigcard.stage > div { width: min(620px, 100%); gap: 12px; }
+#bigcard.stage h2 { font-size: 2.375rem; }
+#bigcard.stage .lead { font-size: 1.125rem; }
+#bigcard.stage .when { display: flex; align-items: center; gap: 14px; }
+#bigcard.stage .when img { position: static; }
+#bigcard.stage .steps + h2 { margin-top: 2px; }
+#bigcard.stage .todo { list-style: none; padding: 0; }
+#bigcard.stage .how { display: grid; gap: 4px; padding-left: 22px; line-height: 1.45; }
+#bigcard .no { color: var(--mo); }
+#bigcard.stage .two { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Bảng mã: tên người nhận hiện thật to */
+.payee { display: block; width: max-content; max-width: 100%; margin: 10px 0 4px; padding: 8px 16px; border-radius: 10px; background: #e9f3ee; color: var(--ve-dam); font-size: 1.375rem; letter-spacing: 0.01em; }
+.book { display: block; color: var(--mo); font-size: 1.0625rem; }
+.verdict { margin-bottom: 8px; font-size: 1.0625rem; font-weight: 600; }
+.verdict.ok { color: var(--ve-dam); }
+.verdict.bad { color: #a3231f; }
+
+/* Hai tấm vé đặt cạnh nhau để so từng dòng */
+.tickets { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 6px; }
+.ticket { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 0; padding: 10px 14px 12px; border-radius: 10px; background: #ffe9b0; color: #4a2a12; font-size: 1rem; line-height: 1.4; }
+.ticket.model { background: #eceff0; color: var(--muc); }
+.ticket dt { opacity: 0.75; }
+.ticket dd { margin: 0; font-weight: 700; text-align: right; }
+.ticket .top { grid-column: 1 / -1; margin-bottom: 2px; font-weight: 700; opacity: 1; }
+.ticket .stamp { grid-column: 1 / -1; justify-self: end; margin-top: 5px; padding: 2px 10px; border: 2px solid currentColor; border-radius: 999px; color: #b3261e; font-size: 0.875rem; transform: rotate(-3deg); }
+
+/* Đêm mất tài khoản: từng người đang bị nhắn, thanh đầy là họ chuyển tiền */
+.hack { display: grid; padding: 0; list-style: none; }
+.hack li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--ke); }
+.hack p { font-size: 0.9375rem; line-height: 1.3; color: var(--mo); }
+.hack .safe p { color: var(--ve); font-weight: 600; }
+.hack .lost p { color: #a3231f; font-weight: 600; }
+.hack .btn { width: auto; min-height: 44px; margin: 0; padding: 6px 18px; }
+.hack .meter { display: block; height: 7px; margin-top: 5px; border-radius: 4px; background: var(--ke); overflow: hidden; }
+.hack .meter i { display: block; height: 100%; background: var(--den); transform-origin: left; transition: transform 0.25s linear; }
+.hack .meter .late { background: #e0483c; }
+
+.clockbar { margin-bottom: 14px; }
+.clockbar p { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.clockbar > i { display: block; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--ke); overflow: hidden; }
+.clockbar > i > i { display: block; height: 100%; background: #48a35b; transform-origin: left; transition: transform 0.25s linear; }
+.clockbar.soon > i > i { background: var(--den); }
+.clockbar.late > i > i { background: #e0483c; }
+
+@media (max-width: 760px) {
+  .quest ul { display: none; }
+  .quest { margin-top: 4px; padding: 4px 10px; font-size: 0.875rem; }
+  .tickets { gap: 8px; }
+  .ticket { padding: 8px 10px; font-size: 0.875rem; grid-template-columns: 1fr; }
+  .ticket dt:not(.top) { font-size: 0.8125rem; margin-bottom: -4px; }
+  .ticket dd { text-align: left; }
+  #bigcard.stage > div { padding: 20px; gap: 10px; }
+  #bigcard.stage h2 { font-size: 1.75rem; }
+  #bigcard.stage .lead { font-size: 1.0625rem; }
+}
+@media (max-width: 760px) and (min-height: 521px) { .quest { margin-top: 20px; } } /* chừa chỗ cho thông báo nằm ngang ở trên */
+@media (max-height: 520px) {
+  .quest ul { display: none; }
+  #bigcard.stage > div { padding: 12px 20px; gap: 6px; }
+  #bigcard.stage h2 { font-size: 1.5rem; }
+  #bigcard.stage .when { padding: 6px 12px; }
+  #bigcard.stage .when img { width: 40px; height: 40px; }
+  #bigcard.stage p, #bigcard.stage li { font-size: 0.9375rem; line-height: 1.35; }
+  #bigcard.event .todo { grid-template-columns: repeat(3, 1fr); }
+  #bigcard.event .todo small { display: none; }
+  /* Hai tấm vé nằm bên trái, nút chọn nằm bên phải, khỏi phải cuộn */
+  #talk:has(.tickets) > img { display: none; }
+  #talk > div:has(.tickets) { display: grid; grid-template-columns: minmax(0, 1fr) 190px; column-gap: 18px; }
+  #talk > div:has(.tickets) h2 { grid-column: 1 / -1; }
+  #talk > div:has(.tickets) .answers { flex-direction: column; align-self: center; }
+  #talk > div:has(.tickets) .answers .btn { width: 100%; }
+  #talk .tickets { margin: 6px 0 4px; }
+  #talk .verdict { margin-bottom: 4px; font-size: 1rem; }
+  .call .acts:has([data-act="hackAnswer"]) { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .call .acts .btn[data-act="hackAnswer"] { min-height: 44px; padding: 6px 8px; font-size: 0.9375rem; }
+}
+.event .back { display: none; } /* giữa sự kiện lớn thì không có đường lùi */
+.event .head { padding-left: 14px; }
+.event .lesson .btn { width: 100%; margin-top: 10px; }

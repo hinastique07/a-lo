@@ -79,11 +79,12 @@ const Toys = (() => {
 
   function chat(who, text) {
     const f = FOLKS[who];
-    const options = (f.buys ?? []).map((id) => ["buyFrom", `${GOODS[id][1]}, ${vnd(GOODS[id][0])}, ${MINUTES[id]} phút`, `${who}:${id}`]);
+    const options = (f.buys ?? []).map((id) => ["buyFrom", `${GOODS[id][1]}, ${vnd(GOODS[id][0])}${MINUTES[id] ? `, ${MINUTES[id]} phút` : ""}`, `${who}:${id}`]);
     if (f.wears) {
       for (const [id, name, price] of WEARS) options.push((run.fun.tuDo ?? []).includes(id) ? ["wearAbi", run.fun.abiDo === id ? `${name}: cởi ra` : `${name}: mặc vô`, id] : ["wearAbi", `${name}, ${vnd(price)}, ${MINUTES[id]} phút`, id]);
     }
     if (f.extra) options.push(f.extra);
+    if (who === "habibo" && Stage.wants("qua")) options.unshift(["giftMom", `Hộp bánh Tết cho mẹ, ${vnd(TET.gift)}`]);
     talk(who, text ?? next(who, f.lines), [...options, ["endTalk", f.bye]]);
   }
 

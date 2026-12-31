@@ -592,4 +592,47 @@ for (const [who, lines] of Object.entries(content.xom.chat)) {
   assert.deepEqual(r.fillGame(old).fairs, {});
 }
 
+// Năm chặng: nối liền nhau đủ 36 tuần, việc nào cũng có lợi thế, sự kiện chỉ nổ một lần
+{
+  const { STAGES, CODES, GUESTS_AT_GATE, HOME, HIJACK } = require("../js/content/stages.js");
+  assert.deepEqual(STAGES.map((x) => x.from), [1, ...STAGES.slice(0, -1).map((x) => x.to + 1)]);
+  assert.equal(STAGES.at(-1).to, r.RULES.weeks);
+  for (const x of STAGES) assert.ok(x.tasks.length === 3 && x.tasks.every((t) => t.text && t.gain) && x.at >= x.from && x.at <= x.to, x.id);
+  assert.equal(CODES.filter((x) => x.real).every((x) => x.ten === x.dung), true);
+  assert.equal(CODES.filter((x) => !x.real).some((x) => x.ten === x.dung), false);
+  // Vé giả nào cũng có lời giải thích, vé trùng số thì phải trùng với người đã vô trước đó
+  GUESTS_AT_GATE.forEach((x, i) => assert.ok(x.khac || x.dup ? x.why && x.no : x.ok, x.as));
+  for (const x of GUESTS_AT_GATE.filter((y) => y.dup)) assert.ok(GUESTS_AT_GATE.slice(0, GUESTS_AT_GATE.indexOf(x)).some((y) => y.so === x.so && !y.khac), x.as);
+  for (const f of Object.values(HOME.folks)) assert.equal(f.say.filter((c) => c[1]).length, 1);
+  assert.equal(HOME.codes.filter((c) => c[1]).length, 1);
+  for (const f of Object.values(HIJACK.folks)) assert.ok(f.say.length === 3 && f.safe && f.lost);
+
+  const s = r.newLongGame(5, templates);
+  assert.equal(r.bigDue(s, STAGES), undefined);
+  for (const [i, who] of ["bac", "co", "co", "khang", "linh"].entries()) assert.equal(r.noteTask(s, "chao", who, STAGES), false, i); // chào lại người cũ thì không tính
+  assert.deepEqual([r.noteTask(s, "chao", "quan", STAGES), r.noteTask(s, "chao", "vy", STAGES)], [true, false]);
+  assert.equal(r.noteTask(s, "hen", "linh", STAGES), false); // việc của chặng khác thì chưa tính
+  s.week = 8;
+  assert.equal(r.bigDue(s, STAGES).id, "maqr");
+  const before = s.money;
+  assert.deepEqual([r.endBig(s, "maqr", "lose"), s.money, r.bigDue(s, STAGES)], [-150000, before - 150000, undefined]);
+  s.week = 28;
+  r.endBig(s, "taikhoan", "half", ["khang"]);
+  assert.equal(s.points.khang, r.newLongGame(5, templates).points.khang - 8);
+  // Hết tiền thì trừ tới 0 thôi, không âm. Ván nhanh thì không có sự kiện lớn
+  const poor = r.newLongGame(5, templates);
+  poor.money = 1000;
+  r.endBig(poor, "maqr", "lose");
+  assert.equal(poor.money, 0);
+  const quick = r.newQuickGame();
+  quick.week = 8;
+  assert.ok(!r.bigDue(quick, STAGES) && !r.noteTask(quick, "quay", "x", STAGES));
+  // Ván lưu từ hồi chưa có chặng vẫn mở được, và không phải chơi bù sự kiện đã lỡ
+  const old = r.newLongGame(5, templates);
+  delete old.did, delete old.big;
+  old.week = 18;
+  const filled = r.fillGame(old);
+  assert.deepEqual([filled.did, filled.big, r.bigDue(filled, STAGES)], [{}, {}, undefined]);
+}
+
 console.log("Luật chơi chạy đúng.");

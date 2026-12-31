@@ -32,8 +32,8 @@ function openPhone() {
   if (document.pointerLockElement) document.exitPointerLock();
 }
 
-// Chỉ cất được khi đang ở app hay màn hình chính, không cất giữa cuộc gọi
-const canClose = () => World.ok && !!screenEl.querySelector(".app, .home");
+// Chỉ cất được khi đang ở app hay màn hình chính, không cất giữa cuộc gọi hay giữa sự kiện lớn
+const canClose = () => World.ok && !!screenEl.querySelector(".app:not(.event), .home");
 function closePhone() {
   if (!World.ok) return homeScreen();
   if (run.game.mode === "long" && !run.over && lostPeople(run.game)) return endGame("alone");
@@ -195,8 +195,11 @@ function talkTo(who) {
   if (g.mode === "long" && people[who]?.meet && !g.met.includes(who)) options.push(["meetFace", "Rủ đi chơi, mất một buổi", who]);
   if (who === "vy" && canWork(g)) options.push(["askShift", "Xin đứng quầy một ca"]);
   if (g.slots === 0) options.length = 0;
+  if (PACT[who] && Stage.wants("hen") && !g.did.hen?.includes(who)) options.push(["pact", "Hẹn một câu hỏi bí mật", who]);
+  if (who === "bac" && Stage.wants("abi")) options.push(["leaveAbi", "Nhờ bác coi Abi mấy ngày Tết"]);
   options.push(...chatPicks(who).slice(0, 2).map((i) => ["chatFace", chatLines(who)[i][0], `${who}:${i}`]));
   Fun.met(who);
+  if (NEIGHBOURS.includes(who)) Stage.did("chao", who);
   talk(who, smallTalk(who), [...options, ["endTalk", Fun.bye(who)]]);
 }
 
@@ -231,6 +234,7 @@ setInterval(() => World.ok && run?.intro && canWalk() && Sound.play("ring"), 420
 function goalText() {
   const g = run.game;
   if (Shift.on) return Shift.goal;
+  if (Stage.on) return Stage.goal();
   if (place === "kenh" && Fair.goal()) return Fair.goal();
   if (run.intro) return `Điện thoại trên bàn đang reo. Lại gần ${isTouch ? "rồi chạm vào nó" : "nó rồi bấm E"}`;
   const { where } = CONTENT.xom;
@@ -250,11 +254,10 @@ function goalText() {
   if (Story.goal()) return Story.goal() + how;
   if (run.momReady) return `Mẹ gọi. Mở điện thoại nghe máy${how}`;
   if (Fair.goal()) return Fair.goal();
+  if (g.mode === "long") return Stage.goal() || Stage.rest();
   if (g.classes) return `Tuần này còn ${g.classes} buổi học. Qua trường, vô phòng A1 ngồi vào chỗ. Muốn lẹ thì mở điện thoại, vào Cổng trường`;
   if (g.slots === 0) return "Hết buổi rồi. Về phòng, tới giường ngủ qua tuần";
-  if (canWork(g)) return "Ra quán cà phê của chị Trúc đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần";
-  const friend = g.mode === "long" && NEIGHBOURS.find((p) => people[p] && isAround(p) && !g.met.includes(p));
-  return friend ? `Tháng này làm đủ ca rồi. Rủ ${people[friend].name} ${where[friend]} đi chơi, hoặc về giường ngủ` : "Tháng này làm đủ ca rồi. Về giường ngủ qua tuần";
+  return canWork(g) ? "Ra quán cà phê của chị Trúc đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần" : "Tháng này làm đủ ca rồi. Về giường ngủ qua tuần";
 }
 const nameIn = (who) => people[who]?.name ?? CONTENT.xom.names[who].toLowerCase();
 
@@ -300,17 +303,18 @@ function syncWorld() {
     World.dogWear(run.fun.abiDo ?? "");
     World.wardrobe(g.week ?? 0);
     const inFair = Fair.sync(); // gọi cả khi đang trong ca, để dọn sân
+    Stage.sync();
     World.mark(Shift.on || run.intro ? [] : [...helpers(), ...inFair]);
   }
   const unread = run.unread.length + (run.momReady ? 1 : 0);
   document.getElementById("take").hidden = run.intro; // đêm đầu điện thoại còn nằm trên bàn
-  statusEl.innerHTML = `<p class="cash"><b>${vnd(g.money)}</b></p><p class="when"><span>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</span> <span>${run.intro ? "9 giờ tối" : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></p>${slotsBar()}${run.intro || !g.spent ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}`;
+  statusEl.innerHTML = `<p class="cash"><b>${vnd(g.money)}</b></p><p class="when"><span>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</span> <span>${run.intro ? "9 giờ tối" : Stage.on ? Stage.clock : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></p>${slotsBar()}${run.intro || !g.spent ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}${Stage.hud()}`;
   if (!phoneIsOn()) {
     countMoney(shownMoney, g.money);
     shownMoney = g.money;
   }
   goalEl.textContent = goalText();
-  const banners = run.intro || Shift.on ? "" : notices().slice(0, 1).map(noticeRow).join("");
+  const banners = run.intro || Shift.on || Stage.on ? "" : notices().slice(0, 1).map(noticeRow).join("");
   if (banners !== syncWorld.banners) bannersEl.innerHTML = syncWorld.banners = banners; // vẽ lại khi có tin mới thôi, để thông báo không rơi xuống hoài
   document.getElementById("take").dataset.count = unread || "";
 }
@@ -328,7 +332,7 @@ function use(thing = aimed) {
 }
 
 if (World.ok) {
-  const idle = () => !run.intro && !Shift.on;
+  const idle = () => !run.intro && !Shift.on && !run.scene;
   const here = (p) => () => idle() && World.cast[p].g.visible;
   World.thing("Nghe điện thoại", [-4.42, 0.7, 17.68], [0.7, 0.5, 0.7], "dayOneCall", "", () => !!run.intro);
   World.thing("Nói chuyện với Khang", [-6.2, 0, 20.9], [0.7, 1.4, 0.8], "talkTo", "khang", here("khang"));
