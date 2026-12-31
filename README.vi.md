@@ -27,6 +27,7 @@ Từ chối hết cũng không xong, vì có người đang cần giúp thật.
 - **Hai cách chơi:** ván nhanh khoảng 5 phút, và ván 9 tháng tự lưu.
 - **12 lời nhờ từ 6 người quen:** mỗi ván trộn lại chuyện nào thật, chuyện nào giả.
 - **Bốn chuyện theo các chiêu lừa sinh viên mà nhóm gom lại:** link đề thi miễn phí, phòng trọ đòi cọc trước, "đại úy" gọi lúc 8 giờ tối, bàn phát quà đòi mượn điện thoại.
+- **Một công viên, chín sự kiện:** mỗi tháng bờ kênh mở một thứ mới, như ngày hội câu lạc bộ, hội chợ việc làm, bến vé Tết. Bảy Màu cứ thay đồ đổi tên quay lại. Hỏi quanh, tìm đúng một manh mối chứng minh được rồi vạch mặt hắn trước cả sân. Có ba sự kiện là thật, nghi bừa thì quê. Ván nhanh có sự kiện đầu tiên.
 - **Bốn vụ tới bất chợt:** học bổng du học, dạy kèm, việc nhẹ tại nhà, voucher trà sữa. Vụ nào cũng có bản thật và bản giả. Im lặng thì bị hối, báo công an thì kẻ đó không quay lại. Ván nhanh có vụ học bổng.
 - **Kẻ lừa đảo nhớ bài:** cuộc gọi cuối dùng lại chiêu bạn từng sập. Hỏi ngược cho hắn tự cúp máy.
 - **Đời sinh viên:** lên lớp, làm ca pha nước, tiền trọ cuối tháng, tiêu vặt có giới hạn.

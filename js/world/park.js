@@ -84,9 +84,11 @@ function buildPark(scene, { kit, sign, H, shop, bench, shadeTree, lampAt, flags,
 
   // Hai chỗ dựng gian: tay trái và tay phải sân, mặt quay ra kênh. Người đứng bàn ở sau quầy
   const SPOT = { a: [-17.35, 6.5], b: [-11.75, 6.5] };
-  function fair(id, build) {
+  // Chưa tới tháng thì chưa dựng, cho game mở lên nhanh
+  const fair = (id, build) => (fairs[id] = () => (fairs[id] = set(build)));
+  function set(build) {
     const group = new THREE.Group(), m = makeBatch(group), walls = [];
-    group.visible = false, scene.add(group);
+    scene.add(group);
     const put = (lines, x, y, z, w, h, facing, more = {}) => sign(lines, x, y, z, w, h, facing, { lit: false, frame: false, parent: group, ...more });
     const block = (x, z, w, d, h = 1) => walls.push(new THREE.Box3(new THREE.Vector3(x - w / 2, 0, z - d / 2), new THREE.Vector3(x + w / 2, h, z + d / 2)));
     // Rạp bạt sọc, quầy phủ khăn, bảng tên trên cao
@@ -103,8 +105,8 @@ function buildPark(scene, { kit, sign, H, shop, bench, shadeTree, lampAt, flags,
     build({ m, put, block, stall, group });
     m.flush();
     kit.solids.push(...walls);
-    walls.forEach((w) => ((w.up = w.max.y), (w.min.y += 50), (w.max.y += 50)));
-    fairs[id] = { group, walls };
+    walls.forEach((w) => (w.up = w.max.y));
+    return { group, walls };
   }
   const dark = (color) => new THREE.Color(color).multiplyScalar(0.72).getHexString();
   // Bảng tin đứng: chỗ dán thông báo thật, dùng làm manh mối

@@ -4,6 +4,8 @@
 // Chạy node test/en.test.js để biết còn sót câu nào của ván nhanh.
 const EN = {
   // Sự kiện ở công viên bờ kênh
+  "Công viên bờ kênh, tuần {} và tuần {}": "Canal park, week {} and week {}",
+  "Vô tháng mới": "Start the month",
   "Ngày hội câu lạc bộ": "Club fair",
   "Năm nhất bắt đầu. Cả trường kéo ra công viên bờ kênh tìm câu lạc bộ.": "First year begins. The whole school heads to the canal park to pick a club.",
   "Anh Phát, ban ghi danh": "Phát, sign-up desk",

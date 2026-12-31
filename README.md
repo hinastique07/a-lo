@@ -45,6 +45,7 @@ Refusing everyone doesn't work. Some friends really are in trouble, and turning 
 
 - **The scammer learns.** The final call reuses the trick you fell for earlier. Question him back until he hangs up, or simply hang up.
 - **Surprise messages.** A scholarship abroad, a tutoring job, easy work from home, a bubble tea voucher. Each one can be real or fake. Stay silent and they chase you; report the fake ones and they never come back. The quick game includes the scholarship one.
+- **One park, nine events.** Every month something new opens by the canal: a club fair, a job fair, a Tết ticket stall. Bảy Màu keeps coming back in a new outfit. Ask around, find the one clue that proves it, and call him out in front of everyone. Three of the events are honest, so accusing blindly backfires. The quick game includes the first one.
 - **The replay.** At the end you see each case again, with the person who could have told you the truth.
 - **The before-and-after check.** Five messages before the game and five after. It scores spotting risky messages and trusting normal ones separately, and scores stay on your device.
 - **The family card.** Pick a secret question only your family can answer, and send it to them.
@@ -59,8 +60,8 @@ Refusing everyone doesn't work. Some friends really are in trouble, and turning 
 | Believe everyone | 0% |
 | Refuse everyone | 1% |
 | Guess | 15% |
-| Check, then judge right 75% of the time | 67% |
-| Check, then judge right 90% of the time | 88% |
+| Check, then judge right 75% of the time | 71% |
+| Check, then judge right 90% of the time | 91% |
 
 ## Controls
 

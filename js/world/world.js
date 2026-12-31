@@ -751,7 +751,10 @@ const World = (() => {
     }
     if (id === fairOn) return;
     fairOn = id;
-    for (const [k, { group, walls }] of Object.entries(alley.street.fairs)) {
+    const { fairs } = alley.street;
+    if (typeof fairs[id] === "function") fairs[id]();
+    for (const [k, { group, walls }] of Object.entries(fairs)) {
+      if (!group) continue; // chưa dựng
       group.visible = k === id;
       for (const w of walls) (w.min.y = k === id ? 0 : 50), (w.max.y = w.min.y + w.up);
     }
