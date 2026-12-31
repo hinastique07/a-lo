@@ -125,6 +125,7 @@ const SCENE = ["town", "props", "nest", "alley", "world", "campus", "backyard", 
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8").replaceAll("\r\n", "\n");
 function codeStrings(file, captions) {
   let src = read(file).replace(/ " \+ [\w.[\]]+/g, ' {}"'); // "Lấy " + x.name cũng là một chỗ trống
+  if (file === "js/game/rules.js") src = src.replace(/const MOOD_WORDS = \[[^]*?\n\];/, ""); // từ khóa để đoán tâm trạng, không hiện ra màn hình
   if (file === "index.html") return pieces(src.replace(/<!--[^]*?-->|<script[^]*?<\/script>|<head>[^]*?<\/head>/g, ""));
   if (SCENE.includes(file)) return [...src.matchAll(/(?:\bthing\((?:F, )?|\blabel: )(["`][^]*?["`]),/g)].flatMap((m) => literals(m[1])).flatMap(pieces);
   // Ảnh trong tin nhắn: chỉ lấy những ảnh mà ván nhanh gửi

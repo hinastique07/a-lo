@@ -653,13 +653,15 @@ const People = (() => {
     const faceMat = rim(new THREE.MeshLambertMaterial());
     const drawn = {};
     // Gương mặt nào cần tới mới vẽ: rest, shut (nhắm mắt), talk (há miệng), oh (giật mình)
-    const faceMap = (kind) => {
+    // mood: đang vui, lo, giận... (xem MOODS). glance: liếc qua trái hay phải
+    const faceMap = (what, mood = "", glance = 0) => {
+      const kind = what + mood + glance;
       if (drawn[kind]) return drawn[kind];
       const cv = document.createElement("canvas");
       cv.width = cv.height = 512;
       const c = cv.getContext("2d");
       c.scale(2, 2);
-      drawFace(c, look, kind === "shut" ? "shut" : "open", { talk: "talk", oh: "oh" }[kind] ?? "rest");
+      drawFace(c, look, what === "shut" ? "shut" : "open", { talk: "talk", oh: "oh" }[what] ?? "rest", mood, glance);
       const t = new THREE.CanvasTexture(cv);
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
@@ -745,6 +747,24 @@ const People = (() => {
     play: (t) => { const b = Math.abs(Math.sin(t * 4.2)); return { hip: 0.76 + b * 0.1, tL: -0.3 * (1 - b), tR: -0.3 * (1 - b), kL: 0.6 * (1 - b), kR: 0.6 * (1 - b), aL: [-0.3, 0.7 + b * 0.8], aR: [-0.3, 0.7 + b * 0.8], fL: -0.5, fR: -0.5 }; },
   };
 
+  // Nói câu nào thì tay và người theo câu đó. Mỗi hàm trả về phần khác với dáng đang đứng.
+  // Câu bình thường có ba kiểu, đổi theo từng câu (p.beat) để khỏi múa hoài một điệu
+  const wag = (t, fast, far) => Math.sin(t * fast) * far + Math.sin(t * fast * 1.63) * far * 0.45;
+  const TALK = [
+    (t) => ({ aR: [-0.5 + wag(t, 2.3, 0.16), -0.02], fR: -1.25 + wag(t, 3.1, 0.2) }), // xòe một tay
+    (t) => ({ aL: [-0.42 + wag(t, 2.1, 0.1), 0.04], fL: -1.1 + wag(t, 2.7, 0.18), aR: [-0.42 + wag(t + 1, 2.1, 0.1), 0.04], fR: -1.1 + wag(t + 1, 2.7, 0.18) }), // xòe hai tay
+    (t) => ({ aR: [-0.62, -0.3], fR: -1.85 + wag(t, 2, 0.05), nod: 0.04 }), // đặt tay lên ngực
+  ];
+  const ACT = {
+    vui: (t) => { const b = Math.abs(Math.sin(t * 5.5)); return { lean: -0.05 + b * 0.05, aR: [-0.7 + b * 0.1, -0.12], fR: -1.55 + b * 0.18, aL: [-0.36, 0.2], fL: -0.95, nod: -0.06 + b * 0.05 }; },
+    lo: (t) => ({ lean: 0.1, aL: [-0.62, -0.26], fL: -1.42 + wag(t, 5, 0.07), aR: [-0.62, -0.26], fR: -1.42 - wag(t, 5, 0.07), nod: 0.1, twist: wag(t, 1.1, 0.05) }), // vò hai tay
+    gian: (t) => ({ lean: 0.07, aL: [0.24, 0.62], fL: -1.5, aR: [-0.95 + Math.max(0, Math.sin(t * 6)) * 0.24, -0.05], fR: -0.9 - Math.max(0, Math.sin(t * 6)) * 0.3, nod: 0.06 }), // chống nạnh, tay kia chỉ chỉ
+    buon: (t) => ({ lean: 0.13, aL: [-0.02, 0.05], aR: [-0.02, 0.05], fL: -0.16, fR: -0.16, nod: 0.24 + wag(t, 0.8, 0.02) }), // buông tay, cúi đầu
+    nghi: (t) => ({ lean: -0.04, aL: [-0.5, -0.36], fL: -1.45, aR: [-0.78, -0.2], fR: -2.12 + wag(t, 1.6, 0.03), nod: 0.02, twist: 0.08 }), // tay chống cằm
+    voi: (t) => ({ lean: 0.14, aR: [-0.75, 0.02], fR: -1.1 + Math.sin(t * 9) * 0.38, aL: [-0.4, 0.08], fL: -1.2 + wag(t, 6, 0.12), nod: 0.02 }), // ngoắc tay hối
+  };
+  const TILT = { lo: 0.09, buon: 0.12, nghi: -0.15, vui: 0.05 }; // đầu nghiêng
+
   function animate(p, t, dt, eye) {
     const pose = { ...REST, ...POSES[p.doing](t + p.phase) };
     const k = Math.min(1, dt * 9);
@@ -761,12 +781,11 @@ const People = (() => {
       if (p.doing !== "push") Object.assign(pose, run ? { aL: [-s * 0.75, 0.12], aR: [s * 0.75, 0.12], fL: -1.5, fR: -1.5 } : { aL: [-s * 0.4 + 0.03, 0.08], aR: [s * 0.4 + 0.03, 0.08], fL: -0.28 - Math.max(0, s) * 0.3, fR: -0.28 - Math.max(0, -s) * 0.3 });
     }
     if (p.talking && !p.walking) {
-      pose.aR = [-0.5 + Math.sin(t * 2.3) * 0.16 + Math.sin(t * 3.7) * 0.07, -0.02];
-      pose.fR = -1.25 + Math.sin(t * 3.1 + 1) * 0.24;
-      if (Math.sin(t * 0.9) > 0.2 && !p.sit) (pose.aL = [-0.4 + Math.sin(t * 2.6) * 0.12, 0.02]), (pose.fL = -1.05 + Math.sin(t * 2.9) * 0.2);
-      pose.nod += Math.sin(t * 2.7) * 0.05;
-      pose.twist += Math.sin(t * 1.3) * 0.04;
-    }
+      const { nod = 0, twist = 0, ...act } = (ACT[p.mood] ?? TALK[(p.beat ?? 0) % 3])(t);
+      Object.assign(pose, act);
+      pose.nod += nod + Math.sin(t * 2.7) * 0.05;
+      pose.twist += twist + Math.sin(t * 1.3) * 0.04;
+    } else if (p.mood && !p.walking) (pose.lean += p.mood === "lo" || p.mood === "voi" ? 0.06 : 0), (pose.nod += p.mood === "buon" ? 0.16 : 0); // nói xong, đang chờ bạn trả lời
     const ease = (joint, axis, want, speed = k) => (joint.rotation[axis] += (want - joint.rotation[axis]) * speed);
     p.hips.position.y += (pose.hip - p.hips.position.y) * k;
     p.hips.position.x += (pose.sway - p.hips.position.x) * k;
@@ -797,11 +816,14 @@ const People = (() => {
     }
     p.head.rotation.y += (turn - p.chest.rotation.y - p.head.rotation.y) * Math.min(1, dt * 4.5);
     p.head.rotation.x += (nod - p.head.rotation.x) * Math.min(1, dt * 5);
-    p.head.rotation.z = Math.sin(t * 0.8 + p.phase) * 0.025 - p.chest.rotation.z * 0.8;
+    p.tilt = (p.tilt ?? 0) + ((TILT[p.mood] ?? 0) - (p.tilt ?? 0)) * Math.min(1, dt * 5);
+    p.head.rotation.z = Math.sin(t * 0.8 + p.phase) * 0.025 - p.chest.rotation.z * 0.8 + p.tilt;
 
     // Chớp mắt và mấp máy miệng
     if (t > p.blinkAt + 0.13) p.blinkAt = t + 1.6 + ((t * 977) % 1) * 3.4;
-    const next = p.faceMap(p.shock > t ? "oh" : t > p.blinkAt ? "shut" : p.talking && Math.sin(t * 17) + Math.sin(t * 11.3) > 0 ? "talk" : "rest");
+    // Rảnh thì mắt lâu lâu liếc ngang một cái
+    const look = p.mood || p.talking ? 0 : Math.sin(t * 0.7 + p.phase * 5) > 0.93 ? 1 : Math.sin(t * 0.53 + p.phase * 3) > 0.94 ? -1 : 0;
+    const next = p.shock > t ? p.faceMap("oh") : p.faceMap(t > p.blinkAt ? "shut" : p.talking && Math.sin(t * 17) + Math.sin(t * 11.3) > 0 ? "talk" : "rest", p.mood, t > p.blinkAt ? 0 : look);
     if (p.faceMat.map !== next) p.faceMat.map = next;
   }
 

@@ -143,13 +143,20 @@ function endTalk() {
 // Người đang nói cử động tay miệng một lúc. Đứng gần thì máy quay nhìn về phía họ.
 function speakUp(who, text = "") {
   clearTimeout(speakUp.timer);
-  for (const p of Object.values(World.cast)) p.talking = false;
+  for (const p of Object.values(World.cast)) (p.talking = false), (p.mood = "");
   const p = World.cast[who];
   const near = p?.g.visible && Math.hypot(p.g.position.x - World.me.x, p.g.position.z - World.me.z) < 4;
   if (!run?.over) World.face(near ? who : null); // bữa lẩu cuối năm thì máy quay tự trôi
   if (!p) return;
   p.talking = true;
-  speakUp.timer = setTimeout(() => (p.talking = false), 600 + text.length * 45);
+  // Nói tới câu nào thì mặt mũi theo câu đó. Nói xong thì giữ nét mặt của câu cuối, chờ bạn trả lời
+  const lines = text.split(/(?<=[.!?…])\s+/);
+  let i = 0;
+  (function next() {
+    if (i >= lines.length) return void (p.talking = false);
+    (p.mood = moodOf(lines[i])), (p.beat = i);
+    speakUp.timer = setTimeout(next, (i ? 0 : 600) + lines[i++].length * 45);
+  })();
 }
 
 // who: người quen, hoặc "bac" (chủ trọ), "school" (phòng đào tạo)

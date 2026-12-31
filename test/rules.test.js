@@ -708,4 +708,7 @@ for (const [who, lines] of Object.entries(content.xom.chat)) {
   assert.equal(r.payPerShift(up), pay + 20000);
 }
 
+// Nghe câu nói đoán tâm trạng, để nhân vật diễn theo
+for (const [line, mood] of [["Chuyển lẹ đi em, gấp lắm!", "voi"], ["Chị lo quá", "lo"], ["Haha, vui ghê", "vui"], ["Bữa đó tao giận mày thiệt.", "gian"], ["Ủa, ai vậy?", "nghi"], ["Ở trọ thì nhớ khóa cửa nghen con.", ""]]) assert.equal(r.moodOf(line), mood, line);
+
 console.log("Luật chơi chạy đúng.");

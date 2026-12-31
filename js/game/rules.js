@@ -781,11 +781,23 @@ function ending(s) {
   return rich ? (together ? "full" : "lonely") : together ? "warm" : "passed";
 }
 
+// Nghe một câu thì đoán người nói đang thế nào, để nhân vật diễn theo. Xét từ trên xuống, trúng cái nào trước thì lấy
+const hear = (words) => new RegExp(`(?<!\\p{L})(${words})(?!\\p{L})`, "iu");
+const MOOD_WORDS = [
+  ["gian", hear("tức|giận|bực|mắng|quá đáng|trời đánh|hỗn|cấm|đứng lại|im đi|đồ quỷ|chửi|đừng hòng")],
+  ["vui", hear("ha ha|haha|hihi|hehe|kkk|vui|tuyệt|giỏi|ngon|đã quá|cảm ơn|cám ơn|mừng|hên|xịn|cười|khen|dễ thương|chúc|yên tâm|đỉnh")],
+  ["lo", hear("lo quá|lo lắm|lo ghê|sợ|run|hoảng|muốn chết|thôi chết|mất tiền|bị lừa|kẹt|tai nạn|cấp cứu|cứu|trời ơi|làm sao|nguy|nguy hiểm|không ngủ|hết hồn|ngờ ngợ")],
+  ["voi", hear("gấp|lẹ|liền|ngay đi|ngay bây giờ|nhanh|mau|khẩn|sắp trễ|không kịp|sắp hết|còn .{1,8} (phút|vé|suất)")],
+  ["buon", hear("buồn|xin lỗi|tiếc|khóc|nhớ nhà|nhớ mẹ|hết tiền|tội nghiệp|mệt|nghèo|thôi vậy")],
+  ["nghi", hear("ủa|hình như|kỳ|đáng nghi|khoan|để coi|sao vậy|hả|lạ")],
+];
+const moodOf = (line) => MOOD_WORDS.find(([, words]) => words.test(line))?.[0] ?? (/\?["”]?$/.test(line.trim()) ? "nghi" : /!["”]?$/.test(line.trim()) ? "vui" : "");
+
 if (typeof module !== "undefined") {
   module.exports = {
     RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
     stepOf, timeOf, classKind, shotOf, attend, skipClass, check, answerOf, hasAsked, canWork, payPerShift, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
-    stageOf, noteTask, taskCount, taskDone, bigDue, endBig, TET,
+    moodOf, stageOf, noteTask, taskCount, taskDone, bigDue, endBig, TET,
   };
 }

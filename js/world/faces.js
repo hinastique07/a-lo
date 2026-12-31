@@ -272,7 +272,18 @@ const outfit = (id, i = 0) => { const { outfits = [], ...look } = LOOKS[id], n =
 const EYES = { tron: [17, 17, 13, 11.5], hanh: [19, 13, 9.5, 11], mi: [17, 9.5, 11, 10.5], cuoi: [17, 13, 4, 10], ti: [16, 8.5, 7.5, 9] };
 
 // Vẽ mặt lên khung vuông 256 x 256. eyes: "open" hoặc "shut". mouth: "rest", "talk" hoặc "oh"
-function drawFace(c, look, eyes = "open", mouth = "rest") {
+// Mỗi tâm trạng kéo lông mày, mí mắt, khóe miệng đi một chút. Khuôn mặt vẫn là của người đó.
+// tilt: đầu trong lông mày chúi xuống (giận) hay nhướng lên (lo, buồn). by: nhấc lông mày. up: mắt mở to cỡ nào. bend: khóe miệng cong lên hay trễ xuống
+const MOODS = {
+  vui: { tilt: -0.1, by: -4, up: 1, bend: 1 },
+  lo: { tilt: -0.55, by: -4, up: 1.12, bend: -0.5 },
+  gian: { tilt: 0.62, by: 6, up: 0.72, bend: -0.8 },
+  buon: { tilt: -0.6, by: 0, up: 0.66, bend: -1 },
+  nghi: { tilt: 0.05, by: 0, up: 0.86, bend: 0, one: -11 },
+  voi: { tilt: -0.2, by: -8, up: 1.22, bend: 0 },
+};
+function drawFace(c, look, eyes = "open", mouth = "rest", mood = "", glance = 0) {
+  const feel = MOODS[mood];
   c.fillStyle = look.skin;
   c.fillRect(0, 0, 256, 256);
   if (look.blank) return;
@@ -305,7 +316,7 @@ function drawFace(c, look, eyes = "open", mouth = "rest") {
   spot(128, 250, 80, "rgba(70, 25, 10, 0.2)");
 
   const { shape = "tron", s: big = 1, gap = 37, y: ey = 137, tilt = 0, iris = "#54341f" } = eye;
-  const [ew, up, low, ball] = EYES[shape].map((v) => v * big);
+  const [ew, up0, low, ball] = EYES[shape].map((v) => v * big), up = up0 * (feel?.up ?? 1);
   if (has("chaynang")) for (const s of [-1, 1]) spot(128 + s * 44, 168, 30, "rgba(150, 62, 30, 0.3)");
   if (has("rau3ngay")) { spot(128, 212, 52, "rgba(40, 34, 38, 0.3)"); spot(92, 200, 28, "rgba(40, 34, 38, 0.16)"); spot(164, 200, 28, "rgba(40, 34, 38, 0.16)"); }
   for (const s of [-1, 1]) {
@@ -318,17 +329,18 @@ function drawFace(c, look, eyes = "open", mouth = "rest") {
     c.rotate(-s * tilt);
     // Viền mắt: mí trên cong nhiều, mí dưới cong ít
     const lids = () => { c.beginPath(); c.moveTo(-ew, 0); c.bezierCurveTo(-ew * 0.6, -up * 1.33, ew * 0.6, -up * 1.33, ew, 0); c.bezierCurveTo(ew * 0.6, low * 1.33, -ew * 0.6, low * 1.33, -ew, 0); };
+    if (mood === "vui" && mouth === "rest") eyes = "shut"; // cười tít mắt
     if (eyes === "open") {
       c.save();
       lids();
       c.clip();
       c.fillStyle = "#fdfbf7";
       c.fillRect(-30, -30, 60, 60);
-      const cy = (low - up) * 0.2;
-      oval(iris, -s, cy, ball, ball * 1.12);
-      oval("#1b100b", -s, cy + 0.5, ball * 0.55, ball * 0.64);
-      oval("#ffffff", -4, cy - ball * 0.45, ball * 0.32, ball * 0.36);
-      oval("rgba(255, 255, 255, 0.7)", 4, cy + ball * 0.45, ball * 0.16, ball * 0.18);
+      const cy = (low - up) * 0.2, gx = glance * ew * 0.36;
+      oval(iris, gx - s, cy, ball, ball * 1.12);
+      oval("#1b100b", gx - s, cy + 0.5, ball * 0.55, ball * 0.64);
+      oval("#ffffff", gx - 4, cy - ball * 0.45, ball * 0.32, ball * 0.36);
+      oval("rgba(255, 255, 255, 0.7)", gx + 4, cy + ball * 0.45, ball * 0.16, ball * 0.18);
       c.fillStyle = "rgba(40, 20, 14, 0.2)"; // mí trên đổ bóng xuống tròng trắng
       c.fillRect(-30, -up - 6, 60, 9);
       c.restore();
@@ -344,13 +356,13 @@ function drawFace(c, look, eyes = "open", mouth = "rest") {
       if (eye.lid || shape === "mi") curve(FOLD, 3, -ew * 0.85, -up * 0.72 - 3, 0, -up * 1.2 - 8, ew * 0.85, -up * 0.72 - 3);
       if (shape === "cuoi" || shape === "ti") curve("rgba(110, 52, 28, 0.28)", 2.6, -ew * 0.7, low + 5, 0, low + 9, ew * 0.7, low + 5);
     } else {
-      const bend = shape === "cuoi" ? -9 : 9;
+      const bend = shape === "cuoi" || mood === "vui" ? -9 : 9;
       curve(INK, 5, -ew * 0.9, 2, 0, 2 + bend, ew * 0.9, 2);
       if (look.lash) curve(INK, 4, s * ew * 0.88, 2, s * (ew + 3), 3, s * (ew + 6), 7);
     }
     c.restore();
     // Lông mày
-    const { w = 7, long = 17, arch = 7, tilt: slope = 0, y: by = -30, color = look.hair } = brow, tx = x + s * 1, ty = ey + by, out = Math.sin(slope) * long;
+    const { w = 7, long = 17, arch = 7, tilt: slope = 0, y: by = -30, color = look.hair } = brow, tx = x + s * 1, ty = ey + by + (feel?.by ?? 0) + (s > 0 ? feel?.one ?? 0 : 0), out = Math.sin(slope + (feel?.tilt ?? 0)) * long;
     curve(color, look.lash ? Math.min(w, 7) : w, tx - s * long, ty + out + 2, tx, ty - arch, tx + s * long, ty - out + 1);
     if (brow.bushy) for (let i = -3; i <= 3; i++) curve(color, 3, tx + i * 5, ty - 1, tx + i * 5 + s * 2, ty - 7, tx + i * 5 + s * 6, ty - 9 + Math.abs(i));
     if (has("chanchim")) for (const d of [-0.5, 0.1, 0.65]) curve(FOLD, 2.6, x + s * (ew + 5), ey + 4 + d * 6, x + s * (ew + 11), ey + 4 + d * 13, x + s * (ew + 16), ey + 3 + d * 20);
@@ -368,7 +380,19 @@ function drawFace(c, look, eyes = "open", mouth = "rest") {
   if (nose[0] === "bet" || nose[0] === "khoam") for (const s of [-1, 1]) oval("rgba(80, 34, 24, 0.5)", 128 + s * nw * 0.48, 172.5, 2.6, 1.6);
 
   const { kind = "cuoi", w: mw = 17, y: my = 196, lip = look.lash ? "#c0544c" : "#9c4a3c", full = 0, curve: dip = 10 } = lips;
-  if (mouth === "talk") {
+  if (mouth === "talk" && feel?.bend > 0) {
+    // Vừa cười vừa nói: miệng hình nửa vầng trăng
+    c.save();
+    c.beginPath(), c.moveTo(128 - mw * 0.95, my - 6), c.quadraticCurveTo(128, my - 1, 128 + mw * 0.95, my - 6), c.quadraticCurveTo(128 + mw * 0.6, my + 15, 128, my + 15), c.quadraticCurveTo(128 - mw * 0.6, my + 15, 128 - mw * 0.95, my - 6), c.clip();
+    c.fillStyle = "#6d2522", c.fillRect(90, my - 20, 80, 50), oval("#e07a6d", 128, my + 14, mw * 0.5, 6);
+    c.fillStyle = "#fffdf6", c.fillRect(90, my - 9, 80, 9);
+    c.restore();
+  } else if (mouth === "rest" && feel && feel.bend <= 0) {
+    // Lo, buồn thì khóe miệng trễ xuống. Giận thì mím chặt. Nghi thì lệch một bên
+    const drop = -feel.bend * 7;
+    if (mood === "nghi") curve(lip, 4.6, 128 - mw * 0.8, my + 3, 128, my, 128 + mw * 0.8, my - 3);
+    else curve(lip, mood === "gian" ? 5.4 : 4.6, 128 - mw * 0.82, my + 2 + drop * 0.5, 128, my + 2 - drop, 128 + mw * 0.82, my + 2 + drop * 0.5);
+  } else if (mouth === "talk") {
     oval("#6d2522", 128, my + 2, mw * 0.76, 10);
     oval("#e07a6d", 128, my + 7.5, mw * 0.46, 4.2);
     c.fillStyle = "#ffffff";
