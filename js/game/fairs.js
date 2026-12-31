@@ -147,7 +147,7 @@ const Fair = (() => {
   }
   function result(f, end) {
     const st = state(f), n = unmasked(run.game);
-    const text = { that: f.good, mat: f.lose, nham: f.nham, thoat: `"${f.away}" Hắn vừa nói vừa lùi, rồi mất hút.`, vach: `${n > 1 ? `Lại là Bảy Màu. Đây là lần thứ ${n} bạn lột mặt nạ hắn.` : "Tên thật của hắn là Bảy Màu, chuyên đổi tên đổi đồ. Chắc sẽ còn gặp lại."}` }[end]
+    const text = { that: f.good, mat: f.lose, nham: f.nham, thoat: `"${f.away}" Hắn vừa nói vừa lùi, rồi mất hút.`, vach: `${n > 1 ? `Lại là Bảy Màu. Đây là lần thứ ${n} bạn lột mặt nạ hắn.` : "Tên thật của hắn là Bảy Màu, chuyên đổi tên đổi đồ." + (f.month === 9 ? "" : " Chắc sẽ còn gặp lại.")}` }[end]
       + (end === "mat" ? ` Bạn mất ${vnd(st.paid)}.` : "") + (st.back ? ` Hắn trả lại bạn ${vnd(st.back)}.` : "") + (f.month === 9 && end === "vach" ? " Lần này thì hắn hết chạy." : "");
     card({ who: f.who, end, name: f.as, text, trick: f.trick, next: f.next, done: syncWorld });
   }

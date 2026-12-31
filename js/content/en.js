@@ -84,7 +84,8 @@ const EN = {
   "Lần sau": "Next time",
   "\"{}\" Hắn vừa nói vừa lùi, rồi mất hút.": "\"{}\" He backs away as he talks, then he's gone.",
   "Lại là Bảy Màu. Đây là lần thứ {} bạn lột mặt nạ hắn.": "Bảy Màu again. Times you've unmasked him: {}.",
-  "Tên thật của hắn là Bảy Màu, chuyên đổi tên đổi đồ. Chắc sẽ còn gặp lại.": "His real name is Bảy Màu. New name, new outfit, same trick. You'll probably meet again.",
+  "Tên thật của hắn là Bảy Màu, chuyên đổi tên đổi đồ.": "His real name is Bảy Màu. New name, new outfit, same trick.",
+  "Chắc sẽ còn gặp lại.": "You'll probably meet again.",
   "Hắn trả lại bạn {}.": "He gives you back {}.",
   "Lần này thì hắn hết chạy.": "This time there's nowhere to run.",
   "{} đang mở ở công viên bờ kênh. Đi hết hẻm về phía kênh rồi quẹo trái": "{} is on at the canal park. Walk down the alley to the canal, then turn left",
@@ -3139,7 +3140,7 @@ const Lang = (() => {
       if (out !== null) return open + out + close;
     }
     // Nhiều câu ghép lại, hoặc một dãy món cách nhau bằng dấu phẩy
-    const cuts = [...s.matchAll(/[.!?…":]\s+|\n|,\s+| (?=(?:ở|trong|trước) )/g)].map((m) => m.index + m[0].length).reverse();
+    const cuts = [...s.matchAll(/[.!?…":]\s+|\n|,\s+| (?=(?:ở|trong|trước) |\()/g)].map((m) => m.index + m[0].length).reverse();
     for (const at of cuts) {
       const head = s.slice(0, at), comma = /,\s+$/.test(head);
       const a = part(comma ? head.replace(/,\s+$/, "") : head);

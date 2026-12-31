@@ -90,9 +90,9 @@ function makeLens(renderer) {
   const finalPass = pass(
     {
       map: shot.texture, corner: corners[1].texture, a: soft[0][0].texture, b: soft[1][0].texture, c: soft[2][0].texture,
-      exposure: 1, bloom: 0.5, tint: new THREE.Color(1, 1, 1), rich: 1.08, blur: 0, dark: 0, time: 0, useCorner: 1, shaft: shafts.texture, sunlight: new THREE.Color(0, 0, 0),
+      exposure: 1, bloom: 0.5, tint: new THREE.Color(1, 1, 1), rich: 1.08, blur: 0, sharp: 0.015, dark: 0, time: 0, useCorner: 1, shaft: shafts.texture, sunlight: new THREE.Color(0, 0, 0),
     },
-    `uniform sampler2D map, corner, a, b, c, shaft; uniform float exposure, bloom, rich, blur, dark, time, useCorner; uniform vec3 tint, sunlight;
+    `uniform sampler2D map, corner, a, b, c, shaft; uniform float exposure, bloom, rich, blur, sharp, dark, time, useCorner; uniform vec3 tint, sunlight;
     vec3 film(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
     void main() {
       vec3 color = texture2D(map, at).rgb;
@@ -100,7 +100,7 @@ function makeLens(renderer) {
       float shade = mix(1.0, mix(k.x, 1.0, smoothstep(0.35, 1.0, k.y)), useCorner);
       color *= mix(vec3(0.2, 0.2, 0.3), vec3(1.0), shade); // góc kẹt ngả xanh lạnh chứ không đen kịt
       vec3 near = texture2D(a, at).rgb;
-      color = mix(color, near, blur * smoothstep(0.015, 0.06, k.y));
+      color = mix(color, near, blur * smoothstep(sharp, sharp + 0.045, k.y));
       vec3 light = max(near - 0.95, 0.0) * 0.5 + max(texture2D(b, at).rgb - 0.8, 0.0) * 0.7 + max(texture2D(c, at).rgb - 0.6, 0.0) * 0.8;
       color = (color + light * bloom + sunlight * texture2D(shaft, at).r) * tint * exposure;
       vec2 edge = at - 0.5;

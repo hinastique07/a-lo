@@ -971,7 +971,7 @@ const World = (() => {
   // ---------- Vòng lặp: mỗi khung hình tính lại một lần ----------
 
   let active = () => false, onAim = () => {}, onPlace = () => {};
-  let aimed = null, place = "", last = 0, clock = 0, lastShadow = 0, zoom = 1, soft = 0;
+  let aimed = null, place = "", last = 0, clock = 0, lastShadow = 0, zoom = 1, soft = 0, sharp = 0.7;
   let scale = 1, slow = [], first = 0, steady = false, fresh = true, lost = false, onLost = () => {};
   const paused = () => document.body.classList.contains("paused");
 
@@ -1120,6 +1120,7 @@ const World = (() => {
         if (watching === dog) headAt.set(dog.g.position.x + Math.sin(dog.g.rotation.y) * ahead, lying ? 0.42 : 0.36, dog.g.position.z + Math.cos(dog.g.rotation.y) * ahead);
         else watching.head.getWorldPosition(headAt);
         const dx = headAt.x - me.x, dz = headAt.z - me.z;
+        sharp = Math.hypot(dx, dz) + 0.45; // nét tới sau lưng người đang nói, xa hơn mới mờ
         let turn = Math.atan2(-dx, -dz) - me.yaw;
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
         me.yaw += turn * Math.min(1, calm * 6);
@@ -1145,6 +1146,7 @@ const World = (() => {
     if (Math.abs(fov - camera.fov) > 0.02) (camera.fov = fov), camera.updateProjectionMatrix();
     soft += (((watching && !watching.shock) || document.body.classList.contains("phone-on") ? 0.9 : 0) - soft) * Math.min(1, calm * 6);
     lens.look.blur.value = mode === "tour" ? 0 : soft;
+    lens.look.sharp.value = (watching || !document.body.classList.contains("phone-on") ? sharp : 0.7) / 45;
     lens.look.time.value = t % 10;
 
     follow();
