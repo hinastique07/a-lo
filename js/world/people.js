@@ -375,7 +375,7 @@ const People = (() => {
       g.updateWorldMatrix(true, true);
       // Áo có hình thì có tấm vải vẽ riêng, còn lại dùng chung một chất liệu
       const cloth = (look.jersey || look.cloth || look.vest || ["hoodie", "jacket"].includes(top)) && Sculpt.flesh({ map: clothMap(look) });
-      Body.make(look, { bones: { hips, chest, arms, fore, thighs, shins, feet, head, flaps }, cloth, sit, grip: prop?.side === undefined ? [] : [prop.side] });
+      Body.make(look, { bones: { hips, chest, arms, fore, thighs, shins, feet, head, flaps }, cloth, sit, grip: prop?.side === undefined || prop.flat ? [] : [prop.side] });
 
     };
     const growHead = () => {
@@ -501,7 +501,7 @@ const People = (() => {
   const POSES = {
     stand: (t) => ({ ...shift(t), aL: [0.04 + Math.sin(t) * 0.03, 0.09], aR: [0.04 - Math.sin(t) * 0.03, 0.09] }),
     sit: () => ({ ...SEAT, aL: [-0.55, 0.05], aR: [-0.55, 0.05], fL: -0.65, fR: -0.65 }),
-    phone: (t) => ({ ...SEAT, lean: 0.16, aL: [-0.62, -0.16], aR: [-0.62, -0.16], fL: -1.45, fR: -1.45 + Math.sin(t * 7) * 0.02, nod: 0.36 }),
+    phone: (t) => ({ ...SEAT, lean: 0.16, aL: [-0.6, 0.02], aR: [-0.55, -0.12], fL: -0.6, fR: -1.5 + Math.sin(t * 7) * 0.02, roll: 1.25, nod: 0.36 }),
     tea: (t) => ({ ...SEAT, lean: 0.05, aL: [-0.5, 0.05], fL: -0.7, aR: [-0.6 - Math.max(0, Math.sin(t * 0.5) - 0.8) * 2, 0], fR: -1.3 - Math.max(0, Math.sin(t * 0.5) - 0.8) * 3 }),
     fan: (t) => ({ ...SEAT, aL: [-0.5, 0.06], fL: -0.7, aR: [-0.75, 0.05], fR: -1.75 + Math.sin(t * 5) * 0.2 }),
     wipe: (t) => ({ aL: [-0.5, -0.12], fL: -1.3, aR: [-0.62 + Math.sin(t * 4) * 0.06, -0.25], fR: -1.35 + Math.cos(t * 4) * 0.1, nod: 0.24, twist: Math.sin(t * 4) * 0.04 }),
@@ -516,8 +516,8 @@ const People = (() => {
     stir: (t) => ({ lean: 0.1, aL: [-0.35, 0.1], fL: -0.95, aR: [-0.7 + Math.sin(t * 3.4) * 0.09, -0.14 + Math.cos(t * 3.4) * 0.09], fR: -1.05, nod: 0.3 }),
     chop: (t) => ({ lean: 0.12, aL: [-0.6, -0.16], fL: -1.05, aR: [-0.62, -0.05], fR: -1.1 - Math.max(0, Math.sin(t * 7)) * 0.4, nod: 0.32 }),
     // Đứng ngoài đường: bấm điện thoại, áp máy vô tai, khoanh tay chờ tạnh mưa
-    nhan: (t) => ({ ...shift(t), lean: 0.05, aL: [0.03, 0.08], aR: [-0.58, -0.14], fR: -1.42 + Math.sin(t * 7) * 0.02, nod: 0.36 }),
-    goi: (t) => ({ ...shift(t), aL: [-0.3 + wag(t, 1.9, 0.12), 0.06], fL: -0.9 + wag(t, 2.6, 0.16), aR: [-0.72, 0.42], fR: -2.28, nod: 0.05 }),
+    nhan: (t) => ({ ...shift(t), lean: 0.05, aL: [0.03, 0.08], aR: [-0.58, -0.14], fR: -1.42 + Math.sin(t * 7) * 0.02, roll: 1.1, nod: 0.36 }),
+    goi: (t) => ({ ...shift(t), aL: [-0.3 + wag(t, 1.9, 0.12), 0.06], fL: -0.9 + wag(t, 2.6, 0.16), aR: [-1.55, 0.22], fR: -2.2, roll: 0.2, nod: 0.05 }),
     thu: (t) => ({ ...shift(t), lean: 0.03, aL: [-0.5, -0.32], fL: -1.5, aR: [-0.56, -0.32], fR: -1.55, nod: -0.08 }),
     // Đùa giỡn: nhún nhún, hai tay vung lên
     play: (t) => { const b = Math.abs(Math.sin(t * 4.2)); return { hip: 0.76 + b * 0.1, tL: -0.3 * (1 - b), tR: -0.3 * (1 - b), kL: 0.6 * (1 - b), kR: 0.6 * (1 - b), aL: [-0.3, 0.7 + b * 0.8], aR: [-0.3, 0.7 + b * 0.8], fL: -0.5, fR: -0.5 }; },
@@ -580,6 +580,7 @@ const People = (() => {
       ease(p.arms[i], "z", (i ? 1 : -1) * z);
     });
     [pose.fL, pose.fR].forEach((x, i) => ease(p.fore[i], "x", x));
+    ease(p.fore[1], "y", pose.roll ?? 0); // ngửa bàn tay phải lên khi coi điện thoại
     [pose.tL, pose.tR].forEach((x, i) => (ease(p.thighs[i], "x", x), ease(p.thighs[i], "z", pose.side)));
     [pose.kL, pose.kR].forEach((x, i) => ease(p.shins[i], "x", x));
     // Bàn chân nằm phẳng theo mặt đất, lúc nhấc lên thì mũi chân chúi xuống

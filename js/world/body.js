@@ -287,9 +287,10 @@ const Body = (() => {
     }
     if (look.bag) {
       const B = new THREE.Color(look.bag);
-      const around4 = [[-0.095, 0.47, 0.012], [-0.075, 0.43, 0], [-0.02, 0.33, 0], [0.06, 0.2, 0], [0.13, 0.08, 0]].map(([a, b], i) => (i ? face3(a * (i > 3 ? fat : 1), b, 0.005) : V(-0.095, onShirt(-1.4, 0.095) + 0.002, 0)));
-      const back = (a, b) => V(a, b, -0.3 + touch(shirt, a, b, -0.3, 0, 0, 1) - 0.005);
-      const path = [...around4, V(0.178 * fat, -0.01, 0.02), back(0.12 * fat, 0.08), back(0.04, 0.23), back(-0.04, 0.36), back(-0.075, 0.43), V(-0.095, onShirt(-1.4, 0.095) + 0.002, 0)];
+      const around4 = [[-0.095, 0.47, 0.012], [-0.075, 0.43, 0], [-0.02, 0.33, 0], [0.06, 0.2, 0]].map(([a, b], i) => (i ? face3(a, b, 0.005) : V(-0.095, onShirt(-1.4, 0.095) + 0.002, 0)));
+      // Dò từ giữa người ra: eo thon cỡ nào quai cũng nằm sát áo. q: 0 là bên hông, âm là sau lưng
+      const side = (q, b) => { const d = reach(shirt, 0, b, 0, cos(q), 0, sin(q), 0.3) + 0.005; return V(cos(q) * d, b, sin(q) * d); };
+      const path = [...around4, side(0.75, 0.08), V(0.178 * fat, -0.01, 0.02), side(-0.75, 0.08), side(-1.2, 0.23), side(-1.95, 0.36), side(-2.3, 0.43), V(-0.095, onShirt(-1.4, 0.095) + 0.002, 0)];
       out.strand(path, () => 0.0085, () => 0.0024, (k, p) => V(p.x, 0.2 * (p.y > 0.44 ? 5 : 0), p.z), tint(look.bag, 0.85), 0.2, undefined, { rows: 44 });
       const box = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) for (const ax of ["X", "Y", "Z"]) p[`set${ax}`](i, Math.sign(p[`get${ax}`](i)) * abs(p[`get${ax}`](i)) ** 0.55); g.computeVertexNormals(); return g; };
       const pouch = (sx, sy, sz, at) => box(new THREE.SphereGeometry(1, 18, 14)).applyMatrix4(People.at(...at, { sx, sy, sz, rz: 0.08 }));
@@ -302,7 +303,6 @@ const Body = (() => {
       wrap(out, sack, rows, 28, (p, n) => [shade(abs(p.y - 0.33 + p.z * 0.05) < 0.007 ? deep : B, 0.86 + 0.14 * n.y), 0.12, 0, 0, CHEST], { far: 0.3 });
       const pocket = (x, y, z) => { const a = x / 0.078, b = (y - 0.17) / 0.062, c = (z + 0.246) / 0.024; return ((a ** 4 + b ** 4 + c ** 4) ** 0.25 - 1) * 0.024; };
       wrap(out, pocket, Array.from({ length: 11 }, (_, i) => [V(0, 0.17, -0.246), X, Z, V(0, Math.tan(mix(-1.45, 1.45, i / 10)), 0)]), 22, (p, n) => [shade(abs(p.y - 0.212) < 0.006 ? C.white : deep, 0.9 + 0.1 * n.y), 0.12, 0, 0, CHEST], { far: 0.2 });
-      const back = (a, b) => V(a, b, -0.3 + touch(shirt, a, b, -0.3, 0, 0, 1) - 0.006);
       for (const s of [-1, 1]) out.strand([V(s * 0.07, 0.4, -0.13), V(s * 0.078, onShirt(s * 1.7, 0.08) + 0.003, -0.01), face3(s * 0.082, 0.42, 0.005), face3(s * 0.086, 0.32, 0.005), face3(s * 0.1, 0.2, 0.004), V(s * 0.15 * fat, 0.13, -0.02), V(s * 0.095, 0.1, -0.13)], () => 0.0155, () => 0.0045, (k, p) => V(p.x * 0.4, p.y > 0.43 ? 0.4 : 0, p.z + 0.02), deep, 0.08, CHEST, { rows: 24 });
       out.strand([V(-0.022, 0.4, -0.185), V(-0.014, 0.432, -0.185), V(0.014, 0.432, -0.185), V(0.022, 0.4, -0.185)], () => 0.005, () => 0.007, () => V(0, 1, 0), deep, 0, CHEST);
     }

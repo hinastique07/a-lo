@@ -359,7 +359,8 @@ const World = (() => {
     scene.add(p.g);
     return (cast[id] = p);
   }
-  const hold = (side, build) => Object.assign((p) => {
+  // flat: đồ mỏng đặt trên lòng bàn tay, ngón tay duỗi ra đỡ chứ không nắm
+  const hold = (side, build, flat) => Object.assign((p) => {
     const g = new THREE.Group();
     g.position.set(...(p.grip ?? [0, -0.225, 0.02])); // giữa lòng bàn tay
     p.fore[side].add(g);
@@ -367,18 +368,18 @@ const World = (() => {
     const m = Scenery.makeBatch(g);
     build(m);
     m.flush();
-  }, { side });
+  }, { side, flat });
   const { M, dye } = Scenery;
-  const smartphone = (m) => (m.box(M.than, -0.02, -0.12, 0.035, 0.074, 0.15, 0.012), m.box(dye(new THREE.MeshBasicMaterial({ color: "#bfe0ff" })), -0.02, -0.113, 0.0285, 0.064, 0.136, 0.002));
-  person("khang", -6.2, 20.9, 1.2, { sit: true, doing: "phone", prop: hold(1, smartphone) });
+  const smartphone = (m) => (m.box(M.than, -0.034, -0.125, 0, 0.01, 0.15, 0.074), m.box(dye(new THREE.MeshBasicMaterial({ color: "#bfe0ff" })), -0.04, -0.118, 0, 0.002, 0.136, 0.064)); // nằm gọn trong lòng bàn tay, màn hình quay ra
+  person("khang", -6.2, 20.9, 1.2, { sit: true, doing: "phone", prop: hold(1, smartphone, true) });
   person("vy", 7.2, 13.2, -1.35, { doing: "wipe", prop: hold(0, (m) => m.tube(M.kinh, 0, -0.07, 0.03, 0.038, 0.032, 0.12)) });
   person("quan", -12.1, 50.5, Math.PI - 0.25, { doing: "folder", prop: hold(0, (m) => (m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.02), m.box(M.trang, 0.03, -0.13, 0.044, 0.17, 0.25, 0.006))) });
   person("linh", 1.35, 28.5, 0.05, { sit: true, doing: "tea", prop: hold(1, (m) => (m.tube(M.kinh, 0, -0.08, 0.03, 0.036, 0.03, 0.12), m.tube(M.banhMi, 0, -0.075, 0.03, 0.03, 0.026, 0.07))) });
   person("bac", -1.75, 25.8, 1.2, { sit: true, doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#d9b56b"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) });
   const vendor = person("co", 0.35, 10, 0, { doing: "push" });
-  for (const id of ["khach", "khach2", "khach3", "khach4"]) person(id, 1.2, 11.4, EAST, { prop: hold(1, smartphone) }, false);
+  for (const id of ["khach", "khach2", "khach3", "khach4"]) person(id, 1.2, 11.4, EAST, { prop: hold(1, smartphone, true) }, false);
   // Người ngoài phố: chú xe ôm, chú câu cá, sinh viên đi qua đi lại (patrol: hai đầu quãng đường)
-  person("om", 5.1, 40.22, Math.PI, { sit: true, doing: "phone", prop: hold(1, smartphone) }).g.position.y = 0.34;
+  person("om", 5.1, 40.22, Math.PI, { sit: true, doing: "phone", prop: hold(1, smartphone, true) }).g.position.y = 0.34;
   person("cau", 1.6, -4.15, Math.PI, { sit: true });
   person("sv", -20, 50.1, WEST, {}).patrol = [[-22.5, 50.1], [-14.6, 50.1]];
   person("sv2", -8.2, 54, 0, {}).patrol = [[-8.2, 53.6], [-7, 64.9], [-7, 73.6], [-7, 64.9]];
@@ -392,7 +393,7 @@ const World = (() => {
   // Trong lớp, trong tiệm: chỉ vẽ khi mình tới gần, near là bao xa
   const within = (near, p) => ((p.near = near), p);
   within(20, person("thay", -4.75, 80.15, EAST, { doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#8a3f35"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.03)) }));
-  within(16, person("hs1", -1.48, 79.75, WEST, { sit: true })), within(16, person("hs2", -1.48, 82.87, WEST, { sit: true, doing: "phone", prop: hold(1, smartphone) })), within(16, person("hs3", 0.14, 82.87, WEST, { sit: true }));
+  within(16, person("hs1", -1.48, 79.75, WEST, { sit: true })), within(16, person("hs2", -1.48, 82.87, WEST, { sit: true, doing: "phone", prop: hold(1, smartphone, true) })), within(16, person("hs3", 0.14, 82.87, WEST, { sit: true }));
   // Sân sau: cô Hà phòng máy, thầy Phát thể dục, hai bạn câu lạc bộ, bác Tám làm vườn
   within(20, person("coha", -15.9, 96.9, Math.PI * 0.75, { doing: "folder", prop: hold(0, (m) => m.box(M.than, 0.03, -0.14, 0.03, 0.22, 0.16, 0.012)) })), within(34, person("phat", 5.7, 98.3, 1.5, { doing: "folder", prop: hold(0, (m) => m.ball(M.cam, 0.02, -0.16, 0.06, 0.12)) }));
   within(30, person("nam", 4.55, 114.1, Math.PI, { sit: true, doing: "fan" })), within(30, person("bao", 8.75, 114.6, -Math.PI / 2, { sit: true }));

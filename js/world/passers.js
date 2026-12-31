@@ -31,7 +31,7 @@ function makeBrolly(p, color, trim) {
 
 function makePassers({ person, hold, camera, me, dog, cast, cars, clear, free, few, center }) {
   const { M, dye } = Scenery;
-  const phone = hold(1, (m) => m.box(M.than, -0.02, -0.12, 0.035, 0.074, 0.15, 0.012));
+  const phone = hold(1, (m) => (m.box(M.than, -0.034, -0.125, 0, 0.01, 0.15, 0.074), m.box(dye(new THREE.MeshBasicMaterial({ color: "#bfe0ff" })), -0.04, -0.118, 0, 0.002, 0.136, 0.064)), true);
   const PROPS = {
     dicho: hold(0, (m) => {
       // Giỏ đi chợ: rau, củ, ổ bánh mì thò ra
