@@ -327,6 +327,13 @@ const HAI = {
     { id: "truc_3", name: "Tổng Đài Viên Không Lương", text: "Trực đường dây nóng ba ca đạt cả ba. Có người gọi tới chỉ để hỏi bạn ăn cơm chưa.", when: "truc_3" },
     { id: "loa_2", name: "Giọng Đọc Hẻm 417", text: "Đọc loa hai lần, bà con đều nghe hết. Kỷ lục cũ của tổ là nghe được nửa câu.", when: "loa_2" },
     { id: "an_8", name: "Nhà Phê Bình Ẩm Thực", text: "Ăn thử tám món quanh xóm. Nhận xét chung: ngon.", when: "an_8" },
+    { id: "dep_1", name: "Thám Tử Dép Trái", text: "Tìm được chiếc dép trái cho Khang. Ba tháng, một chiếc dép, vụ án khép lại.", when: "dep_1" },
+    { id: "toroi_6", name: "Người Dọn Tường", text: "Gỡ sạch tờ rơi cho vay trong xóm. Bức tường lần đầu thấy lại mặt mình.", when: "toroi_6" },
+    { id: "ca_dep_3", name: "Người Làm Của Tháng", text: "Ba ca không sai chỗ nào. Phần thưởng là được làm thêm ca.", when: "ca_dep_3" },
+    { id: "viec_phu_3", name: "Nhờ Chút Coi", text: "Xong ba nhiệm vụ phụ. Cả xóm biết tên bạn, và biết bạn hay nói dạ.", when: "viec_phu_3" },
+    { id: "viec_phu_het", name: "Người Của Cả Xóm", text: "Xong hết nhiệm vụ phụ. Không ai còn gì để nhờ, họ đang nghĩ thêm.", when: "viec_phu_het" },
+    { id: "ket_sang", name: "Lột Mặt Nạ", text: "Đem bằng chứng tới công an, giữ được tiền cho người khác. Kẻ gian xin đổi nghề.", when: "ket_sang" },
+    { id: "ket_6", name: "Sống Nhiều Cuộc Đời", text: "Mở được sáu cái kết. Năm nhất mà học tới sáu lần.", when: "ket_6" },
     { id: "ma_cu", name: "Người Nhớ Mật Mã Cũ", text: "Lên lên xuống xuống trái phải trái phải. Con gà tưởng bạn là mẹ nó.", when: "ma_cu" },
   ],
 

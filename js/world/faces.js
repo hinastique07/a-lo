@@ -155,6 +155,19 @@ const LOOKS = {
     skin: "#d9a67e", hair: "#8f8a88", shirt: "#a8344a", pants: "#2f2a33", bg: "#f3d9cf", style: "bob", age: true, lash: true, tall: 0.94, fat: 1.12, belly: 0.01, top: "baba", cloth: { kind: "floral", a: "#ffe3c8", b: "#d9713a" }, glasses: "#a3492f", feet: "dep",
     face: { w: 1.05, h: 0.97, jaw: 0.1, cheek: 0.8, eye: { shape: "cuoi", s: 0.98, gap: 38, tilt: -0.02 }, brow: { w: 5, long: 17, arch: 7, tilt: 0.02, color: "#6b6462" }, nose: ["nut", 1.1], mouth: { kind: "rang", w: 21, lip: "#c04a50" }, marks: ["chanchim", "nepmui"] },
   },
+  // Khu gầm cầu
+  loc: {
+    skin: "#c48d62", hair: "#1f1b1c", shirt: "#d8352b", pants: "#3a3f4a", bg: "#f6c9b0", style: "undercut", tall: 1.05, fat: 1.1, belly: 0.015, top: "polo", hat: "luoitrai", capColor: "#d8352b", lanyard: true, feet: "#25272a",
+    face: { w: 1.06, h: 1, jaw: 0.06, cheek: 0.4, eye: { shape: "ti", s: 1.04, gap: 39, tilt: 0.02 }, brow: { w: 11, long: 19, arch: 3, tilt: -0.06, bushy: true }, nose: ["bet", 1.2], mouth: { kind: "rang", w: 24 }, marks: ["raucam", "chanchim"] },
+  },
+  duyen: {
+    skin: "#ecc09a", hair: "#33211f", shirt: "#5f86a8", pants: "#3d3a4a", bg: "#cfe0ec", style: "long", lash: true, tall: 0.98, fat: 1.02, top: "shirt", long: true, feet: "dep",
+    face: { w: 0.98, h: 1.02, jaw: 0.24, cheek: 0.4, eye: { shape: "hanh", s: 1.02, gap: 37, tilt: -0.08, lid: true }, brow: { w: 5.5, long: 16, arch: 6, tilt: -0.08 }, nose: ["nho", 1.05], mouth: { kind: "cuoi", w: 18, lip: "#b9564f" }, marks: ["noturuoi:106:192", "chanchim"] },
+  },
+  na: {
+    skin: "#f3c9a4", hair: "#2a1c1b", shirt: "#ffd45c", pants: "#e2607f", bg: "#ffe9b0", style: "haibim", lash: true, shorts: true, tall: 0.74, fat: 0.92, top: "tee", cloth: { kind: "print", text: "GRÀO", ink: "#3f8f4a" }, feet: "#e2607f",
+    face: { w: 1.08, h: 0.92, jaw: 0.14, cheek: 1, eye: { shape: "tron", s: 1.2, gap: 39, y: 142, iris: "#4a2f20" }, brow: { w: 4.5, long: 13, arch: 6, tilt: -0.06 }, nose: ["nut", 0.85], mouth: { kind: "cuoi", w: 20, lip: "#d0665c", tooth: true }, marks: ["mahong"] },
+  },
   // Người bán trong mấy tiệm trên phố
   ti: {
     skin: "#ecc19b", hair: "#b8472f", shirt: "#2b2230", pants: "#2b2d33", bg: "#f3cfe0", style: "undercut", tall: 1.04, fat: 0.92, long: true, top: "shirt", apron: "#8d5bb0", feet: "#f1efe8",

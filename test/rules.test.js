@@ -2,7 +2,9 @@
 const assert = require("node:assert");
 const content = require("../js/content/content.js");
 const templates = require("../js/content/cases.js");
-const r = require("../js/game/rules.js");
+const rules = require("../js/game/rules.js");
+// Mấy bài cũ viết từ hồi ai cũng làm ở quán chị Trúc
+const r = { ...rules, newLongGame: (...a) => Object.assign(rules.newLongGame(...a), { job: "cafe" }) };
 const { HISTORY, OLD_GROUP, digHistory } = require("../js/content/history.js");
 
 function start(s, slot) {
@@ -642,6 +644,67 @@ for (const [who, lines] of Object.entries(content.xom.chat)) {
   old.week = 18;
   const filled = r.fillGame(old);
   assert.deepEqual([filled.did, filled.big, r.bigDue(filled, STAGES)], [{}, {}, undefined]);
+}
+
+// ---------- Nghề làm thêm và truyện chính ----------
+{
+  const JOBS = require("../js/content/jobs.js");
+  // Chưa chọn nghề thì không có ca, không có lương, truyện chính chưa mở
+  const none = rules.newLongGame(5, templates);
+  assert.deepEqual([none.job, r.canWork(none), r.shiftsLeft(none)], ["", false, 0]);
+  none.week = 5;
+  assert.deepEqual(r.newArcs(none, JOBS.arcs), []);
+  // Ván lưu từ hồi chỉ có quán cà phê thì giữ nghề cũ
+  const old = rules.newLongGame(5, templates);
+  old.week = 6;
+  delete old.job, delete old.raise, delete old.path, delete old.quests;
+  assert.equal(r.fillGame(old).job, "cafe");
+
+  for (const job of Object.keys(JOBS.list)) {
+    const mine = Object.keys(JOBS.arcs).filter((id) => JOBS.arcs[id].job === job);
+    assert.equal(mine.length, 3, job);
+    const seen = new Set();
+    // Đi hết mọi câu chọn được của một chương, trả về những kết chạm tới
+    const walk = (s, id, reached = new Set()) => {
+      r.arcChoices(s, id, JOBS.arcs).forEach((_, i) => {
+        const next = structuredClone(s);
+        const c = r.pickArc(next, id, i, JOBS.arcs);
+        if (!c) return; // thiếu buổi hoặc thiếu tiền thì nút này mờ đi
+        if (next.story[id].end) reached.add(next.story[id].end), next.path && seen.add(next.path);
+        else walk(next, id, reached);
+      });
+      return reached;
+    };
+    const fresh = (week) => Object.assign(rules.newLongGame(5, templates), { job, week, money: 50e6 });
+    for (const id of mine) {
+      const { week, late, ends } = JOBS.arcs[id], s = fresh(week);
+      assert.deepEqual(r.newArcs(s, JOBS.arcs), [id]);
+      r.openArc(s, id, JOBS.arcs);
+      assert.ok(ends[late], `${id}: thiếu kết khi bỏ qua`);
+      const got = walk(s, id);
+      if (s.story[id].real !== undefined) { // chuyện có bản thật và bản giả thì đi cả hai
+        const other = structuredClone(s);
+        other.story[id].real = !other.story[id].real;
+        walk(other, id, got);
+      }
+      // Có bằng chứng từ chương trước thì mới mở thêm câu, nên đi lại lần nữa với bằng chứng
+      const sure = structuredClone(s);
+      sure.story[mine[0] === id ? "x" : mine[0]] = { end: "bao", clue: true };
+      const all = new Set([...got, ...walk(sure, id), late]);
+      assert.deepEqual(Object.keys(ends).filter((e) => !all.has(e)), [], `${id}: có kết không tới được`);
+      // Kết đẹp: có bằng chứng thì khỏi tốn buổi, không có thì phải bỏ hai buổi đi hỏi
+      const good = (g) => [...walk(Object.assign(structuredClone(g), { slots: 1 }), id)].some((e) => ends[e].path === "sang");
+      if (id === mine[2]) assert.deepEqual([good(s), good(sure)], [false, true], id);
+    }
+    // Ba nhánh đều tới được, nhánh nào cũng có trang kết riêng
+    assert.deepEqual([...seen].sort(), ["dinh", "im", "sang"], job);
+    for (const way of Object.keys(JOBS.path)) assert.equal(JOBS.ends[job][way].length, 2);
+  }
+  // Được tăng lương thì ca nào cũng tính theo giá mới
+  const up = r.newLongGame(5, templates);
+  const pay = r.payPerShift(up);
+  up.week = 5, r.openArc(up, "cf1", JOBS.arcs), r.endArc(up, "cf1", "bat", JOBS.arcs);
+  assert.equal(r.payPerShift(up), pay + 20000);
 }
 
 console.log("Luật chơi chạy đúng.");

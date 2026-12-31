@@ -53,7 +53,7 @@ function spareSlots(s) {
 }
 
 function play(seed, decide, extra, style) {
-  const s = r.newLongGame(seed, templates);
+  const s = Object.assign(r.newLongGame(seed, templates), { job: "cafe" });
   const random = r.makeRandom(seed + 1e6);
   const open = [];
   while (s.week <= r.RULES.weeks) {

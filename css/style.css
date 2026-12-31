@@ -213,7 +213,7 @@ body:has(#talk:not([hidden])) :is(#aim, #use, #keys, #take, #goal, #stick, #jump
 .love i { display: block; width: 0; height: 100%; border-radius: 4px; background: #f0415f; transition: width 0.12s; }
 #talk.abi .answers { grid-column: 1 / -1; flex-flow: row wrap; gap: 6px; margin-top: 8px; }
 #talk.abi .answers .btn { flex: 0 1 auto; width: auto; min-height: 44px; padding: 7px 12px; font-size: 0.9375rem; }
-body:not(.touch) #talk.abi .btn:nth-child(n + 10)::before { content: none; }
+body:not(.touch) :is(#talk.abi, #talk.counter) .btn:nth-child(n + 10)::before { content: none; }
 /* Con trỏ thành bàn tay để xoa */
 body:has(#talk.abi:not([hidden])) #world { touch-action: none; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M14 26V13a3 3 0 0 1 6 0V8a3 3 0 0 1 6 0v3a3 3 0 0 1 6 0v5a3 3 0 0 1 6 0v14c0 9-5 14-13 14-7 0-10-3-13-9l-5-9c-1-3 3-5 5-3z' fill='%23ffe0bd' stroke='%23122' stroke-width='2.500' stroke-linejoin='round'/%3E%3Cpath d='M20 13v10M26 11v12M32 16v8' stroke='%23122' stroke-width='2'/%3E%3C/svg%3E") 24 22, grab; }
 body:has(#talk.abi:not([hidden])) #world:active { cursor: none; } /* đang xoa thì đã có bàn tay trong game */
@@ -519,6 +519,7 @@ h2 { font-size: 1.0625rem; line-height: 1.3; margin-top: 12px; }
 .t-feed { --khoet: #c93b3b; }
 .t-portal { --khoet: #2473c4; }
 .t-notes { --khoet: #ffb400; --net: #17191c; }
+.t-quests { --khoet: #7a3f8f; }
 .t-settings { --khoet: #565b60; }
 
 /* ---------- App: khung chung. App nào cũng nền trắng, chữ đen, tên app ở trên ---------- */
@@ -946,8 +947,8 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
 }
 
 /* ---------- Tấm thẻ lớn: kết quả một vụ, và tên tháng mới ---------- */
-#bigcard { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.5); overflow-y: auto; }
-#bigcard > div { display: grid; grid-template-columns: 260px minmax(0, 1fr); width: min(780px, 100%); border-radius: 24px; background: #fff; color: var(--muc); box-shadow: 0 24px 70px rgb(0 0 0 / 0.4); overflow: hidden; animation: speak 0.25s ease-out; }
+#bigcard { position: fixed; inset: 0; z-index: 4; display: grid; place-items: start center; padding: 16px; background: rgb(0 0 0 / 0.5); overflow-y: auto; }
+#bigcard > div { margin-block: auto; display: grid; grid-template-columns: 260px minmax(0, 1fr); width: min(780px, 100%); border-radius: 24px; background: #fff; color: var(--muc); box-shadow: 0 24px 70px rgb(0 0 0 / 0.4); overflow: hidden; animation: speak 0.25s ease-out; }
 #bigcard figure { position: relative; min-height: 300px; background: var(--ve); }
 #bigcard.lose figure { background: var(--do); }
 #bigcard.true figure { background: var(--den); }
@@ -1128,3 +1129,37 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
 .event .back { display: none; } /* giữa sự kiện lớn thì không có đường lùi */
 .event .head { padding-left: 14px; }
 .event .lesson .btn { width: 100%; margin-top: 10px; }
+
+/* ---------- Việc làm thêm và nhiệm vụ ---------- */
+#bigcard.jobs > div { width: min(860px, 100%); gap: 12px; padding: 20px 24px; }
+#bigcard.jobs h2 { font-size: 2.125rem; }
+#bigcard.jobs .lead { font-size: 1.0625rem; }
+#bigcard.jobs ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; margin: 0; padding: 0; list-style: none; }
+#bigcard.jobs li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 12px; padding: 14px; border-radius: 14px; background: var(--nen); }
+#bigcard.jobs li img { position: static; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+#bigcard.jobs li h3 { margin: 0; font-size: 1.125rem; line-height: 1.25; }
+#bigcard.jobs li p { margin: 2px 0 0; font-size: 1rem; line-height: 1.35; }
+#bigcard.jobs li .small { font-size: 0.9375rem; }
+#bigcard.jobs li .btn { grid-column: 1 / -1; align-self: end; min-height: 44px; margin: 0; }
+.quests .boss { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
+.quests .boss img { width: 52px; height: 52px; border-radius: 12px; background: var(--nen); object-fit: cover; }
+.quests .boss small { display: block; color: var(--mo); font-size: 0.9375rem; }
+.quests .way p { margin: 0; line-height: 1.4; }
+.quests .way h2 { margin-bottom: -6px; }
+.quests h2 { margin-top: 18px; }
+.quest .chinh { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid rgb(255 255 255 / 0.25); color: #ffd98a; font-weight: 600; }
+/* Tờ tính tiền ở quầy 11/7 và nhãn trên gói hàng */
+#talk .till, #talk .label { display: block; width: min(400px, 100%); margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: var(--nen); font-size: 1rem; line-height: 1.5; }
+#talk .till > span { display: flex; justify-content: space-between; gap: 16px; }
+#talk .till i { font-style: normal; font-variant-numeric: tabular-nums; }
+#talk .till .sum { border-top: 1px solid var(--ke); font-weight: 700; }
+#talk .till .thoi { color: var(--ve-dam); font-weight: 700; }
+#talk .label { border-left: 0; }
+#talk .label b { display: block; }
+body.on-shift #murmur, body.on-shift:has(#talk:not([hidden])) .toast { top: calc(76px + env(safe-area-inset-top)) !important; }
+#talk.counter .answers { flex-flow: row wrap; gap: 6px; }
+#talk.counter .answers .btn { flex: 1 1 72px; width: auto; min-height: 44px; padding: 7px 12px; font-size: 1rem; white-space: nowrap; }
+#talk.counter .answers .btn[data-act="tillGive"] { flex-basis: 100%; background: var(--ve); color: #fff; }
+@media (max-width: 760px), (max-height: 520px) {
+  #bigcard.jobs ul { grid-template-columns: 1fr; }
+}

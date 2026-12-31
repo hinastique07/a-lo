@@ -12,7 +12,7 @@
 
 </div>
 
-Bạn là sinh viên năm nhất, sống trong một xóm trọ 3D, đi làm thêm ở quán cà phê và nhận những lời nhờ vả qua điện thoại. Lời nhờ nào cũng đặt ra hai câu hỏi: **có đúng người không, và chuyện có thật không?**
+Bạn là sinh viên năm nhất, sống trong một xóm trọ 3D, tự chọn một việc làm thêm và nhận những lời nhờ vả qua điện thoại. Lời nhờ nào cũng đặt ra hai câu hỏi: **có đúng người không, và chuyện có thật không?**
 
 ## Cách chơi
 
@@ -27,6 +27,10 @@ Từ chối hết cũng không xong, vì có người đang cần giúp thật.
 - **Hai cách chơi:** ván nhanh khoảng 5 phút, và ván 9 tháng tự lưu.
 - **12 lời nhờ từ 6 người quen:** mỗi ván trộn lại chuyện nào thật, chuyện nào giả.
 - **Bốn chuyện theo các chiêu lừa sinh viên mà nhóm gom lại:** link đề thi miễn phí, phòng trọ đòi cọc trước, "đại úy" gọi lúc 8 giờ tối, bàn phát quà đòi mượn điện thoại.
+- **Bốn nghề làm thêm, bốn câu chuyện:** đứng quầy cà phê, giao hàng, ca tối ở tiệm 11/7, dạy kèm bé Na. Mỗi nghề chơi một kiểu, gặp chiêu lừa riêng, có truyện chính ba chương. Chưa chọn nghề thì chưa có lương.
+- **12 cái kết:** chương cuối của mỗi nghề rẽ ba nhánh. Giữ được bằng chứng từ chương trước thì dễ tới kết đẹp hơn.
+- **Tám nhiệm vụ phụ:** tìm chiếc dép trái, gỡ tờ rơi vay nặng lãi, dạy Abi... Không bắt buộc, làm thì có thưởng và danh hiệu.
+- **Khu gầm cầu:** đi qua cổng trường là tới, có kho hàng, nhà bé Na, vườn rau và chỗ bắn bi.
 - **Một công viên, chín sự kiện:** mỗi tháng bờ kênh mở một thứ mới, như ngày hội câu lạc bộ, hội chợ việc làm, bến vé Tết. Bảy Màu cứ thay đồ đổi tên quay lại. Hỏi quanh, tìm đúng một manh mối chứng minh được rồi vạch mặt hắn trước cả sân. Có ba sự kiện là thật, nghi bừa thì quê. Ván nhanh có sự kiện đầu tiên.
 - **Tám vụ tới bất chợt:** học bổng du học, dạy kèm, việc nhẹ tại nhà, voucher trà sữa, cán bộ phường giả, quỹ từ thiện, tiền điện, người bạn mới quen. Vụ nào cũng có bản thật và bản giả. Im lặng thì bị hối, báo công an thì kẻ đó không quay lại. Ván nhanh có vụ học bổng.
 - **Đồn công an và nhà tổ dân phố:** đi bộ ra tận nơi hỏi thì không mất buổi nào. Ở đó còn có ba việc phụ: trực đường dây nóng, soạn thùng thư thật giả, đọc loa cho cả hẻm nghe.
@@ -96,6 +100,7 @@ test/                   kiểm tra luật và độ cân bằng
 | | `content.js` | Nhân vật, tin nhắn hằng ngày, quán cà phê, cao trào, kết cục |
 | | `hai.js` | Phần lầy: biển trong hẻm, danh hiệu, thoại hài |
 | | `story.js` | Câu hỏi ngược, chuyện của mẹ, Linh, Khang, tấm thẻ, bài đo |
+| | `jobs.js` | Bốn nghề, truyện chính 12 chương, 12 cái kết, nhiệm vụ phụ |
 | | `en.js` | Bản tiếng Anh: từ điển Việt sang Anh, thay chữ ngay lúc hiện ra màn hình |
 | `js/game` | `rules.js` | Tiền, điểm quan hệ, buổi học, thời gian, trộn ván theo mã |
 | | `game.js` | Ván chơi, lưu ván, xử lý nút bấm |
@@ -103,6 +108,7 @@ test/                   kiểm tra luật và độ cân bằng
 | | `story.js` | Vẽ và chạy những phần đó |
 | | `play.js` | Nối thế giới 3D với điện thoại: đi lại, nói chuyện, dòng chữ trên màn hình |
 | | `lessons.js`, `shift.js` | Buổi học ở trường, ca đứng quầy |
+| | `jobs.js` | Chọn nghề, ca giao hàng, ca tính tiền, buổi dạy kèm, trang Nhiệm vụ |
 | | `ward.js` | Đồn công an, nhà tổ dân phố: hỏi trực tiếp, trình báo, ba việc phụ |
 | | `guide.js` | Hướng dẫn từng bước cho người mới, bảng phím bấm |
 | | `fun.js` | Lúc nào thì hiện danh hiệu, câu nói, quảng cáo rởm |
@@ -112,6 +118,7 @@ test/                   kiểm tra luật và độ cân bằng
 | | `print.js`, `marks.js` | Vẽ bảng hiệu, áp phích, giấy dán tường; vạch sơn, nắp cống, lá rụng trên mặt đất |
 | | `alley.js`, `nest.js` | Con hẻm, và đồ đạc trong phòng của nhân vật chính |
 | | `street.js`, `town.js` | Phố, bờ kênh, tiệm 11/7 và mấy xe hàng rong |
+| | `gamcau.js` | Khu gầm cầu: kho hàng, nhà bé Na, vườn rau |
 | | `campus.js`, `rooms.js`, `houses.js` | Trường đại học, bên trong các tiệm, bộ món ghép nhà |
 | | `skyline.js`, `props.js`, `vehicles.js`, `life.js` | Nhà cao tầng và hầm chui, đồ lặt vặt, xe cộ, lá rụng và đàn cò |
 | | `people.js`, `faces.js`, `dog.js` | Người trong xóm, gương mặt, và con Abi |

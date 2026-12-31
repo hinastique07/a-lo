@@ -121,7 +121,7 @@ if (World.ok) World.onLost((gone) => {
 
 // options: danh sách [hành động, chữ trên nút, dữ liệu kèm theo]
 function talk(who, text, options, name = people[who]?.name ?? CONTENT.xom.names[who] ?? "") {
-  talkEl.classList.remove("abi");
+  talkEl.classList.remove("abi", "counter");
   talkEl.hidden = false;
   talkEl.innerHTML = `${LOOKS[who] ? `<img src="${portrait(who)}" alt="">` : ""}
     <div><h2 tabindex="-1">${name}</h2><div class="line">${text}</div>
@@ -136,7 +136,7 @@ function endTalk() {
   Sound.hush();
   talkEl.hidden = true;
   if (World.ok) speakUp(null);
-  if (Shift.on) World.goTo("quay"); // nhìn xuống quầy lại để lấy đồ
+  if (Shift.on && !Jobs.on) World.goTo("quay"); // nhìn xuống quầy lại để lấy đồ
   lockMouse();
 }
 
@@ -193,7 +193,7 @@ function talkTo(who) {
   const options = canAsk(who).map((d) => ["askFace", `${opener(d, placeOf[who] ?? who)} (mất một buổi)`, `${who}:${d.id}`]);
   if (Story.panel(who)) options.push(["talkArc", "Nói tiếp chuyện trong tin nhắn", who]);
   if (g.mode === "long" && people[who]?.meet && !g.met.includes(who)) options.push(["meetFace", "Rủ đi chơi, mất một buổi", who]);
-  if (who === "vy" && canWork(g)) options.push(["askShift", "Xin đứng quầy một ca"]);
+  options.push(...(g.mode === "quick" && who === "vy" && canWork(g) ? [["askShift", "Xin đứng quầy một ca"]] : Jobs.offer(who)));
   if (g.slots === 0) options.length = 0;
   if (PACT[who] && Stage.wants("hen") && !g.did.hen?.includes(who)) options.push(["pact", "Hẹn một câu hỏi bí mật", who]);
   if (who === "bac" && Stage.wants("abi")) options.push(["leaveAbi", "Nhờ bác coi Abi mấy ngày Tết"]);
@@ -220,7 +220,7 @@ function fade(text, then, joke = "") {
 fade.ms = 1300;
 
 // Hết một ca: màn đen cho thấy bốn tiếng đã trôi qua, mở ra thì trời đã khác
-const bookLine = () => `Ca này chị ghi sổ rồi. Sổ của em đang có ${vnd(run.game.wages)}, ${run.game.mode === "long" ? "cuối tháng" : "cuối tuần"} chị trả.`;
+const bookLine = () => (run.game.job !== "cafe" ? `Ca này ghi sổ rồi. Sổ của bạn đang có ${vnd(run.game.wages)}, cuối tháng lãnh.` : `Ca này chị ghi sổ rồi. Sổ của em đang có ${vnd(run.game.wages)}, ${run.game.mode === "long" ? "cuối tháng" : "cuối tuần"} chị trả.`);
 const shiftOver = (then) => fade("Bốn tiếng sau", then, Fun.loading());
 
 // ---------- Dòng chữ trên màn hình ----------
@@ -285,6 +285,7 @@ function countMoney(from, to) {
 
 // Gọi sau mỗi hành động: đổi giờ trong ngày, ai có mặt trong xóm, và chữ trên màn hình
 function syncWorld() {
+  if (run) Jobs.check();
   if (!run?.scene) setMood();
   if (!World.ok) return;
   hudEl.hidden = !run || run.over;
@@ -304,7 +305,8 @@ function syncWorld() {
     World.wardrobe(g.week ?? 0);
     const inFair = Fair.sync(); // gọi cả khi đang trong ca, để dọn sân
     Stage.sync();
-    World.mark(Shift.on || run.intro ? [] : [...helpers(), ...inFair]);
+    Jobs.sync();
+    World.mark(Jobs.on ? Jobs.marks() : Shift.on || run.intro ? [] : [...helpers(), ...inFair]);
   }
   const unread = run.unread.length + (run.momReady ? 1 : 0);
   document.getElementById("take").hidden = run.intro; // đêm đầu điện thoại còn nằm trên bàn
@@ -341,7 +343,7 @@ if (World.ok) {
   World.thing("Nói chuyện với Linh", [1.35, 0, 28.5], [0.7, 1.4, 0.7], "talkTo", "linh", here("linh"));
   World.thing("Nói chuyện với bác chủ trọ", [-1.75, 0, 25.8], [0.7, 1.4, 0.7], "talkTo", "bac", idle);
   World.thing("Hỏi phòng đào tạo", [-5.05, 0.9, 51.4], [1.4, 1.3, 0.7], "talkTo", "school", idle);
-  World.thing(`Đứng quầy một ca, 4 tiếng, ${vnd(RULES.shiftPay)}`, [5.6, 0, 10.9], [0.8, 1.35, 3.4], "askShift", "", () => idle() && canWork(run.game));
+  World.thing(`Đứng quầy một ca, 4 tiếng, ${vnd(RULES.shiftPay)}`, [5.6, 0, 10.9], [0.8, 1.35, 3.4], "askShift", "", () => idle() && run.game.job === "cafe" && canWork(run.game));
   World.thing("Ngủ, hết tuần", [-6.55, 0.3, 18.2], [1.1, 0.6, 2.1], "sleep", "", idle);
   World.thing("Xem hóa đơn trên tủ lạnh", [-6.85, 0, 22.55], [0.6, 1.3, 0.6], "lookAt", "tuLanh", idle);
   World.thing("Xem lịch", [-5.6, 1.4, 17.1], [0.5, 0.7, 0.1], "lookAt", "lich", idle);

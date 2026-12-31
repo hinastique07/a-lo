@@ -15,6 +15,7 @@ const ICONS = {
   contacts: ["M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM3.500 21c0-5 4-7.500 8.500-7.500s8.500 2.500 8.500 7.500z", ""],
   feed: ["M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M6 8h5v5H6zM14 8h4M14 12h4M6 17h12"],
   portal: ["M12 3l11 5.500-11 5.500L1 8.500zM5.500 12.500L12 15.800l6.500-3.300V17c-3 3.300-10 3.300-13 0z", ""],
+  quests: ["M6 2h13a1 1 0 0 1 .8 1.600L17 7l2.800 3.400A1 1 0 0 1 19 12H7.500v9.500h-2V2.500z", ""],
   notes: ["M5 2h14a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z", "M8 7h8M8 11h8M8 15h5"],
   settings: ["M10 2h4l.6 2.700 2 1.100 2.600-.9 2 3.400-2 1.900v2.400l2 1.900-2 3.400-2.600-.9-2 1.100L14 21h-4l-.6-2.700-2-1.100-2.600.9-2-3.400 2-1.900v-2.400l-2-1.900 2-3.400 2.600.9 2-1.100zM12 8.500a3.300 3.300 0 1 0 0 6.600 3.300 3.300 0 0 0 0-6.600z", ""],
   cup: ["M4 8h12v6.500a4.500 4.500 0 0 1-4.500 4.500h-3A4.500 4.500 0 0 1 4 14.500zM16 9.500h1.500a3 3 0 0 1 0 6H16v-1.800h1.300a1.200 1.200 0 0 0 0-2.400H16zM3 20.500h14V22H3zM7 2.500h1.600V6H7zM11.400 2.500H13V6h-1.600z", ""],
@@ -75,14 +76,14 @@ function limits() {
 }
 // Số tiền này đáng mấy ca đứng quầy
 function inShifts(amount) {
-  const n = amount / RULES.shiftPay, whole = Math.floor(n);
+  const n = amount / payPerShift(run.game), whole = Math.floor(n);
   return n < 1 ? "chưa tới 1 ca làm 4 tiếng" : `${n > whole ? "hơn " : "đúng "}${whole} ca làm, mỗi ca 4 tiếng`;
 }
 const button = (act, label, arg = "", cls = "", off = false) =>
   `<button class="btn ${cls}" data-act="${act}" data-arg="${arg}" ${off ? "disabled" : ""}>${label}</button>`;
 // Ảnh đại diện: người quen thì có mặt, nơi khác thì lấy chữ cái đầu
 function avatar(id, letter = id === "nhom" ? "H" : undefined) {
-  if (people[id]) return `<img class="avatar" src="${portrait(id)}" alt="">`;
+  if (people[id] || (JOBS.threads[id] && LOOKS[id])) return `<img class="avatar" src="${portrait(id)}" alt="">`;
   const initial = letter ?? places[id]?.name[0];
   return initial ? `<span class="avatar" aria-hidden="true">${initial}</span>` : `<img class="avatar" src="${portrait("la")}" alt="">`;
 }
@@ -275,7 +276,7 @@ function threadApp(key, stay = false) {
 
   // Nằm trong khung tin chứ không nằm trong khung nút, để màn thấp không bị đẩy mất nút
   const cost = d && desk.find === null && !(d.trial && !g.cases[d.id].accepted) ? `<p class="cost">${vnd(d.ask)} bằng ${inShifts(d.ask)}</p>` : "";
-  const role = people[key]?.role ?? (key === "nhom" ? "Nhóm của xóm, bác chủ trọ gõ chữ hoa" : "Số lạ, chưa từng nhắn cho bạn");
+  const role = people[key]?.role ?? (key === "nhom" ? "Nhóm của xóm, bác chủ trọ gõ chữ hoa" : key === JOBS.list[run.game.job]?.boss ? "Chỗ bạn đang làm thêm" : "Số lạ, chưa từng nhắn cho bạn");
   show(
     `<section class="app chat">
       <div class="head"><button class="back" data-act="messages" aria-label="Về danh sách tin">‹</button>${avatar(key)}
@@ -355,7 +356,7 @@ function bankApp() {
           ${creditDue(g) ? `<li><span>Trả góp khoản vay đứng tên bạn</span><span>${vnd(creditDue(g))}</span></li>` : ""}
           <li class="sum"><span>Cần trả cuối tháng</span><span>${vnd(monthDue(g))}</span></li></ul>`
       : "";
-  const book = g.wages ? `<p class="payday"><span>Tiền công chị Trúc đang ghi sổ<br><span class="small">${g.mode === "long" ? "Lãnh vào cuối tháng" : "Lãnh vào cuối tuần"}</span></span><b>${vnd(g.wages)}</b></p>` : "";
+  const book = g.wages ? `<p class="payday"><span>Tiền công đang ghi sổ<br><span class="small">${g.mode === "long" ? "Lãnh vào cuối tháng" : "Lãnh vào cuối tuần"}</span></span><b>${vnd(g.wages)}</b></p>` : "";
   const back = g.owed.length ? `<p class="small">Đang chờ người quen trả lại ${vnd(total(g.owed))}.</p>` : "";
   const list = g.tx
     .map((t) => `<li><span>${t.who ? `${people[t.who].name} trả lại tiền` : t.note}<br><span class="small">Tuần ${t.week}</span></span><span class="${t.amount > 0 ? "plus" : ""}">${t.amount > 0 ? "+" : ""}${vnd(t.amount)}</span></li>`)
@@ -376,7 +377,7 @@ function transferApp(d) {
        <ul class="rows"><li><span>Người nhận</span><b>${d.receiver}</b></li><li><span>Theo lời nhờ của</span><span>${threadName(threadOf(d))}</span></li>
        <li><span>Số dư hiện có</span><span>${vnd(g.money)}</span></li><li class="sum"><span>Còn lại sau khi chuyển</span><span>${vnd(g.money - amount)}</span></li></ul></div>${limit}
      ${amount < d.ask ? `<p>Ví không đủ ${vnd(d.ask)}${amount ? ", bấm xác nhận là chuyển hết số đang có" : ""}.${early ? ` Tiền công chưa lãnh còn ${vnd(g.wages)}.` : ""}</p>` : ""}
-     ${early ? button("pay", `Xin chị Trúc ứng ${vnd(early)}, chuyển ${vnd(amount + early)}`, d.id + ":ung") : ""}
+     ${early ? button("pay", `Xin ứng lương ${vnd(early)}, chuyển ${vnd(amount + early)}`, d.id + ":ung") : ""}
      <p class="think"><b>${Story.beforePay(d)}</b> Tiền đã chuyển thì không tự lấy lại được.</p>
      <div class="two">${button("thread", "Khoan đã", threadOf(d))}${button("pay", "Xác nhận chuyển", d.id, "main", !amount)}</div>`,
     { back: "thread", arg: threadOf(d), cls: "bank" }

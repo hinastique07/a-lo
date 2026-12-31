@@ -13,7 +13,7 @@ const STAGES = [
     tasks: [
       { id: "chao", need: 5, text: "Chào đủ 5 người trong hẻm", gain: "Hàng xóm gỡ giùm trước 2 mã", go: "Chào mọi người trong hẻm" },
       { id: "clb", fair: [1], text: "Ghé Ngày hội câu lạc bộ", gain: "Thêm 20 giây" },
-      { id: "quay", need: 1, text: "Đứng quầy một ca ở quán chị Trúc", gain: "Chị Trúc đưa sổ ghi tên thật của từng tiệm", go: "Ra quán cà phê của chị Trúc đứng quầy một ca" },
+      { id: "quay", need: 1, text: "Chọn việc làm thêm, làm ca đầu tiên", gain: "Chỗ làm cho mượn sổ ghi tên thật của từng tiệm", go: "Ra quán cà phê của chị Trúc đứng quầy một ca" },
     ],
     win: "Cả hẻm quét mã không sót đồng nào. Cô Ba tạp hóa đòi treo hình bạn lên tủ nước đá.",
     half: "Gỡ được kha khá, còn sót vài cái. Sáng ra có người trả tiền vá xe cho một ông nào ở tỉnh khác.",

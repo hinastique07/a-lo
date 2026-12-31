@@ -104,7 +104,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     rod(M.trang, [31.7, 0, 40.55], [31.7, 5.6, 40.55], 0.03, 10), ball(M.dong, 31.7, 5.64, 40.55, 0.05), wall(31.7, 0, 40.55, 0.14, 3, 0.14);
     for (const s of [1, -1]) sign([], 32.28, 5.1, 40.55 + s * 0.006, 1.1, 0.74, s > 0 ? SOUTH : NORTH, { bg: "#d8232a", lit: false, frame: false, art(c, w, h) { c.fillStyle = "#ffdd33", c.beginPath(); for (let i = 0; i < 10; i++) { const a = (i * PI) / 5 - PI / 2, r = h * (i % 2 ? 0.115 : 0.3); c[i ? "lineTo" : "moveTo"](w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); } c.fill(); } });
     motorbike(32.1, 39.15, "#f3f1ea", PI / 2), motorbike(33.95, 39.15, "#2f6ac0", PI / 2); // đậu sát vách, chừa lề cho người đi
-    wall(35.5, 0, 52, 10, 3, 0.8); // dãy tiệm đóng cửa bên kia đường
+    for (const [a, b] of [[30.5, GAM.lane[0]], [GAM.lane[1], PHO.x1 + 1.1]]) wall((a + b) / 2, 0, 52, b - a, 3, 0.8); // dãy tiệm đóng cửa bên kia đường, chừa hẻm qua khu gầm cầu
     // Bên kia đường, cạnh trường
     shop(TRUONG.east, 9, far, -1, 3, M.lam, { k: 9, room: room("photo", { lining: dye("smooth", "#e3ebf3"), floor: dye("floorTile", "#e6e8ea", 0.6) }), win: "kinh", roof: "tum", awn: "be", name: { name: "PHOTO MINH TÂM", sub: "In màu, đóng cuốn, scan", tel: "300đ/tờ", icon: "🖨️", bg: "#f7f3e6", fg: "#1f4f96", hot: "#d8453f", look: "bangke", list: ["In đen trắng", "In màu", "Đóng cuốn"] } });
     shop(9, 14.8, far, -1, 3, M.vang, { k: 10, room: room("quan", { front: "cuon", lining: dye("smooth", "#eee6c4") }, { side: -1, soup: "#8f6a2a", color: "#2f8f55", board: "#1f4a2a", menu: [["CƠM TẤM", 1.3], ["Sườn 35K    Bì chả 30K", 1], ["Trứng ốp la 8K", 0.8], ["Cơm thêm: cứ gọi", 0.7]], label: "Gọi dĩa cơm tấm 35K", buy: "comtam" }), win: "chop", win2: "bancong", roof: "ngoi", awn: "bat", kind: "bong", side: -1, name: { name: "CƠM TẤM ĐÊM", sub: "Sườn, bì, chả, trứng ốp la", icon: "🍛", bg: "#2f6b3a", fg: "#fff3cf", hot: "#e0a02c", look: "dai" } });
@@ -154,7 +154,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     shadeTree(5.6, 48.75, 3.7, 1.6);
     shadeTree(-18, 48.75, 3.5, 1.6, true);
     shadeTree(27.5, 40.1, 3.4, 1.4), shadeTree(38.2, 40.1, 3.3, 1.35, true);
-    shadeTree(29.4, 48.75, 3.5, 1.5), shadeTree(37, 48.75, 3.7, 1.6);
+    shadeTree(29.4, 48.75, 3.5, 1.5), shadeTree(33.4, 48.75, 3.7, 1.6);
     for (const [x, z, over] of [[-19.5, 40.7, 0.9], [-7.4, 40.7, 0.9], [7.4, 40.7, 0.9], [21.6, 40.95, 0.9], [30.4, 40.7, 0.9]]) streetLamp(x, z, over);
     const poles = [-24, 3.1, 25.2, 39.5];
     for (const x of poles) pole(x, 48.45);
@@ -498,8 +498,10 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const town = buildTown(scene, { kit, sign, stool, motorbike, H, lampAt });
   const props = buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench, bobbing, town, lampAt });
   const park = buildPark(scene, { kit, sign, H, shop, room, bench, shadeTree, lampAt, flags: props.flags, planter: props.planter, mural: props.mural });
+  buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, motorbike, cat: props.cat, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
+  kit.flush(false);
   town.out.things.push(...things, ...park.things); // gom sau cùng: nhà tổ dân phố nằm trong công viên cũng góp đồ vô things
-  row(HAM.tay, -25.4, 38.7, 1), row(HAM.tay, -27, 51.6, -1), row(31, HAM.dong, 51.6, -1);
+  row(HAM.tay, -25.4, 38.7, 1), row(HAM.tay, -27, 51.6, -1), row(31, GAM.lane[0] - 0.24, 51.6, -1), row(GAM.lane[1] + 0.24, HAM.dong, 51.6, -1);
   kit.flush(false);
   row(-59.6, -20.6, 2.2, -1);
   row(20.6, HAM.dong, 2.2, -1);

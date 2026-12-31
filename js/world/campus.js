@@ -82,7 +82,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
       const n = Math.max(1, Math.round((w > d ? w : d) / 4));
       for (let i = 1; i < n; i++) box(ocher, x0 + ((x1 - x0) * i) / n, 0, z0 + ((z1 - z0) * i) / n, 0.36, 2.42, 0.36);
     };
-    side(west, front, west, back), side(east, front, east, 58.2), side(east, 58.2, far, 58.2), side(far, 58.2, far, back);
+    side(west, front, west, back), side(east, front, east, 58.2), side(east, 58.2, far, 58.2), side(far, 58.2, far, GAM.gate[0] - 0.4), side(far, GAM.gate[1] + 0.4, far, back); // chừa cổng nhỏ qua khu gầm cầu
 
     // Cổng vòm, một cánh mở
     for (const s of [-1, 1]) {

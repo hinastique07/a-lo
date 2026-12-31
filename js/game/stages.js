@@ -61,7 +61,8 @@ const Stage = (() => {
     if (!long() || run.intro || run.scene || Shift.on) return "";
     const x = here();
     if (run.game.big[x.id] || weeksLeft(x) < 0) return "";
-    return `<div class="quest"><p><b>${x.big}</b> ${soon(x)}</p><ul>${x.tasks.map((t) => `<li class="${isDone(t) ? "ok" : ""}">${t.text}${t.need > 1 && !isDone(t) ? ` ${taskCount(run.game, t)}/${t.need}` : ""}</li>`).join("")}</ul></div>`;
+    const main = Jobs.hud();
+    return `<div class="quest">${main ? `<p class="chinh">${main}</p>` : ""}<p><b>${x.big}</b> ${soon(x)}</p><ul>${x.tasks.map((t) => `<li class="${isDone(t) ? "ok" : ""}">${t.text}${t.need > 1 && !isDone(t) ? ` ${taskCount(run.game, t)}/${t.need}` : ""}</li>`).join("")}</ul></div>`;
   }
 
   // Thẻ mở chặng, thay cho thẻ đầu tháng
@@ -80,21 +81,21 @@ const Stage = (() => {
   function goal() {
     if (e) return hint();
     if (!long()) return "";
-    const g = run.game, x = here(), can = { quay: canWork(g), hoc: g.classes > 0, ban: g.slots > 0, goime: false };
+    const g = run.game, x = here(), can = { quay: !g.job || canWork(g), hoc: g.classes > 0, ban: g.slots > 0, goime: false };
     const t = x.tasks.find((y) => y.go && !isDone(y) && (can[y.id] ?? true));
-    if (t) return `${t.go}${t.need > 1 ? ` (${taskCount(g, t)}/${t.need})` : ""}${t.id === "hoc" ? `. ${Lessons.goal()}` : ""}`;
+    if (t) return `${t.id === "quay" ? Jobs.go() : t.go}${t.need > 1 ? ` (${taskCount(g, t)}/${t.need})` : ""}${t.id === "hoc" ? `. ${Lessons.goal()}` : ""}`;
     return "";
   }
   // Hết việc của chặng: gợi ý chung, khỏi nhắc hoài chuyện đi học đi làm
   function rest() {
-    const x = here(), g = run.game, free = [g.classes && "đi học", canWork(g) && "đứng quầy", g.slots && "rủ bạn đi chơi"].filter(Boolean);
+    const x = here(), g = run.game, free = [g.classes && "đi học", canWork(g) && "đi làm", g.slots && "rủ bạn đi chơi"].filter(Boolean);
     const wait = !g.big[x.id] && weeksLeft(x) >= 0 ? (weeksLeft(x) ? `Còn ${weeksLeft(x)} tuần tới ${x.big}. ` : `${x.big} là cuối tuần này. `) : "";
     return `${wait}${free.length ? `Rảnh thì ${free.join(", ")}, hoặc về giường ngủ qua tuần` : "Về phòng, tới giường ngủ qua tuần"}`;
   }
 
   // ---------- Việc phải làm ----------
 
-  const SPOT = { chao: "hem", quay: "quan", ban: "tradda", ve: "dauhem", qua: "tiem", abi: "hem", hen: "tradda", dan: "truong" };
+  const SPOT = { chao: "hem", ban: "tradda", ve: "dauhem", qua: "tiem", abi: "hem", hen: "tradda", dan: "truong" };
   const busy = () => !run || run.intro || run.scene || Shift.on;
   const tet = () => long() && here().id === "tet" && !busy();
   const wants = (id) => long() && !busy() && here().tasks.some((t) => t.id === id && !isDone(t));
@@ -210,7 +211,7 @@ const Stage = (() => {
     const x = CODES[i];
     if (!x || !e) return;
     Sound.play("click");
-    ask("", `Quét thử, máy hiện người nhận:<b class="payee">${x.ten}</b>${has("quay") ? `<span class="book">Sổ chị Trúc ghi tiệm này là <b>${x.dung}</b></span>` : ""}`, [["codePick", "Không phải tiệm, gỡ xuống", `${i}:go`], ["codePick", "Đúng tiệm, để yên", `${i}:yen`]], x.shop);
+    ask("", `Quét thử, máy hiện người nhận:<b class="payee">${x.ten}</b>${has("quay") ? `<span class="book">Sổ ghi tiệm này là <b>${x.dung}</b></span>` : ""}`, [["codePick", "Không phải tiệm, gỡ xuống", `${i}:go`], ["codePick", "Đúng tiệm, để yên", `${i}:yen`]], x.shop);
   }
   function codePick(arg) {
     const [i, how] = arg.split(":"), x = CODES[i], bad = x.real && how === "go";
@@ -442,11 +443,12 @@ const Stage = (() => {
       const t = here().tasks.find((x) => x.id === id);
       if (t.fair) return t.fair.includes(fairMonth(run.game)) ? Fair.actions.goFair() : toast(`Sự kiện này mở ở công viên bờ kênh, tháng ${t.fair.map(calendarMonth).join(" và tháng ")}. Tới lúc đó game sẽ báo.`);
       if (id === "goime") return run.momReady ? phoneApp() : toast("Mẹ gọi vào tối đầu tháng. Thấy cuộc gọi thì nghe máy nha.");
-      if (World.ok) return fade(t.go.split(",")[0], () => (closePhone(), World.goTo(id === "hoc" ? Lessons.spot() : SPOT[id])));
+      if (id === "quay" && !run.game.job) return Jobs.board();
+      if (World.ok) return fade(id === "quay" ? "Tới chỗ làm" : t.go.split(",")[0], () => (closePhone(), World.goTo(id === "hoc" ? Lessons.spot() : id === "quay" ? Jobs.seat() : SPOT[id])));
       const flat = { chao: messagesApp, ban: contactsApp, hoc: portalApp, ve: () => act("ticket"), qua: () => act("giftMom"), abi: () => act("leaveAbi"), dan: () => act("poster"), hen: () => ask("", "Hẹn với ai?", [...Object.keys(PACT).filter((p) => !run.game.gone.includes(p) && !run.game.did.hen?.includes(p)).map((p) => ["pact", people[p].name, p]), ["stageLeave", "Để sau"]], "Câu hỏi bí mật") };
       if (id !== "quay") return flat[id]();
       if (work(run.game)) did("quay", "x"), timeline();
-      else toast("Tuần này hết buổi để đứng quầy rồi.");
+      else toast("Tuần này hết buổi để đi làm rồi.");
     },
     // Chặng 3: vé xe, quà, gửi chó
     ticket: () => ask("", wants("ve") ? `Màn hình ghi: vé về quê ${vnd(TET.ticket)}, có hóa đơn, chọn ghế liền. Máy đang chiếu quảng cáo: "Đừng mua vé của người nói nhỏ."` : "Bạn có vé rồi. Máy chúc bạn thượng lộ bình an, giọng hơi rè.", [...(wants("ve") ? [["ticketPay", `Mua một vé, ${vnd(TET.ticket)}`]] : []), ["stageLeave", "Để sau"]], "Máy bán vé Tết"),

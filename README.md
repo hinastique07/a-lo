@@ -14,7 +14,7 @@ Pick **English**, then **Quick game**. It takes about 5 minutes, with nothing to
 
 </div>
 
-You are a first-year student living in a small rental alley. You work café shifts, you have rent to pay, and your phone keeps asking for help. Every request comes down to two questions:
+You are a first-year student living in a small rental alley. You pick a part-time job, you have rent to pay, and your phone keeps asking for help. Every request comes down to two questions:
 
 > **Is this really the person you know? And is the story true?**
 
@@ -44,6 +44,10 @@ Refusing everyone doesn't work. Some friends really are in trouble, and turning 
 ## Worth a look
 
 - **The scammer learns.** The final call reuses the trick you fell for earlier. Question him back until he hangs up, or simply hang up.
+- **Four part-time jobs, four stories.** Make coffee, deliver parcels, run the till at a corner shop, or tutor a ten-year-old. Each job plays differently, meets its own kind of scam, and has its own three-chapter story. No job, no wages.
+- **Twelve endings.** The last chapter of your job's story can go three ways. Evidence you kept from earlier chapters makes the best one easier to reach.
+- **Eight side quests.** Find a lost sandal, tear down loan shark flyers, teach the dog. All optional, all paid.
+- **Under the viaduct.** Through the school gate there is a parcel depot, a tutoring house, a vegetable patch and a ring for marbles.
 - **Surprise messages.** A scholarship abroad, a tutoring job, easy work from home, a bubble tea voucher, a ward officer, a relief fund, a power cut, a new friend. Each one can be real or fake. Stay silent and they chase you; report the fake ones and they never come back. The quick game includes the scholarship one.
 - **A police station and a neighborhood office.** Walk over and ask in person, and it costs no half-day. You can also help out there: take hotline calls, sort real letters from fake ones, or read a warning over the alley loudspeaker.
 - **A first year with a shape.** The nine months are split into five chapters, and each one builds to a big event that plays differently: race down the alley at night peeling fake QR stickers, check tickets at the gate of a charity concert, go home for Tết and teach your grandmother to hang up, then save your friends while someone messages them from your stolen account. The last chapter is the 9 PM call. Three small jobs in each chapter give you an edge when the event comes.
@@ -100,7 +104,7 @@ Plain HTML, CSS and JavaScript, with three.js for 3D:
 ```
 index.html     the only page
 js/content/    requests, messages, dialogue, the English dictionary
-js/game/       rules, phone, classes, café shifts, sound
+js/game/       rules, phone, classes, jobs and quests, sound
 js/world/      the 3D neighbourhood and everyone in it
 css/  img/     interface and images
 lib/           three.js

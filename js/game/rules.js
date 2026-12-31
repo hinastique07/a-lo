@@ -62,7 +62,7 @@ function baseGame(mode, seed) {
     gone: [], met: [], secretsUsed: [], tips: [], warned: [],
     credit: [], // khoản vay bị người khác đứng tên bạn mà vay: mỗi tháng trừ each, còn left tháng
     owed: [], loans: [], newLoans: [], lent: [], prepaid: 0,
-    wages: 0, // tiền công chị Trúc đã ghi sổ, tới cuối tháng mới lãnh
+    wages: 0, // tiền công chỗ làm đã ghi sổ, tới cuối tháng mới lãnh
     traps: [], falls: 0, lastTrap: null, plan: [], cases: {}, tx: [],
     keeps: [], oddDone: 0, // người đã tặng kỷ vật, và tuần gần nhất đã xử lý vật lạ
     greeted: {}, // tuần gần nhất bạn nhắn hỏi thăm từng người
@@ -70,6 +70,7 @@ function baseGame(mode, seed) {
     absent: 0, marks: 0, retake: 0, // tháng này đã cúp mấy buổi, được mấy điểm cộng, tiền học lại phải đóng
     story: {}, away: [], // các chuyện riêng đang tới đâu (xem js/content/story.js), và ai đã đi xa
     spent: 0, minutes: 0, // tuần này đã tiêu vặt bao nhiêu, buổi này đã rong chơi mấy phút
+    job: mode === "quick" ? "cafe" : "", raise: 0, path: "", quests: [], // nghề làm thêm (js/content/jobs.js), được tăng mấy đồng mỗi ca, nhánh kết, nhiệm vụ phụ đã xong
     fairs: {}, // sự kiện ở công viên bờ kênh, theo tháng: { notes, misses, end, paid } (xem js/content/fairs.js)
     diary: [], // tuần này đã làm gì, theo thứ tự: hoc, lam, hoi, bao, gap
     did: {}, big: {}, // việc của từng chặng đã làm với ai, và kết quả các sự kiện lớn (xem js/content/stages.js)
@@ -79,6 +80,7 @@ function baseGame(mode, seed) {
 // Ván lưu từ bản cũ thiếu vài ô: ô nào thiếu thì lấy giá trị ban đầu
 function fillGame(saved) {
   const s = { ...baseGame(saved.mode, saved.seed), ...saved };
+  if (saved.job === undefined && (saved.week > 1 || saved.wages)) s.job = "cafe"; // hồi trước ai cũng làm ở quán chị Trúc
   // Ván lưu từ hồi mẹ chưa gửi tiền mỗi tháng thì nhận bù tháng đang chơi
   if (s.mode === "long" && saved.spent === undefined) s.money += RULES.allowance;
   return s;
@@ -528,30 +530,31 @@ const shiftAdvice = (mistakes) => ["fake", "short", "sticker", "hasty", "hurt", 
 
 // ---------- Hết tuần, hết tháng ----------
 
-// Tự đứng quầy một ca: mất một buổi. Tiền tip cầm liền, tiền công thì ghi sổ, trừ những ly bị quỵt
+const payPerShift = (s) => RULES.shiftPay + s.raise;
+// Tự làm một ca: mất một buổi. Tiền tip cầm liền, tiền công thì ghi sổ, trừ những ly bị quỵt
 const canWork = (s) => shiftsLeft(s) > 0;
 function work(s, lost = 0, tips = 0) {
   if (!canWork(s)) return false;
   spend(s, "lam");
   s.worked += 1;
-  s.wages += RULES.shiftPay - lost;
+  s.wages += Math.max(0, payPerShift(s) - lost);
   if (tips) move(s, tips, "Tiền tip của khách");
   return true;
 }
 
-// Số ca sẽ đi làm nếu kết thúc tuần ngay bây giờ
-const shiftsLeft = (s) => Math.min(s.slots, RULES.maxShifts - s.worked);
+// Số ca sẽ đi làm nếu kết thúc tuần ngay bây giờ. Chưa chọn việc thì không có ca nào
+const shiftsLeft = (s) => (s.job ? Math.min(s.slots, RULES.maxShifts - s.worked) : 0);
 
 // Lãnh hết số tiền công đang ghi sổ
 function payWages(s) {
   const wage = s.wages;
   s.wages = 0;
-  if (wage) move(s, wage, "Lương chị Trúc trả");
+  if (wage) move(s, wage, "Lương làm thêm");
   return wage;
 }
 
 // Xin ứng lương trước ngày trả. Ví đang cạn thì đây là chỗ kẻ lừa còn móc thêm được.
-const canAdvance = (s, need) => (s.gone.includes("vy") ? 0 : Math.max(0, Math.min(need, s.wages)));
+const canAdvance = (s, need) => (s.job === "cafe" && s.gone.includes("vy") ? 0 : Math.max(0, Math.min(need, s.wages)));
 function advance(s, need) {
   const amount = canAdvance(s, need);
   s.wages -= amount;
@@ -562,7 +565,7 @@ function advance(s, need) {
 // Qua tuần. Buổi nào còn dư thì đi làm, buổi học chưa đi thì đi cho đủ. wage là lương vừa lãnh, tuần không có lương thì bằng 0.
 function endWeek(s) {
   const shifts = shiftsLeft(s);
-  s.wages += shifts * RULES.shiftPay;
+  s.wages += shifts * payPerShift(s);
   const isBack = (o) => s.mode === "quick" || o.week <= s.week;
   const repaid = s.owed.filter(isBack);
   for (const o of repaid) move(s, o.amount, "Được trả lại tiền", o.person);
@@ -622,8 +625,8 @@ function payMonth(s) {
 function newArcs(s, arcs) {
   if (s.mode !== "long" || s.week >= RULES.climaxWeek) return [];
   return Object.keys(arcs).filter((id) => {
-    const { who, week, any } = arcs[id];
-    if (any || s.story[id] || s.gone.includes(who)) return false;
+    const { who, week, any, job } = arcs[id];
+    if (any || (job && job !== s.job) || s.story[id] || s.gone.includes(who)) return false;
     return week ? s.week === week : s.traps.length > 0;
   });
 }
@@ -655,7 +658,7 @@ const openArcs = (s) => Object.keys(s.story).filter((id) => s.story[id].at && !s
 // Những câu nói được lúc này. Đủ thân thì Khang nghe một mình bạn, chưa đủ thân thì phải nhờ thêm người
 function arcChoices(s, id, arcs) {
   const { who, nodes } = arcs[id], { at, used = [] } = s.story[id];
-  const now = [(s.points[who] ?? 0) >= RULES.trust ? "close" : "far", which(s, id)];
+  const now = [(s.points[who] ?? 0) >= RULES.trust ? "close" : "far", which(s, id), Object.values(s.story).some((x) => x.clue) ? "clue" : "trong"];
   return nodes[at].filter(({ when, say }) => (!when || now.includes(when)) && !used.includes(say)).map((c) => asTrue(s, id, c));
 }
 const arcEnd = (s, id, arcs) => asTrue(s, id, arcs[id].ends[s.story[id].end]);
@@ -686,7 +689,10 @@ function pickArc(s, id, i, arcs) {
 function endArc(s, id, end, arcs) {
   const { who } = arcs[id];
   s.story[id].end = end;
-  const { pts = 0, all = 0, away, trap, gain, memo } = arcEnd(s, id, arcs);
+  const { pts = 0, all = 0, away, trap, gain, memo, clue, raise = 0, path } = arcEnd(s, id, arcs);
+  if (clue) s.story[id].clue = true;
+  s.raise += raise;
+  if (path) s.path = path;
   if (gain) move(s, gain, memo);
   if (pts) addPoints(s, who, pts);
   if (all) for (const p of PEOPLE_IDS) if (!s.gone.includes(p)) addPoints(s, p, all);
@@ -777,7 +783,7 @@ function ending(s) {
 if (typeof module !== "undefined") {
   module.exports = {
     RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
-    stepOf, timeOf, classKind, shotOf, attend, skipClass, check, answerOf, hasAsked, canWork, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
+    stepOf, timeOf, classKind, shotOf, attend, skipClass, check, answerOf, hasAsked, canWork, payPerShift, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
     stageOf, noteTask, taskCount, taskDone, bigDue, endBig, TET,
   };

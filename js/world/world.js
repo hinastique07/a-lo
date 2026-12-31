@@ -269,7 +269,7 @@ const World = (() => {
   // Bóng nắng chỉ tính được một vùng quanh bạn, nên vùng đó phải đi theo. Nhích từng nấc 3 mét để viền bóng không run
   const nap = (v, low, high) => Math.max(low, Math.min(high, Math.round(v / 3) * 3));
   function follow() {
-    const { x, z } = camera.position, at = sun.target.position, tx = nap(x, -15, mode === "walk" ? 27 : 15), tz = mode === "walk" ? nap(z, 3, 105) : 21;
+    const { x, z } = camera.position, at = sun.target.position, tx = nap(x, -15, mode === "walk" ? 33 : 15), tz = mode === "walk" ? nap(z, 3, 105) : 21;
     if (tx !== at.x || tz !== at.z) {
       at.set(tx, 0, tz);
       sun.position.copy(state.dir).normalize().multiplyScalar(50).add(at);
@@ -407,6 +407,9 @@ const World = (() => {
   within(24, person("kien", 35.1, 34.45, 0, { doing: "folder", prop: hold(0, (m) => (m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.02), m.box(M.trang, 0.03, -0.13, 0.044, 0.17, 0.25, 0.006))) })), within(24, person("van", 38.8, 33.35, 0, { sit: true })), within(24, person("lien", -15.7, 12.7, Math.PI - 0.5, { doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#a8242c"), 0.03, -0.14, 0.03, 0.18, 0.25, 0.03)) }));
   within(18, person("ti", -11.2, 36.1, 0.3, { doing: "folder" })), within(18, person("disau", -22.3, 33.72, 0, { doing: "stir", prop: hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01)) }));
   within(18, person("miu", 12.2, 33.8, 0, { doing: "wipe" })), within(18, person("nga", 27.4, 33.75, 0)), within(18, person("ongsach", 15.95, 56.36, Math.PI, { sit: true, doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.17, 0.24, 0.03)) })), within(18, person("ba", -21.72, 55.4, Math.PI, { doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#c4573d"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) }));
+  // Khu gầm cầu: anh Lộc coi kho, chị Duyên với bé Na ngoài hiên
+  within(26, person("loc", 38.7, 65.6, WEST, { doing: "folder", prop: hold(0, (m) => (m.box(M.goSang, 0.03, -0.14, 0.03, 0.2, 0.28, 0.015), m.box(M.trang, 0.03, -0.13, 0.041, 0.17, 0.24, 0.005))) }));
+  within(26, person("na", 18.9, 79.86, Math.PI, { sit: true })), within(26, person("duyen", 20.5, 79.5, Math.PI - 0.2, { doing: "folder" }));
   person("quay", 4.22, 50.3, Math.PI, {}, false);
   // Người ở công viên: chỉ hiện khi có sự kiện, chỗ đứng do fair() sắp
   const FAIR_FOLKS = ["mau", "nhi", "dat", "ut", "hau"];
@@ -475,7 +478,7 @@ const World = (() => {
     }
   }
   // Khuya thì mấy sạp nghỉ. Còn Habibo trực đêm
-  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "coha", "phat", "nam", "bao", "tam", "van", "lien", "ti", "miu", "nga", "ongsach", "ba"].includes(id);
+  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "coha", "phat", "nam", "bao", "tam", "van", "lien", "ti", "miu", "nga", "ongsach", "ba", "loc", "na", "duyen"].includes(id);
   // Mỗi tuần mọi người thay bộ khác, lệch nhau cho khỏi đổi đồng loạt
   function wardrobe(week) {
     Object.keys(cast).forEach((id, i) => LOOKS[id].outfits && !FAIR_FOLKS.includes(id) && People.dress(cast[id], Math.floor((week + i) / 2) % (LOOKS[id].outfits.length + 1)));
@@ -961,6 +964,9 @@ const World = (() => {
     sankhau: [-9, 113.3, 0, -0.04], // trên sân khấu, nhìn xuống khán đài
     ragiangduong: [-9, 102.8, 0, 0],
     dauhem: [8.2, 42.2, 0.25, -0.06], // trước máy bán vé Tết
+    kho: [36.5, 65.6, WEST, -0.04], // trước bàn nhận hàng của kho Giao Lẹ
+    nhana: [18.9, 77.7, Math.PI, -0.3, 1.16], // ngồi bàn học, đối diện bé Na
+    quay117: [15.75, 34.7, WEST, -0.03], // đứng sau quầy 11/7, nhìn ra khách
     tiem: [18.4, 35.9, WEST * -1, 0], // trong tiệm 11/7, trước quầy
     truong: [-13.6, 49.2, Math.PI, 0], // trước bảng thông báo
     soatve: [-11.4, -1.25, EAST * -1, 0], // cổng công viên, nhìn ra lối vào
@@ -971,7 +977,7 @@ const World = (() => {
   let gags = null, onGag = () => {}, atEdge = false; // atEdge: đang đụng chỗ hết đường đi
   function goTo(name) {
     const [x, z, yaw, pitch, eye = 1.52] = SPOTS[name];
-    Object.assign(me, { x, z, yaw, pitch, eye, bob: 0, vx: 0, vz: 0, y: 0, vy: 0, lift: 0, fall: 0, low: false, aim: name === "soatve" ? 0.52 : 0.2, fixed: ["quay", "soatve", "que"].includes(name), ride: null, knock: null, air: 0, sway: 0 });
+    Object.assign(me, { x, z, yaw, pitch, eye, bob: 0, vx: 0, vz: 0, y: 0, vy: 0, lift: 0, fall: 0, low: false, aim: name === "soatve" ? 0.52 : 0.2, fixed: ["quay", "quay117", "soatve", "que"].includes(name), ride: null, knock: null, air: 0, sway: 0 });
     crouch = 0;
     leaveFeast();
     mode = "walk";
@@ -1243,7 +1249,7 @@ const World = (() => {
     gags.stars(camera, t);
     moveDog(calm, t);
     alley.street.update(calm, t, mode === "walk" ? [[me.x, me.z, true], [dog.g.position.x, dog.g.position.z, false]] : []);
-    const far = mode === "walk" && ((me.z > 38 && (me.x < PHO.x0 + 0.7 || me.x > PHO.x1 - 0.7)) || ((me.z < 2 || inPark(me.x, me.z)) && (me.x < KENH.x0 + 0.6 || me.x > KENH.x1 - 0.6)));
+    const far = mode === "walk" && ((me.z > 38 && me.z < 52 && (me.x < PHO.x0 + 0.7 || me.x > PHO.x1 - 0.7)) || ((me.z < 2 || inPark(me.x, me.z)) && (me.x < KENH.x0 + 0.6 || me.x > KENH.x1 - 0.6)));
     if (far && !atEdge) onGag("edge");
     atEdge = far;
 

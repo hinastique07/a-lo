@@ -11,7 +11,7 @@ const STUFF = {
 };
 
 const Shift = (() => {
-  if (!World.ok) return { on: false };
+  if (!World.ok) return { on: false, quit() {} };
   const lines = CONTENT.xom.shift;
   const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
   const GUESTS = ["khach", "khach2", "khach3", "khach4"];
@@ -305,13 +305,14 @@ const Shift = (() => {
   }
 
   return {
-    get on() { return !!s; },
+    get on() { return !!s || Jobs.on; }, // ba nghề kia chạy ở jobs.js
     get sticker() { return !!s?.sticker; },
     // Dòng chữ chỉ việc trên màn hình
     get clock() {
-      return s && time(s.clock);
+      return s ? time(s.clock) : Jobs.clock;
     },
     get goal() {
+      if (!s) return Jobs.goal();
       const { guest, stage, plan } = s;
       if (stage === "walk") return "Khách đang vào quán";
       if (stage === "done") return "Xong ly này rồi";
