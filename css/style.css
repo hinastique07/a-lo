@@ -226,6 +226,18 @@ body:not(.touch) .answers .btn::before { counter-increment: n; content: counter(
 
 #fade { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 14px; padding: 24px; background: #000; color: #fff; font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -0.015em; text-align: center; text-wrap: balance; opacity: 0; pointer-events: none; transition: opacity 0.45s; }
 #fade.on { opacity: 1; pointer-events: auto; transition: none; }
+/* Cảnh phim: hai viền đen trên dưới, câu dẫn nằm ở viền dưới. dip là tối hẳn, để chuyển cảnh */
+#film { position: fixed; inset: 0; z-index: 6; color: #fff; }
+#film::before, #film::after { content: ""; position: absolute; inset: 0 0 auto; height: 11dvh; background: #000; animation: film-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+#film::after { inset: auto 0 0; --tu: 100%; }
+@keyframes film-in { from { translate: 0 var(--tu, -100%); } }
+#film p { position: absolute; inset: auto 0 calc(11dvh + 18px); z-index: 1; margin: 0 auto; width: min(760px, 100% - 40px); font-size: clamp(1.125rem, 2.4vw, 1.625rem); font-weight: 600; text-align: center; text-wrap: balance; text-shadow: 0 1px 3px #000, 0 2px 14px rgb(0 0 0 / 0.8); }
+#film p.big { inset: auto 0 calc(11dvh + 6vh); font-size: clamp(2.25rem, 7vw, 4.75rem); letter-spacing: -0.03em; line-height: 1.05; }
+#film small { position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(4dvh + env(safe-area-inset-bottom)); z-index: 1; color: #c9c9c9; font-size: 0.875rem; }
+#film { box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0); transition: box-shadow 0.45s; }
+#film.dip { box-shadow: inset 0 0 0 100vmax #000; transition-duration: 0.2s; }
+.filming :is(#hud, #talk, #toast, #murmur, #guide, .phone, #bigcard) { visibility: hidden; }
+
 .toast { position: fixed; left: 50%; bottom: 210px; z-index: 6; width: max-content; max-width: min(420px, 100vw - 40px); padding: 11px 18px; border-radius: 12px; background: var(--muc); color: #fff; box-shadow: var(--bong); transform: translateX(-50%); }
 .toast:empty { display: none; }
 body:has(#talk:not([hidden])) .toast { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }

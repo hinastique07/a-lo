@@ -259,6 +259,8 @@ const LOOKS = {
     face: { w: 1.04, h: 1.02, jaw: 0.04, eye: { shape: "ti", s: 1, gap: 37, tilt: 0.02 }, brow: { w: 11, long: 20, arch: 2, tilt: 0.06, bushy: true }, nose: ["dai", 1.2], mouth: { kind: "thang", w: 19, lip: "#94584a" }, marks: ["nghiem", "nepmui", "raucam"] },
   },
   la: { skin: "#3b4f49", hair: "#22332e", shirt: "#22332e", pants: "#22332e", bg: "#8fa39b", style: "short", blank: true },
+  // Cái bóng trong phòng kẻ lừa: không có mặt, vì ngoài đời cũng không ai biết mặt
+  trom: { skin: "#20262e", hair: "#14171c", shirt: "#3a4250", pants: "#1d2128", bg: "#2b323b", style: "messy", blank: true, top: "hoodie", hat: "luoitrai", capColor: "#1b1f26", cloth: { kind: "print", text: "NGƯỜI TỐT", ink: "#c9d2de" }, feet: "dep" },
 };
 
 // jersey: áo đấu. kit là mẫu áo (vẽ trong people.js), back là tên và số sau lưng, ink màu chữ, trim màu viền, stripes số sọc trên vai.

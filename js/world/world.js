@@ -269,14 +269,14 @@ const World = (() => {
   // Bóng nắng chỉ tính được một vùng quanh bạn, nên vùng đó phải đi theo. Nhích từng nấc 3 mét để viền bóng không run
   const nap = (v, low, high) => Math.max(low, Math.min(high, Math.round(v / 3) * 3));
   function follow() {
-    const { x, z } = camera.position, at = sun.target.position, tx = nap(x, -15, mode === "walk" ? 33 : 15), tz = mode === "walk" ? nap(z, 3, 105) : 21;
+    const { x, z } = camera.position, at = sun.target.position, free = mode === "walk" || mode === "film", tx = nap(x, -15, free ? 33 : 15), tz = free ? nap(z, 3, 105) : 21;
     if (tx !== at.x || tz !== at.z) {
       at.set(tx, 0, tz);
       sun.position.copy(state.dir).normalize().multiplyScalar(50).add(at);
       renderer.shadowMap.needsUpdate = true;
     }
     const lamp = lamps.find((l) => l.roam).light.position;
-    const at2 = z > 200 ? [0, 2.3, QUE + 0.7] : me.fixed && x < -10 && z < 10 ? [-10.5, 2.6, -0.5] : inStore(x, z) ? [19.6, 2.8, 35] : roomAt(x, z)?.lamp ?? (x > 3 && z > 88 && z < 104 ? [8.3, 5.6, 93] : z > 20 ? [Math.max(-20, Math.min(28, x)), 5.6, Math.max(44.5, Math.min(114, z))] : [Math.max(-7, Math.min(13, x)), 4, -2.2]);
+    const at2 = z > QUE + 30 ? [0.5, 2.3, O_LUA + 0.3] : z > 200 ? [0, 2.3, QUE + 0.7] : me.fixed && x < -10 && z < 10 ? [-10.5, 2.6, -0.5] : inStore(x, z) ? [19.6, 2.8, 35] : roomAt(x, z)?.lamp ?? (x > 3 && z > 88 && z < 104 ? [8.3, 5.6, 93] : z > 20 ? [Math.max(-20, Math.min(28, x)), 5.6, Math.max(44.5, Math.min(114, z))] : [Math.max(-7, Math.min(13, x)), 4, -2.2]);
     lamp.set(...at2);
   }
 
@@ -294,7 +294,7 @@ const World = (() => {
       const flicker = lampOn[i] > 0.05 && lampOn[i] < 0.95 ? 0.5 + 0.5 * Math.sin(t * 60 + i) : 1;
       lampOn[i] += ((stage >= l.off ? 0 : 1) - lampOn[i]) * Math.min(1, dt * 2.6);
       l.light.intensity = l.power * state[l.kind] * lampOn[i] * flicker;
-      if (l.roam && ((me.fixed && me.z < 40) || inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, camera.position.z > 200 ? 9 : roomAt(camera.position.x, camera.position.z)?.bright ?? 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
+      if (l.roam && ((me.fixed && me.z < 40) || inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, camera.position.z > QUE + 30 ? 1.3 : camera.position.z > 200 ? 9 : roomAt(camera.position.x, camera.position.z)?.bright ?? 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
     });
     sky.uniforms.time.value = t;
     if (!moving && !drying && stage < 0) return;
@@ -414,6 +414,7 @@ const World = (() => {
   // Người ở công viên: chỉ hiện khi có sự kiện, chỗ đứng do fair() sắp
   const FAIR_FOLKS = ["mau", "nhi", "dat", "ut", "hau"];
   for (const id of FAIR_FOLKS) person(id, -14.4, 5, Math.PI, {}, false);
+  person("trom", 0, O_LUA + 0.3, Math.PI, { sit: true, doing: "phone" }, false); // cái bóng trong phòng kẻ lừa
   person("me", 0, 28, 0, { sit: true }, false);
   person("di", 0, 28, 0, { sit: true }, false);
   person("ngoai", 0, 28, 0, { sit: true }, false);
@@ -766,6 +767,7 @@ const World = (() => {
       for (const w of walls) (w.min.y = k === id ? 0 : 50), (w.max.y = w.min.y + w.up);
     }
     const home = id === "nha";
+    cast.trom.g.visible = id === "o";
     for (const [who, x, z, turn] of [["me", -1.15, -0.25, 1.35], ["di", 1.15, -0.25, -1.35], ["ngoai", 0, -1.2, 0]]) {
       cast[who].g.visible = home;
       if (home) cast[who].g.position.set(x, 0, QUE + z), (cast[who].g.rotation.y = turn), (cast[who].doing = who === "di" ? "tea" : "sit");
@@ -1160,6 +1162,48 @@ const World = (() => {
     });
   }
 
+  // ---------- Cảnh phim ----------
+
+  // Mỗi cú máy: cam là các điểm máy bay qua, at là các điểm máy nhìn theo (hoặc hàm trả về chỗ đang ngắm), s là mấy giây.
+  // zoom nhỏ thì như kính tele, blur là hậu cảnh mờ bao nhiêu
+  let reel = null;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  function film(shots, onShot = () => {}) {
+    const line = (points) => (typeof points === "function" ? { getPoint: (k, out) => out.set(...points(k)) } : new THREE.CatmullRomCurve3((points.length < 2 ? [points[0], points[0]] : points).map((p) => new THREE.Vector3(...p))));
+    return new Promise((done) => {
+      reel = { shots: shots.map((s) => ({ ...s, cam: line(s.cam), at: line(s.at) })), i: -1, left: 0, onShot, done, back: mode };
+      watching = null;
+      mode = "film";
+    });
+  }
+  function cut() {
+    if (!reel) return;
+    if (mode === "film") mode = reel.back;
+    reel = null;
+    zoom = 1;
+  }
+  const aimAt = new THREE.Vector3();
+  function roll(dt, t) {
+    if (reel.left <= 0 && reel.i + 1 >= reel.shots.length) reel.done(), (reel.left = 0); // hết phim thì giữ nguyên hình cuối, chờ gọi cut
+    else if (reel.left <= 0) {
+      reel.i++;
+      reel.left = reel.shots[reel.i].s;
+      reel.onShot(reel.i);
+      if (!reel) return;
+      tidied = -9; // vừa sang cú máy khác thì tính lại món nào thấy, món nào khuất
+    }
+    const shot = reel.shots[reel.i], u = still.matches ? 0.5 : 1 - reel.left / shot.s, k = u + (u * u * (3 - 2 * u) - u) * 0.6;
+    reel.left -= dt;
+    shot.cam.getPoint(k, camera.position);
+    shot.at.getPoint(k, aimAt);
+    const shake = still.matches ? 0 : shot.shake ?? 0.006; // tay người cầm máy
+    aimAt.x += Math.sin(t * 1.1) * shake, (aimAt.y += Math.sin(t * 1.7 + 1) * shake);
+    camera.up.set(0, 1, 0), camera.lookAt(aimAt);
+    zoom = shot.zoom ?? 0.8;
+    soft = shot.blur ?? 0;
+    sharp = camera.position.distanceTo(aimAt) + 0.45;
+  }
+
   const headAt = new THREE.Vector3();
   function update(dt, t) {
     const calm = Math.min(dt, 0.05);
@@ -1172,6 +1216,8 @@ const World = (() => {
       // Bảng chọn che mất một phần màn hình, nên dời cả khung hình về phía còn trống
       const [w, h] = [innerWidth, innerHeight], [sx, sy] = w > h || w > 760 ? [-0.19, 0] : [0, 0.29];
       if (!camera.view?.enabled || camera.view.fullWidth !== w || camera.view.fullHeight !== h) camera.setViewOffset(w, h, sx * w, sy * h, w, h);
+    } else if (reel) {
+      roll(calm, t);
     } else if (mode === "feast") {
       const a = Math.sin(t * 0.13) * 0.55;
       camera.position.set(Math.sin(a) * 1.75, 1.66 + Math.sin(t * 0.19) * 0.12, 28.9 + Math.cos(a) * 3.1);
@@ -1206,12 +1252,12 @@ const World = (() => {
         camera.rotation.z += Math.sin(k * 2.6) * 0.3 + k * 0.22;
       }
     }
-    zoom += ((watching ? 0.8 : mode === "tour" ? 0.72 : 1) - zoom) * Math.min(1, calm * 5);
+    if (mode !== "film") zoom += ((watching ? 0.8 : mode === "tour" ? 0.72 : 1) - zoom) * Math.min(1, calm * 5);
     const fov = (camera.aspect < 1 ? 80 : 66) * zoom;
     if (Math.abs(fov - camera.fov) > 0.02) (camera.fov = fov), camera.updateProjectionMatrix();
-    soft += (((watching && !watching.shock) || document.body.classList.contains("phone-on") ? 0.9 : 0) - soft) * Math.min(1, calm * 6);
+    if (mode !== "film") soft += (((watching && !watching.shock) || document.body.classList.contains("phone-on") ? 0.9 : 0) - soft) * Math.min(1, calm * 6);
     lens.look.blur.value = mode === "tour" ? 0 : soft;
-    lens.look.sharp.value = (watching || !document.body.classList.contains("phone-on") ? sharp : 0.7) / 45;
+    lens.look.sharp.value = (watching || mode === "film" || !document.body.classList.contains("phone-on") ? sharp : 0.7) / 45;
     lens.look.time.value = t % 10;
 
     follow();
@@ -1258,7 +1304,7 @@ const World = (() => {
     if (far && !atEdge) onGag("edge");
     atEdge = far;
 
-    const here = mode !== "walk" ? "title" : me.z > 200 ? "phong" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 || inPark(me.x, me.z) ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
+    const here = mode === "film" ? place : mode !== "walk" ? "title" : me.z > 200 ? "phong" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 || inPark(me.x, me.z) ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
     if (here !== place) onPlace((place = here));
     // Tính bóng theo giây chứ không theo khung hình, để màn 144 Hz không phải làm gấp đôi màn 60 Hz
     if (t - lastShadow > shadowGap && sun.intensity > 0.6) (lastShadow = t), (renderer.shadowMap.needsUpdate = true);
@@ -1330,10 +1376,11 @@ const World = (() => {
 
   return {
     ok: true, nest: alley.nest, scene, camera, me, blocked, input, things, cast, deskPhone, ODDS, KEEPSAKES,
-    warm, quality, thing, movingThing, pick, look, jump, goTo, setTime, setRain, lightsOut, setDoor, walkTo, face, mark, odd, fair, stage: setStage, chase, keepsakes, gather, photo, portrait,
+    warm, quality, thing, movingThing, pick, look, jump, goTo, setTime, setRain, lightsOut, setDoor, walkTo, face, mark, odd, fair, stage: setStage, chase, keepsakes, gather, film, cut, photo, portrait,
     get time() { return now; },
     get rain() { return rain; },
     get door() { return door.open; },
+    get staged() { return stageOn; },
     startTour() {
       leaveFeast();
       watching = null;

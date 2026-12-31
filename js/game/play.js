@@ -24,7 +24,7 @@ function sendHome(id) {
 
 const phoneIsOn = () => document.body.classList.contains("phone-on");
 const isTalking = () => !talkEl.hidden;
-const canWalk = () => !!run && !isPaused() && !phoneIsOn() && !isTalking() && !Fair.showing && !fadeEl.classList.contains("on");
+const canWalk = () => !!run && !Film.on && !isPaused() && !phoneIsOn() && !isTalking() && !Fair.showing && !fadeEl.classList.contains("on");
 
 function openPhone() {
   if (!phoneIsOn()) Fun.hush(); // mở máy lên thì cất câu đang nói dở, khỏi che màn hình

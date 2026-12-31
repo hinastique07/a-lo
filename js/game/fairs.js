@@ -164,7 +164,8 @@ const Fair = (() => {
     const g = run.game, month = monthOf(g.week), f = fairOf(month);
     if (g.mode !== "long" || (g.week - 1) % 4 || run.chapter === month) return;
     run.chapter = month;
-    if (Stage.opens(g.week)) return Stage.chapter(Stage.opens(g.week));
+    const stage = Stage.opens(g.week);
+    if (stage) return Film.play(stage.id, () => Stage.chapter(stage));
     show("chapter", `<div><p class="steps" aria-hidden="true">${FAIRS.map((x) => `<i class="${x.month < month ? "done" : x.month === month ? "now" : ""}"></i>`).join("")}</p>
       <h2 tabindex="-1">${monthName(month)}</h2><p class="lead">${f.intro}</p>
       ${World.ok ? `<p class="when"><b>${f.name}</b> Công viên bờ kênh, tuần ${fairOpens(month) + 1} và tuần ${fairOpens(month) + 2}</p>` : ""}
@@ -175,7 +176,9 @@ const Fair = (() => {
   function morning() {
     const c = run.caught;
     run.caught = null;
-    c ? card({ ...c, who: "la", done: chapter }) : chapter();
+    if (!c) return chapter();
+    const show = () => card({ ...c, who: "la", done: chapter });
+    Film.once(c.end === "mat" ? "sap" : "chan", show);
   }
   // Vụ giả vừa ngã ngũ. end: mat (mất tiền), bao (không mất gì)
   const caught = (end, name, text, tips) => (!run.caught || (end === "mat" && run.caught.end !== "mat")) && (run.caught = { end, name, text, tips });
@@ -225,5 +228,5 @@ const Fair = (() => {
     for (const f of FAIRS) World.thing(f.look.label, f.look.at, f.look.size, "fairLook", "", () => free() && now() === f && !state(f).end);
   }
 
-  return { actions, card, show, hide, row, sync, goal, weekly, close, morning, caught, recap, get showing() { return !cardEl.hidden; }, cardEl };
+  return { actions, card, show, hide, row, sync, goal, weekly, close, morning, caught, recap, get showing() { return Film.on || !cardEl.hidden; }, cardEl };
 })();

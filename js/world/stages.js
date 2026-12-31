@@ -3,6 +3,7 @@
 // Tới lúc cần mới dựng, xong thì ẩn đi, nên bình thường game không phải vẽ thêm gì.
 
 const QUE = 400; // nhà ở quê nằm tít ngoài xa trên trục z, không ai đi bộ tới được
+const O_LUA = QUE + 60; // căn phòng của kẻ lừa, chỉ thấy trong cảnh phim
 
 function buildStages(scene, { kit, sign, qrArt }) {
   const { M, dye, makeBatch } = Scenery;
@@ -135,6 +136,55 @@ function buildStages(scene, { kit, sign, qrArt }) {
     return { boom: () => fireworks(group) };
   }, QUE);
 
+  // ---------- Căn phòng của kẻ lừa (chỉ hiện trong cảnh phim) ----------
+
+  // Bừa bộn và quê quê: năm cái điện thoại xếp hàng, kịch bản dán tường, bộ đồ hóa trang treo sào, mì ly nguội ngắt
+  const o = () => set((m, put, group) => {
+    const wall = c("#2f3a44"), floor = c("#2a2624"), phones = [], T = 0.72;
+    m.box(floor, 0, -0.1, 0.4, 5, 0.1, 4.6), m.box(c("#2d3238"), 0, 2.5, 0.4, 5, 0.1, 4.6);
+    m.box(wall, 0, 0, -1.75, 5, 2.5, 0.1), m.box(wall, 0, 0, 2.65, 5, 2.5, 0.1);
+    for (const s of [-1, 1]) m.box(wall, s * 2.45, 0, 0.4, 0.1, 2.5, 4.5);
+    m.box(c("#2b3037"), 0, 0, -1.68, 4.8, 0.12, 0.03), m.box(c("#2b3037"), 0, 0, 2.58, 4.8, 0.12, 0.03);
+    // Bàn gấp, ghế nhựa
+    m.box(M.goSang, 0, T - 0.04, -0.55, 1.9, 0.04, 0.72), m.box(M.goToi, 0, T - 0.09, -0.55, 1.8, 0.05, 0.62);
+    for (const x of [-0.86, 0.86]) for (const z of [-0.84, -0.26]) m.rod(M.sat, [x, 0, z], [x * 0.96, T - 0.06, z], 0.018);
+    m.tube(M.do, 0, 0, 0.3, 0.15, 0.19, 0.43, { sides: 18 });
+    // Năm cái điện thoại trên giá, mỗi cái đóng một vai
+    [["MẸ", "#8f3350"], ["BẠN THÂN", "#1f5688"], ["CÔ GIÁO", "#276b3e"], ["SẾP", "#8a5212"], ["ĐẠI ÚY", "#7a2620"]].forEach(([role, bg], i) => {
+      const x = -0.66 + i * 0.33, z = -0.7 + Math.abs(i - 2) * 0.045, turn = (2 - i) * 0.16;
+      m.box(M.than, x, T, z, 0.13, 0.02, 0.1, { ry: turn }), m.box(M.than, x, T + 0.015, z - 0.012, 0.115, 0.215, 0.014, { ry: turn, rx: -0.16 });
+      const face = (lines, color) => { const p = put(lines, x + Math.sin(turn) * 0.004, T + 0.123, z + 0.003, 0.102, 0.2, turn, { bg: color, fg: "#ffffff", lit: true, sharp: 900 }); p.rotation.x = -0.16; return p; };
+      phones.push([face([["đang đóng vai", 0.5], [role, 1]], bg), face([["✕", 1.6], ["ĐÃ CHẶN", 0.8], ["BẠN", 0.8]], "#14171b"), face([["TING", 1], ["TING", 1], ["+ tiền", 0.8]], "#0d5f33")]);
+    });
+    // Màn hình máy tính cũ và bàn phím mất phím Enter
+    m.box(M.than, 0.62, T, -0.86, 0.2, 0.03, 0.14), m.rod(M.than, [0.62, T, -0.88], [0.62, T + 0.16, -0.88], 0.016);
+    // Mì ly, ly cà phê, chồng sim, dây sạc chằng chịt
+    m.tube(M.trang, -0.8, T, -0.36, 0.055, 0.042, 0.1, { sides: 20 }), m.tube(M.do, -0.8, T + 0.03, -0.36, 0.0535, 0.048, 0.04, { sides: 20 }), m.rod(M.goSang, [-0.8, T + 0.06, -0.36], [-0.73, T + 0.22, -0.32], 0.004), m.rod(M.goSang, [-0.8, T + 0.06, -0.36], [-0.75, T + 0.22, -0.3], 0.004);
+    for (let i = 0; i < 9; i++) m.box(g(["#eab63a", "#f3f0e6", "#5aa0d8"][i % 3]), 0.72 + (i % 3) * 0.035, T + Math.floor(i / 3) * 0.004, -0.34, 0.028, 0.003, 0.018, { ry: i * 0.5 });
+    for (let i = 0; i < 5; i++) { const x = -0.66 + i * 0.33; m.rod(M.trang, [x, T + 0.006, -0.76], [x * 0.7 + 0.1, T + 0.006, -0.87], 0.004), m.rod(M.trang, [x * 0.7 + 0.1, T + 0.006, -0.87], [0.4, 0.06, -1.3], 0.004); }
+    m.box(M.trang, 0.45, 0, -1.4, 0.42, 0.05, 0.1);
+    // Kịch bản dán tường, có chỗ gạch đi viết lại
+    put([["KỊCH BẢN HÔM NAY", 1.1, "#a8242c"], ["1. Chào ngọt ngào", 0.8], ["2. Than kẹt tiền", 0.8], ["3. Hối thiệt gấp", 0.8], ["4. Bị hỏi lại thì TẮT MÁY", 0.8, "#a8242c"]], -0.62, 1.62, -1.695, 1.1, 0.86, 0, { bg: "#a8a28f", fg: "#1d2025", tilt: 0.02 });
+    put([["ĐỪNG NÓI LỘN VAI", 1], ["(hôm qua mẹ xưng ní)", 0.7]], 0.68, 1.86, -1.695, 0.86, 0.3, 0, { bg: "#b39a45", fg: "#1d2025", tilt: -0.04 });
+    [["GẤP LẮM", "#a86a78"], ["KHẨN", "#b39a45"], ["CÒN 5 PHÚT", "#6d94a6"], ["GIỮ BÍ MẬT", "#7f9c6e"]].forEach(([word, bg], i) => put([[word, 1]], 0.36 + (i % 2) * 0.52, 1.5 - Math.floor(i / 2) * 0.27, -1.695, 0.42, 0.2, 0, { bg, fg: "#1d2025", tilt: (i % 3 - 1) * 0.06 }));
+    // Sào đồ hóa trang phía sau lưng
+    m.rod(M.inox, [-1.7, 1.86, 2.2], [1.7, 1.86, 2.2], 0.016), m.rod(M.inox, [-1.7, 0, 2.2], [-1.7, 1.86, 2.2], 0.02), m.rod(M.inox, [1.7, 0, 2.2], [1.7, 1.86, 2.2], 0.02);
+    [["#5a7a4a", "ĐỒ ĐẠI ÚY", "(may ở chợ)"], ["#a8687c", "ĐỒ BÀ NGOẠI", ""], ["#a5a59c", "ĐỒ BÁC SĨ", "(áo mưa)"], ["#3f6fa8", "ĐỒ SHIPPER", ""], ["#2b2f36", "ĐỒ NHÀ GIÀU", "(thuê)"]].forEach(([color, name, note], i) => {
+      const x = -1.3 + i * 0.65, cloth = c(color);
+      m.rod(M.sat, [x, 1.86, 2.2], [x, 1.76, 2.2], 0.006), m.rod(M.goSang, [x - 0.17, 1.7, 2.2], [x + 0.17, 1.7, 2.2], 0.012);
+      m.box(cloth, x, 1.05, 2.2, 0.38, 0.66, 0.12);
+      for (const s of [-1, 1]) m.box(cloth, x + s * 0.24, 1.2, 2.2, 0.11, 0.5, 0.1, { rz: s * 0.14 });
+      for (let k = 0; k < 4; k++) m.ball(M.vangTuoi, x, 1.16 + k * 0.13, 2.135, 0.012);
+      put([[name, 1], ...(note ? [[note, 0.7]] : [])], x, 0.92, 2.13, 0.34, 0.16, PI, { bg: "#a8a28f", fg: "#2b2f36" });
+    });
+    // Hộp cơm, thùng giấy, dép lê, đồng hồ treo lệch
+    for (const [x, z, s] of [[-1.9, -1.2, 0.5], [-1.84, -1.24, 0.36], [1.92, 1.5, 0.52]]) m.box(M.goSang, x, s === 0.36 ? 0.4 : 0, z, s, s * 0.8, s * 0.8, { ry: s });
+    for (const s of [-1, 1]) m.box(M.xanhNhua, 0.5 + s * 0.08, 0, 0.62 + s * 0.05, 0.1, 0.025, 0.25, { ry: 0.5 + s * 0.2 });
+    m.tube(M.trang, 1.7, 1.9, -1.69, 0.17, 0.17, 0.03, { rx: PI / 2, sides: 30 }), m.rod(M.than, [1.7, 1.915, -1.665], [1.7, 2.03, -1.665], 0.006), m.rod(M.than, [1.7, 1.915, -1.665], [1.62, 1.88, -1.665], 0.008);
+    // state: 0 đang đóng vai, 1 bị chặn hết, 2 có tiền vô
+    return { show: (state, upto = 5) => phones.forEach((list, i) => list.forEach((p, k) => (p.visible = k === (i < upto ? state : 0)))) };
+  }, O_LUA);
+
   // Pháo bông: mỗi chùm là một nắm chấm sáng bung ra rồi rơi xuống
   function fireworks(group) {
     const bursts = [[-9, 22, -34, "#ffd24a"], [8, 26, -38, "#ff6a5a"], [-1, 23, -36, "#7fd0ff"], [-15, 28, -40, "#ff9ae0"], [13, 22, -34, "#9af0a0"], [2, 28, -34, "#ffd24a"]].map(([x, y, z, color], n) => {
@@ -161,6 +211,6 @@ function buildStages(scene, { kit, sign, qrArt }) {
     })();
   }
 
-  return { ma, ve, nha };
+  return { ma, ve, nha, o };
 }
 const MAYVE = [7.6, 39.9]; // máy bán vé đứng ở đâu, dùng chung cho cảnh và cho chỗ bấm

@@ -75,6 +75,7 @@ function newRun(game) {
     news: [], myNotes: "", momReady: false, momCount: 0, dailyCount: 0, postCount: 2,
     mood: {}, lastLine: {}, // chuyện mới xảy ra với từng người, và câu họ vừa nói
     awards: [], fun: {}, gags: [], // danh hiệu trong ván này, các bộ đếm trò lầy, trò đùa đã nói (xem fun.js)
+    films: [], // cảnh phim chỉ chiếu một lần trong ván, xem Film.once
     usedPhone: false, started: false, // đã biết mở điện thoại chưa, đã qua phần mở đầu chưa
     intro: true, scene: false, goneTold: [], drifted: [], billDue: false, ending: null, over: false,
   };
@@ -360,6 +361,9 @@ const skipButton = () => button("skip", "Bỏ qua, không mất tiền", "", "sk
 
 function ringClimax() {
   run.scene = true;
+  Film.play("cuoi", climaxCall);
+}
+function climaxCall() {
   run.asked = STAGES.at(-1).tasks[2].fair.some((m) => run.game.fairs[m]?.notes.length) ? { biet: "good" } : {}; // ghé lễ chia tay thì biết trước một câu hắn hay nói hớ
   deadline = 90;
   onPowerOff = () => endScene("power");
@@ -489,14 +493,14 @@ function endGame(kind) {
     run.party = { kind, guests };
     return fade(CONTENT.gather.title, () => {
       World.gather(guests);
-      partyTalk(0);
+      Film.play("doanVien", () => partyTalk(0));
     });
   }
   fade("9 giờ tối", () => {
     World.setTime("toi");
     World.goTo("ban");
     World.deskPhone.visible = true;
-    talk("", endings.quiet[kind], [["endPage", endings.quiet.button, kind]], "Phòng trọ");
+    Film.play("vangTanh", () => talk("", endings.quiet[kind], [["endPage", endings.quiet.button, kind]], "Phòng trọ"));
   });
 }
 
@@ -510,7 +514,7 @@ function partyLine(p) {
 }
 function partyTalk(i) {
   const { kind, guests } = run.party;
-  if (i >= guests.length) return endPage(kind);
+  if (i >= guests.length) return endTalk(), Film.play("het", () => endPage(kind));
   const { next, last } = CONTENT.gather;
   talk(guests[i], partyLine(guests[i]), [["partyTalk", i + 1 < guests.length ? next : last, i + 1]]);
 }
@@ -717,12 +721,12 @@ const actions = {
     run.intro = true;
     document.body.classList.remove("dark");
     if (!World.ok) return actions.dayOneCall();
-    fade("Tháng 9, ngày đầu tiên ở trọ, 9 giờ tối", () => {
+    Film.play("moDau", () => fade("Tháng 9, ngày đầu tiên ở trọ, 9 giờ tối", () => {
       World.goTo("giuong");
       closePhone();
       ring();
       vibrate();
-    });
+    }));
   },
   dayOneCall() {
     run.intro = false;

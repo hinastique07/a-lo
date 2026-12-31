@@ -306,7 +306,7 @@ const Stage = (() => {
       World.cast.ngoai.g.visible = !late;
       World.setRain(false), World.setTime("khuya"), World.goTo("que"), closePhone();
       Sound.scene({ time: "khuya", rain: false, place: "phong", mood: "am" });
-      arrive();
+      Film.play("veNha", arrive);
     });
   }
   function homeTalk(who, text) {
