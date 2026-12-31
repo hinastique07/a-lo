@@ -153,7 +153,13 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     wall(-13.2, 0, 54.16, 1.5, 1.5, 0.12);
     // Bảng chỉ đường gần bồn hoa
     rod(M.goToi, [-11.4, 0, 65.8], [-11.4, 2.3, 65.8], 0.05), wall(-11.4, 0, 65.8, 0.16, 2.3, 0.16);
-    [["◄ THƯ VIỆN", "#2f6b52"], ["PHÒNG A1 ►", "#1f4f96"], ["CĂN TIN ►", "#c4573d"]].forEach(([t, bg], i) => sign([[t, 1]], -11.4, 2.1 - i * 0.34, 65.73, 1.25, 0.28, NORTH, { bg, fg: "#ffffff", lit: false, frame: false }));
+    // Mỗi tấm là một miếng gỗ dày, vót nhọn về phía chỗ cần tới, hai mặt đều có chữ.
+    // Từ cổng nhìn vô thì +x nằm bên tay trái, đứng phía sau nhìn ra thì ngược lại, nên mũi tên mỗi mặt một hướng.
+    [["PHÒNG A1", "#1f4f96", 1], ["CĂN TIN", "#c4573d", 1], ["THƯ VIỆN", "#2f6b52", -1]].forEach(([t, bg, to], i) => {
+      const y = 2.1 - i * 0.34, x = -11.4 + to * 0.22;
+      kit.cut(dye("gloss", bg), [[-0.66, -0.15], [0.62, -0.15], [0.86, 0], [0.62, 0.15], [-0.66, 0.15]], 0.1, kit.place(x, y, 65.8, 0, (to * PI) / 2), 0.012);
+      for (const [face, z] of [[NORTH, -0.066], [SOUTH, 0.066]]) sign([[(face === SOUTH) === to > 0 ? t + " ►" : "◄ " + t, 1]], x, y, 65.8 + z, 1.24, 0.26, face, { bg, fg: "#ffffff", lit: false, frame: false });
+    });
   }
 
   // ---------- Dãy lớp ----------

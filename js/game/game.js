@@ -790,8 +790,9 @@ const actions = {
   }),
   daily(arg) {
     const [key, i] = arg.split(":"), { say: first, back, more = [] } = run.daily[key];
-    const [text, answer, points] = [[first, back, 2], ...more][i ?? 0];
+    const [text, answer, points, next] = [[first, back, 2], ...more][i ?? 0];
     delete run.daily[key];
+    if (next) run.daily[key] = { say: next[0][0], back: next[0][1], more: next.slice(1) };
     if (points) greet(run.game, key, points);
     say(key, "me", text);
     replyIn(key, answer);

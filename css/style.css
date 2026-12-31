@@ -82,6 +82,19 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
 
 #goal { position: absolute; top: calc(20px + env(safe-area-inset-top)); left: 50%; width: max-content; max-width: min(440px, 38vw); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; transform: translateX(-50%); }
 
+/* Đang đứng quầy: khách còn chờ được bao lâu. Hết màu trắng là khách bỏ đi */
+#timer { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 50%; width: min(340px, 38vw); transform: translateX(-50%); }
+#timer p { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+#timer > i { display: block; height: 10px; margin-top: 5px; border-radius: 5px; background: rgb(0 0 0 / 0.5); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9); overflow: hidden; }
+#timer > i > i { display: block; height: 100%; background: #6fce7f; transform-origin: left; transition: transform 0.25s linear, background-color 0.25s; }
+#timer.soon > i > i { background: var(--den); }
+#timer.late > i > i { background: #f0503f; }
+#timer.late b { color: #ffc9b8; }
+#timer.late > i { animation: hurry 0.6s ease-in-out infinite alternate; }
+@keyframes hurry { to { box-shadow: 0 0 0 4px #f0503f; } }
+@media (prefers-reduced-motion: reduce) { #timer.late > i { animation: none; } }
+.on-shift #goal { top: calc(70px + env(safe-area-inset-top)); }
+
 #banners { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 76px; width: min(300px, 24vw); }
 #banners .notice { text-shadow: none; animation: drop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
 @keyframes drop { from { transform: translateY(-60px); opacity: 0; } }
@@ -797,6 +810,8 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
   .power i { margin-left: 8px; }
   .put-away { left: 50%; right: auto; top: calc(100% + 24px); bottom: auto; min-height: 44px; padding-right: 18px; transform: translateX(-50%); }
   #goal { top: auto; bottom: calc(180px + env(safe-area-inset-bottom)); max-width: calc(100vw - 40px); font-size: 1rem; }
+  .on-shift #goal { top: auto; }
+  #timer { top: calc(116px + env(safe-area-inset-top)); width: calc(100vw - 32px); }
   #banners { top: calc(64px + env(safe-area-inset-top)); right: 12px; width: min(220px, 54vw); }
   #banners .tile-icon { display: none; }
   #banners .notice { min-height: 48px; padding: 6px 14px 7px; border-radius: 14px; }
@@ -844,6 +859,8 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
   .put-away { left: auto; right: calc(100% + 30px); top: auto; bottom: 8px; transform: none; }
   .power { top: 60px; }
   #goal { top: 16px; bottom: auto; max-width: 34vw; }
+  #timer { top: 12px; width: 34vw; }
+  .on-shift #goal { top: 58px; }
   #use { top: auto; bottom: 60px; }
   .bar { height: 32px; padding-top: 0; }
   .lens { top: 8px; }

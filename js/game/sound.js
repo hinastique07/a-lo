@@ -274,6 +274,10 @@ const Sound = (() => {
     munch(at) {
       for (let i = 0; i < 9; i++) hiss(bus.effects, { at: at + i * 0.27 + between(0, 0.05), hz: between(1500, 3200), q: 0.9, vol: 0.34, attack: 0.004, decay: 0.09 });
     },
+    // Khách sắp bỏ đi: hai tiếng tích tắc gõ mặt quầy
+    hurry(at) {
+      for (const wait of [0, 0.16, 0.5, 0.66]) tone(bus.bell, { at: at + wait, hz: 1180, to: 900, type: "triangle", vol: 0.14, attack: 0.003, decay: 0.07 });
+    },
     wrong(at) {
       tone(bus.bell, { at, hz: 311, type: "triangle", vol: 0.26, attack: 0.008, hold: 0.06, decay: 0.2 });
       tone(bus.bell, { at: at + 0.17, hz: 233, to: 220, type: "triangle", vol: 0.28, attack: 0.008, hold: 0.1, decay: 0.35 });

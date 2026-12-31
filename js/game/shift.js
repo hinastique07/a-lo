@@ -113,6 +113,7 @@ const Shift = (() => {
   }
 
   function drawBar() {
+    drawTimer();
     bar.visible = !!s && !s.plan.first && (s.stage === "order" || s.stage === "pay");
     if (!bar.visible) return;
     barFill.scale.y = Math.max(0.01, s.patience / 100);
@@ -121,6 +122,22 @@ const Shift = (() => {
   }
 
   // ---------- Tiền vô ----------
+
+  // Thanh giờ trên màn hình: khách này còn chờ được bao lâu, và đây là khách thứ mấy trong ca
+  const timerEl = document.getElementById("timer");
+  const rate = () => (100 / (s.stage === "order" ? 70 : 45)) * (s.plan.trouble === "dong" ? 1.5 : 1); // mỗi giây bớt bao nhiêu kiên nhẫn
+  function drawTimer() {
+    timerEl.hidden = !s || s.i < 0;
+    document.body.classList.toggle("on-shift", !timerEl.hidden);
+    if (timerEl.hidden) return;
+    const busy = s.stage === "order" || s.stage === "pay", left = busy && !s.plan.first ? s.patience : 100;
+    const text = s.stage === "walk" ? "Khách đang vào" : s.stage === "done" ? "Xong khách này" : s.plan.first ? "Ca tập sự, cứ từ từ" : `Khách chờ thêm được ${Math.ceil(s.patience / rate())} giây`;
+    if (!timerEl.firstChild) timerEl.innerHTML = "<p><b></b><span></span></p><i><i></i></i>";
+    timerEl.querySelector("b").textContent = Lang.t(text);
+    timerEl.querySelector("span").textContent = Lang.t(`Khách ${s.i + 1}/${s.plan.guests.length}`);
+    timerEl.querySelector("i > i").style.transform = `scaleX(${Math.max(0, left) / 100})`;
+    timerEl.className = left > 55 ? "" : left > 25 ? "soon" : "late";
+  }
 
   const time = (minutes) => [Math.floor(minutes / 60), Math.floor(minutes % 60)].map((n) => String(n).padStart(2, "0")).join(":");
   const nameOf = (who) => CONTENT.xom.names[who].split(" ").at(-1);
@@ -175,6 +192,7 @@ const Shift = (() => {
     const guest = s.plan.guests[s.i];
     Object.assign(s, { guest, stage: "walk", cup: [], patience: 100, got: 0, wait: 0, heard: 0, calmed: false, hurt: false, grumbled: false, topUp: 0, said: "", atGuest: false });
     if (s.i) s.clock += s.step;
+    drawBar();
     drawCup();
     drawScreens();
     await enter(guest.who);
@@ -223,11 +241,10 @@ const Shift = (() => {
         arrive(drink.price - s.got);
       }
     }
-    if (!s.plan.first) {
-      const seconds = s.stage === "order" ? 70 : 45;
-      s.patience -= ((100 * STEP) / seconds) * (s.plan.trouble === "dong" ? 1.5 : 1);
-    }
+    const before = s.patience;
+    if (!s.plan.first) s.patience -= rate() * STEP;
     drawBar();
+    if (before > 25 && s.patience <= 25) Sound.play("hurry");
     if (s.patience < 40 && !s.grumbled && !isTalking()) {
       s.grumbled = true;
       Fun.murmur(pickOne(HAI.guests.wait), s.guest.who);
