@@ -743,6 +743,10 @@ const People = (() => {
     sweep: (t) => ({ lean: 0.2, twist: Math.sin(t * 2.6) * 0.28, aL: [-0.75 + Math.sin(t * 2.6) * 0.1, -0.2], fL: -0.55, aR: [-0.5 + Math.sin(t * 2.6) * 0.16, -0.1], fR: -0.85, tL: -0.14, kL: 0.2, nod: 0.25 }),
     stir: (t) => ({ lean: 0.1, aL: [-0.35, 0.1], fL: -0.95, aR: [-0.7 + Math.sin(t * 3.4) * 0.09, -0.14 + Math.cos(t * 3.4) * 0.09], fR: -1.05, nod: 0.3 }),
     chop: (t) => ({ lean: 0.12, aL: [-0.6, -0.16], fL: -1.05, aR: [-0.62, -0.05], fR: -1.1 - Math.max(0, Math.sin(t * 7)) * 0.4, nod: 0.32 }),
+    // Đứng ngoài đường: bấm điện thoại, áp máy vô tai, khoanh tay chờ tạnh mưa
+    nhan: (t) => ({ ...shift(t), lean: 0.05, aL: [0.03, 0.08], aR: [-0.58, -0.14], fR: -1.42 + Math.sin(t * 7) * 0.02, nod: 0.36 }),
+    goi: (t) => ({ ...shift(t), aL: [-0.3 + wag(t, 1.9, 0.12), 0.06], fL: -0.9 + wag(t, 2.6, 0.16), aR: [-0.72, 0.42], fR: -2.28, nod: 0.05 }),
+    thu: (t) => ({ ...shift(t), lean: 0.03, aL: [-0.5, -0.32], fL: -1.5, aR: [-0.56, -0.32], fR: -1.55, nod: -0.08 }),
     // Đùa giỡn: nhún nhún, hai tay vung lên
     play: (t) => { const b = Math.abs(Math.sin(t * 4.2)); return { hip: 0.76 + b * 0.1, tL: -0.3 * (1 - b), tR: -0.3 * (1 - b), kL: 0.6 * (1 - b), kR: 0.6 * (1 - b), aL: [-0.3, 0.7 + b * 0.8], aR: [-0.3, 0.7 + b * 0.8], fL: -0.5, fR: -0.5 }; },
   };
@@ -778,7 +782,7 @@ const People = (() => {
         kL: 0.1 + Math.max(0, -c) * (0.8 + run * 0.7), kR: 0.1 + Math.max(0, c) * (0.8 + run * 0.7),
         hip: 0.795 + Math.cos(p.step * 2) * (0.012 + run * 0.022), side: c * 0.035, sway: c * 0.012, twist: s * (0.1 + run * 0.08), lean: pose.lean + 0.035 + run * 0.12,
       });
-      if (p.doing !== "push") Object.assign(pose, run ? { aL: [-s * 0.75, 0.12], aR: [s * 0.75, 0.12], fL: -1.5, fR: -1.5 } : { aL: [-s * 0.4 + 0.03, 0.08], aR: [s * 0.4 + 0.03, 0.08], fL: -0.28 - Math.max(0, s) * 0.3, fR: -0.28 - Math.max(0, -s) * 0.3 });
+      if (p.doing !== "push") Object.assign(pose, run ? { aL: [-s * 0.75, 0.12], aR: [s * 0.75, 0.12], fL: -1.5, fR: -1.5 } : { aL: [(-s * 0.4 + 0.03) * (p.load ? 0.45 : 1), 0.08 + (p.load ?? 0)], aR: [s * 0.4 + 0.03, 0.08], fL: -0.28 - Math.max(0, s) * 0.3, fR: -0.28 - Math.max(0, -s) * 0.3 });
     }
     if (p.talking && !p.walking) {
       const { nod = 0, twist = 0, ...act } = (ACT[p.mood] ?? TALK[(p.beat ?? 0) % 3])(t);
@@ -786,6 +790,13 @@ const People = (() => {
       pose.nod += nod + Math.sin(t * 2.7) * 0.05;
       pose.twist += twist + Math.sin(t * 1.3) * 0.04;
     } else if (p.mood && !p.walking) (pose.lean += p.mood === "lo" || p.mood === "voi" ? 0.06 : 0), (pose.nod += p.mood === "buon" ? 0.16 : 0); // nói xong, đang chờ bạn trả lời
+    // Người đi đường thấy bạn: vẫy tay, gật đầu. Đang cầm dù thì chỉ gật
+    const hail = p.hail > t, brolly = p.brolly?.open > 0;
+    if (p.flee && p.walking) (pose.aR = [-2.5, -0.25]), (pose.fR = -0.75), (pose.lean += 0.08); // chạy mưa, tay che đầu
+    const bow = hail ? Math.max(0, Math.sin((p.hail - t) * 5)) * 0.2 : 0;
+    if (hail) brolly || ((pose.aR = [-0.35, 1.3]), (pose.fR = -1.5 + Math.sin(t * 9) * 0.3));
+    if (p.load && !p.walking) (pose.aL = [0.04, 0.09 + p.load]), (pose.fL = -0.22); // tay xách đồ thì thả xuôi
+    if (brolly) (pose.aR = [-0.35, -0.05]), (pose.fR = -1.62);
     const ease = (joint, axis, want, speed = k) => (joint.rotation[axis] += (want - joint.rotation[axis]) * speed);
     p.hips.position.y += (pose.hip - p.hips.position.y) * k;
     p.hips.position.x += (pose.sway - p.hips.position.x) * k;
@@ -807,11 +818,11 @@ const People = (() => {
     let turn = p.walking ? 0 : Math.tanh(Math.sin(t * 0.31 + p.phase * 2) * 2.4) * 0.32, nod = pose.nod;
     if (eye) {
       const dx = eye.x - p.g.position.x, dz = eye.z - p.g.position.z, far = Math.hypot(dx, dz);
-      if (far < 3.8 && !p.walking) {
+      if (far < 3.8 && (!p.walking || hail)) {
         turn = Math.atan2(dx, dz) - p.g.rotation.y;
         turn = Math.atan2(Math.sin(turn), Math.cos(turn));
         turn = Math.abs(turn) > 2.2 ? 0 : Math.max(-1.05, Math.min(1.05, turn));
-        nod = p.talking || far < 2.4 ? -Math.atan2(eye.y - p.g.position.y - (p.hips.position.y + 0.7) * p.g.scale.y, far) * 0.8 - p.chest.rotation.x + (p.talking ? Math.sin(t * 2.7) * 0.05 : 0) : nod;
+        nod = p.talking || far < 2.4 ? -Math.atan2(eye.y - p.g.position.y - (p.hips.position.y + 0.7) * p.g.scale.y, far) * 0.8 - p.chest.rotation.x + bow + (p.talking ? Math.sin(t * 2.7) * 0.05 : 0) : nod;
       }
     }
     p.head.rotation.y += (turn - p.chest.rotation.y - p.head.rotation.y) * Math.min(1, dt * 4.5);

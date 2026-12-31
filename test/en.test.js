@@ -65,7 +65,7 @@ function quickData() {
   return out;
 }
 // Phần lầy còn lại (biển, nghĩ thầm, chuyện phiếm). Đợt này chỉ cần có một câu tiếng Anh đỡ, chưa cần dịch riêng
-const quickJokes = () => [HAI.signs.map((s) => s.look), ...["edge", "bump", "knock", "look", "slip", "kick", "duck", "rooster", "goal", "ma_cu", "steal", "alarm", "small", "reply"].map((k) => HAI[k])]
+const quickJokes = () => [HAI.signs.map((s) => s.look), ...["edge", "bump", "knock", "look", "slip", "kick", "duck", "rooster", "goal", "ma_cu", "steal", "alarm", "small", "reply", "duong"].map((k) => HAI[k])]
   .flatMap(flat).filter(isVi);
 
 // ---------- Chữ viết thẳng trong mã ----------

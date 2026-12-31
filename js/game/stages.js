@@ -173,7 +173,7 @@ const Stage = (() => {
       if (!p.kept) continue;
       sendHome(id);
       Object.assign(p, p.kept, { fast: undefined, kept: null });
-      p.g.visible = !/^khach|^dat$|^ut$|^mau$/.test(id); // mấy người này chỉ có mặt khi có ca hoặc có sự kiện
+      if (!p.passer) p.g.visible = !/^khach|^dat$|^ut$|^mau$/.test(id); // mấy người này chỉ có mặt khi có ca hoặc có sự kiện
     }
   }
   // Xong sự kiện: tính điểm, đưa thẻ kết quả, rồi mới qua tuần

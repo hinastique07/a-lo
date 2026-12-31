@@ -349,6 +349,7 @@ const World = (() => {
   // ---------- Người trong xóm ----------
 
   const cast = {};
+  let passers = null; // người đi đường, xem passers.js
   function person(id, x, z, turn, options = {}, shown = true) {
     const p = People.make(id, options);
     p.g.position.set(x, 0, z);
@@ -1288,7 +1289,7 @@ const World = (() => {
       if (id === "co" && !p.goal) {
         pushCart(p, calm);
       }
-      if (p.patrol && !p.goal) { const [x, z] = p.patrol[(p.leg = ((p.leg ?? 0) + 1) % p.patrol.length)]; p.goal = { x, z, done() {} }; }
+      if (p.patrol && !p.goal && !(p.chat > t)) { const [x, z] = p.patrol[(p.leg = ((p.leg ?? 0) + 1) % p.patrol.length)]; p.goal = { x, z, done() {} }; }
       if (p.goal) stride(p, dt);
       // Người ở khu khác thì khỏi vẽ, khỏi cử động
       p.hips.visible = Math.hypot(p.g.position.x - camera.position.x, p.g.position.z - camera.position.z) < (mode === "walk" && me.z > 3 && me.z < 36 && Math.abs(p.g.position.x) > 8 ? 9 : p.near ?? 48);
@@ -1299,7 +1300,8 @@ const World = (() => {
     gags.update(calm, t, mode === "walk" && free && !me.fixed, Math.hypot(me.vx, me.vz));
     gags.stars(camera, t);
     moveDog(calm, t);
-    alley.street.update(calm, t, mode === "walk" ? [[me.x, me.z, true], [dog.g.position.x, dog.g.position.z, false]] : []);
+    passers.update(calm, t, { on: (mode === "walk" || mode === "film") && camera.position.z < 125 && !stageOn, walking: mode === "walk" && free, time: now, rain, indoors: me.fixed && mode === "walk" });
+    alley.street.update(calm, t, mode === "walk" ? [[me.x, me.z, true], [dog.g.position.x, dog.g.position.z, false], ...passers.onRoad()] : passers.onRoad());
     const far = mode === "walk" && ((me.z > 38 && me.z < 52 && (me.x < PHO.x0 + 0.7 || me.x > PHO.x1 - 0.7)) || ((me.z < 2 || inPark(me.x, me.z)) && (me.x < KENH.x0 + 0.6 || me.x > KENH.x1 - 0.6)));
     if (far && !atEdge) onGag("edge");
     atEdge = far;
@@ -1365,6 +1367,13 @@ const World = (() => {
 
   gags = makeGags(scene, { me, solids, dog, tell: (kind) => onGag(kind), crowd, cars: alley.street.cars });
   makeFloor(); // tính sẵn lúc tải, khỏi khựng lần đầu gọi Abi
+  passers = makePassers({
+    person, hold, camera, me, dog, cast, cars: alley.street.cars,
+    clear: (...way) => (floor || makeFloor(), straight(...way)),
+    free: (x, z) => (floor || makeFloor(), !!floor[cellOf(x, z)]),
+    few: () => touch || scale < 0.8,
+    center: () => (mode === "film" ? camera.position : me),
+  });
   alley.feast.visible = false;
   odd(null);
   keepsakes([]);
@@ -1410,7 +1419,9 @@ const World = (() => {
       if (hit) Object.assign(dog, { petZone: hit.zone, petSide: hit.side ?? dog.petSide, stroke: 1.5 });
       return hit?.zone ?? null;
     },
-    ride, wardrobe, isUp,
+    ride, wardrobe, isUp, passers,
+    // Người đi đường đứng lại nói với bạn mấy giây
+    stopFor(id, seconds) { cast[id].chat = clock + seconds; },
     dogWear(kind) { dog.wear(kind); },
     // Bật tắt cây quạt trong phòng, trả về đang bật hay không
     fan() { const s = alley.spin.at(-1); s.off = !s.off; return !s.off; },

@@ -151,6 +151,7 @@ const Fun = (() => {
     for (const [x, z] of [[1.72, 15.85], [1.62, 20.35], [-1.78, 31.5], [-1.76, 33.3]]) stare("Soi gương xe", [x, 0.85, z + 0.4], [0.7, 0.55, 0.5], "guong_xemay");
     World.movingThing("Bắt con gà", World.cock, 0.75, 0.75, "catchCock", "", ready);
     World.movingThing("Chơi với Abi", World.dog, 0.8, 0.85, "abi", "", ready);
+    for (const { id, as } of HAI.duong) World.movingThing(`Chào ${as.toLowerCase()}`, World.cast[id].g, 0.75, 1.75, "passerBy", id, () => ready() && World.cast[id].g.visible);
     World.movingThing("Hỏi mua bánh mì", World.vendor, 1.0, 1.75, "askBread", "", ready);
   }
 
@@ -336,6 +337,16 @@ const Fun = (() => {
     stare(id) {
       if (id === "tuquanao" || id === "noicom") Sound.play("click");
       murmur(next(id, HAI.look[id]));
+    },
+    // Người đi đường: đứng lại nói một câu rồi đi tiếp
+    passerBy(id) {
+      const { as, say, mua } = HAI.duong.find((d) => d.id === id), wet = World.rain, text = next("duong" + id + wet, wet ? mua : say);
+      const p = World.cast[id], long = 1.5 + text.length * 0.045;
+      World.stopFor(id, long);
+      Object.assign(p, { mood: moodOf(text), beat: turns["duong" + id + wet], talking: true });
+      clearTimeout(p.timer);
+      p.timer = setTimeout(() => (p.talking = false), long * 1000);
+      murmur(text, id, as);
     },
     catchCock() {
       World.gags.cock.panic = 0;

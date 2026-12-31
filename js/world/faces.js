@@ -259,6 +259,55 @@ const LOOKS = {
     face: { w: 1.04, h: 1.02, jaw: 0.04, eye: { shape: "ti", s: 1, gap: 37, tilt: 0.02 }, brow: { w: 11, long: 20, arch: 2, tilt: 0.06, bushy: true }, nose: ["dai", 1.2], mouth: { kind: "thang", w: 19, lip: "#94584a" }, marks: ["nghiem", "nepmui", "raucam"] },
   },
   la: { skin: "#3b4f49", hair: "#22332e", shirt: "#22332e", pants: "#22332e", bg: "#8fa39b", style: "short", blank: true },
+  // Người đi đường, xem passers.js
+  dihoc: {
+    skin: "#e6b98f", hair: "#1c1a1d", shirt: "#f4f6f5", pants: "#27324a", bg: "#bcd3e6", style: "undercut", tall: 0.97, fat: 0.9, top: "shirt", backpack: "#3f7f8f", feet: "#f3f1ea", glasses: "#2b2d33",
+    face: { w: 0.96, h: 1, jaw: 0.22, eye: { shape: "tron", s: 0.96, gap: 36 }, brow: { w: 6, long: 15, arch: 4, tilt: 0.02 }, nose: ["nut", 0.95], mouth: { kind: "mim", w: 12 }, marks: ["mun"] },
+  },
+  dilam: {
+    skin: "#f0c7a3", hair: "#33231f", shirt: "#8fb0c9", pants: "#30343f", bg: "#dfe6ec", style: "bob", lash: true, tall: 0.98, fat: 0.94, long: true, top: "shirt", lanyard: true, bag: "#7a3f35", feet: "#2a2526",
+    face: { w: 0.95, h: 1.02, jaw: 0.3, eye: { shape: "hanh", s: 1.05, gap: 37, lid: true }, brow: { w: 5, long: 16, arch: 5, tilt: 0.06 }, nose: ["dai", 0.9], mouth: { kind: "mim", w: 13, lip: "#c24f55" }, marks: ["quangtham"] },
+  },
+  dicho: {
+    skin: "#d9a67c", hair: "#5b5450", shirt: "#8a5a8f", pants: "#2c2a30", bg: "#e6d3ea", style: "bun", age: true, tall: 0.92, fat: 1.12, belly: 0.02, long: true, top: "baba", cloth: { kind: "floral", a: "#e9b7cf", b: "#c9d7a0" }, hat: "nonla", feet: "dep",
+    face: { w: 1.05, h: 0.97, jaw: 0.1, cheek: 0.5, eye: { shape: "cuoi", s: 0.95, gap: 37 }, brow: { w: 5, long: 14, arch: 5, tilt: -0.08 }, nose: ["bet", 1.05], mouth: { kind: "cuoi", w: 16, lip: "#b8565a" }, marks: ["chanchim", "nepmui"] },
+  },
+  ongdao: {
+    skin: "#d6a57e", hair: "#d8d4cc", shirt: "#e9e1cc", pants: "#6b6457", bg: "#d8dfc6", style: "short", age: true, tall: 0.95, fat: 0.96, top: "shirt", cloth: { kind: "stripes", a: "#c9b88f", up: true }, glasses: "#7a6a4a", round: true, feet: "dep",
+    face: { w: 0.97, h: 1.05, jaw: 0.18, eye: { shape: "cuoi", s: 0.88, gap: 36 }, brow: { w: 8, long: 17, arch: 5, tilt: -0.1, color: "#cfcac0" }, nose: ["khoam", 1.1], mouth: { kind: "cuoi", w: 15 }, marks: ["trannhan", "chanchim", "nepmui"] },
+  },
+  bangai: {
+    skin: "#f3cdaa", hair: "#3a2320", shirt: "#e58a6a", pants: "#e58a6a", bg: "#f8dccd", style: "long", lash: true, tall: 0.96, fat: 0.92, top: "dress", cloth: { kind: "stripes", a: "#fbe9d8" }, bare: true, feet: "#f7f3ea", bag: "#f2d27a",
+    face: { w: 0.94, h: 1, jaw: 0.36, eye: { shape: "tron", s: 1.12, gap: 37, iris: "#5a3a28", lid: true }, brow: { w: 5, long: 15, arch: 6, tilt: 0 }, nose: ["nho", 0.9], mouth: { kind: "cuoi", w: 15, lip: "#d9585f" }, marks: ["mahong"] },
+  },
+  tainghe: {
+    skin: "#dcae86", hair: "#241d22", shirt: "#4a5a86", pants: "#2a2c33", bg: "#c3cbe2", style: "curly", tall: 1.03, fat: 0.96, top: "hoodie", cloth: { kind: "print", text: "ĐANG LƯỜI", ink: "#f2e3b8" }, feet: "#e9e5da",
+    face: { w: 1, h: 1.02, jaw: 0.2, eye: { shape: "ti", s: 1, gap: 37 }, brow: { w: 7, long: 16, arch: 3, tilt: 0.02 }, nose: ["nut", 1.1], mouth: { kind: "lech", w: 14 }, marks: ["tannhang"] },
+  },
+  thoho: {
+    skin: "#bd8a63", hair: "#1f1c1c", shirt: "#c9803a", pants: "#3c4757", bg: "#ecd3b4", style: "short", tall: 1.02, fat: 1.06, belly: 0.015, top: "polo", hat: "luoitrai", capColor: "#e8c23f", feet: "#4a3a2c",
+    face: { w: 1.03, h: 1, jaw: 0.08, eye: { shape: "mi", s: 0.98, gap: 38 }, brow: { w: 9, long: 18, arch: 2, tilt: 0.04 }, nose: ["bet", 1.15], mouth: { kind: "rang", w: 18 }, marks: ["raucam", "chaynang"] },
+  },
+  giaohang: {
+    skin: "#cf9c72", hair: "#2a211d", shirt: "#3f8f7a", pants: "#2b2f38", bg: "#c3e0d6", style: "buzz", tall: 1, fat: 0.95, long: true, top: "jacket", inner: "#f1ede2", feet: "#d9402f",
+    face: { w: 0.98, h: 1.04, jaw: 0.24, eye: { shape: "hanh", s: 0.95, gap: 36, tilt: 0.06 }, brow: { w: 7, long: 16, arch: 4, tilt: 0.1 }, nose: ["dai", 1], mouth: { kind: "cuoi", w: 17 }, marks: ["rau3ngay"] },
+  },
+  hocsinh: {
+    skin: "#ecc19b", hair: "#211a1e", shirt: "#fbfbf8", pants: "#24365e", bg: "#cddcf2", style: "haibim", lash: true, tall: 0.86, fat: 0.9, top: "shirt", scarf: "#d8322f", backpack: "#d9607f", feet: "#f3f1ea",
+    face: { w: 1, h: 0.96, jaw: 0.24, cheek: 0.4, eye: { shape: "tron", s: 1.12, gap: 37 }, brow: { w: 5, long: 14, arch: 5, tilt: -0.06 }, nose: ["nho", 0.9], mouth: { kind: "cuoi", w: 14 }, marks: ["mahong"] },
+  },
+  chutie: {
+    skin: "#d8a67c", hair: "#2b2726", shirt: "#eef1f3", pants: "#2b3140", bg: "#d3d8df", style: "neat", tall: 1.05, fat: 1.08, belly: 0.02, long: true, top: "shirt", tie: "#8a2f3a", glasses: "#26282c", feet: "#241d1a",
+    face: { w: 1.04, h: 1.03, jaw: 0.1, eye: { shape: "mi", s: 0.95, gap: 37 }, brow: { w: 8, long: 17, arch: 3, tilt: 0.04 }, nose: ["dai", 1.1], mouth: { kind: "thang", w: 13 }, marks: ["nepmui", "raucam"] },
+  },
+  mebim: {
+    skin: "#e9bd97", hair: "#4a2c22", shirt: "#6f9f8a", pants: "#d9cdb8", bg: "#d6e8df", style: "bun", lash: true, tall: 0.95, fat: 1.05, top: "tee", cloth: { kind: "dots", a: "#e7f1ea" }, feet: "#c98a5a",
+    face: { w: 1, h: 1, jaw: 0.22, cheek: 0.35, eye: { shape: "hanh", s: 1.02, gap: 37 }, brow: { w: 5, long: 15, arch: 6, tilt: -0.04 }, nose: ["nut", 0.95], mouth: { kind: "cuoi", w: 16, lip: "#c95a5f" }, marks: ["quangtham"] },
+  },
+  cauthu: {
+    skin: "#c58f65", hair: "#1b181a", shirt: "#f0c23a", pants: "#25459a", bg: "#f4e3ae", style: "messy", tall: 0.92, fat: 0.94, shorts: true, top: "tee", cloth: { kind: "print", text: "DỰ BỊ", ink: "#25459a" }, feet: "#e8583a",
+    face: { w: 0.97, h: 0.99, jaw: 0.2, eye: { shape: "tron", s: 1.02, gap: 36 }, brow: { w: 7, long: 15, arch: 4, tilt: 0.02 }, nose: ["nut", 1], mouth: { kind: "rang", w: 18 }, marks: ["chaynang"] },
+  },
   // Cái bóng trong phòng kẻ lừa: không có mặt, vì ngoài đời cũng không ai biết mặt
   trom: { skin: "#20262e", hair: "#14171c", shirt: "#3a4250", pants: "#1d2128", bg: "#2b323b", style: "messy", blank: true, top: "hoodie", hat: "luoitrai", capColor: "#1b1f26", cloth: { kind: "print", text: "NGƯỜI TỐT", ink: "#c9d2de" }, feet: "dep" },
 };
