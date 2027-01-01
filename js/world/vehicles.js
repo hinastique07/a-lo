@@ -51,8 +51,8 @@ const Vehicles = (() => {
   }
 
   const BLACK = dye("cloth", "#202226"), DARK = dye("matte", "#34373c"), LAMP = dye("gloss", "#fff6d8"), AMBER = dye("gloss", "#f0912e"), RED = dye("gloss", "#c81f26");
-  const GLASS = dye(new THREE.MeshStandardMaterial({ color: "#7f99a6", roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.42, envMapIntensity: 1.3, depthWrite: false }));
-  const SEATS = dye("cloth", "#3a4350");
+  const GLASS = dye(new THREE.MeshStandardMaterial({ color: "#7f99a6", roughness: 0.06, metalness: 0.1, transparent: true, opacity: 0.27, envMapIntensity: 1.3, depthWrite: false }));
+  const SEATS = dye("cloth", "#4a5563"), SEAM = dye("cloth", "#8b97a5"), TRIM = dye("matte", "#565c64"), CREAM = dye("cloth", "#cfc8ba");
 
   // ---------- Xe máy ----------
 
@@ -152,18 +152,56 @@ const Vehicles = (() => {
     return g.setIndex(index), g;
   }
 
-  function car(m, color, stripe) {
+  // Một cái ghế xe: nệm, lưng dựa có hai gờ ôm, đường chỉ, tựa đầu trên hai chân sắt. Mông người ngồi nằm ở (y + 0.06, z)
+  function carSeat(T0, x, y, z, half = 0.235, heads = [0]) {
+    const T = { ...T0, loft: (mat, list, sides) => T0.add(mat, loft(list, sides), spot(x, 0, 0)) };
+    T.loft(SEATS, [[y - 0.01, z - 0.2, half - 0.03, 0.06, 4], [y, z - 0.1, half, 0.075, 4], [y + 0.012, z + 0.2, half, 0.075, 4], [y + 0.016, z + 0.31, half - 0.02, 0.06, 4], [y, z + 0.35, half - 0.06, 0.035, 4]], 20);
+    T.loft(SEATS, [[y + 0.02, z - 0.13, half - 0.02, 0.06, 4], [y + 0.2, z - 0.185, half, 0.065, 4], [y + 0.42, z - 0.235, half - 0.005, 0.06, 4], [y + 0.53, z - 0.26, half - 0.05, 0.045, 4], [y + 0.56, z - 0.265, half - 0.1, 0.02, 4]], 20);
+    for (const s of [-1, 1]) T.loft(TRIM, [[y + 0.06, z - 0.1, 0.02, 0.05, 3], [y + 0.24, z - 0.135, 0.024, 0.055, 3], [y + 0.42, z - 0.19, 0.016, 0.04, 3]].map((r) => r), 10), T.pipe(SEAM, [[x + s * half * 0.5, y + 0.08, z - 0.06], [x + s * half * 0.5, y + 0.3, z - 0.125], [x + s * half * 0.5, y + 0.48, z - 0.19]], 0.004, 4), T.pipe(SEAM, [[x + s * half * 0.5, y + 0.078, z - 0.02], [x + s * half * 0.5, y + 0.092, z + 0.28]], 0.004, 4);
+    for (const q of heads) {
+      for (const s of [-1, 1]) T.pipe(M.inox, [[x + q + s * 0.05, y + 0.52, z - 0.26], [x + q + s * 0.05, y + 0.62, z - 0.275]], 0.007, 5);
+      T0.add(SEATS, loft([[y + 0.59, z - 0.27, 0.09, 0.03, 3], [y + 0.63, z - 0.272, 0.115, 0.045, 3], [y + 0.7, z - 0.276, 0.11, 0.045, 3], [y + 0.735, z - 0.28, 0.075, 0.025, 3]], 16), spot(x + q, 0, 0));
+    }
+  }
+  // Khoang ngồi: sàn, vách cửa, táp lô, hộc giữa, ghế, người lái. fare: có khách ngồi sau không
+  function cabin(T, fare) {
+    const seatY = 0.6, head = 1.27;
+    T.box(DARK, 0, 0.34, -0.3, 1.56, 0.04, 2.6), T.box(TRIM, 0, 0.66, -1.5, 1.5, 0.64, 0.05), T.box(TRIM, 0, 0.955, -1.55, 1.42, 0.03, 0.28);
+    for (const s of [-1, 1]) {
+      T.box(TRIM, s * 0.775, 0.66, -0.28, 0.03, 0.62, 2.44), T.box(CREAM, s * 0.757, 0.74, -0.28, 0.014, 0.24, 2.3), T.pipe(BLACK, [[s * 0.77, 0.95, 0.98], [s * 0.785, 0.958, 0], [s * 0.775, 0.955, -1], [s * 0.74, 0.945, -1.5]], 0.02, 8);
+      for (const z of [0.22, -0.82]) T.loft && T.pipe(DARK, [[s * 0.735, 0.72, z - 0.24], [s * 0.7, 0.73, z], [s * 0.735, 0.72, z + 0.24]], 0.026, 8), T.ball(M.inox, s * 0.744, 0.85, z + 0.3, 0.008, 0.014, 0.05);
+    }
+    // Táp lô: mặt trên cong, cụm đồng hồ, màn hình giữa, cửa gió
+    T.loft(DARK, [[0.93, 0.66, 0.73, 0.05, 5], [0.935, 0.74, 0.75, 0.075, 5], [0.935, 0.92, 0.74, 0.07, 5], [0.945, 1.06, 0.7, 0.03, 5]], 24), T.box(TRIM, 0, 0.76, 0.82, 1.5, 0.28, 0.24);
+    T.ball(DARK, 0.36, 1.0, 0.72, 0.15, 0.05, 0.08), T.box(dye("matte", "#a9e0f5"), 0, 0.99, 0.668, 0.2, 0.12, 0.012, -0.2), T.box(BLACK, 0, 0.99, 0.678, 0.23, 0.145, 0.014, -0.2);
+    for (const x of [-0.62, -0.2, 0.2, 0.62]) T.box(BLACK, x, 0.9, 0.648, 0.11, 0.045, 0.01);
+    T.loft(DARK, [[0.55, -0.35, 0.085, 0.1, 4], [0.55, 0.2, 0.085, 0.1, 4], [0.62, 0.6, 0.1, 0.1, 4]], 14), T.pipe(M.inox, [[0, 0.63, 0.3], [0, 0.76, 0.32]], 0.01, 6), T.ball(BLACK, 0, 0.78, 0.32, 0.026);
+    // Vô lăng: vành, ba nan, trục
+    const w = spot(0.36, 0.965, 0.5, -0.42);
+    T.add(BLACK, new THREE.TorusGeometry(0.155, 0.015, 8, 30), w), T.add(DARK, new THREE.SphereGeometry(0.045, 14, 8), w), T.pipe(DARK, [[0.36, 0.965, 0.5], [0.36, 0.9, 0.68]], 0.024, 8);
+    for (const a of [0, PI, -PI / 2]) T.add(DARK, new THREE.BoxGeometry(0.13, 0.024, 0.014), w.clone().multiply(spot(Math.cos(a) * 0.085, Math.sin(a) * 0.085, 0, 0, 0, a)));
+    T.box(BLACK, 0, 1.385, 0.42, 0.2, 0.05, 0.018, 0.25), T.pipe(M.than, [[0, 1.4, 0.41], [0, 1.45, 0.36]], 0.006, 4); // gương trong xe
+    for (const x of [-0.36, 0.36]) carSeat(T, x, seatY, 0.02);
+    carSeat(T, 0, seatY, -0.96, 0.68, [-0.4, 0.4]);
+    const sit = (x, z, look) => (sitter(T, x, head, z, look), T.pipe(BLACK, [[x + Math.sign(x) * 0.17, head - 0.13, z - 0.06], [x + Math.sign(x) * 0.1, head - 0.25, z + 0.075], [x, head - 0.42, z + 0.085], [x - Math.sign(x) * 0.13, head - 0.58, z + 0.06]], 0.013, 6));
+    sit(0.36, 0.06, ["#c99068", "#241f20", "#f1efe8", "#2c3038", "short", "wheel"]);
+    if (fare) sit(-0.4, -0.92, ["#f0c8a3", "#4a2d20", "#e2607f", "#33435e", "long", "phone"]);
+  }
+
+  function car(m, color, stripe, fare) {
     const T = hands(m), paint = dye("gloss", color), W = 0.86, r = 0.31, axles = [1.27, -1.27];
     // Thân dưới, rồi nắp ca pô với cốp ôm lấy khoang kính
-    T.loft(paint, [[0.56, -2.03, 0.6, 0.12, 4], [0.58, -1.98, 0.74, 0.25, 4.5], [0.6, -1.8, 0.82, 0.33, 4.6], [0.595, -1.2, W, 0.355, 4.8, 0.05], [0.59, 0, W + 0.012, 0.36, 4.8, 0.05], [0.585, 0.9, W, 0.355, 4.8, 0.06], [0.555, 1.4, 0.84, 0.32, 4.4, 0.1], [0.52, 1.8, 0.79, 0.26, 4, 0.12], [0.5, 1.98, 0.7, 0.19, 3.6, 0.1], [0.5, 2.05, 0.52, 0.1, 3]], 32);
+    // Khoét khoảng giữa cho rỗng, không thì người ngồi bị chìm tới ngực trong khối sơn
+    const hollow = (x, y, z) => !(Math.abs(x) < 0.765 && y > 0.5 && z > -1.52 && z < 0.98);
+    T.add(paint, open(loft([[0.56, -2.03, 0.6, 0.12, 4], [0.58, -1.98, 0.74, 0.25, 4.5], [0.6, -1.8, 0.82, 0.33, 4.6], [0.598, -1.52, 0.845, 0.345, 4.7, 0.03], [0.595, -1.2, W, 0.355, 4.8, 0.05], [0.59, 0, W + 0.012, 0.36, 4.8, 0.05], [0.585, 0.98, W, 0.355, 4.8, 0.06], [0.555, 1.4, 0.84, 0.32, 4.4, 0.1], [0.52, 1.8, 0.79, 0.26, 4, 0.12], [0.5, 1.98, 0.7, 0.19, 3.6, 0.1], [0.5, 2.05, 0.52, 0.1, 3]], 72), hollow));
     T.loft(BLACK, [[0.3, -1.9, 0.76, 0.06, 5], [0.27, -1, 0.83, 0.06, 5], [0.27, 1, 0.83, 0.06, 5], [0.3, 1.86, 0.74, 0.06, 5]], 16);
     // Khoang kính nhìn thấy bên trong, nóc và trụ cùng màu xe
     const cab = [[0.98, -1.72, 0.7, 0.05], [1.1, -1.5, 0.72, 0.17], [1.17, -1.15, 0.74, 0.27], [1.195, -0.6, 0.75, 0.3], [1.195, 0, 0.75, 0.3], [1.165, 0.4, 0.745, 0.27], [1.08, 0.78, 0.735, 0.17], [0.98, 1.1, 0.71, 0.05]];
-    T.loft(GLASS, cab.map(([y, z, w, h]) => [y, z, w, h, 5, 0.17]), 28);
+    T.add(GLASS, open(loft(cab.map(([y, z, w, h]) => [y, z, w, h, 5, 0.17]), 64), (x, y, z) => y > 0.96 && (y < 1.44 || z > 0.45 || z < -1.15)));
     T.loft(paint, [[1.4, -1.24, 0.5, 0.012, 3], [1.455, -1.05, 0.6, 0.03, 4], [1.49, -0.6, 0.635, 0.035, 4], [1.49, 0, 0.635, 0.035, 4], [1.445, 0.36, 0.6, 0.03, 4], [1.405, 0.5, 0.5, 0.012, 3]], 22);
     for (const s of [-1, 1]) {
       const post = (a, b, thick) => T.pipe(paint, [a, b], thick, 8);
-      post([s * 0.72, 0.93, 1.06], [s * 0.61, 1.44, 0.4], 0.032), post([s * 0.755, 0.93, -0.3], [s * 0.638, 1.47, -0.32], 0.034), post([s * 0.72, 0.95, -1.62], [s * 0.6, 1.44, -1.1], 0.05), T.pipe(paint, [[s * 0.61, 1.45, 0.4], [s * 0.645, 1.475, 0], [s * 0.645, 1.475, -0.6], [s * 0.6, 1.44, -1.12]], 0.026);
+      post([s * 0.725, 0.88, 1.12], [s * 0.61, 1.45, 0.39], 0.03), post([s * 0.765, 0.86, -0.3], [s * 0.638, 1.47, -0.32], 0.03), post([s * 0.725, 0.85, -1.7], [s * 0.6, 1.45, -1.09], 0.046), T.pipe(paint, [[s * 0.61, 1.45, 0.4], [s * 0.645, 1.475, 0], [s * 0.645, 1.475, -0.6], [s * 0.6, 1.44, -1.12]], 0.026);
       T.pipe(M.inox, [[s * 0.77, 0.945, 0.98], [s * 0.79, 0.955, 0], [s * 0.775, 0.955, -1.4]], 0.009, 6);
       // Khe cửa, tay nắm, gương, vè bánh
       for (const [z, h] of [[0.72, 0.5], [-0.3, 0.52], [-1.02, 0.34]]) T.box(DARK, s * (W + 0.004), 0.93 - h / 2, z, 0.012, h, 0.012, 0, 0, s * 0.03);
@@ -182,9 +220,7 @@ const Vehicles = (() => {
     T.ball(M.inox, 0, 0.665, 2.0, 0.045, 0.03, 0.02), T.box(M.trang, 0, 0.42, 2.045, 0.42, 0.1, 0.012), T.box(DARK, 0, 0.42, 2.0525, 0.32, 0.045, 0.002), T.box(M.trang, 0, 0.6, -2.055, 0.42, 0.12, 0.012), T.box(DARK, 0, 0.6, -2.0625, 0.32, 0.055, 0.002);
     for (const x of [-0.32, 0.2]) T.pipe(BLACK, [[x, 0.965, 1.07], [x + 0.42, 1.06, 0.915]], 0.009, 5);
     // Ghế và người trong xe
-    for (const [x, z] of [[-0.36, 0.05], [0.36, 0.05], [-0.36, -0.95], [0.36, -0.95]]) T.loft(SEATS, [[0.8, z - 0.02, 0.2, 0.06], [1.1, z - 0.1, 0.2, 0.06], [1.2, z - 0.12, 0.12, 0.045]], 14);
-    sitter(T, 0.36, 1.2, 0.1, ["#c99068", "#241f20", "#f1efe8", "#2c3038", "short", "wheel"]), T.add(BLACK, new THREE.TorusGeometry(0.15, 0.014, 6, 22), spot(0.36, 1.0, 0.5, 0.5));
-    T.box(DARK, 0, 0.95, 0.78, 1.36, 0.06, 0.42), T.box(SEATS, 0, 0.948, -0.45, 1.4, 0.03, 2.2);
+    cabin(T, fare);
   }
 
   function bus(m) {

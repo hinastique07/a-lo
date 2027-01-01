@@ -390,13 +390,7 @@ function makeHouses(kit, sign, { plant, glow }) {
   };
   const WRAPS = ["#d8453f", "#f0b93a", "#2f78c4", "#48a35b", "#e8e4d8", "#e0762f", "#8d5bb0", "#e58fb0", "#2b8f8a"].map((c) => dye("gloss", c));
   const pick = (list) => list[Math.floor(paint() * list.length)];
-  // Một kệ hàng: từng món nhỏ xếp hàng ngang
-  function rack(F, u0, u1, y, d, high = 0.22) {
-    for (let u = u0 + 0.06; u < u1 - 0.05; ) {
-      const m = pick(WRAPS), s = R(0.13, 0.08), h = R(high, high * 0.6), n = 1 + Math.floor(paint() * 3), kind = paint();
-      for (let i = 0; i < n && u < u1 - 0.05; i++, u += s + 0.015) for (const [mat, shape] of Scenery.wares(m, s, h, (kind + paint() * 0.02) % 1)) F.add(mat, shape, u, y, d);
-    }
-  }
+  const rack = Goods.rack;
   const shelf = (F, u, w, d, rows, high) => { for (let i = 0; i < rows; i++) F.box(M.go, u, 0.35 + i * (high + 0.1), d, w, 0.03, 0.3), rack(F, u - w / 2, u + w / 2, 0.38 + i * (high + 0.1), d, high); for (const s of [-1, 1]) F.box(M.go, u + s * w / 2, 0, d, 0.04, 0.35 + rows * (high + 0.1), 0.3); };
   const STUFF = {
     tap(F, w, deep) { shelf(F, 0, w - 0.3, -deep + 0.22, 6, 0.28), F.box(M.goSang, w * 0.24, 0, -0.5, w * 0.36, 0.86, 0.5), F.box(M.kinh, w * 0.24, 0.86, -0.5, w * 0.34, 0.3, 0.4); },

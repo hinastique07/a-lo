@@ -1,0 +1,281 @@
+// Kho đồ vật: lon, chai, hộp, gói có nhãn in riêng, máy tính, đồ treo tường, và các loại vàng mã. Tiệm nào cần thì lấy từ đây.
+// Mọi hình in (nhãn, màn hình, mặt đồng hồ...) nằm chung trên một tấm ảnh lớn, nên cả trăm món hàng mà máy chỉ phải vẽ một lần.
+// Mỗi món là một danh sách [chất liệu, khối], đáy nằm ở y = 0, mặt trước quay về +z.
+
+const Goods = (() => {
+  const { M, dye, softBox } = Scenery, PI = Math.PI, SIDE = 2048;
+  const c = Object.assign(document.createElement("canvas"), { width: SIDE, height: SIDE }).getContext("2d");
+  const write = Print.write, EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+  const dice = makeRandom(88); // dãy số riêng, xếp lại hàng thì cả xóm không bị xáo theo
+  let px = 0, py = 0, row = 0;
+  // Xin một ô trên tấm ảnh, vẽ vào đó, trả về vị trí để dán lên khối
+  function cell(w, h, draw) {
+    if (px + w > SIDE) (px = 0), (py += row), (row = 0);
+    const x = px, y = py;
+    (px += w), (row = Math.max(row, h));
+    c.save(), c.beginPath(), c.rect(x, y, w, h), c.clip(), c.translate(x, y), draw(c, w, h), c.restore();
+    return { u0: (x + 2) / SIDE, u1: (x + w - 2) / SIDE, v0: 1 - (y + h - 2) / SIDE, v1: 1 - (y + 2) / SIDE };
+  }
+  const fill = (color, x, y, w, h, r = 0) => ((c.fillStyle = color), c.beginPath(), r ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h), c.fill());
+  const icon = (e, x, y, size) => ((c.font = `${size}px ${EMOJI}`), (c.textAlign = "center"), (c.textBaseline = "middle"), (c.fillStyle = "#000000"), c.fillText(e, x, y + size * 0.05));
+
+  // ---------- Màn hình ----------
+
+  const taskbar = (w, h) => (fill("#161b26", 0, h - 20, w, 20), ["#4f9fd0", "#eab63a", "#48a35b", "#d8453f"].forEach((q, i) => fill(q, 8 + i * 18, h - 15, 11, 11, 3)), write(c, "10:10", w - 22, h - 10, 40, 11, { weight: 600 }));
+  const win = (x, y, w, h, title, body = "#ffffff") => (fill("rgb(0 0 0 / 0.25)", x + 3, y + 4, w, h, 6), fill(body, x, y, w, h, 6), fill("#2b3242", x, y, w, 18, 5), write(c, title, x + 8, y + 10, w - 60, 11, { weight: 700, align: "left" }), ["#eab63a", "#48a35b", "#d8453f"].forEach((q, i) => fill(q, x + w - 42 + i * 13, y + 5, 8, 8, 4)));
+  const bars = (x, y, w, n, color = "#c9d0da", step = 11) => { for (let i = 0; i < n; i++) fill(color, x, y + i * step, w * (0.55 + ((i * 37) % 45) / 100), 5, 2); };
+  const SCREENS = {
+    ban: cell(384, 256, (_, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#2f6ac0"), g.addColorStop(1, "#6fb6c9"), (c.fillStyle = g), c.fillRect(0, 0, w, h); for (let i = 0; i < 5; i++) fill(["#eab63a", "#f3f1ea", "#48a35b", "#d8453f", "#8d5bb0"][i], 12, 12 + i * 40, 22, 20, 5), bars(10, 36 + i * 40, 26, 1, "rgb(255 255 255 / 0.8)"); win(76, 26, 190, 150, "Bài tập nhóm.doc"), bars(90, 58, 160, 9), win(214, 84, 150, 132, "Tin nhắn", "#eef2f7"); [["#ffffff", 224, 110], ["#9fd6ff", 262, 134], ["#ffffff", 224, 158], ["#9fd6ff", 250, 182]].forEach(([q, x, y]) => fill(q, x, y, 92, 17, 8)), taskbar(w, h); }),
+    nhay: cell(384, 256, (_, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#4fb0e8"), g.addColorStop(1, "#d6f1ff"), (c.fillStyle = g), c.fillRect(0, 0, w, h); for (const [x, y, r] of [[60, 60, 20], [84, 56, 26], [110, 62, 18], [280, 44, 20], [304, 40, 24]]) (c.fillStyle = "#ffffff"), c.beginPath(), c.arc(x, y, r, 0, 7), c.fill(); fill("#3f9a4a", 0, 196, w, 60), fill("#a8642c", 0, 208, w, 48); for (let i = 0; i < 24; i++) fill("#8a4a1e", (i % 12) * 32 + (i > 11 ? 16 : 0), 212 + Math.floor(i / 12) * 20, 28, 2); [[120, 150], [146, 150], [172, 150], [260, 118], [286, 118]].forEach(([x, y]) => (fill("#d9a441", x, y, 24, 20, 3), write(c, "?", x + 12, y + 11, 20, 16))); for (let i = 0; i < 4; i++) (c.fillStyle = "#ffd45c"), c.beginPath(), c.ellipse(132 + i * 46, 104 - (i % 2) * 14, 7, 9, 0, 0, 7), c.fill(); icon("🐕", 92, 178, 40), write(c, "XU 41   MẠNG 2", 76, 18, 130, 15, { align: "center" }); }),
+    dua: cell(384, 256, (_, w, h) => { fill("#3a2a5a", 0, 0, w, h * 0.5), fill("#e8792b", 0, h * 0.38, w, h * 0.14); (c.fillStyle = "#ffd45c"), c.beginPath(), c.arc(w / 2, h * 0.46, 30, 0, 7), c.fill(), fill("#2f6b3a", 0, h * 0.5, w, h * 0.5); (c.fillStyle = "#4a4d55"), c.beginPath(), c.moveTo(w * 0.47, h * 0.5), c.lineTo(w * 0.53, h * 0.5), c.lineTo(w * 1.02, h), c.lineTo(-w * 0.02, h), c.fill(); for (let i = 0; i < 6; i++) { const t = (i / 6) ** 1.7; fill("#f3f1ea", w / 2 - 2 - t * 5, h * (0.52 + t * 0.48), 4 + t * 10, 4 + t * 16); } icon("🏎️", w * 0.5, h * 0.82, 64), write(c, "VÒNG 2/3", 48, 20, 90, 17), write(c, "88", w - 44, h - 28, 60, 36), write(c, "km/h", w - 44, h - 10, 50, 11); }),
+    quay: cell(384, 256, (_, w, h) => { fill("#f2f4f6", 0, 0, w, h), fill("#1f4f96", 0, 0, w, 32), write(c, "BÁN HÀNG", 12, 17, 200, 17, { align: "left" }); ["#f0b93a", "#e0762f", "#48a35b", "#4f9fd0", "#d96aa6", "#8d5bb0", "#c2353c", "#59b7a5", "#a8642c"].forEach((q, i) => (fill(q, 12 + (i % 3) * 76, 44 + Math.floor(i / 3) * 66, 68, 58, 7), bars(20 + (i % 3) * 76, 88 + Math.floor(i / 3) * 66, 50, 1, "rgb(255 255 255 / 0.85)"))); fill("#ffffff", 244, 44, 128, 150, 6), bars(254, 58, 76, 8, "#9aa5b4", 15), bars(344, 58, 20, 8, "#5a6575", 15), fill("#2f8f55", 244, 202, 128, 40, 7), write(c, "THU TIỀN", 308, 223, 110, 18); }),
+    don: cell(384, 256, (_, w, h) => { fill("#e9efe9", 0, 0, w, h), fill("#1f5a3a", 0, 0, w, 36), write(c, "TIẾP NHẬN TIN BÁO", 14, 19, 300, 17, { align: "left" }); ["Họ tên", "Số lạ gọi tới", "Giả làm ai", "Đòi bao nhiêu"].forEach((t, i) => (write(c, t, 16, 58 + i * 40, 120, 13, { align: "left", color: "#2b3a30", weight: 700 }), fill("#ffffff", 140, 46 + i * 40, 226, 25, 4), bars(148, 56 + i * 40, 150, 1, "#8a9a90"))), fill("#c2353c", 236, 212, 130, 30, 6), write(c, "LƯU HỒ SƠ", 301, 228, 110, 14); }),
+    phim: cell(384, 256, (_, w, h) => { fill("#0d0f16", 0, 0, w, h); const g = c.createRadialGradient(w / 2, 100, 10, w / 2, 100, 170); g.addColorStop(0, "#f2c179"), g.addColorStop(1, "#27314a"), (c.fillStyle = g), c.fillRect(0, 16, w, 190); icon("🌅", w / 2, 100, 110), write(c, "Tập 417: Ai cũng khóc", w / 2, 190, 300, 16, { weight: 700, edge: "#000000" }), fill("#3a4152", 20, 222, w - 40, 6, 3), fill("#d8453f", 20, 222, 190, 6, 3), fill("#ffffff", 204, 218, 14, 14, 7); }),
+    in: cell(384, 256, (_, w, h) => { fill("#aab4c2", 0, 0, w, h), fill("#2b3242", 0, 0, w, 30), write(c, "Luận văn bản cuối (9).pdf", 12, 16, 300, 14, { align: "left", weight: 700 }); for (const x of [70, 204]) fill("#ffffff", x, 44, 114, 158, 2), fill("#2b3242", x + 20, 58, 74, 7, 2), bars(x + 12, 76, 90, 10, "#b8c0cc"); fill("#2f78c4", 128, 212, 128, 32, 7), write(c, "IN 2 MẶT", 192, 229, 110, 15); }),
+    khoa: cell(384, 256, (_, w, h) => { fill("#1b2233", 0, 0, w, h); for (let i = 0; i < 9; i++) (c.fillStyle = `hsl(${205 + i * 6} 55% ${24 + i * 3}%)`), c.beginPath(), c.arc(w * 0.7, h * 1.1, 250 - i * 26, 0, 7), c.fill(); write(c, "10:10", w / 2, h * 0.36, 200, 58, { weight: 300 }), write(c, "Bấm phím bất kỳ", w / 2, h * 0.62, 200, 16, { weight: 600 }); }),
+  };
+
+  // ---------- Nhãn hàng. Tên toàn đồ bịa ----------
+
+  const label = ([name, sub, bg, hot, fg, e]) => cell(256, 256, (_, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, bg), g.addColorStop(1, `color-mix(in srgb, ${bg}, #000000 22%)`), (c.fillStyle = g), c.fillRect(0, 0, w, h);
+    (c.fillStyle = hot), c.beginPath(), c.moveTo(0, h * 0.52), c.bezierCurveTo(w * 0.3, h * 0.36, w * 0.6, h * 0.66, w, h * 0.44), c.lineTo(w, h * 0.54), c.bezierCurveTo(w * 0.6, h * 0.76, w * 0.3, h * 0.46, 0, h * 0.64), c.fill();
+    (c.fillStyle = "rgb(255 255 255 / 0.9)"), c.beginPath(), c.arc(w / 2, h * 0.6, w * 0.19, 0, 7), c.fill(), (c.strokeStyle = hot), (c.lineWidth = 5), c.stroke();
+    icon(e, w / 2, h * 0.6, w * 0.26);
+    const words = name.split(" "), half = words.length > 2 ? Math.ceil(words.length / 2) : words.length > 1 && name.length > 8 ? 1 : words.length;
+    const lines = [words.slice(0, half).join(" "), words.slice(half).join(" ")].filter(Boolean), size = lines.length > 1 ? 42 : 56;
+    lines.forEach((t, i) => write(c, t, w / 2, h * (lines.length > 1 ? 0.13 + i * 0.17 : 0.21), w * 0.84, size, { color: fg, edge: fg === "#ffffff" ? "rgb(0 0 0 / 0.35)" : undefined }));
+    fill(hot, w * 0.16, h * 0.845, w * 0.68, 26, 13), write(c, sub, w / 2, h * 0.9, w * 0.6, 17, { color: fg === "#ffffff" || fg === "#fff1c9" ? "#2b1c14" : "#ffffff", weight: 800 });
+    for (let i = 0; i < 11; i++) fill("#1c1e22", 8 + i * 3, h - 24, 1 + (i % 3) * 0.7, 18); // mã vạch
+  });
+  const ITEMS = [
+    ["lon", ["BÒ NGỦ", "Tăng lực từ từ", "#2447a5", "#f0b93a", "#ffffff", "🐂"]], ["lon", ["CHANH CHẢNH", "Soda chanh", "#3f9a4a", "#f6ef6a", "#ffffff", "🍋"]], ["lon", ["CAM 417", "Cam có ga", "#e0702a", "#ffe08a", "#ffffff", "🍊"]],
+    ["lon", ["DỪA TƯƠI", "Nước dừa lon", "#dcefd8", "#2f8f55", "#1f5a35", "🥥"]], ["lon", ["TRÀ ĐÀO", "Ít ngọt", "#f3b6a0", "#c2353c", "#7a1f24", "🍑"]], ["lon", ["CÀ PHÊ LON", "Đen đậm", "#2b1c16", "#d9a441", "#fff1c9", "☕"]],
+    ["chai", ["NƯỚC MẮM NGOẠI", "40 độ đạm", "#8a2a1f", "#f0b93a", "#fff1c9", "🐟"], "#5a2412", "#c2353c"], ["chai", ["TƯƠNG ỚT", "Cay muốn khóc", "#f6e3b0", "#c2242c", "#a31d24", "🌶️"], "#c8281f", "#2f8f55"], ["chai", ["NƯỚC SUỐI", "Nhạt mà thiệt", "#dff1fb", "#2f78c4", "#1f4f96", "💧"], "#bfe3f4", "#2f78c4"], ["chai", ["DẦU PHỘNG", "Ép nguyên chất", "#f6d77a", "#a8642c", "#5a2a14", "🥜"], "#e6b23c", "#eab63a"], ["chai", ["RỬA CHÉN", "Hương chanh", "#e9f6c8", "#2f8f55", "#1f5a35", "🍋"], "#9fd35c", "#f3f1ea"],
+    ["hop", ["MÌ HAI TÔM", "Tôm vẽ trên gói", "#d93f2a", "#ffd45c", "#ffffff", "🦐"]], ["sua", ["SỮA BÒ VUI", "Có đường", "#e6f2fb", "#2f78c4", "#1f4f96", "🐄"]], ["hop", ["BÁNH QUY BƠ", "Giòn tan", "#7a3b2a", "#f0c36a", "#fff1c9", "🍪"]], ["hop", ["TRÀ LÀI", "100 gói", "#2f6b52", "#e8dfb0", "#ffffff", "🍵"]], ["hop", ["BỘT GIẶT", "Trắng bóc", "#3f86d0", "#ffd45c", "#ffffff", "👕"]], ["hop", ["NGŨ CỐC", "Ăn sáng cho lẹ", "#f0b93a", "#c2353c", "#7a1f24", "🌾"]],
+    ["goi", ["BIM BIM CUA", "Có mùi cua", "#e0563a", "#ffe08a", "#ffffff", "🦀"]], ["goi", ["KHOAI LÁT", "Nửa gói là gió", "#f3c53c", "#c2353c", "#7a1f24", "🥔"]], ["goi", ["KẸO DẺO", "Đủ màu", "#d96aa6", "#fff1c9", "#ffffff", "🍬"]], ["goi", ["ĐẬU RANG", "Muối ớt", "#6d8f3a", "#ffe08a", "#ffffff", "🌰"]], ["goi", ["RONG BIỂN", "Cuộn giòn", "#1f5a4a", "#9fe0c0", "#ffffff", "🌊"]],
+  ].map(([form, look, body, cap]) => ({ form, color: look[2], body, cap, art: label(look) }));
+
+  // ---------- Vàng mã, đồ giấy, đồ treo tường ----------
+
+  const ART = {
+    // Giấy vàng: nền vàng chanh, ô lá kim ở giữa, dấu son
+    vang: cell(256, 256, (_, w, h) => { fill("#ecd58a", 0, 0, w, h); for (let i = 0; i < 90; i++) fill(`rgb(150 110 40 / ${0.04 + (i % 5) * 0.02})`, (i * 53) % w, (i * 97) % h, 20 + (i % 4) * 14, 1.5); const g = c.createLinearGradient(50, 50, 200, 200); g.addColorStop(0, "#f7d36a"), g.addColorStop(0.45, "#fff1b0"), g.addColorStop(0.55, "#d79b2a"), g.addColorStop(1, "#f0c050"), (c.fillStyle = g), c.fillRect(54, 54, 148, 148); (c.strokeStyle = "#c22a22"), (c.lineWidth = 7), c.strokeRect(20, 20, w - 40, h - 40); (c.lineWidth = 2.5), c.strokeRect(32, 32, w - 64, h - 64); (c.lineWidth = 6), c.beginPath(), c.arc(128, 128, 44, 0, 7), c.stroke(), write(c, "LỘC", 128, 130, 76, 42, { color: "#c22a22", font: Print.SERIF }); }),
+    ao: cell(256, 256, (_, w, h) => { fill("#fbf3df", 0, 0, w, h), (c.strokeStyle = "#c2353c"), (c.lineWidth = 8), c.strokeRect(8, 8, w - 16, h - 16); (c.fillStyle = "#2b4f96"), c.beginPath(), [[96, 52], [60, 68], [38, 122], [62, 132], [76, 106], [76, 184], [180, 184], [180, 106], [194, 132], [218, 122], [196, 68], [160, 52], [128, 84]].forEach(([x, y]) => c.lineTo(x, y)), c.fill(); fill("#ffffff", 122, 84, 12, 24), fill("#c2353c", 124, 86, 8, 52, 3); for (let i = 0; i < 3; i++) fill("#eab63a", 142, 112 + i * 22, 8, 8, 4); write(c, "BỘ VEST GIẤY", 128, 212, 220, 26, { color: "#a31d24" }), write(c, "Mặc một lần", 128, 236, 200, 15, { color: "#5a2a14", weight: 700 }); }),
+    dep: cell(256, 256, (_, w, h) => { fill("#fbf3df", 0, 0, w, h), (c.strokeStyle = "#2f8f55"), (c.lineWidth = 8), c.strokeRect(8, 8, w - 16, h - 16), icon("👒", 84, 80, 78), icon("👞", 178, 86, 74), icon("⌚", 84, 156, 56), icon("👓", 172, 156, 64), write(c, "ĐỦ BỘ ĐI CHƠI", 128, 212, 220, 26, { color: "#1f5a35" }), write(c, "Giấy thiệt, đồ giả", 128, 236, 200, 15, { color: "#5a2a14", weight: 700 }); }),
+    may: cell(128, 256, (_, w, h) => { fill("#14161f", 0, 0, w, h), fill("#2f6ac0", 10, 22, w - 20, 168, 8); for (let i = 0; i < 9; i++) fill(["#eab63a", "#48a35b", "#d8453f", "#f3f1ea", "#8d5bb0"][i % 5], 22 + (i % 3) * 30, 62 + Math.floor(i / 3) * 34, 22, 22, 6); write(c, "10:10", 64, 42, 90, 20), write(c, "ĐIỆN THOẠI GIẤY", 64, 212, 112, 17, { color: "#ffe08a" }), write(c, "Sóng dưới đó khỏe lắm", 64, 236, 116, 11, { weight: 700 }); }),
+    nhang: cell(128, 256, (_, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "#8f1a1d"), g.addColorStop(0.5, "#d2352f"), g.addColorStop(1, "#8f1a1d"), (c.fillStyle = g), c.fillRect(0, 0, w, h); (c.strokeStyle = "#f0c050"), (c.lineWidth = 5), c.strokeRect(10, 10, w - 20, h - 20); icon("🐉", 64, 76, 70), write(c, "NHANG", 64, 142, 100, 34, { color: "#ffe08a", font: Print.SERIF }), write(c, "QUẾ", 64, 180, 90, 34, { color: "#ffe08a", font: Print.SERIF }), write(c, "Thơm cả hẻm", 64, 220, 100, 15, { color: "#fff1c9", weight: 700 }); }),
+    nha: cell(256, 256, (_, w, h) => { fill("#f7dfb8", 0, 0, w, h), fill("#c2353c", 0, 0, w, 16), fill("#c2353c", 0, 118, w, 12), fill("#a8642c", 0, 238, w, 18); for (const [x, y] of [[26, 34], [96, 34], [166, 34], [26, 148], [166, 148]]) fill("#ffffff", x - 5, y - 5, 74, 74), fill("#4f9fd0", x, y, 64, 64), fill("#ffffff", x + 29, y, 6, 64), fill("#ffffff", x, y + 29, 64, 6); fill("#7a3b2a", 100, 142, 56, 96, 4), fill("#eab63a", 142, 190, 7, 7, 4), write(c, "PHÚC", 128, 124, 90, 12, { color: "#ffe08a" }); }),
+    dongho: cell(256, 256, (_, w, h) => { fill("#fbf9f1", 0, 0, w, h); for (let i = 0; i < 60; i++) { const a = (i * PI) / 30, r = i % 5 ? 116 : 108; (c.strokeStyle = "#25272a"), (c.lineWidth = i % 5 ? 2 : 5), c.beginPath(), c.moveTo(128 + Math.sin(a) * r, 128 - Math.cos(a) * r), c.lineTo(128 + Math.sin(a) * 121, 128 - Math.cos(a) * 121), c.stroke(); } for (let i = 1; i <= 12; i++) write(c, String(i), 128 + Math.sin((i * PI) / 6) * 90, 129 - Math.cos((i * PI) / 6) * 90, 40, 27, { color: "#25272a", weight: 700 }); for (const [a, r, t, q] of [[-PI / 3 + 0.09, 52, 9, "#25272a"], [PI / 3, 82, 6, "#25272a"], [3.5, 92, 2, "#c2353c"]]) (c.strokeStyle = q), (c.lineWidth = t), (c.lineCap = "round"), c.beginPath(), c.moveTo(128, 128), c.lineTo(128 + Math.sin(a) * r, 128 - Math.cos(a) * r), c.stroke(); fill("#c2353c", 121, 121, 14, 14, 7); }),
+    lich: cell(256, 256, (_, w, h) => { fill("#fffdf6", 0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, 120); g.addColorStop(0, "#f5a45c"), g.addColorStop(1, "#ffe2a8"), (c.fillStyle = g), c.fillRect(0, 0, w, 120); (c.fillStyle = "#2f6b52"), c.beginPath(), c.moveTo(0, 120), c.lineTo(0, 88), c.quadraticCurveTo(60, 56, 120, 90), c.quadraticCurveTo(190, 50, 256, 84), c.lineTo(256, 120), c.fill(), icon("🛶", 168, 104, 34); write(c, "MỖI NGÀY MỘT TRANG", 128, 24, 230, 17); for (let i = 0; i < 35; i++) { const x = 26 + (i % 7) * 34, y = 146 + Math.floor(i / 7) * 22; if (i < 31) write(c, String(i + 1), x, y, 26, 15, { color: i % 7 === 6 ? "#c2353c" : "#25272a", weight: 700 }); } (c.strokeStyle = "#c2353c"), (c.lineWidth = 3), c.beginPath(), c.arc(26 + 34 * 2, 168, 12, 0, 7), c.stroke(); }),
+    gay: ["#8a2a2a", "#1f4f6b", "#2f5a3a", "#5a3a6b", "#c98a3a", "#2b2d33", "#b8583a", "#e8dfc8"].map((q, i) => cell(64, 256, (_, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, `color-mix(in srgb, ${q}, #000000 30%)`), g.addColorStop(0.5, q), g.addColorStop(1, `color-mix(in srgb, ${q}, #000000 30%)`), (c.fillStyle = g), c.fillRect(0, 0, w, h); const gold = i === 7 ? "#8a2a2a" : "#f0d48a"; for (const y of [16, 22, 226, 234]) fill(gold, 0, y, w, 3); c.save(), c.translate(w / 2, 118), c.rotate(PI / 2), write(c, ["VĂN HỌC", "TOÁN 1", "NẤU ĂN", "THƠ TÌNH", "DU KÝ", "VẬT LÝ", "TRINH THÁM", "TỪ ĐIỂN"][i], 0, 0, 170, 32, { color: gold, font: i % 2 ? Print.SANS : Print.SERIF }), c.restore(); })),
+    bangkhen: cell(256, 192, (_, w, h) => { fill("#fdf6df", 0, 0, w, h), (c.strokeStyle = "#c98a2a"), (c.lineWidth = 9), c.strokeRect(10, 10, w - 20, h - 20), (c.lineWidth = 2), c.strokeRect(20, 20, w - 40, h - 40); write(c, "GIẤY KHEN", 128, 54, 190, 32, { color: "#a31d24", font: Print.SERIF }), write(c, "Tiệm không thối tiền thiếu", 128, 88, 200, 16, { color: "#2b2d30", weight: 700 }), bars(64, 108, 128, 3, "#c9bfa4"); (c.fillStyle = "#c2353c"), c.beginPath(), c.arc(196, 150, 19, 0, 7), c.fill(), write(c, "✓", 196, 151, 30, 24), (c.strokeStyle = "#2f4f96"), (c.lineWidth = 2.5), c.beginPath(), c.moveTo(40, 158), c.bezierCurveTo(62, 128, 66, 176, 84, 150), c.bezierCurveTo(94, 136, 96, 166, 112, 152), c.stroke(); }),
+    phim: cell(384, 128, (_, w, h) => { fill("#1c1e24", 0, 0, w, h); const rows = ["1234567890-=", "QWERTYUIOP[]", "ASDFGHJKL;'", "ZXCVBNM,./"]; rows.forEach((r, j) => [...r].forEach((ch, i) => (fill("#3a3e48", 22 + i * 29 + j * 8, 6 + j * 25, 25, 21, 4), write(c, ch, 34 + i * 29 + j * 8, 17 + j * 25, 20, 13, { weight: 600 })))); fill("#3a3e48", 110, 106, 150, 18, 4); for (const x of [22, 52, 82, 266, 296, 326]) fill("#3a3e48", x, 106, 25, 18, 4); }),
+    tien: [["#3f8f6a", "500.000"], ["#b8586a", "200.000"]].map(([q, t], i) => cell(256, 128, (_, w, h) => { fill("#f3ecd2", 0, 0, w, h), fill(q, 8, 8, w - 16, h - 16, 6), fill("#f3ecd2", 18, 18, w - 36, h - 36, 4); for (let k = 0; k < 9; k++) (c.strokeStyle = `color-mix(in srgb, ${q}, transparent 55%)`), (c.lineWidth = 2), c.beginPath(), c.arc(70, 64, 8 + k * 5, 0, 7), c.stroke(); icon(i ? "🐢" : "🏯", 70, 64, 44), write(c, t, 172, 50, 120, 28, { color: q }), write(c, "CHỈ XÀI Ở DƯỚI ĐÓ", 172, 82, 124, 12, { color: "#5a2a14", weight: 800 }); })),
+    canh: cell(128, 128, (_, w, h) => { fill("#dccf9c", 0, 0, w, h); for (let y = 0; y < h; y += 3) fill(y % 9 ? "#efe3b4" : "#c2922e", 0, y, w, 1.6); }), // cạnh một xấp giấy nhìn ngang
+    o: cell(128, 128, (_, w, h) => { fill("#f4f2ea", 0, 0, w, h, 10); for (const y of [36, 92]) { fill("#dedbd0", 22, y - 24, 84, 48, 12); for (const x of [48, 80]) fill("#25272a", x - 5, y - 9, 10, 18, 5); } }),
+    chua: cell(128, 128, (_, w, h) => { fill("#f3f1ea", 0, 0, w, h), fill("#c2242c", 0, 0, w, 30), write(c, "CHỮA CHÁY", 64, 16, 118, 18), icon("🔥", 36, 72, 42), icon("👉", 90, 72, 36), write(c, "Rút chốt, bóp cò", 64, 112, 118, 14, { color: "#25272a", weight: 700 }); }),
+    gia: ["5K", "10K", "15K", "20K", "25K", "50K"].map((t, i) => cell(64, 48, (_, w, h) => { fill(i % 2 ? "#ffe36a" : "#fffdf2", 0, 0, w, h), fill("#c2242c", 0, 0, w, 11), write(c, t, w / 2, 31, 56, 27, { color: "#c2242c" }); })),
+    giay: cell(192, 128, (_, w, h) => { fill("#fffdf5", 0, 0, w, h); for (let i = 0; i < 7; i++) fill("#a9c6e0", 0, 22 + i * 15, w, 1.5); (c.strokeStyle = "#2f4f96"), (c.lineWidth = 2); for (let i = 0; i < 5; i++) { c.beginPath(); for (let x = 12; x < 110 + ((i * 31) % 60); x += 3) c.lineTo(x, 18 + i * 15 + Math.sin(x * 0.9 + i) * 3.5); c.stroke(); } }),
+  };
+  if (py + row > SIDE) console.warn("Tấm ảnh nhãn hàng đã đầy", py + row);
+
+  const map = new THREE.CanvasTexture(c.canvas);
+  (map.colorSpace = THREE.SRGBColorSpace), (map.anisotropy = 8);
+  const PAPER = dye(new THREE.MeshStandardMaterial({ map, roughness: 0.72, vertexColors: true })), SLICK = dye(new THREE.MeshStandardMaterial({ map, roughness: 0.26, metalness: 0.05, envMapIntensity: 0.8, vertexColors: true })), LIT = dye(new THREE.MeshBasicMaterial({ map, vertexColors: true }));
+
+  // ---------- Đồ nghề nặn ----------
+
+  // Dán một ô ảnh lên khối: uv từ 0 tới 1 co lại cho vừa ô đó
+  function stick(g, { u0, u1, v0, v1 }) {
+    const uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * (u1 - u0), v0 + uv.getY(i) * (v1 - v0));
+    return g;
+  }
+  const plane = (art, w, h) => stick(new THREE.PlaneGeometry(w, h), art);
+  const box = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z);
+  const soft = (w, h, d, x = 0, y = 0, z = 0) => softBox(w, h, d).translate(x, y + h / 2, z);
+  const cyl = (r2, r1, h, x = 0, y = 0, z = 0, n = 18, open = false) => new THREE.CylinderGeometry(r2, r1, h, n, 1, open).translate(x, y + h / 2, z);
+  const lathe = (pts, n = 16) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n);
+  const pipe = (pts, r, n = 6) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), pts.length * 5, r, n);
+  const ring = (r, t, arc = PI * 2, n = 20) => new THREE.TorusGeometry(r, t, 6, n, arc);
+  // Nhãn quấn quanh thân tròn: in hai lần, mặt trước và mặt sau
+  const wrap = (art, r, y, h, n = 9, r2 = r) => [-PI / 2, PI / 2].map((from) => stick(new THREE.CylinderGeometry(r2, r, h, n, 1, true, from, PI), art).translate(0, y + h / 2, 0));
+  const g = (color) => dye("gloss", color), f = (color) => dye("cloth", color), m = (color) => dye("matte", color);
+
+  const RED = g("#c2353c"), GOLD = g("#d9a441");
+
+  // ---------- Món hàng ----------
+
+  const FORM = {
+    // Lon nhôm: cổ thắt, vành nắp, mặt nắp lõm, khoen giật
+    lon({ art }, k, near) {
+      const r = 0.034 * k, h = 0.126 * k;
+      const out = [[M.inox, lathe([[r * 0.72, 0.003], [r * 0.8, 0], [r, h * 0.07]], 18)], [M.inox, lathe([[r, h * 0.89], [r * 0.84, h * 0.965], [r * 0.88, h * 0.985], [r * 0.86, h], [r * 0.8, h * 0.985], [r * 0.76, h * 0.965], [0, h * 0.965]], 18)], ...wrap(art, r, h * 0.07, h * 0.82, 9).map((q) => [SLICK, q])];
+      if (near) out.push([M.inox, ring(r * 0.24, r * 0.07, PI * 2, 12).rotateX(PI / 2).translate(0, h * 0.985, r * 0.16)], [M.inox, box(r * 0.3, r * 0.06, r * 0.5, 0, h * 0.972, -r * 0.2)], [M.than ?? M.den, new THREE.CircleGeometry(r * 0.3, 12).rotateX(-PI / 2).scale(1, 1, 0.8).translate(0, h * 0.967, r * 0.42)]);
+      return out;
+    },
+    chai({ art, body, cap }, k) {
+      const r = 0.038 * k, h = 0.27 * k;
+      return [[g(body), lathe([[0, 0.002], [r * 0.9, 0], [r, h * 0.03], [r, h * 0.6], [r * 0.86, h * 0.69], [r * 0.42, h * 0.8], [r * 0.38, h * 0.92]], 16)], ...wrap(art, r * 1.02, h * 0.14, h * 0.4).map((q) => [PAPER, q]), [g(cap), lathe([[r * 0.44, h * 0.87], [r * 0.48, h * 0.88], [r * 0.48, h * 0.98], [r * 0.42, h], [0, h]], 14)], [g(cap), cyl(r * 0.46, r * 0.46, h * 0.012, 0, h * 0.845, 0, 14, true)]];
+    },
+    hop({ art, color }, k) {
+      const w = 0.15 * k, h = 0.19 * k, d = 0.062 * k;
+      return [[m(color), box(w, h, d)], [PAPER, plane(art, w - 0.002, h - 0.002).translate(0, h / 2, d / 2 + 0.0008)], [PAPER, plane(art, d - 0.002, h - 0.002).rotateY(PI / 2).translate(w / 2 + 0.0008, h / 2, 0)], [PAPER, plane(art, d - 0.002, h - 0.002).rotateY(-PI / 2).translate(-w / 2 - 0.0008, h / 2, 0)], [M.trang, box(w * 0.5, 0.0012, d * 0.3, 0, h, 0)]];
+    },
+    // Hộp sữa: nóc gấp hình mái nhà, nắp vặn
+    sua({ art, color }, k) {
+      const w = 0.078 * k, h = 0.185 * k, roof = new THREE.CylinderGeometry(0.001, w * 0.707, w * 0.5, 4, 1).rotateY(PI / 4).scale(1, 1, 1).translate(0, h + w * 0.25, 0);
+      return [[m(color), box(w, h, w)], ...[0, 1, 2, 3].map((i) => [PAPER, plane(art, w - 0.002, h - 0.002).translate(0, h / 2, w / 2 + 0.0008).rotateY((i * PI) / 2)]), [m(color), roof], [M.trang, box(w, 0.026 * k, 0.006, 0, h + w * 0.36, 0)], [g("#c2353c"), cyl(0.013 * k, 0.013 * k, 0.014 * k, 0, h + w * 0.2, w * 0.28, 12)]];
+    },
+    // Gói bánh: bụng căng gió, hai mép hàn răng cưa
+    goi({ art, color }, k) {
+      const w = 0.165 * k, h = 0.23 * k, face = (way) => {
+        const q = new THREE.PlaneGeometry(1, 1, 6, 8), p = q.attributes.position;
+        for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 2, y = p.getY(i) * 2, puff = Math.max(0, 1 - y * y * y * y) ** 0.6 * Math.max(0, 1 - x * x) ** 0.55; p.setXYZ(i, (x * w * (1 - 0.06 * puff)) / 2, ((y + 1) * h) / 2, puff * 0.034 * k + Math.sin(y * 9 + x * 3) * 0.0016 * puff); }
+        return q.computeVertexNormals(), stick(way ? q.rotateY(PI) : q, art);
+      };
+      return [[SLICK, face(0)], [SLICK, face(1)], ...[0.004, h - 0.012].map((y) => [g(color), box(w, 0.011, 0.004, 0, y, 0)])];
+    },
+  };
+  const SIZE = { lon: [0.074, 0.126], chai: [0.084, 0.27], hop: [0.158, 0.19], sua: [0.086, 0.225], goi: [0.172, 0.23] }; // bề ngang, bề cao
+  // Một món theo số thứ tự, cao nhất là high. near: đứng sát mặt người chơi nên nặn thêm chi tiết
+  function item(i, high = 1, near = false) {
+    const it = ITEMS[((i % ITEMS.length) + ITEMS.length) % ITEMS.length], [w, h] = SIZE[it.form], k = Math.min(1.25, high / h);
+    return { parts: FORM[it.form](it, k, near), wide: w * k, form: it.form };
+  }
+  const only = (...forms) => ITEMS.map((it, i) => i).filter((i) => forms.includes(ITEMS[i].form));
+
+  // ---------- Đặt món vào khung nhà F ----------
+
+  // u, y, d là chỗ đặt, ry là xoay quanh trục đứng
+  const put = (F, parts, u, y, d, ry = 0) => parts.forEach(([mat, q]) => F.add(mat, q, u, y, d, 0, ry, 0));
+  // Một kệ hàng: mỗi loại đứng thành cụm vài món. edge: mép kệ cách hàng bao xa, để dán bảng giá, 0 là không dán
+  function rack(F, u0, u1, y, d, high = 0.22, list = ITEMS.map((_, i) => i), edge = 0.152) {
+    const roll = dice;
+    for (let u = u0 + 0.03; u < u1 - 0.06; ) {
+      const i = list[Math.floor(roll() * list.length)], n = 2 + Math.floor(roll() * 3), first = item(i, high * (0.84 + roll() * 0.14));
+      const gap = first.wide + 0.008, from = u;
+      let k = 0;
+      for (; k < n && u + first.wide < u1; k++, u += gap) put(F, first.parts, u + first.wide / 2, y, d + (roll() - 0.5) * 0.012, (roll() - 0.5) * 0.12);
+      if (!k) break;
+      if (edge && k > 1) F.add(PAPER, plane(ART.gia[i % 6], 0.062, 0.042), (from + u) / 2, y - 0.018, d + edge);
+      u += 0.03;
+    }
+  }
+  // Sách đứng trên kệ: gáy có chữ, ruột giấy, vài cuốn ngả vào nhau
+  function books(F, u0, u1, y, d, high = 0.28) {
+    const roll = dice;
+    for (let u = u0 + 0.01; u < u1 - 0.05; ) {
+      const i = Math.floor(roll() * 8), t = 0.026 + roll() * 0.034, h = high * (0.74 + roll() * 0.26), deep = 0.14 + roll() * 0.05, lean = roll() < 0.07 ? 0.13 : 0, x = u + t / 2 + lean * h * 0.5;
+      const q = m(["#8a2a2a", "#1f4f6b", "#2f5a3a", "#5a3a6b", "#c98a3a", "#2b2d33", "#b8583a", "#e8dfc8"][i]);
+      F.add(q, new THREE.BoxGeometry(t, h, deep), x, y + h / 2, d, 0, 0, lean), F.add(M.giay, new THREE.BoxGeometry(t - 0.006, h - 0.008, deep - 0.004), x - 0.0005, y + h / 2 + 0.005, d - 0.003, 0, 0, lean);
+      F.add(PAPER, plane(ART.gay[i], t, h), x, y + h / 2, d + deep / 2 + 0.0008, 0, 0, lean);
+      u += t + 0.002 + lean * h;
+    }
+  }
+
+  // ---------- Máy tính và đồ trên bàn ----------
+
+  const CHROME = M.inox, INK = m("#1f2126"), SHELL = g("#25282f");
+  function monitor(screen = "ban", w = 0.56, high = 0.16) {
+    const h = w * 0.6, y = high;
+    return [
+      [INK, soft(w * 0.42, 0.014, 0.18)], [INK, soft(0.055, high + h * 0.35, 0.03, 0, 0.01, -0.045)], [CHROME, cyl(0.03, 0.03, 0.004, 0, 0.014, -0.045)],
+      [SHELL, soft(w, h, 0.022, 0, y, 0)], [INK, soft(w * 0.6, h * 0.62, 0.035, 0, y + h * 0.16, -0.024)], ...[0, 1, 2, 3, 4].map((i) => [SHELL, box(w * 0.4, 0.006, 0.004, 0, y + h * (0.5 + i * 0.045), -0.043)]),
+      [LIT, plane(SCREENS[screen], w - 0.026, h - 0.044).translate(0, y + h / 2 + 0.011, 0.0118)], [CHROME, box(0.03, 0.004, 0.002, 0, y + 0.009, 0.0115)], [dye(LIT.base, "#7fff9a"), stick(new THREE.PlaneGeometry(0.006, 0.006), SCREENS.in).translate(w / 2 - 0.03, y + 0.012, 0.0122)],
+      [INK, pipe([[w * 0.1, y + h * 0.3, -0.042], [w * 0.14, y * 0.6, -0.1], [w * 0.2, 0.006, -0.12], [w * 0.5, 0.005, -0.15]], 0.0045, 5)],
+    ];
+  }
+  const keyboard = (w = 0.4) => [[INK, soft(w, 0.014, w * 0.36)], [SHELL, box(w - 0.02, 0.006, w * 0.32, 0, 0.013, 0)], [PAPER, plane(ART.phim, w - 0.022, w * 0.318).rotateX(-PI / 2).translate(0, 0.0196, 0)], [INK, pipe([[0, 0.008, -w * 0.18], [0.03, 0.006, -w * 0.3], [0, 0.005, -w * 0.5]], 0.003, 5)]];
+  const mouse = (pad) => [...(pad ? [[f(pad), soft(0.24, 0.004, 0.2)]] : []), [SHELL, new THREE.SphereGeometry(1, 16, 10, 0, PI * 2, 0, PI / 2).scale(0.03, 0.03, 0.05).translate(0, 0.004, 0)], [INK, box(0.002, 0.004, 0.045, 0, 0.0295, -0.022)], [CHROME, new THREE.CylinderGeometry(0.007, 0.007, 0.006, 10).rotateZ(PI / 2).translate(0, 0.029, -0.022)], [INK, pipe([[0, 0.012, -0.048], [0.015, 0.006, -0.12], [-0.01, 0.005, -0.2]], 0.0024, 5)]];
+  // Thùng máy. glow: màu đèn, có thì là máy chơi game, hông kính thấy quạt
+  function tower(glow) {
+    const out = [[SHELL, soft(0.19, 0.42, 0.42, 0, 0.012, 0)], [INK, box(0.17, 0.4, 0.006, 0, 0.022, 0.21)], [CHROME, ring(0.011, 0.002).translate(0.05, 0.39, 0.2145)], [INK, cyl(0.009, 0.009, 0.002, 0.05, 0, 0).rotateX(PI / 2).translate(0, 0.39, 0.214)]];
+    for (const x of [-0.07, 0.07]) for (const z of [-0.17, 0.17]) out.push([INK, cyl(0.014, 0.016, 0.014, x, 0, z, 10)]);
+    for (let i = 0; i < 3; i++) out.push([CHROME, box(0.014, 0.005, 0.002, -0.06 + i * 0.024, 0.388, 0.2135)]);
+    if (glow) for (const y of [0.11, 0.25]) out.push([dye(LIT.base, glow), stick(ring(0.056, 0.006, PI * 2, 24), SCREENS.in).translate(0, y, 0.214)], ...[0, 1, 2, 3, 4].map((i) => [SHELL, box(0.02, 0.05, 0.002, 0, 0.004, 0).rotateZ((i * PI * 2) / 5).translate(0, y, 0.215)]));
+    else for (let i = 0; i < 9; i++) out.push([SHELL, box(0.13, 0.006, 0.003, 0, 0.06 + i * 0.018, 0.2135)]);
+    return out;
+  }
+  const headset = (color = "#c2353c") => [[INK, ring(0.085, 0.009, PI, 18).translate(0, 0.085, 0)], ...[-1, 1].flatMap((s) => [[g(color), new THREE.CylinderGeometry(0.04, 0.04, 0.026, 18).rotateZ(PI / 2).translate(s * 0.088, 0.065, 0)], [f("#1f2126"), new THREE.TorusGeometry(0.03, 0.013, 8, 16).rotateY(PI / 2).translate(s * 0.07, 0.065, 0)]]), [INK, pipe([[0.095, 0.05, 0.03], [0.09, 0.012, 0.08], [0.03, 0.012, 0.1]], 0.004, 5)]];
+  const pens = (color = "#2f6ac0") => [[g(color), cyl(0.036, 0.032, 0.095, 0, 0, 0, 16, true)], [INK, cyl(0.032, 0.032, 0.002, 0, 0.02, 0, 16)], ...["#c2353c", "#2f6ac0", "#eab63a", "#25272a", "#48a35b"].map((q, i) => [g(q), pipe([[Math.cos(i * 1.3) * 0.014, 0.022, Math.sin(i * 1.3) * 0.014], [Math.cos(i * 1.3) * 0.02, 0.09, Math.sin(i * 1.3) * 0.02], [Math.cos(i * 1.3) * 0.028, 0.15 + (i % 3) * 0.012, Math.sin(i * 1.3) * 0.028]], 0.0035, 5)])];
+  const mug = (color = "#f3f1ea") => [[g(color), lathe([[0, 0.002], [0.034, 0], [0.038, 0.008], [0.038, 0.092], [0.034, 0.092], [0.034, 0.02]], 18)], [g(color), ring(0.022, 0.006, PI, 12).rotateZ(-PI / 2).translate(0.038, 0.048, 0)], [m("#3a2418"), cyl(0.0335, 0.0335, 0.002, 0, 0.076, 0)]];
+  const pad = () => [[m("#2f4f96"), soft(0.16, 0.01, 0.21)], [PAPER, plane(ART.giay, 0.15, 0.2).rotateX(-PI / 2).translate(0, 0.0108, 0)], [g("#c2353c"), pipe([[0.05, 0.016, -0.06], [0.07, 0.016, 0], [0.09, 0.016, 0.06]], 0.004, 6)]];
+  // Cả bộ máy để bàn. way: 1 là màn hình quay ra +d, -1 là quay vô trong
+  function desk(F, u, y, d, { screen = "ban", way = 1, glow, pad: mat = "#2b3a52", towerAt, ears } = {}) {
+    const ry = way > 0 ? 0 : PI, s = way;
+    put(F, monitor(screen), u, y, d, ry), put(F, keyboard(), u - s * 0.03, y, d + s * 0.24, ry), put(F, mouse(mat), u + s * 0.3, y, d + s * 0.24, ry);
+    if (towerAt) put(F, tower(glow), ...towerAt, ry);
+    if (ears) put(F, headset(ears), u - s * 0.34, y, d + s * 0.16, ry + 0.5);
+  }
+  // Máy tính tiền: ngăn kéo, màn hình nghiêng, máy in hóa đơn thò giấy
+  const till = () => [[SHELL, soft(0.38, 0.1, 0.38)], [INK, box(0.34, 0.006, 0.004, 0, 0.05, 0.19)], [CHROME, cyl(0.01, 0.01, 0.008, 0, 0, 0, 12).rotateX(PI / 2).translate(0, 0.07, 0.19)], [INK, soft(0.05, 0.12, 0.05, 0, 0.1, -0.06)], ...[[SHELL, soft(0.34, 0.23, 0.026)], [LIT, plane(SCREENS.quay, 0.318, 0.208).translate(0, 0.115, 0.0136)]].map(([q, k]) => [q, k.rotateX(-0.3).translate(0, 0.16, 0)]), [SHELL, soft(0.1, 0.08, 0.12, -0.13, 0.1, 0.09)], [M.trang, box(0.066, 0.07, 0.001, 0, 0, 0).rotateX(0.35).translate(-0.13, 0.176, 0.08)]];
+
+  // Bìa còng đựng hồ sơ: gáy có lỗ tròn, miếng nhãn. Ram giấy: bọc ngoài, hở ruột trắng
+  const binder = (color = "#2f6ac0") => [[g(color), box(0.072, 0.31, 0.26)], [INK, new THREE.CircleGeometry(0.014, 14).translate(0, 0.06, 0.1306)], [CHROME, ring(0.015, 0.003, PI * 2, 14).translate(0, 0.06, 0.1306)], [M.trang, box(0.05, 0.11, 0.002, 0, 0.15, 0.1305)], [INK, box(0.034, 0.005, 0.001, 0, 0.225, 0.132)], [INK, box(0.026, 0.005, 0.001, 0, 0.208, 0.132)], [M.giay, box(0.058, 0.29, 0.004, 0, 0.01, -0.13)]];
+  const ream = (color = "#2f6ac0") => [[M.trang, box(0.3, 0.056, 0.22)], [g(color), box(0.302, 0.03, 0.222, 0, 0.013, 0)], [M.trang, box(0.1, 0.02, 0.001, 0, 0.018, 0.1115)], [INK, box(0.06, 0.006, 0.001, 0, 0.025, 0.1122)]];
+  // Bao gạo: thân phồng, miệng túm cột dây
+  function sack(color = "#e9dcc0") {
+    const q = new THREE.SphereGeometry(1, 20, 14), p = q.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), sq = (v) => Math.sign(v) * Math.abs(v) ** 0.55; p.setXYZ(i, sq(x) * 0.21 * (1 - Math.max(0, y) * 0.12), (sq(y) * 0.5 + 0.5) * 0.52, sq(z) * 0.16 * (1 - Math.max(0, y) * 0.1)); }
+    return [[f(color), (q.computeVertexNormals(), q)], [f(color), cyl(0.075, 0.03, 0.09, 0, 0.54, 0, 14)], [f(color), cyl(0.03, 0.09, 0.05, 0, 0.5, 0, 14)], [RED, ring(0.033, 0.008, PI * 2, 14).rotateX(PI / 2).translate(0, 0.545, 0)]];
+  }
+
+  // ---------- Đồ treo tường ----------
+
+  const clock = (color = "#25272a") => [[g(color), new THREE.CylinderGeometry(0.17, 0.17, 0.035, 36).rotateX(PI / 2).translate(0, 0, 0.018)], [g(color), ring(0.165, 0.013, PI * 2, 36).translate(0, 0, 0.036)], [PAPER, stick(new THREE.CircleGeometry(0.154, 36), ART.dongho).translate(0, 0, 0.037)]];
+  const calendar = () => [[M.giay, box(0.34, 0.34, 0.012, 0, 0, 0.006)], [PAPER, plane(ART.lich, 0.34, 0.34).translate(0, 0.17, 0.0128)], ...[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((i) => [CHROME, ring(0.008, 0.0016, PI * 2, 8).rotateY(PI / 2).translate(i * 0.028, 0.342, 0.008)]), [INK, pipe([[-0.05, 0.345, 0.006], [0, 0.39, 0.004], [0.05, 0.345, 0.006]], 0.002, 4)]];
+  const award = () => [[M.goToi, soft(0.42, 0.33, 0.022, 0, 0, 0.011)], [M.dong, box(0.385, 0.295, 0.004, 0, 0.0175, 0.022)], [PAPER, plane(ART.bangkhen, 0.37, 0.28).translate(0, 0.165, 0.0268)]];
+  const socket = () => [[M.trang, soft(0.088, 0.088, 0.012, 0, 0, 0.006)], [PAPER, plane(ART.o, 0.078, 0.078).translate(0, 0.044, 0.0125)]];
+  const cooler = () => [[g("#f4f5f2"), soft(0.86, 0.28, 0.2, 0, 0, 0.1)], [INK, box(0.76, 0.028, 0.02, 0, 0.022, 0.19)], [g("#f4f5f2"), box(0.76, 0.006, 0.07, 0, 0, 0).rotateX(0.55).translate(0, 0.02, 0.212)], [g("#dfe3e1"), box(0.84, 0.003, 0.003, 0, 0.085, 0.2)], [dye(LIT.base, "#8fe8ff"), stick(new THREE.PlaneGeometry(0.05, 0.02), SCREENS.in).translate(0.3, 0.13, 0.2012)], [CHROME, box(0.07, 0.012, 0.002, -0.32, 0.12, 0.2)], [M.trang, pipe([[0.43, 0.06, 0.05], [0.5, 0.06, 0.04], [0.53, 0.0, 0.035], [0.53, -0.4, 0.035]], 0.02, 8)]];
+  const extinguisher = () => [[g("#c2242c"), lathe([[0, 0], [0.06, 0], [0.066, 0.012], [0.066, 0.36], [0.05, 0.41], [0.022, 0.43], [0.022, 0.45]], 20)], ...wrap(ART.chua, 0.0672, 0.13, 0.15).map((q) => [PAPER, q]), [INK, soft(0.03, 0.035, 0.12, 0, 0.445, 0.02)], [CHROME, soft(0.022, 0.012, 0.12, 0, 0.5, 0.025)], [M.vangTuoi, ring(0.012, 0.0025, PI * 2, 12).translate(0.02, 0.47, 0.02)], [INK, pipe([[0.02, 0.45, 0], [0.09, 0.42, 0], [0.095, 0.25, 0.01], [0.085, 0.12, 0.03]], 0.009, 7)]];
+  const bin = (color = "#4a5a63") => [[g(color), cyl(0.15, 0.115, 0.34, 0, 0, 0, 22, true)], [INK, cyl(0.13, 0.13, 0.004, 0, 0.27, 0, 22)], [g(color), ring(0.15, 0.008, PI * 2, 24).rotateX(PI / 2).translate(0, 0.34, 0)], [M.trang, new THREE.SphereGeometry(0.045, 8, 6).scale(1, 0.8, 1).translate(0.03, 0.3, 0.02)], [M.giay, new THREE.SphereGeometry(0.04, 7, 5).translate(-0.05, 0.29, -0.03)]];
+  // Một lượt đồ treo tường cho căn phòng. Khung Q là mặt vách. list: [món, u, y, màu?]
+  const HANG = { dongho: clock, lich: calendar, khen: award, o: socket, lanh: cooler, chua: extinguisher };
+  const hang = (Q, list) => list.forEach(([what, u, y, more]) => put(Q, HANG[what](more), u, y, what === "chua" ? 0.075 : 0.002));
+
+  // ---------- Vàng mã ----------
+
+  // Xấp giấy cột dây: mặt trên in hình, hông thấy từng lớp giấy, mấy tệp so le nhau
+  function wad(art, w, d, high, n = 3) {
+    const out = [], t = high / n;
+    for (let i = 0; i < n; i++) {
+      const turn = ((i * 7) % 5 - 2) * 0.025, q = [[PAPER, plane(art, w, d).rotateX(-PI / 2).translate(0, t * (i + 1) - 0.0006, 0)]];
+      for (let s = 0; s < 4; s++) { const wide = s % 2 ? d : w, off = s % 2 ? w / 2 : d / 2; q.push([PAPER, plane(ART.canh, wide, t - 0.001).translate(0, t * (i + 0.5), off).rotateY((s * PI) / 2)]); }
+      q.forEach(([mat, k]) => out.push([mat, k.rotateY(turn)]));
+    }
+    return [...out, [RED, box(0.016, high + 0.003, d + 0.006)], [RED, box(w + 0.006, high + 0.003, 0.016)], [RED, new THREE.SphereGeometry(0.012, 8, 6).scale(1.5, 0.5, 1).translate(0, high + 0.005, 0)]];
+  }
+  // Bó nhang: chân đỏ xòe, thân nâu, giữa quấn giấy nhãn
+  function incense(n = 17) {
+    const out = [], a = [], b = [];
+    for (let i = 0; i < n; i++) { const t = i * 2.4, r = Math.sqrt(i / n) * 0.026, x = Math.cos(t) * r, z = Math.sin(t) * r; a.push([x, z]), out.push([m("#b8322c"), cyl(0.0022, 0.0022, 0.1, x * 1.15, 0, z * 1.15, 4, true)], [m(i % 3 ? "#8a5a34" : "#a06a3c"), cyl(0.0034, 0.0034, 0.26, x, 0.1, z, 5)]); }
+    return [...out, ...wrap(ART.nhang, 0.031, 0.13, 0.12, 8).map((q) => [PAPER, q])];
+  }
+  const incenseBox = () => [[m("#a8242c"), box(0.075, 0.3, 0.05)], [PAPER, plane(ART.nhang, 0.073, 0.298).translate(0, 0.15, 0.0258)]];
+  const candle = (h = 0.2) => [[g("#c8282c"), lathe([[0, 0], [0.026, 0], [0.026, 0.01], [0.019, 0.016], [0.021, h * 0.9], [0.014, h], [0, h * 0.985]], 14)], [GOLD, cyl(0.0215, 0.0205, h * 0.16, 0, h * 0.42, 0, 14, true)], [INK, cyl(0.0012, 0.0012, 0.016, 0, h * 0.98, 0, 4)]];
+  // Thỏi vàng giấy: lòng thuyền, giữa u lên
+  function ingot(k = 1) {
+    const q = lathe([[0, 0], [0.026, 0], [0.04, 0.026], [0.037, 0.03], [0.022, 0.022], [0.016, 0.034], [0, 0.042]], 20).scale(1.35, 1, 0.9), p = q.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + Math.max(0, Math.abs(p.getX(i)) - 0.024) * 0.9);
+    return [[GOLD, (q.computeVertexNormals(), q.scale(k, k, k))]];
+  }
+  const pack = (art, w = 0.3, h = 0.3) => [[M.giay, box(w, h, 0.012, 0, 0, 0.006)], [PAPER, plane(ART[art], w - 0.004, h - 0.004).translate(0, h / 2, 0.0128)], [RED, box(0.06, 0.02, 0.016, 0, h - 0.006, 0.006)]];
+  // Nhà giấy hai tầng, mái đỏ, có sân nhỏ
+  const house = () => { const w = 0.34, h = 0.32, d = 0.24, roof = (y, k) => new THREE.CylinderGeometry(0.02, 0.24 * k, 0.11, 4, 1).rotateY(PI / 4).scale(1.12, 1, 0.82).translate(0, y, 0); return [[M.goSang, box(w + 0.1, 0.012, d + 0.12)], [m("#f7dfb8"), box(w, h, d, 0, 0.012, 0)], ...[0, 1, 2, 3].map((i) => [PAPER, plane(ART.nha, i % 2 ? d : w, h).translate(0, 0.012 + h / 2, (i % 2 ? w : d) / 2 + 0.001).rotateY((i * PI) / 2)]), [RED, roof(h + 0.066, 1)], [GOLD, new THREE.SphereGeometry(0.014, 10, 8).translate(0, h + 0.13, 0)], ...[-1, 1].map((s) => [M.la, new THREE.SphereGeometry(0.022, 8, 6).translate(s * 0.15, 0.03, d / 2 + 0.035)])]; };
+  // Lồng đèn: thân phình có gân, chụp vàng, tua rua. Điểm treo ở y = 0, đèn nằm phía dưới
+  function lantern(color = "#c2353c", k = 1) {
+    const out = [], R = 0.15 * k, H = 0.24 * k, ribs = 12, cy = -0.1 * k - H / 2;
+    const body = new THREE.SphereGeometry(1, 36, 14), p = body.attributes.position;
+    for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), fold = 1 - 0.045 * Math.abs(Math.sin((a * ribs) / 2)); p.setXYZ(i, p.getX(i) * R * fold, p.getY(i) * H * 0.5, p.getZ(i) * R * fold); }
+    body.computeVertexNormals(), out.push([f(color), body.translate(0, cy, 0)]);
+    for (const y of [cy + H * 0.44, cy - H * 0.5]) out.push([GOLD, cyl(0.062 * k, 0.062 * k, 0.018 * k, 0, y, 0, 18)], [GOLD, ring(0.064 * k, 0.005 * k, PI * 2, 20).rotateX(PI / 2).translate(0, y + 0.009 * k, 0)]);
+    out.push([INK, cyl(0.002, 0.002, 0.1 * k, 0, -0.1 * k, 0, 4)], [GOLD, new THREE.SphereGeometry(0.014 * k, 10, 8).translate(0, cy - H * 0.58, 0)]);
+    for (let i = 0; i < 9; i++) { const a = (i * PI * 2) / 9; out.push([f("#f0b93a"), cyl(0.0035 * k, 0.0035 * k, 0.13 * k, Math.cos(a) * 0.01 * k, cy - H * 0.6 - 0.13 * k, Math.sin(a) * 0.01 * k, 4, true)]); }
+    return out;
+  }
+
+  return { ITEMS, ART, SCREENS, PAPER, SLICK, LIT, item, only, put, rack, books, desk, monitor, keyboard, mouse, tower, headset, pens, mug, pad, till, binder, ream, sack, hang, bin, clock, calendar, award, socket, cooler, extinguisher, wad, incense, incenseBox, candle, ingot, pack, house, lantern, plane, stick, kit: { box, soft, cyl, lathe, pipe, ring } };
+})();

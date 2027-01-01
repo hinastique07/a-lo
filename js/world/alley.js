@@ -150,12 +150,8 @@ function buildAlley(scene) {
   // Hàng hóa xếp kệ: hộp, chai, gói đủ màu
   const WRAPS = ["#d8453f", "#f0b93a", "#2f78c4", "#48a35b", "#e8e4d8", "#e0762f", "#8d5bb0", "#e58fb0", "#2b8f8a"].map((c) => dye("gloss", c));
   function goods(x, y, z0, z1, high = 0.2) {
-    for (let z = z0; z < z1 - 0.05; ) {
-      const m = WRAPS[Math.floor(paint() * WRAPS.length)], w = R(0.1, 0.06), h = R(high, high * 0.55), n = 1 + Math.floor(paint() * 3);
-      const kind = paint();
-      for (let i = 0; i < n && z < z1 - 0.05; i++, z += w + 0.012)
-        for (const [mat, shape] of Scenery.wares(m, w, h, kind)) add(mat, shape, place(x, y, z + w / 2, 0, PI / 2));
-    }
+    const base = place(x, 0, 0, 0, PI / 2);
+    Goods.rack({ add: (m, shape, u, y, d, rx = 0, ry = 0, rz = 0) => add(m, shape, base.clone().multiply(place(u, y, d, rx, ry, rz))) }, -z1, -z0, y, 0, high, undefined, 0);
   }
 
   // ---------- Nhà ống hai bên hẻm ----------
@@ -502,7 +498,7 @@ function buildAlley(scene) {
       tube(M.do, HEDGE + 0.32, 1.23, z0 + 0.55 + i * 0.34, 0.093, 0.093, 0.03, { sides: 14 });
     }
     for (let i = 0; i < 9; i++) rod(M.xam, [HEDGE + 0.06, 1.75, z0 + 0.25 + i * 0.35], [HEDGE + 0.06, 2.9, z0 + 0.25 + i * 0.35], 0.004, 4);
-    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) for (const [mat, shape] of Scenery.wares(WRAPS[(i + k * 2) % 9], 0.16, 0.18, 0.6 + (i % 2) * 0.05)) add(mat, shape, place(HEDGE + 0.06, 2.32 - k * 0.19, z0 + 0.25 + i * 0.35, 0, PI / 2 + (((i * 7 + k * 3) % 5) - 2) * 0.09)); // dây treo gói bánh lẻ
+    for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) for (const [mat, shape] of Goods.item(Goods.only("goi")[(i + k * 2) % 5], 0.18).parts) add(mat, shape, place(HEDGE + 0.06, 2.32 - k * 0.19, z0 + 0.25 + i * 0.35, 0, PI / 2 + (((i * 7 + k * 3) % 5) - 2) * 0.09)); // dây treo gói bánh lẻ
     box(M.den1, HEDGE + 1.1, 2.8, mid, 0.09, 0.05, 1.3);
     kit.shade = 1;
     box(M.tonXanh, HEDGE - 0.62, 2.72, mid, 1.35, 0.03, z1 - z0 + 0.5, { rz: 0.2 });

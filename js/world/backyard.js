@@ -173,10 +173,9 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
       const mine = !r && i === 3;
       F.box(M.goSang, u, 0.72, d, 1.2, 0.04, 0.62), F.wall(u, 0, d, 1.2, 0.8, 0.62);
       for (const s of [-1, 1]) F.box(M.sat, u + s * 0.56, 0, d, 0.04, 0.72, 0.56);
-      F.box(M.than, u - 0.36, 0.06, d, 0.18, 0.42, 0.42), F.ball(GLOWS("#6dff9c"), u - 0.36, 0.4, d + 0.215, 0.012);
+      Goods.put(F, Goods.tower(), u - 0.44, 0.02, d - 0.04), mine || Goods.put(F, Goods.monitor(["ban", "khoa", "phim", "ban", "in", "khoa"][(i * 2 + r) % 6]), u + 0.04, 0.76, d - 0.1);
       if (mine) F.box(M.than, u, 0.84, d - 0.03, 0.94, 0.6, 0.04), F.box(M.than, u, 0.76, d - 0.05, 0.08, 0.12, 0.05), F.box(M.than, u, 0.76, d - 0.02, 0.34, 0.015, 0.2);
-      else F.box(M.than, u, 0.86, d - 0.1, 0.62, 0.4, 0.04), F.box(GLOWS(["#7db7ec", "#9fe3c8", "#f3ead6", "#c9b8ea"][(i + r) % 4]), u, 0.88, d - 0.078, 0.57, 0.35, 0.006), F.box(M.than, u, 0.76, d - 0.12, 0.06, 0.12, 0.05), F.box(M.than, u, 0.76, d - 0.08, 0.26, 0.015, 0.18), [0, 1, 2].forEach((k) => F.box(c(["#2f5fa8", "#d8453f", "#48a35b"][(k + i) % 3]), u - 0.1 + k * 0.05, 1.12 - k * 0.09, d - 0.074, 0.26 - k * 0.05, 0.03, 0.002));
-      F.box(M.trang, u, 0.76, d + 0.16, 0.42, 0.018, 0.14), F.box(c("#c9ced1"), u, 0.779, d + 0.16, 0.38, 0.004, 0.11), F.ball(M.than, u + 0.31, 0.77, d + 0.17, 0.034, 0.6);
+      Goods.put(F, Goods.keyboard(), u, 0.76, d + 0.16), Goods.put(F, Goods.mouse("#2f5fa8"), u + 0.34, 0.76, d + 0.17), i % 2 && Goods.put(F, Goods.headset(["#2f6ac0", "#c2353c"][r]), u - 0.42, 0.76, d + 0.1, 0.5);
       // Ghế xoay
       const e = d + 0.72, m = cloth(["#2f5fa8", "#48a35b", "#d8453f"][(i + r) % 3]);
       F.tube(M.than, u, 0.02, e, 0.2, 0.22, 0.04, { sides: 16 }), F.tube(M.inox, u, 0.05, e, 0.025, 0.025, 0.36), F.box(m, u, 0.41, e, 0.44, 0.07, 0.42), mine || F.box(m, u, 0.6, e + 0.21, 0.4, 0.36, 0.05), mine || F.wall(u, 0, e + 0.05, 0.42, 0.5, 0.4);

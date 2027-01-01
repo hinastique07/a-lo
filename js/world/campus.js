@@ -315,7 +315,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     const x0 = west + 0.2, z1 = end - 0.2, B = H.frame((x0 - 12.1) / 2, z1, NORTH), wide = -12.1 - x0;
     kit.shade = 0.98;
     // Kệ sách sát vách sau, và hai kệ đứng giữa phòng
-    const books = (F, u0, u1, y, d) => { for (let u = u0; u < u1 - 0.05; ) { const w = R(0.07, 0.036); F.box(H.pick(H.WRAPS), u + w / 2, y, d, w - 0.004, R(0.34, 0.24), 0.2, { rz: paint() < 0.06 ? 0.14 : 0 }), (u += w); } };
+    const books = (F, u0, u1, y, d) => { for (let u = u0, e; u < u1 - 0.3; u = e + 0.06) (e = Math.min(u1, u + R(1.6, 0.8))), Goods.books(F, u, e, y, d + 0.02, 0.34); };
     const bookcase = (F, w, rows = 5) => {
       F.box(M.goToi, 0, 0, 0.02, w, 0.1 + rows * 0.42, 0.04);
       for (let i = 0; i <= rows; i++) F.box(M.goToi, 0, 0.08 + i * 0.42, 0.16, w, 0.035, 0.28), i < rows && books(F, -w / 2 + 0.05, w / 2 - 0.05, 0.115 + i * 0.42, 0.16);
@@ -357,7 +357,7 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     // Quầy ở vách đông, nồi mì, bình trà
     const F = H.frame(x1 - 0.5, zc, WEST_);
     F.box(M.goSang, 0, 0, 0.9, 3.8, 0.9, 0.5), F.box(M.inox, 0, 0.9, 0.9, 3.9, 0.05, 0.62), F.wall(0, 0, 0.6, 3.9, 0.96, 1.2), F.box(M.kem, 0, 0, -0.2, 5, 2.7, 0.1);
-    for (const y of [1.3, 1.75, 2.2]) F.box(M.go, 0, y, -0.02, 4, 0.03, 0.26), H.rack(F, -1.95, 1.95, y + 0.03, 0, 0.26);
+    for (const y of [1.3, 1.75, 2.2]) F.box(M.go, 0, y, -0.02, 4, 0.03, 0.26), H.rack(F, -1.95, 1.95, y + 0.03, 0, 0.26, undefined, 0.113);
     F.tube(M.inox, -1.1, 0.95, 0.88, 0.2, 0.18, 0.3, { sides: 22 }), F.tube(M.inox, -0.5, 0.95, 0.88, 0.2, 0.18, 0.24, { sides: 22 });
     for (const [u, c] of [[0.5, "#e0a02c"], [0.86, "#c4573d"], [1.22, "#6b8f3a"]]) F.tube(M.kinh, u, 0.95, 0.88, 0.13, 0.13, 0.42, { sides: 20 }), F.tube(dye("gloss", c), u, 0.96, 0.88, 0.12, 0.12, 0.3, { sides: 20 }), F.tube(M.do, u, 1.37, 0.88, 0.135, 0.135, 0.04, { sides: 20 });
     H.menu(H.frame(x1 - 2.3, z1 - 0.7, SOUTH), 0, 0, [["HÔM NAY", 1.2], ["Mì trứng 15K", 1], ["Bánh mì ốp la 18K", 1], ["Trà tắc 8K", 1]]);

@@ -44,7 +44,7 @@ function makeLens(renderer) {
         float len = dot(v, v);
         sum += max(0.0, dot(v, n) - 0.004 * far - 0.008) / (len + 0.015) * step(len, reach * reach * 1.6);
       }
-      gl_FragColor = vec4(clamp(1.0 - sum * 0.135, 0.0, 1.0), clamp(far / 45.0, 0.0, 1.0), 0.0, 1.0);
+      gl_FragColor = vec4(clamp(1.0 - sum * 0.088, 0.0, 1.0), clamp(far / 45.0, 0.0, 1.0), 0.0, 1.0);
     }`
   );
   // Làm mịn phần góc kẹt, không lem qua vật ở xa gần khác nhau

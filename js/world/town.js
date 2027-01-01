@@ -147,14 +147,14 @@ function buildTown(scene, { kit, sign, stool, motorbike, H, lampAt }) {
     kit.shade = 0.96;
     box(green, 16.6, 0, 35.9, 0.7, 0.92, 3.4), box(white, 16.6, 0.92, 35.9, 0.8, 0.05, 3.5), wall(16.6, 0, 35.9, 0.75, 1, 3.45);
     box(orange, 16.96, 0.5, 35.9, 0.01, 0.12, 3.4), box(red, 16.96, 0.36, 35.9, 0.01, 0.08, 3.4);
-    box(M.than, 16.55, 0.97, 35.4, 0.34, 0.1, 0.4), box(M.than, 16.48, 1.07, 35.4, 0.05, 0.3, 0.42, { rz: 0.25 }), box(dye(new THREE.MeshBasicMaterial({ color: "#a9e0d0" })), 16.455, 1.09, 35.4, 0.02, 0.24, 0.36, { rz: 0.25 }); // máy tính tiền
+    const K = frame(16.55, 35.4, WEST_); Goods.put(K, Goods.till(), 0, 0.97, 0); // máy tính tiền, màn hình quay về phía Habibo
     box(M.inox, 16.6, 0.97, 37, 0.5, 0.06, 0.7), box(M.kinh, 16.6, 1.03, 37, 0.48, 0.5, 0.68), box(M.inox, 16.6, 1.53, 37, 0.5, 0.04, 0.7); // tủ bánh bao
     for (const y of [1.05, 1.28]) for (let i = 0; i < 8; i++) ball(dye("matte", "#fbf6ec"), 16.48 + (i % 2) * 0.22, y + 0.045, 36.78 + Math.floor(i / 2) * 0.15, 0.062, 0.8);
     box(M.inox, 16.6, 0.97, 34.55, 0.5, 0.12, 0.6);
     out.moving.sausages = moving(16.6, 1.13, 34.55, (m) => { for (let i = 0; i < 6; i++) m.add(dye("gloss", i % 2 ? "#a8402c" : "#c2603a"), new THREE.CapsuleGeometry(0.026, 0.36, 4, 10), m.place(-0.19 + i * 0.076, 0, 0, PI / 2)); });
     // Kệ sau lưng quầy, cái mũ bảo hiểm và thùng hàng của Habibo
     const back = frame(x0 + 0.2, 35.9, EAST_);
-    for (let i = 0; i < 4; i++) back.box(white, 0, 1.0 + i * 0.44, 0.14, 3.2, 0.03, 0.26), rack(back, -1.6, 1.6, 1.03 + i * 0.44, 0.15, 0.24);
+    for (let i = 0; i < 4; i++) back.box(white, 0, 1.0 + i * 0.44, 0.14, 3.2, 0.03, 0.26), rack(back, -1.6, 1.6, 1.03 + i * 0.44, 0.15, 0.24, undefined, 0.123);
     back.sign([["HÔM NAY HABIBO TRỰC", 1.1], ["Hôm qua cũng vậy", 0.8]], 0, 2.76, 0.05, 2.4, 0.36, { bg: "#1f8a5b", fg: "#ffffff", frame: false });
     add(dye("gloss", "#e9ebea"), new THREE.SphereGeometry(0.15, 20, 12, 0, PI * 2, 0, PI * 0.55), place(16.62, 1.0, 36.3)), add(dye("gloss", "#9aa0a3"), new THREE.TorusGeometry(0.148, 0.014, 7, 26), place(16.62, 0.99, 36.3, PI / 2)), rod(M.than, [16.48, 0.99, 36.3], [16.55, 0.965, 36.45], 0.008);
     box(M.den, 15, 0, 34.3, 0.4, 0.26, 0.3), box(M.trang, 15, 0.26, 34.3, 0.28, 0.004, 0.2);
@@ -162,13 +162,13 @@ function buildTown(scene, { kit, sign, stool, motorbike, H, lampAt }) {
     // Kệ hàng giữa tiệm
     for (const x of [20.2, 22.3]) {
       box(white, x, 0, 34.4, 0.72, 0.14, 3.3), box(white, x, 0.14, 34.4, 0.05, 1.36, 3.3), wall(x, 0, 34.4, 0.72, 1.5, 3.3);
-      for (const s of [-1, 1]) { const G = frame(x + s * 0.02, 34.4, s * EAST_); for (let i = 0; i < 4; i++) G.box(white, 0, 0.16 + i * 0.36, 0.17, 3.3, 0.025, 0.32), rack(G, -1.62, 1.62, 0.185 + i * 0.36, 0.2, 0.24), G.box(i % 2 ? orange : green, 0, 0.15 + i * 0.36, 0.335, 3.3, 0.045, 0.01); }
+      for (const s of [-1, 1]) { const G = frame(x + s * 0.02, 34.4, s * EAST_); for (let i = 0; i < 4; i++) G.box(white, 0, 0.16 + i * 0.36, 0.17, 3.3, 0.025, 0.32), rack(G, -1.62, 1.62, 0.185 + i * 0.36, 0.2, 0.24, undefined, 0.133), G.box(i % 2 ? orange : green, 0, 0.15 + i * 0.36, 0.335, 3.3, 0.045, 0.01); }
       sign([[x < 20.6 ? "BÁNH KẸO" : "MÌ, SNACK", 1]], x, 1.75, 36.08, 0.72, 0.26, SOUTH, { bg: "#1f8a5b", fg: "#ffffff", lit: false, frame: false });
     }
     // Tủ mát chạy dọc vách sau
     const cool = frame(mid, z0 + 0.2, SOUTH), cold = dye(new THREE.MeshBasicMaterial({ color: "#dff1f5" }));
     cool.box(cold, 0, 0.2, 0.05, w - 0.8, 2.2, 0.04), cool.box(M.den, 0, 0, 0.3, w - 0.6, 0.2, 0.62), cool.box(M.den, 0, 2.4, 0.3, w - 0.6, 0.36, 0.62), cool.wall(0, 0, 0.32, w - 0.5, 2.7, 0.66);
-    for (let i = 0; i < 5; i++) cool.box(M.inox, 0, 0.24 + i * 0.43, 0.3, w - 0.8, 0.015, 0.44), rack(cool, -(w - 0.9) / 2, (w - 0.9) / 2, 0.255 + i * 0.43, 0.42, 0.3);
+    for (let i = 0; i < 5; i++) cool.box(M.inox, 0, 0.24 + i * 0.43, 0.3, w - 0.8, 0.015, 0.44), rack(cool, -(w - 0.9) / 2, (w - 0.9) / 2, 0.255 + i * 0.43, 0.42, 0.3, Goods.only("lon", "chai", "sua"), 0);
     for (let i = 0; i <= 8; i++) cool.box(M.den, -(w - 0.7) / 2 + ((w - 0.7) * i) / 8, 0.2, 0.6, 0.06, 2.2, 0.05), i < 8 && cool.box(glassy, -(w - 0.7) / 2 + ((w - 0.7) * (i + 0.5)) / 8, 0.2, 0.6, 1.1, 2.2, 0.02), i < 8 && cool.rod(M.inox, [-(w - 0.7) / 2 + ((w - 0.7) * i) / 8 + 0.12, 0.9, 0.66], [-(w - 0.7) / 2 + ((w - 0.7) * i) / 8 + 0.12, 1.6, 0.66], 0.014);
     cool.sign([["NƯỚC MÁT", 1]], -2.2, 2.58, 0.62, 2, 0.26, { bg: "#1f8a5b", fg: "#ffffff", frame: false }), cool.sign([["SỮA, NƯỚC TRÁI CÂY", 1]], 2.2, 2.58, 0.62, 2.6, 0.26, { bg: "#e8792b", fg: "#ffffff", frame: false });
     // Vách phải: máy đá xay, máy cà phê, tủ kem

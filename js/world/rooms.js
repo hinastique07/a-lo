@@ -47,7 +47,13 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       F.add(k % 2 ? M.cuaCuonXanh : M.cuaCuon, new THREE.CylinderGeometry(0.2, 0.2, w - 0.66, 18), 0, 2.56, -0.3, 0, 0, PI / 2), F.box(M.sat, 0, 2.32, -0.08, w - 0.66, 0.07, 0.05);
       if (u1 < w / 2 - 0.4) F.box(M.cuaCuon, (u1 + w / 2) / 2, 0, -0.12, w / 2 - u1, 2.4, 0.08), F.wall((u1 + w / 2) / 2, 0, -0.1, w / 2 - u1, 2.4, 0.3); // khúc đụng rào cuối phố thì kéo cửa xuống
     }
-    for (const d of D > 4 ? [-1.5, -D + 1.5] : [-D / 2]) for (const u of inner > 5 ? [-1.3, 1.3] : [0]) F.box(H.LIGHT, mid + u, G - 0.11, d, 1.3, 0.05, 0.14);
+    for (const d of D > 4 ? [-1.5, -D + 1.5] : [-D / 2]) for (const u of inner > 5 ? [-1.3, 1.3] : [0]) { // máng đèn: khay, bóng, hai đầu chụp
+      F.box(M.trang, mid + u, G - 0.1, d, 1.42, 0.035, 0.22), F.box(H.LIGHT, mid + u, G - 0.125, d, 1.26, 0.03, 0.12);
+      for (const s of [-1, 1]) F.box(M.trang, mid + u + s * 0.67, G - 0.135, d, 0.08, 0.05, 0.18);
+    }
+    // Phào sát trần, chạy quanh ba vách
+    for (const [u, s] of [[u0, 1], [u1, -1]]) F.box(M.trang, u + s * 0.25, G - 0.155, -D / 2, 0.05, 0.09, D - 0.4), F.box(M.trang, u + s * 0.285, G - 0.105, -D / 2, 0.05, 0.04, D - 0.4);
+    F.box(M.trang, mid, G - 0.155, -D + 0.25, inner - 0.44, 0.09, 0.05), F.box(M.trang, mid, G - 0.105, -D + 0.285, inner - 0.44, 0.04, 0.05);
     const [lx, , lz] = F.P(mid, 0, -D / 2);
     ROOMS.push({ x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz), lamp: [lx, 2.6, lz] });
   }
@@ -55,14 +61,26 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
   // ---------- Đồ dùng chung ----------
 
   const thing = (F, label, u, y, d, w, h, t, arg, act) => { const [x, , z] = F.P(u, 0, d); things.push({ label, at: [x, y, z], size: [w, h, t], arg, act }); };
-  const counter = (F, u, d, w, t, m, top = M.goSang, h = 0.92) => (F.box(m, u, 0, d, w, h, t), F.box(top, u, h, d, w + 0.08, 0.05, t + 0.08), F.wall(u, 0, d, w, h + 0.05, t));
+  // Quầy: chân thụt vô, thân có ô pa nô, mặt quầy dày có nẹp
+  function counter(F, u, d, w, t, m, top = M.goSang, h = 0.92) {
+    F.box(M.than, u, 0, d, w - 0.06, 0.09, t - 0.06), F.box(m, u, 0.08, d, w, h - 0.08, t), F.box(top, u, h, d, w + 0.08, 0.05, t + 0.08), F.box(M.than, u, h - 0.016, d, w + 0.02, 0.016, t + 0.02), F.wall(u, 0, d, w, h + 0.05, t);
+    const along = w >= t, long = along ? w : t, n = Math.max(1, Math.round(long / 0.62)), s = long / n;
+    for (let i = 0; i < n; i++) for (const e of [-1, 1]) {
+      const q = -long / 2 + (i + 0.5) * s, face = (along ? t : w) / 2 + 0.005, put = (a, y, wide, high) => (along ? F.box(m, u + q + a, y, d + e * face, wide, high, 0.014) : F.box(m, u + e * face, y, d + q + a, 0.014, high, wide));
+      for (const k of [-1, 1]) put(k * (s / 2 - 0.045), 0.14, 0.05, h - 0.24), put(0, k < 0 ? 0.14 : h - 0.15, s - 0.1, 0.05);
+    }
+  }
   function table(F, u, d, w, t, m = M.go, h = 0.74, leg = M.sat) {
-    F.box(m, u, h - 0.04, d, w, 0.04, t), F.wall(u, 0, d, w, h, t);
+    F.box(m, u, h - 0.035, d, w, 0.035, t), F.wall(u, 0, d, w, h, t);
+    for (const s of [-1, 1]) F.box(leg, u, h - 0.1, d + s * (t / 2 - 0.06), w - 0.14, 0.05, 0.02), F.box(leg, u + s * (w / 2 - 0.06), h - 0.1, d, 0.02, 0.05, t - 0.14), F.rod(leg, [u + s * (w / 2 - 0.06), 0.16, d - t / 2 + 0.06], [u + s * (w / 2 - 0.06), 0.16, d + t / 2 - 0.06], 0.012, 6);
     for (const a of [-1, 1]) for (const b of [-1, 1]) F.rod(leg, [u + a * (w / 2 - 0.06), 0, d + b * (t / 2 - 0.06)], [u + a * (w / 2 - 0.06), h - 0.04, d + b * (t / 2 - 0.06)], 0.02, 6);
   }
   // Ghế có lưng tựa. way: lưng ghế nằm phía nào (1 là phía ngoài đường)
   function chair(F, u, d, way, m, leg = M.sat) {
-    F.box(m, u, 0.43, d, 0.4, 0.05, 0.4), F.box(m, u, 0.62, d + way * 0.19, 0.38, 0.3, 0.035);
+    F.box(m, u, 0.43, d, 0.4, 0.035, 0.4), F.box(m, u, 0.462, d, 0.34, 0.022, 0.34);
+    if (way) for (const [y, h] of [[0.6, 0.09], [0.72, 0.09], [0.84, 0.1]]) F.box(m, u, y, d + way * (0.172 + (y - 0.6) * 0.07), 0.36, h, 0.022, { rx: way * 0.07 });
+    for (const s of [-1, 1]) F.rod(leg, [u + s * 0.17, 0.2, d - 0.17], [u + s * 0.17, 0.2, d + 0.17], 0.009, 5);
+    F.rod(leg, [u - 0.17, 0.26, d + 0.17], [u + 0.17, 0.26, d + 0.17], 0.009, 5);
     for (const a of [-1, 1]) for (const b of [-1, 1]) F.rod(leg, [u + a * 0.17, 0, d + b * 0.17], [u + a * 0.17, b === way ? 0.9 : 0.43, d + b * 0.17], 0.014, 6);
     F.wall(u, 0, d, 0.36, 0.48, 0.36);
   }
@@ -78,6 +96,26 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
     for (let i = 0; i < 3; i++) { const a = (i * PI * 2) / 3; m.box(M.trang, Math.cos(a) * 0.34, 0, Math.sin(a) * 0.34, 0.56, 0.012, 0.12, { ry: -a, rx: 0.12 }); }
     m.flush(), g.position.set(x, 2.6, z), scene.add(g), spin.push(g);
   }
+  // Mặt ba bức vách trong phòng, để treo đồ. Vách trái: u dương là đi sâu vô trong. Vách phải: u dương là ra phía cửa
+  const Lw = (F, w, d) => H.frame(...pt(F, -w / 2 + 0.24, d), F.facing + PI / 2), Rw = (F, w, d) => H.frame(...pt(F, w / 2 - 0.24, d), F.facing - PI / 2), Bw = (F, D, u = 0) => H.frame(...pt(F, u, -D + 0.24), F.facing);
+  const set = (F, parts, u, y, d, ry = 0) => Goods.put(F, parts, u, y, d, ry);
+  // Một hàng đồ cùng loại. make(i) trả về món thứ i
+  const line = (F, n, u0, u1, y, d, make, ry = 0) => { for (let i = 0; i < n; i++) set(F, make(i), n > 1 ? u0 + ((u1 - u0) * i) / (n - 1) : u0, y, d, typeof ry === "function" ? ry(i) : ry); };
+  const one = (i, high, near = true) => Goods.item(i, high, near).parts;
+  const tag = (F, u, y, d, i) => F.add(Goods.PAPER, Goods.plane(Goods.ART.gia[i % 6], 0.075, 0.052), u, y, d);
+  // Tủ mát: cửa kính có tay nắm, năm ngăn lon với chai, bảng sáng trên nóc
+  function fridge(F, u, d, way = 1, w = 0.72) {
+    const Q = H.frame(...pt(F, u, d), F.facing + (way > 0 ? 0 : way < 0 ? PI : 0)), side = Q;
+    side.box(gloss("#c2353c"), 0, 0, -0.27, w, 1.95, 0.05);
+    for (const s of [-1, 1]) side.box(gloss("#c2353c"), s * (w / 2 - 0.025), 0, 0, 0.05, 1.95, 0.56);
+    side.box(M.than, 0, 0, 0, w - 0.08, 0.2, 0.54), side.box(gloss("#c2353c"), 0, 1.72, 0, w, 0.23, 0.56), side.box(M.trang, 0, 0.2, -0.235, w - 0.1, 1.5, 0.02), side.box(H.LIGHT, 0, 1.68, 0.1, w - 0.16, 0.025, 0.05);
+    for (let r = 0; r < 5; r++) side.box(M.inox, 0, 0.24 + r * 0.29, 0, w - 0.1, 0.012, 0.44), Goods.rack(side, -w / 2 + 0.06, w / 2 - 0.05, 0.254 + r * 0.29, 0.12, r % 2 ? 0.14 : 0.24, r % 2 ? Goods.only("lon") : Goods.only("lon", "chai", "sua").filter((i) => i < 6 || i === 8 || i === 12), 0);
+    side.box(CLEAR, 0, 0.22, 0.262, w - 0.12, 1.48, 0.012);
+    for (const s of [-1, 1]) side.box(M.inox, s * (w / 2 - 0.06), 0.2, 0.268, 0.035, 1.52, 0.022), side.box(M.inox, 0, s < 0 ? 0.2 : 1.69, 0.268, w - 0.1, 0.035, 0.022);
+    side.rod(M.trang, [w / 2 - 0.12, 0.8, 0.31], [w / 2 - 0.12, 1.25, 0.31], 0.012, 8);
+    for (let i = 0; i < 5; i++) side.box(M.sat, 0, 0.04 + i * 0.03, 0.272, w - 0.2, 0.01, 0.004);
+    side.sign([["LẠNH BUỐT", 1.2], ["mở lâu là tốn điện", 0.7]], 0, 1.835, 0.286, w - 0.06, 0.19, { bg: "#f6f1dc", fg: "#c2242c", lit: true, frame: false }), side.wall(0, 0, 0, w, 1.95, 0.56);
+  }
   // Tủ kính bày hàng trong tiệm
   const showcase = (F, u, d, w, t, m, h = 1.2) => (F.box(m, u, 0, d, w, 0.42, t), F.box(CLEAR, u, 0.42, d, w, h - 0.46, t), F.box(M.inox, u, h - 0.04, d, w + 0.03, 0.04, t + 0.03), F.box(M.kinh, u, 0.78, d, w - 0.04, 0.012, t - 0.06), [-1, 1].forEach((s) => F.box(M.inox, u + s * w / 2, 0.42, d + t / 2, 0.03, h - 0.44, 0.03)), F.wall(u, 0, d, w, h, t));
 
@@ -92,8 +130,8 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (const u of [-1.05, 0.75]) {
         L.box(M.dong, u, 0.86, 0.03, 0.96, 1.42, 0.04), L.box(M.canhKinh, u, 0.9, 0.055, 0.88, 1.34, 0.02), L.box(H.LIGHT, u, 2.32, 0.05, 0.9, 0.05, 0.05);
         L.box(M.trang, u, 0.76, 0.17, 1.3, 0.05, 0.32), L.wall(u, 0.5, 0.15, 1.3, 0.35, 0.3);
-        [["#e58fb0", 0.18], ["#59b7a5", 0.13], ["#f0b93a", 0.16], ["#8d5bb0", 0.2]].forEach(([q, h], i) => L.tube(gloss(q), u - 0.5 + i * 0.1, 0.81, 0.14, 0.024, 0.028, h, { sides: 12 }));
-        L.rod(M.than, [u + 0.3, 0.83, 0.12], [u + 0.46, 0.83, 0.24], 0.035, 10), L.rod(M.than, [u + 0.3, 0.83, 0.12], [u + 0.28, 0.815, 0.28], 0.018, 8); // máy sấy
+        line(L, 4, u - 0.56, u - 0.26, 0.81, 0.13, (i) => one([10, 8, 10, 9][i], 0.2 - (i % 2) * 0.03)), set(L, Goods.pens("#d9a441"), u - 0.14, 0.81, 0.14), L.box(M.trang, u + 0.02, 0.81, 0.17, 0.2, 0.05, 0.14), L.box(cloth("#f3c6d8"), u + 0.02, 0.86, 0.17, 0.2, 0.04, 0.14), L.box(cloth("#a9d6c4"), u + 0.02, 0.9, 0.17, 0.2, 0.035, 0.14);
+        L.rod(M.than, [u + 0.32, 0.845, 0.14], [u + 0.47, 0.845, 0.2], 0.034, 14), L.rod(gloss("#c2353c"), [u + 0.455, 0.845, 0.194], [u + 0.49, 0.845, 0.208], 0.028, 12), L.rod(M.than, [u + 0.34, 0.83, 0.15], [u + 0.31, 0.82, 0.28], 0.015, 8), L.rod(M.than, [u + 0.31, 0.818, 0.28], [u + 0.56, 0.815, 0.24], 0.004, 5); // máy sấy, dây điện
         L.tube(M.inox, u, 0, 0.95, 0.27, 0.3, 0.06, { sides: 26 }), L.tube(M.inox, u, 0.06, 0.95, 0.05, 0.05, 0.38), L.box(gloss("#b8324f"), u, 0.44, 0.95, 0.54, 0.13, 0.52), L.box(gloss("#b8324f"), u, 0.56, 1.2, 0.52, 0.6, 0.1, { rx: -0.12 }), L.box(M.than, u, 1.16, 1.27, 0.26, 0.15, 0.07);
         for (const s of [-1, 1]) L.box(M.than, u + s * 0.3, 0.7, 0.98, 0.07, 0.05, 0.42), L.rod(M.inox, [u + s * 0.3, 0.48, 0.98], [u + s * 0.3, 0.7, 0.98], 0.016);
         L.wall(u, 0, 1, 0.66, 1.1, 0.7);
@@ -105,6 +143,11 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       const Q = H.frame(...pt(F, w / 2 - 0.24, -1.8), F.facing - PI / 2);
       ["toctem", "tocxu", "tocngo"].forEach((name, i) => frameArt(Q, -0.72 + i * 0.72, 1.72, 0.02, 0.56, 0.74, { kind: "anh" }, Print.PRINTS[name]));
       F.plant(w / 2 - 0.5, -D + 0.7, 1.1, "dai"), fan(F, 0.4, -2.4);
+      const B = Bw(F, D), n = w / 2 - 0.24;
+      F.box(M.goSang, -n + 1.15, 1.5, b + 0.13, 1.5, 0.03, 0.24), Goods.rack(F, -n + 0.42, -n + 1.88, 1.53, b + 0.13, 0.22, Goods.only("chai"), 0.123), F.box(M.goSang, -n + 1.15, 1.12, b + 0.13, 1.5, 0.03, 0.24), line(F, 7, -n + 0.55, -n + 1.72, 1.15, b + 0.14, (i) => [[cloth(["#f3c6d8", "#a9d6c4", "#f0d9a8"][i % 3]), Goods.kit.cyl(0.07, 0.07, 0.19, 0, 0, 0, 16)]]); // kệ dầu gội, khăn cuộn
+      for (const s of [-0.7, 0.7]) F.box(M.goToi, -n + 1.15 + s, 1.0, b + 0.06, 0.03, 0.55, 0.05);
+      Goods.hang(B, [["lanh", -n + 1.15, 2.3], ["dongho", 0.05, 2.25, "#b8324f"], ["khen", w * 0.2 + 1.35 > n - 0.25 ? 0.7 : w * 0.2, 2.12], ["o", -0.05, 0.4]]);
+      F.box(M.goSang, w / 2 - 0.98, 0.3, -2.9, 0.42, 0.03, 0.42), [0, 1, 2].forEach((i) => F.box(gloss(["#e2607f", "#4f9fd0", "#f0b93a"][i]), w / 2 - 0.98, 0.33 + i * 0.012, -2.9, 0.2, 0.01, 0.27, { ry: i * 0.3 })), [-1, 1].forEach((s) => F.box(M.goToi, w / 2 - 0.98 + s * 0.17, 0, -2.9, 0.03, 0.3, 0.38)), set(F, Goods.bin("#b8324f"), 0.05, 0, b + 0.35);
       thing(F, "Soi gương tiệm tóc", wall + 0.1, 0.9, -D / 2 + 0.3, 0.4, 1.4, 2.8, "guongtoc");
     },
     // Sửa khóa: vách chìa khóa, máy mài, bàn thợ
@@ -123,6 +166,14 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       F.box(M.dong, u, 0.5, -1.2, 0.62, 0.6, 0.2), F.add(M.inox, new THREE.TorusGeometry(0.2, 0.045, 10, 24, PI), u, 1.1, -1.2), F.add(M.than, new THREE.CylinderGeometry(0.06, 0.06, 0.02, 18), u, 0.85, -1.09, PI / 2), F.box(M.than, u, 0.68, -1.09, 0.04, 0.14, 0.02), F.box(M.goToi, u, 0, -1.2, 0.7, 0.5, 0.4), F.wall(u, 0, -1.2, 0.7, 1.3, 0.4);
       F.sign([["Ổ KHÓA TO NHẤT PHỐ", 1.1], ["chưa ai tìm ra chìa", 0.8]], u, 0.26, -0.99, 0.62, 0.24, { bg: "#fdf6dc", fg: "#23262a", lit: false, frame: false });
       thing(F, "Hỏi làm chìa khóa", 0.2, 0.9, -2.5, 2.4, 0.4, 0.7, "chiakhoa"), thing(F, "Thử mở ổ khóa to", u, 0.5, -1.15, 0.7, 0.9, 0.4, "okhoa"), fan(F, 0, -1.5);
+      // Tủ ngăn kéo dưới vách chìa, ê tô, đèn bàn, đồ treo tường
+      const n = w / 2 - 0.24, K = Lw(F, w, -D / 2), I = Rw(F, w, -D / 2);
+      F.box(M.goToi, 0, 0, b + 0.24, w - 1.2, 0.88, 0.44), F.box(M.goSang, 0, 0.88, b + 0.24, w - 1.12, 0.035, 0.48), F.wall(0, 0, b + 0.24, w - 1.2, 0.9, 0.44);
+      for (let i = 0; i < 8; i++) for (let r = 0; r < 4; r++) { const s = (w - 1.3) / 8, x = -(w - 1.3) / 2 + (i + 0.5) * s; F.box(M.go, x, 0.06 + r * 0.205, b + 0.463, s - 0.02, 0.185, 0.016), F.ball(M.dong, x, 0.15 + r * 0.205, b + 0.48, 0.014), F.box(M.giay, x, 0.19 + r * 0.205, b + 0.473, 0.09, 0.03, 0.003); }
+      line(F, 5, -n + 0.9, -n + 2.1, 0.915, b + 0.24, (i) => one([6, 9, 13, 14, 15][i], 0.2)), set(F, Goods.mug("#2f6ac0"), 0.7, 0.915, b + 0.25), set(F, Goods.pad(), 1.1, 0.915, b + 0.28, 0.2);
+      F.box(M.sat, 1.32, 0.97, -2.42, 0.16, 0.05, 0.2), F.box(M.inox, 1.32, 1.02, -2.36, 0.15, 0.08, 0.04), F.box(M.inox, 1.32, 1.02, -2.46, 0.15, 0.08, 0.04), F.rod(M.inox, [1.32, 1.05, -2.34], [1.32, 1.05, -2.2], 0.012), F.rod(M.inox, [1.24, 1.05, -2.2], [1.4, 1.05, -2.2], 0.007); // ê tô
+      F.tube(M.than, 0.12, 0.97, -2.68, 0.07, 0.08, 0.02), F.rod(M.than, [0.12, 0.98, -2.68], [0.02, 1.3, -2.7], 0.009), F.rod(M.than, [0.02, 1.3, -2.7], [0.14, 1.48, -2.55], 0.009), F.add(gloss("#eab63a"), new THREE.CylinderGeometry(0.03, 0.085, 0.1, 18, 1, true), 0.16, 1.46, -2.52, 0.35), F.ball(M.den1, 0.16, 1.43, -2.51, 0.028);
+      Goods.hang(K, [["lich", 0.4, 1.5], ["dongho", -0.5, 2.1, "#8a5a34"], ["o", 1.2, 0.5]]), Goods.hang(I, [["khen", 0.3, 1.6], ["khen", -0.3, 1.72], ["chua", -1.4, 0.9]]);
     },
     // Quán ăn: bếp phía sau, bàn inox hai bên lối đi. o: món, màu, thực đơn
     quan(F, w, D, o) {
@@ -135,7 +186,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (const [u, d] of tops) {
         table(F, u, d, 0.86, 0.68, M.inox, 0.72, M.inox);
         F.tube(gloss(o.color), u, 0.72, d, 0.045, 0.04, 0.13, { sides: 14 }); for (let i = 0; i < 6; i++) F.rod(M.goSang, [u - 0.012 + (i % 3) * 0.012, 0.78, d], [u - 0.03 + (i % 3) * 0.03, 0.98, d + (i > 2 ? 0.02 : -0.02)], 0.004, 4);
-        F.tube(gloss("#b8242c"), u + 0.13, 0.72, d, 0.026, 0.03, 0.15, { sides: 12 }), F.tube(gloss("#3a2418"), u - 0.13, 0.72, d, 0.026, 0.03, 0.15, { sides: 12 }), F.box(M.trang, u + 0.26, 0.72, d + 0.12, 0.12, 0.06, 0.12);
+        set(F, one(7, 0.17), u + 0.13, 0.72, d), set(F, one(6, 0.17), u - 0.13, 0.72, d), F.box(M.inox, u + 0.26, 0.72, d + 0.12, 0.12, 0.07, 0.1), F.box(M.trang, u + 0.26, 0.785, d + 0.12, 0.07, 0.025, 0.05), F.tube(gloss("#f3f1ea"), u - 0.26, 0.72, d + 0.1, 0.045, 0.035, 0.03, { sides: 14 }), F.ball(c("#8fc46a"), u - 0.27, 0.755, d + 0.1, 0.018), F.ball(c("#8fc46a"), u - 0.245, 0.755, d + 0.11, 0.018);
         for (const s of [-1, 1]) seat(F, u, d + s * 0.56, gloss(s > 0 ? o.color : "#2f6ac0"));
       }
       const [bu, bd] = tops[2]; // một tô đang ăn dở
@@ -146,6 +197,17 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       frameArt(P, 0, 1.75, 0.02, 0.9, 0.62, { lines: [["KHÁCH ĂN XONG", 1], ["nhớ cầm theo điện thoại", 0.8], ["(đã có 4 người quên)", 0.7]], bg: "#fdf6dc", fg: "#8a2a22" });
       for (const u of [-1.2, 1.2]) lampHang(F, u, -1.9, 2.1, gloss(o.color));
       fan(F, 0, -2.6), bell(F, cu + w * 0.24, 0.91, -D + 1.82);
+      // Chụp hút khói, vá múc treo, thớt dao, bình ga, tủ mát, đồ treo tường
+      F.box(M.inox, cu - 0.1, 2.36, -D + 1.5, 2.2, 0.1, 0.8), F.add(M.inox, new THREE.CylinderGeometry(0.28, 1.1, 0.34, 4, 1).rotateY(PI / 4).scale(1, 1, 0.42), cu - 0.1, 2.62, -D + 1.5), F.box(M.inox, cu - 0.1, 2.76, -D + 1.5, 0.4, 0.24, 0.3);
+      for (let i = 0; i < 6; i++) { const x = cu - 0.9 + i * 0.3; F.rod(M.inox, [x, 2.34, -D + 1.86], [x, 2.06 - (i % 2) * 0.05, -D + 1.86], 0.006, 5), i % 2 ? F.ball(M.inox, x, 2.0 - 0.05, -D + 1.86, 0.045, 0.6) : F.box(M.inox, x, 1.94, -D + 1.86, 0.07, 0.12, 0.006); }
+      F.box(M.goSang, cu + w * 0.16, 0.912, -D + 1.6, 0.34, 0.03, 0.24), F.box(M.inox, cu + w * 0.16 + 0.02, 0.944, -D + 1.62, 0.18, 0.004, 0.06), F.box(M.than, cu + w * 0.16 - 0.12, 0.942, -D + 1.62, 0.1, 0.016, 0.024);
+      [["#3f9a4a", 0], ["#d8453f", 1], ["#f3f1ea", 2], ["#8fc46a", 3], ["#e0762f", 4]].forEach(([q, i]) => { const a = cu - w * 0.27 + (i % 5) * 0.14; F.tube(M.trang, a, 0.912, -D + 1.86, 0.055, 0.042, 0.045, { sides: 16 }), F.ball(c(q), a, 0.945, -D + 1.86, 0.045, 0.5); }); // tô rau, ớt, giá
+      const n = w / 2 - 0.24, hw = o.side === -1 ? 1 : 1;
+      F.tube(gloss("#7f95a3"), -side * (n - 0.3), 0, -D + 0.62, 0.16, 0.16, 0.5, { sides: 22 }), F.tube(gloss("#7f95a3"), -side * (n - 0.3), 0.5, -D + 0.62, 0.07, 0.14, 0.08, { sides: 22 }), F.tube(M.dong, -side * (n - 0.3), 0.58, -D + 0.62, 0.02, 0.02, 0.07), F.add(M.sat, new THREE.TorusGeometry(0.1, 0.012, 6, 20), -side * (n - 0.3), 0.64, -D + 0.62, PI / 2), F.wall(-side * (n - 0.3), 0, -D + 0.62, 0.36, 0.7, 0.36);
+      fridge(F, side * (n - 0.42), -D + 0.56);
+      const A = side > 0 ? Lw(F, w, -2.4) : Rw(F, w, -2.4), E = side > 0 ? Rw(F, w, -2.4) : Lw(F, w, -2.4);
+      Goods.hang(A, [["lanh", side * 0.9, 2.38], ["lich", side * 0.55, 1.42]]), Goods.hang(E, [["dongho", side * 1.25, 2.2, "#c2353c"], ["khen", -side * 1.3, 1.5], ["o", side * 1.1, 0.4]]);
+      set(F, Goods.bin("#2f8f55"), -side * (n - 0.3), 0, -0.55);
       thing(F, o.label, cu, 0.86, -D + 1.8, w * 0.58, 0.6, 0.6, o.buy);
     },
     // Trà sữa: quầy cong hồng, bình topping, ghế nệm, tường mèo
@@ -173,6 +235,15 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (const q of [-0.9, 0.3, 1.5]) lampHang(F, q, -D + 2.1, 2.05, pink);
       F.plant(w / 2 - 0.5, -0.7, 1.1, "la"), fan(F, 0.3, -1.9);
       thing(F, "Gọi trà sữa 25K", 0.5, 0.9, -D + 1.8, w * 0.62, 0.6, 0.66, "trasua");
+      // Sau quầy: kệ si rô, bình lắc, tháp ly úp. Trên quầy: máy tính tiền, hũ ống hút
+      const n = w / 2 - 0.24, B = Bw(F, D), E = Rw(F, w, -1.9);
+      F.box(M.trang, 0.4, 0, b + 0.24, w - 1.9, 0.86, 0.42), F.box(M.goSang, 0.4, 0.86, b + 0.24, w - 1.84, 0.035, 0.46), F.wall(0.4, 0, b + 0.24, w - 1.9, 0.9, 0.42);
+      for (let i = 0; i < 6; i++) F.box(pink, 0.4 - (w - 2.2) / 2 + i * ((w - 2.2) / 5), 0.08, b + 0.455, (w - 2.2) / 5 - 0.03, 0.72, 0.014), F.ball(M.dong, 0.4 - (w - 2.2) / 2 + i * ((w - 2.2) / 5), 0.66, b + 0.47, 0.014);
+      line(F, 6, -0.9, 0.1, 0.895, b + 0.24, (i) => one([8, 9, 10, 7, 8, 9][i], 0.26)), line(F, 3, 0.35, 0.75, 0.895, b + 0.24, () => [[M.inox, Goods.kit.lathe([[0, 0], [0.036, 0], [0.046, 0.13], [0.034, 0.15], [0.036, 0.19], [0.014, 0.205], [0, 0.205]], 18)]]);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) F.tube(i % 2 ? pink : M.trang, 1.05 + i * 0.13, 0.895 + j * 0.03, b + 0.22, 0.045, 0.034, 0.09, { sides: 16 });
+      set(F, Goods.till(), 1.8, 0.97, -D + 1.7, PI), F.tube(M.kinh, 1.48, 0.97, -D + 1.62, 0.05, 0.045, 0.14, { sides: 16 }); for (let i = 0; i < 9; i++) F.rod(gloss(["#e58fb0", "#59b7a5", "#f0b93a", "#f3f1ea"][i % 4]), [1.48 + Math.cos(i) * 0.02, 0.98, -D + 1.62 + Math.sin(i) * 0.02], [1.48 + Math.cos(i) * 0.045, 1.24, -D + 1.62 + Math.sin(i) * 0.045], 0.005, 5);
+      Goods.hang(B, [["dongho", -n + 0.45, 2.25, "#b8588a"]]), Goods.hang(E, [["lanh", -0.3, 2.35], ["khen", 0.5, 1.5], ["lich", -0.6, 1.35], ["o", 0.2, 0.4]]), set(F, Goods.bin("#e58fb0"), n - 0.3, 0, -1.5);
+      F.box(cloth("#f3c6d8"), -n + 1.3, 0.004, -2, 1.5, 0.012, 2.5), F.box(cloth("#fff1f6"), -n + 1.3, 0.006, -2, 1.3, 0.013, 2.3);
     },
     // Tiệm bánh: hai tủ kính, kệ bánh mì, lò nướng
     banh(F, w, D) {
@@ -194,6 +265,16 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (const q of [-1.6, 0, 1.6]) lampHang(F, q, -D + 2.2, 2.05, gloss("#a3492f"));
       F.plant(w / 2 - 0.5, -2.7, 1.1, "dai");
       thing(F, "Mua bánh su kem 15K", 0.2, 0.5, -D + 2.1, 3.8, 0.8, 0.5, "banhsu");
+      const n = w / 2 - 0.24, B = Bw(F, D), E = Rw(F, w, -2), K = Lw(F, w, -2);
+      for (let i = 0; i < 9; i++) for (const y of [0.45, 0.82]) { const u = -1.6 + i * 0.42; Math.abs(u - 0.45) < 0.2 || tag(F, u, y + 0.01, -D + 2.285, i + (y > 0.5 ? 2 : 0)); }
+      for (let r = 0; r < 4; r++) for (let i = 0; i < 5; i++) tag(F, -w / 2 + 1.1 + i * ((w - 3.2) / 4), 0.885 + r * 0.42, b + 0.383, i + r);
+      for (const s of [-1, 1]) F.box(M.goToi, -0.6 + s * (w - 2.4) / 2, 0, b + 0.2, 0.05, 2.4, 0.36);
+      F.box(M.goToi, -0.6, 0, b + 0.2, w - 2.46, 0.5, 0.36), [0, 1, 2, 3].forEach((i) => F.box(M.go, -0.6 - (w - 2.5) * 0.375 + i * (w - 2.5) * 0.25, 0.05, b + 0.385, (w - 2.5) * 0.25 - 0.03, 0.4, 0.016));
+      // Giỏ mây trên nóc tủ kính, kẹp gắp, máy tính tiền
+      for (const u of [-1.35, -0.75]) F.tube(c("#b07a42"), u, 1.2, -D + 2, 0.19, 0.14, 0.1, { sides: 24 }), F.add(c("#8f5f30"), new THREE.TorusGeometry(0.19, 0.014, 6, 26), u, 1.3, -D + 2, PI / 2), [0, 1, 2, 3, 4].forEach((i) => F.add(M.banhMi, new THREE.CapsuleGeometry(0.036, 0.13, 4, 10), u + Math.cos(i * 1.26) * 0.07, 1.32 + (i % 2) * 0.03, -D + 2 + Math.sin(i * 1.26) * 0.07, 1.3, i, 0));
+      set(F, Goods.till(), 1.85, 1.2, -D + 1.95, PI), set(F, Goods.mug("#a3492f"), 1.45, 1.2, -D + 2.1);
+      for (let i = 0; i < 4; i++) F.tube(M.than, w / 2 - 1.1 + i * 0.2, 1.68, b + 0.79, 0.022, 0.022, 0.03, { rx: PI / 2, sides: 12 }); F.box(H.LIGHT, w / 2 - 0.8, 1.38, b + 0.806, 0.58, 0.02, 0.006); for (let i = 0; i < 6; i++) F.add(M.banhMi, new THREE.CapsuleGeometry(0.034, 0.08, 4, 8), w / 2 - 1.02 + (i % 3) * 0.2, 1.06 + Math.floor(i / 3) * 0.17, b + 0.812, 0, 0, PI / 2);
+      Goods.hang(B, [["dongho", n - 0.56, 2.35, "#a3492f"]]), Goods.hang(E, [["lanh", -0.6, 2.35], ["khen", 0.3, 1.6], ["khen", 0.3, 1.95]]), Goods.hang(K, [["lich", -0.6, 1.5], ["chua", -1.2, 0.8], ["o", 0.5, 0.4]]);
     },
     // Tiệm photo: hai máy in to, kệ giấy, sách đóng cuốn
     photo(F, w, D) {
@@ -205,9 +286,23 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
         F.box(M.trang, u + 0.6, 0.62, d, 0.34, 0.02, 0.42, { rz: 0.16 }), F.box(M.giay, u + 0.6, 0.64, d, 0.28, 0.03, 0.36, { rz: 0.16 }), F.wall(u + 0.1, 0, d, 1.1, 1, 0.7);
       }
       counter(F, w * 0.17, -D + 1.7, w * 0.52, 0.6, gloss("#f7f3e6"));
-      F.box(M.than, w * 0.1, 0.97, -D + 1.62, 0.3, 0.02, 0.2), F.rod(M.than, [w * 0.1, 0.97, -D + 1.56], [w * 0.1, 1.12, -D + 1.54], 0.018), F.box(M.than, w * 0.1, 1.08, -D + 1.54, 0.56, 0.34, 0.03), F.box(SCREEN("#cfe6ff"), w * 0.1, 1.1, -D + 1.522, 0.5, 0.29, 0.004), F.box(M.than, w * 0.1, 0.972, -D + 1.82, 0.4, 0.014, 0.13);
+      Goods.desk(F, w * 0.1, 0.97, -D + 1.66, { screen: "in", way: -1, pad: "#1f4f96" });
+      const n = w / 2 - 0.24, B = Bw(F, D), E = Rw(F, w, -1.7), K = Lw(F, w, -2.2);
+      set(F, Goods.pens("#c2353c"), w * 0.24, 0.97, -D + 1.84), set(F, Goods.pad(), w * 0.36, 0.97, -D + 1.8, 0.15), set(F, Goods.mug("#eab63a"), w * -0.04, 0.97, -D + 1.84);
+      // Kệ bút viết treo vách, máy đóng gáy, chồng giấy nguyên ram
+      for (const y of [1.25, 1.62, 1.99]) K.box(M.goSang, -0.1, y, 0.1, 2.4, 0.025, 0.2), line(K, 9, -1.15, 0.95, y + 0.025, 0.1, (i) => (i + Math.round(y * 9)) % 3 ? Goods.pens(["#c2353c", "#2f6ac0", "#48a35b", "#eab63a"][i % 4]) : [[M.trang, Goods.kit.soft(0.1, 0.13, 0.08)], [gloss(["#2f6ac0", "#e2607f"][i % 2]), Goods.kit.box(0.102, 0.05, 0.082, 0, 0.04, 0)]]), [-1, 0, 1].forEach((i) => tag(K, -0.1 + i * 0.8, y - 0.02, 0.203, i + 3));
+      for (let i = 0; i < 6; i++) F.box(M.giay, n - 0.35, i * 0.1, -2.9, 0.3, 0.09, 0.42, { ry: (i % 3 - 1) * 0.05 }), F.box(gloss("#2f6ac0"), n - 0.35, i * 0.1 + 0.02, -2.9, 0.304, 0.05, 0.424, { ry: (i % 3 - 1) * 0.05 }); F.wall(n - 0.35, 0, -2.9, 0.36, 0.6, 0.46);
+      Goods.hang(B, [["dongho", 0, 2.66 - 0.05, "#1f4f96"]]), Goods.hang(E, [["lanh", 0, 2.36], ["lich", -1.1, 1.3], ["o", 0.9, 0.4]]), set(F, Goods.bin("#1f4f96"), n - 0.3, 0, -0.6);
       for (let i = 0; i < 5; i++) F.box([M.giay, M.trang][i % 2], w * 0.3, 0.97 + i * 0.05, -D + 1.7, 0.24, 0.05, 0.32, { ry: R(0.1, -0.1) });
-      for (let r = 0; r < 5; r++) { F.box(M.sat, 0, 0.3 + r * 0.45, b + 0.2, w - 0.8, 0.025, 0.36); for (let i = 0; i < 9; i++) F.box(gloss(["#f3f1ea", "#dcebf7", "#fdeeb0", "#f6dbe7", "#d8f0e4"][(i * 2 + r) % 5]), -w / 2 + 0.8 + i * ((w - 1.6) / 8), 0.33 + r * 0.45, b + 0.2, (w - 1.6) / 8 - 0.06, R(0.34, 0.14), 0.3); }
+      const bay = (w - 0.9) / 3, tint = ["#2f6ac0", "#c2353c", "#48a35b", "#eab63a", "#25272a"];
+      for (let r = 0; r < 5; r++) {
+        F.box(M.sat, 0, 0.3 + r * 0.45, b + 0.2, w - 0.8, 0.025, 0.36);
+        for (let k = 0; k < 3; k++) { const mid = (k - 1) * bay, n = Math.floor((bay - 0.2) / 0.078); // xen kẽ: một ngăn bìa còng, một ngăn ram giấy
+          if ((r + k) % 2) for (let i = 0; i < n; i++) (i * 7 + r * 3) % 11 && set(F, Goods.binder(tint[(Math.floor(i / 4) + r + k) % 5]), mid - ((n - 1) * 0.078) / 2 + i * 0.078, 0.325 + r * 0.45, b + 0.21);
+          else for (let i = 0; i < 4; i++) for (let j = 0; j < 2 + ((i * 3 + r + k) % 4); j++) set(F, Goods.ream(tint[(i + r) % 4]), mid + (i - 1.5) * 0.335, 0.325 + r * 0.45 + j * 0.058, b + 0.21, ((j * 3 + i) % 3 - 1) * 0.03);
+        }
+      }
+      for (const s of [-0.5, 0.5]) F.box(M.sat, s * bay, 0.3, b + 0.2, 0.025, 1.85, 0.34);
       for (const s of [-1, 1]) F.box(M.sat, s * (w / 2 - 0.4), 0, b + 0.2, 0.04, 2.3, 0.36);
       F.wall(0, 0, b + 0.18, w - 0.8, 2.2, 0.36);
       const Q = H.frame(...pt(F, w / 2 - 0.24, -1.7), F.facing - PI / 2);
@@ -220,14 +315,18 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
     sach(F, w, D) {
       const row = (Q, long, rows) => {
         Q.box(M.goToi, 0, 0, 0.02, long, 0.1 + rows * 0.42, 0.03), Q.wall(0, 0, 0.16, long, 2.4, 0.32);
-        for (let r = 0; r <= rows; r++) { Q.box(M.goToi, 0, 0.08 + r * 0.42, 0.16, long, 0.035, 0.29); if (r < rows) for (let u = -long / 2 + 0.05; u < long / 2 - 0.08; ) { const t = R(0.075, 0.035); paint() < 0.05 ? (u += 0.12) : (Q.box(H.pick(H.WRAPS), u + t / 2, 0.115 + r * 0.42, 0.16, t - 0.004, R(0.35, 0.24), 0.2, { rz: paint() < 0.07 ? 0.13 : 0 }), (u += t)); } }
+        for (let r = 0; r <= rows; r++) { Q.box(M.goToi, 0, 0.08 + r * 0.42, 0.16, long, 0.035, 0.29); if (r < rows) for (let u = -long / 2 + 0.05, e; u < long / 2 - 0.3; u = e + 0.05) { e = Math.min(long / 2 - 0.05, u + R(1.5, 0.7)), Goods.books(Q, u, e, 0.115 + r * 0.42, 0.18, 0.34); } }
+        Q.box(M.goToi, 0, 0.1 + rows * 0.42, 0.17, long + 0.06, 0.07, 0.36), Q.box(M.goToi, 0, 0, 0.17, long, 0.08, 0.3);
         for (let u = -long / 2; u <= long / 2 + 0.01; u += long / Math.max(1, Math.round(long / 1.5))) Q.box(M.goToi, u, 0, 0.16, 0.04, 0.12 + rows * 0.42, 0.31);
       };
       const deep = D - 1.2;
       row(H.frame(...pt(F, 0, -D + 0.24), F.facing), w - 0.6, 6);
       row(H.frame(...pt(F, -w / 2 + 0.24, -D / 2 - 0.1), F.facing + PI / 2), deep - 0.4, 6), row(H.frame(...pt(F, w / 2 - 0.24, -D / 2 - 0.1), F.facing - PI / 2), deep - 0.4, 6);
       table(F, 0, -2.2, 1.6, 0.9, M.go, 0.7, M.goToi);
-      for (let i = 0; i < 8; i++) for (let j = 0; j < 2 + (i % 4); j++) F.box(H.pick(H.WRAPS), -0.62 + (i % 4) * 0.41, 0.7 + j * 0.045, -2.42 + Math.floor(i / 4) * 0.44, 0.22, 0.042, 0.3, { ry: R(0.2, -0.2) });
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 2 + (i % 4); j++) { // chồng sách nằm: bìa, ruột giấy, gáy chữ
+        const x = -0.62 + (i % 4) * 0.4, z = -2.42 + Math.floor(i / 4) * 0.44, y = 0.7 + j * 0.045, ry = ((i * 5 + j * 3) % 7 - 3) * 0.05, k = (i * 3 + j) % 8, q = c(["#8a2a2a", "#1f4f6b", "#2f5a3a", "#5a3a6b", "#c98a3a", "#2b2d33", "#b8583a", "#e8dfc8"][k]);
+        set(F, [[q, Goods.kit.box(0.2, 0.004, 0.28, 0, 0.0385, 0)], [q, Goods.kit.box(0.2, 0.004, 0.28)], [M.giay, Goods.kit.box(0.194, 0.034, 0.27, 0, 0.004, 0)], [Goods.PAPER, Goods.plane(Goods.ART.gay[k], 0.042, 0.28).rotateZ(PI / 2).translate(0, 0.021, 0.1405)]], x, y, z, ry);
+      }
       F.sign([["Cuốn nào cũng 20K", 1.2], ["Cuốn dày thì nặng hơn", 0.8]], 0, 0.36, -1.73, 1.2, 0.34, { bg: "#5a3d2a", fg: "#f7e3b5", lit: false });
       // Thang gỗ dựa kệ, ghế bành với đèn đọc sách
       for (const s of [-0.2, 0.2]) F.rod(M.goSang, [-w / 2 + 1.25 + s, 0, -D + 1.3], [-w / 2 + 1.25 + s, 2.5, -D + 0.6], 0.022);
@@ -236,6 +335,11 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       F.box(red, u, 0.12, d, 0.74, 0.32, 0.7), F.box(red, u, 0.4, d - 0.3, 0.74, 0.6, 0.18), [-1, 1].forEach((s) => F.box(red, u + s * 0.35, 0.12, d + 0.02, 0.15, 0.52, 0.72)), F.box(cloth("#d9a441"), u, 0.44, d - 0.14, 0.34, 0.3, 0.1, { rx: -0.2 }), F.wall(u, 0, d, 0.8, 0.95, 0.75);
       for (const q of [-1, 1]) lampHang(F, q, -2.2, 2.05, M.dong);
       thing(F, "Lục chồng sách cũ", 0, 0.6, -2.2, 1.7, 0.6, 1, "sachcu"), thing(F, "Mua một cuốn 20K", 0, 0.5, -D + 0.5, w - 2.6, 1.7, 0.4, "muasach");
+      // Đèn đọc sách cạnh ghế bành, bàn nhỏ có tách trà, thảm, quả địa cầu
+      F.box(cloth("#8a3f35"), 0, 0.004, -2.2, 2.7, 0.012, 1.9), F.box(cloth("#d9b46a"), 0, 0.006, -2.2, 2.5, 0.013, 1.7), F.box(cloth("#8a3f35"), 0, 0.008, -2.2, 2.3, 0.0135, 1.5);
+      F.tube(M.goToi, u - 0.68, 0, d + 0.05, 0.05, 0.14, 0.46), F.tube(M.go, u - 0.68, 0.46, d + 0.05, 0.21, 0.21, 0.03, { sides: 26 }), set(F, Goods.mug("#f3f1ea"), u - 0.68, 0.49, d + 0.08), F.wall(u - 0.68, 0, d + 0.05, 0.36, 0.5, 0.36);
+      F.tube(M.dong, u + 0.1, 0, d - 0.42, 0.12, 0.13, 0.025, { sides: 20 }), F.rod(M.dong, [u + 0.1, 0.02, d - 0.42], [u + 0.1, 1.5, d - 0.42], 0.012), F.add(cloth("#f0d9a8"), new THREE.CylinderGeometry(0.1, 0.19, 0.22, 22, 1, true), u + 0.1, 1.55, d - 0.42), F.ball(M.den1, u + 0.1, 1.52, d - 0.42, 0.045);
+      F.tube(M.goToi, 0.62, 0.7, -1.9, 0.07, 0.09, 0.03), F.ball(gloss("#3f86b8"), 0.62, 0.86, -1.9, 0.11), F.add(M.dong, new THREE.TorusGeometry(0.125, 0.006, 6, 30, PI * 1.2), 0.62, 0.86, -1.9, 0, 0.4, -0.5); for (let i = 0; i < 5; i++) F.ball(c("#8fb05a"), 0.62 + Math.cos(i * 1.4) * 0.075, 0.86 + Math.sin(i * 2.2) * 0.05, -1.9 + Math.sin(i * 1.4) * 0.075, 0.042);
     },
     // Quán net: hai dãy máy, ghế chơi game, đèn tím
     net(F, w, D) {
@@ -245,16 +349,18 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
         Q.box(M.than, 0, 0.7, 0.3, long, 0.05, 0.58), Q.wall(0, 0, 0.3, long, 0.76, 0.58), Q.box(s > 0 ? purple : cyan, 0, 2.5, 0.03, long, 0.04, 0.03), Q.box(s > 0 ? purple : cyan, 0, 0.68, 0.59, long, 0.014, 0.01);
         for (let i = 0; i < 4; i++) {
           const u = -long / 2 + (i + 0.5) * (long / 4), on = (i * 3 + (s > 0 ? 1 : 0)) % 4;
-          Q.box(M.than, u, 0.94, 0.14, 0.62, 0.37, 0.03), Q.box(SCREEN(["#6fd3ff", "#8ff0a0", "#ffb0d0", "#1c2230"][on]), u, 0.96, 0.158, 0.57, 0.32, 0.004), Q.rod(M.than, [u, 0.75, 0.14], [u, 0.95, 0.13], 0.02);
-          if (on < 3) Q.box(SCREEN(["#2f8f55", "#2f5fa8", "#c2353c"][on]), u, 0.96, 0.161, 0.57, 0.1, 0.002), Q.box(SCREEN("#ffffff"), u + 0.05, 1.05, 0.162, 0.05, 0.08, 0.002), Q.box(SCREEN("#ffe08a"), u - 0.2, 1.22, 0.162, 0.12, 0.02, 0.002);
-          Q.box(M.than, u - 0.04, 0.75, 0.42, 0.38, 0.018, 0.13), Q.box(on % 2 ? purple : cyan, u - 0.04, 0.768, 0.42, 0.34, 0.002, 0.1), Q.box(M.than, u + 0.24, 0.75, 0.43, 0.05, 0.025, 0.08), Q.box(M.than, u - 0.36, 0.0, 0.25, 0.16, 0.42, 0.4), Q.box(purple, u - 0.36, 0.06, 0.455, 0.1, 0.3, 0.003);
+          Goods.desk(Q, u, 0.75, 0.17, { screen: ["nhay", "dua", "phim", "khoa"][on], glow: s > 0 ? "#9a7bff" : "#7ff0ff", pad: "#25272a", ears: on % 2 ? "#c2353c" : "#2f6ac0", towerAt: [u - 0.36, 0, 0.25] });
           const seatM = gloss(["#c2353c", "#25272a", "#2f6ac0", "#25272a"][i]);
-          Q.box(M.than, u, 0.44, 0.92, 0.48, 0.1, 0.46), Q.box(seatM, u, 0.52, 1.16, 0.46, 0.76, 0.11, { rx: 0.12 }), Q.box(M.trang, u, 0.66, 1.105, 0.07, 0.5, 0.05, { rx: 0.12 }), Q.tube(M.sat, u, 0.08, 0.94, 0.03, 0.03, 0.36), Q.wall(u, 0, 1, 0.46, 1.2, 0.5);
+          // Ghế chơi game: nệm, lưng cao có cánh ôm vai, gối cổ, tay vịn
+          Goods.put(Q, [[M.than, Goods.kit.soft(0.48, 0.09, 0.46, 0, 0.44, 0)], [seatM, Goods.kit.soft(0.34, 0.03, 0.42, 0, 0.52, -0.01)], ...[-1, 1].flatMap((e) => [[seatM, Goods.kit.soft(0.07, 0.11, 0.42, e * 0.215, 0.46, 0)], [M.than, Goods.kit.soft(0.06, 0.03, 0.27, e * 0.3, 0.72, 0)], [M.sat, Goods.kit.box(0.03, 0.26, 0.05, e * 0.3, 0.47, 0.03)]]), ...[[M.than, Goods.kit.soft(0.4, 0.74, 0.07, 0, 0, 0)], [seatM, Goods.kit.soft(0.24, 0.5, 0.03, 0, 0.12, -0.035)], [seatM, Goods.kit.soft(0.09, 0.3, 0.11, -0.19, 0.34, -0.02)], [seatM, Goods.kit.soft(0.09, 0.3, 0.11, 0.19, 0.34, -0.02)], [M.trang, Goods.kit.soft(0.2, 0.09, 0.05, 0, 0.6, -0.05)]].map(([q, k]) => [q, k.rotateX(0.13).translate(0, 0.54, 0.19)])], u, 0, 0.95), Q.tube(M.sat, u, 0.08, 0.94, 0.03, 0.03, 0.36), Q.wall(u, 0, 1, 0.46, 1.2, 0.5);
           for (let j = 0; j < 5; j++) { const a = (j * PI * 2) / 5; Q.rod(M.sat, [u, 0.09, 0.94], [u + Math.cos(a) * 0.25, 0.05, 0.94 + Math.sin(a) * 0.25], 0.016, 5); }
         }
       }
       counter(F, 0, -D + 0.95, 1.7, 0.5, M.than, gloss("#2a2d3a")), F.box(purple, 0, 0.5, -D + 1.21, 1.6, 0.03, 0.01);
-      for (let i = 0; i < 7; i++) F.box(gloss(["#d8453f", "#f0b93a", "#e0762f"][i % 3]), -0.6 + i * 0.12, 0.97, -D + 0.95, 0.1, 0.13, 0.13);
+      line(F, 5, -0.72, -0.3, 0.97, -D + 0.86, () => one(11, 0.19)), Goods.desk(F, 0.25, 0.97, -D + 0.9, { screen: "quay", way: -1, pad: "#3a2a5a" }), set(F, one(0, 0.126), -0.55, 0.97, -D + 1.08), set(F, one(4, 0.126), -0.46, 0.97, -D + 1.1);
+      const n = w / 2 - 0.24, B = Bw(F, D); fridge(F, -n + 0.42, -D + 0.56);
+      Goods.hang(B, [["dongho", -n + 1.15, 2.2, "#9a7bff"], ["lanh", n - 0.7, 2.42], ["chua", n - 0.35, 0.9]]), set(F, Goods.bin("#25272a"), n - 0.35, 0, -D + 0.5);
+      for (let i = 0; i < 3; i++) F.box(cloth(i % 2 ? "#2b2450" : "#1d2438"), 0, 0.004 + i * 0.002, -D / 2 + 0.3, 1.5 - i * 0.3, 0.01 + i * 0.001, 2.6 - i * 0.4);
       F.sign([["NET 417", 1.4], ["Mì gói 15K, thêm trứng 5K", 0.8], ["Chửi thề phạt 2K, bỏ heo đất", 0.7]], 0, 2.1, -D + 0.26, 2.3, 0.8, { bg: "#14161f", fg: "#8ff0ff" });
       thing(F, "Ngồi thử một máy", w / 2 - 0.6, 0.7, -D / 2 + 0.2, 0.8, 0.7, D - 2.2, "choinet"), fan(F, 0, -2.2);
     },
@@ -263,8 +369,8 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       const b = -D + 0.24, mint = gloss("#59b7a5");
       F.box(M.trang, -0.5, 0, -D + 2, 2.4, 0.8, 0.8), F.box(mint, -0.5, 0.3, -D + 2.405, 2.4, 0.2, 0.01), F.box(CLEAR, -0.5, 0.8, -D + 2, 2.3, 0.3, 0.74), F.box(M.inox, -0.5, 1.1, -D + 1.8, 2.34, 0.03, 0.4), F.wall(-0.5, 0, -D + 2, 2.4, 1.1, 0.8);
       for (let i = 0; i < 6; i++) { const u = -1.4 + i * 0.36; F.tube(M.inox, u, 0.72, -D + 2.05, 0.15, 0.14, 0.12, { sides: 20 }), F.ball(gloss(["#fff3e0", "#e58fb0", "#7a4a2a", "#a8d08a", "#f0c64a", "#8d6bc0"][i]), u, 0.84, -D + 2.05, 0.135, 0.5); }
-      for (const y of [1.3, 1.75, 2.2]) F.box(M.goSang, 0, y, b + 0.15, w - 1.2, 0.03, 0.28), H.rack(F, -w / 2 + 0.8, w / 2 - 0.8, y + 0.03, b + 0.15, 0.24);
-      F.box(M.goSang, 1.45, 0, -D + 2, 0.5, 0.86, 0.6), F.wall(1.45, 0, -D + 2, 0.5, 0.9, 0.6); for (let i = 0; i < 8; i++) F.add(c("#d9a45a"), new THREE.ConeGeometry(0.035, 0.14, 12), 1.3 + (i % 4) * 0.1, 0.94, -D + 1.9 + Math.floor(i / 4) * 0.14, PI);
+      for (const y of [1.3, 1.75, 2.2]) F.box(M.goSang, 0, y, b + 0.15, w - 1.2, 0.03, 0.28), H.rack(F, -w / 2 + 0.8, w / 2 - 0.8, y + 0.03, b + 0.15, 0.24, undefined, 0.143);
+      F.box(M.goSang, 1.45, 0, -D + 2, 0.5, 0.86, 0.6), F.wall(1.45, 0, -D + 2, 0.5, 0.9, 0.6); for (let i = 0; i < 8; i++) F.add(c("#d9a45a"), new THREE.ConeGeometry(0.035, 0.14, 12), -1.5 + (i % 4) * 0.1, 1.2, -D + 1.73 + Math.floor(i / 4) * 0.13, PI);
       for (const [u, d] of [[-w / 2 + 0.95, -1.2], [w / 2 - 0.95, -1.2], [w / 2 - 0.95, -2.5]]) { F.tube(mint, u, 0.5, d, 0.34, 0.34, 0.035, { sides: 26 }), F.tube(M.trang, u, 0, d, 0.03, 0.18, 0.5), F.wall(u, 0, d, 0.5, 0.54, 0.5); for (const s of [-1, 1]) seat(F, u, d + s * 0.5, gloss(s > 0 ? "#f0b93a" : "#e58fb0")); }
       const L = H.frame(...pt(F, -w / 2 + 0.24, -1.8), F.facing + PI / 2);
       frameArt(L, 0, 1.75, 0.02, 1.3, 0.9, { bg: "#fff4d8" }, (g, W, h) => { // cây kem mặt cười
@@ -273,6 +379,13 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
         H.put(g, "Ăn nhanh kẻo chảy", W / 2, h * 0.92, W * 0.8, h * 0.1, { color: "#b8453a" });
       });
       thing(F, "Mua kem chuối 8K", -0.5, 0.8, -D + 2.05, 2.4, 0.5, 0.8, "kemchuoi"), fan(F, 0, -2.2);
+      const n = w / 2 - 0.24, E = Rw(F, w, -1.9), B = Bw(F, D);
+      for (let i = 0; i < 6; i++) tag(F, -1.4 + i * 0.36, 0.72, -D + 2.413, i), F.rod(M.inox, [-1.36 + i * 0.36, 0.86, -D + 2.05], [-1.3 + i * 0.36, 1.02, -D + 1.9], 0.009, 7), F.box(M.than, -1.29 + i * 0.36, 1.0, -D + 1.88, 0.03, 0.03, 0.06);
+      for (let i = 0; i < 9; i++) F.box(i % 2 ? M.trang : gloss("#e58fb0"), -1.57 + i * 0.267, 0.02, -D + 2.408, 0.267, 0.26, 0.012); // thân tủ kẻ sọc
+      F.add(mint, new THREE.CylinderGeometry(0.06, 0.06, 2.5, 16, 1, false, 0, PI), -0.5, 1.16, -D + 1.97, 0, 0, PI / 2);
+      set(F, Goods.till(), 1.45, 0.86, -D + 2.02, PI), line(F, 3, -0.2, 0.3, 1.13, -D + 1.8, (i) => [[M.kinh, Goods.kit.cyl(0.05, 0.05, 0.13, 0, 0, 0, 16)], [gloss(["#7a4a2a", "#e2607f", "#f0b93a"][i]), Goods.kit.cyl(0.045, 0.045, 0.09, 0, 0.004, 0, 16)], [M.do, Goods.kit.cyl(0.053, 0.053, 0.02, 0, 0.13, 0, 16)]]);
+      F.box(M.goToi, 0, 0, b + 0.2, w - 1.2, 1.0, 0.36), F.box(M.goSang, 0, 1.0, b + 0.2, w - 1.14, 0.035, 0.4), F.wall(0, 0, b + 0.2, w - 1.2, 1, 0.36); for (let i = 0; i < 6; i++) { const s = (w - 1.3) / 6, x = -(w - 1.3) / 2 + (i + 0.5) * s; F.box(mint, x, 0.07, b + 0.386, s - 0.04, 0.86, 0.014), F.ball(M.dong, x + (i % 2 ? -1 : 1) * (s / 2 - 0.07), 0.55, b + 0.4, 0.016); }
+      Goods.hang(E, [["lanh", 0, 2.36], ["lich", -0.8, 1.45], ["khen", 0.1, 1.55], ["o", 0.9, 0.4]]), Goods.hang(B, [["dongho", 0, 2.72, "#59b7a5"]]), set(F, Goods.bin("#59b7a5"), -n + 0.3, 0, -2.3);
     },
     // Tạp hóa: kệ cao, bao gạo, hũ kẹo, dây treo gói lẻ
     taphoa(F, w, D, o) {
@@ -280,24 +393,45 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (let r = 0; r < 6; r++) F.box(M.go, mid, 0.3 + r * 0.4, b + 0.18, wide - 0.6, 0.03, 0.34), H.rack(F, u0 + 0.34, u1 - 0.34, 0.33 + r * 0.4, b + 0.2, 0.3);
       F.wall(mid, 0, b + 0.16, wide - 0.5, 2.4, 0.34);
       const Q = H.frame(...pt(F, u1 - 0.24, -D / 2 - 0.4), F.facing - PI / 2);
-      for (let r = 0; r < 5; r++) Q.box(M.go, 0, 0.3 + r * 0.44, 0.15, D - 2.6, 0.03, 0.28), H.rack(Q, -(D - 2.7) / 2, (D - 2.7) / 2, 0.33 + r * 0.44, 0.16, 0.3);
+      for (let r = 0; r < 5; r++) Q.box(M.go, 0, 0.3 + r * 0.44, 0.15, D - 2.6, 0.03, 0.28), H.rack(Q, -(D - 2.7) / 2, (D - 2.7) / 2, 0.33 + r * 0.44, 0.16, 0.3, undefined, 0.133);
       Q.wall(0, 0, 0.15, D - 2.6, 2.2, 0.3);
       counter(F, u0 + 0.75, -2.5, 0.62, 1.7, M.goToi);
       [["#d8453f", -1.9], ["#f0b93a", -2.12], ["#48a35b", -2.34], ["#e58fb0", -2.56]].forEach(([q, d]) => (F.tube(M.kinh, u0 + 0.75, 0.97, d, 0.09, 0.09, 0.2, { sides: 18 }), F.tube(M.do, u0 + 0.75, 1.17, d, 0.095, 0.095, 0.03, { sides: 18 }), [0, 1, 2, 3, 4, 5].forEach((i) => F.ball(gloss(q), u0 + 0.71 + (i % 2) * 0.08, 1.0 + Math.floor(i / 2) * 0.05, d + (i % 3) * 0.03 - 0.03, 0.03))));
-      F.box(M.inox, u0 + 0.75, 0.97, -3.05, 0.36, 0.09, 0.3), F.box(M.inox, u0 + 0.75, 1.07, -3.05, 0.3, 0.015, 0.26); // cân
-      for (const [i, q] of ["#e9dcc0", "#d9c69a", "#f0e6cf"].entries()) F.box(cloth(q), mid + 0.3 + i * 0.52, 0, b + 0.75, 0.44, 0.5, 0.4), F.sign([[["GẠO THƠM", "GẠO DẺO", "NẾP"][i], 1]], mid + 0.3 + i * 0.52, 0.27, b + 0.957, 0.36, 0.16, { bg: "#c93a40", fg: "#ffffff", lit: false, frame: false }), F.wall(mid + 0.3 + i * 0.52, 0, b + 0.75, 0.44, 0.5, 0.4);
+      F.box(gloss("#f3f1ea"), u0 + 0.75, 0.97, -3.05, 0.34, 0.09, 0.3), F.box(M.inox, u0 + 0.75, 1.075, -3.05, 0.34, 0.014, 0.28), F.tube(M.sat, u0 + 0.75, 1.055, -3.05, 0.03, 0.03, 0.03), F.box(SCREEN("#ff6a4a"), u0 + 0.922, 1.0, -3.05, 0.004, 0.035, 0.12); // cân đồng hồ số
+      for (const [i, q] of ["#e9dcc0", "#d9c69a", "#f0e6cf"].entries()) set(F, Goods.sack(q), mid + 0.3 + i * 0.52, 0, b + 0.75, (i - 1) * 0.08), F.sign([[["GẠO THƠM", "GẠO DẺO", "NẾP"][i], 1]], mid + 0.3 + i * 0.52, 0.27, b + 0.914, 0.3, 0.14, { bg: "#c93a40", fg: "#ffffff", lit: false, frame: false }), F.wall(mid + 0.3 + i * 0.52, 0, b + 0.75, 0.44, 0.5, 0.4);
       for (let s = 0; s < 4; s++) { const u = u0 + 0.6 + s * 0.24; F.rod(M.trang, [u, G - 0.1, -1.3], [u, 1.75, -1.3], 0.005, 4); for (let i = 0; i < 7; i++) F.box(gloss(["#d8453f", "#2f78c4", "#f0b93a", "#48a35b"][s]), u, 1.75 + i * 0.13, -1.3, 0.09, 0.11, 0.02, { ry: 0.4 * ((i % 3) - 1) }); }
-      F.sign([["CÓ BÁN THIẾU", 1.3], ["cho người nào trả rồi", 0.8]], mid, 2.66, b + 0.05, 1.7, 0.36, { bg: "#fdf6dc", fg: "#b8323a", lit: false });
+      F.sign([["CÓ BÁN THIẾU", 1.3], ["cho người nào trả rồi", 0.8]], u0 + 0.75, 1.72, b + 0.4, 1.0, 0.3, { bg: "#fdf6dc", fg: "#b8323a", lit: false });
       thing(F, "Mua kẹo dừa 5K", u0 + 0.75, 0.9, -2.5, 0.7, 0.5, 1.7, "keodua");
+      set(F, Goods.calendar(), u0 + 0.75, 2.1, b + 0.005), set(F, Goods.pad(), u0 + 0.78, 0.97, -2.84, 1.2), set(F, Goods.pens("#2f8f55"), u0 + 0.58, 0.97, -3.24);
+      for (const [x, z] of [[u1 - 0.75, -0.75], [u1 - 1.35, -0.7]]) F.box(gloss(x > u1 - 1 ? "#c2353c" : "#2f6ac0"), x, 0, z, 0.44, 0.27, 0.32), [0, 1, 2, 3, 4, 5].forEach((i) => set(F, one(x > u1 - 1 ? 2 : 8, 0.2), x - 0.14 + (i % 3) * 0.14, 0.14, z - 0.07 + Math.floor(i / 3) * 0.14)), [0, 1, 2].forEach((i) => F.box(M.than, x - 0.13 + i * 0.13, 0.17, z + 0.162, 0.08, 0.04, 0.004)), F.wall(x, 0, z, 0.44, 0.4, 0.32); // két nước ngọt
     },
     // Hai tiệm mỏng đầu hẻm: đứng ở bậc cửa là với tới hàng
     vangma(F, w, D) {
       const b = -D + 0.24;
-      // Xấp giấy tiền: nhiều tờ so le, buộc dây đỏ
-      const stack = (u, y, d, gold, n) => { for (let j = 0; j < n; j++) F.box(c(j % 2 ? "#f3e3b2" : gold ? "#d9a441" : "#c8433a"), u, y + j * 0.034, d, 0.2, 0.031, 0.16, { ry: ((j * 5) % 3 - 1) * 0.07 }); F.box(gloss(gold ? "#c2353c" : "#d9a441"), u, y - 0.001, d, 0.035, n * 0.034 + 0.006, 0.17), F.box(gloss(gold ? "#c2353c" : "#d9a441"), u, y + n * 0.034, d, 0.21, 0.006, 0.03); };
-      for (let r = 0; r < 5; r++) { F.box(M.goToi, 0, 0.5 + r * 0.42, b + 0.14, w - 0.6, 0.03, 0.26); for (let i = 0; i < 15; i++) { const u = -w / 2 + 0.5 + i * ((w - 1) / 14), q = (i + r * 2) % 4; q === 0 ? F.tube(gloss("#c2353c"), u, 0.53 + r * 0.42, b + 0.14, 0.05, 0.05, 0.24, { sides: 14 }) : q === 1 ? [0, 1, 2, 3, 4].forEach((j) => F.rod(c("#b5542f"), [u - 0.05 + j * 0.024, 0.53 + r * 0.42, b + 0.14], [u - 0.06 + j * 0.03, 0.82 + r * 0.42, b + 0.13], 0.005, 4)) : stack(u, 0.53 + r * 0.42, b + 0.14, q === 2, 3 + ((i + r) % 4)); } }
-      F.box(M.goToi, 0, 0, b + 0.16, w - 0.6, 0.48, 0.32), F.wall(0, 0, b + 0.16, w - 0.6, 2.4, 0.3);
-      for (const [i, u] of [-2, -1, 0, 1, 2].entries()) F.rod(M.than, [u, G - 0.1, -0.55], [u, 2.6, -0.55], 0.005, 4), F.add(gloss(i % 2 ? "#d9a441" : "#c2353c"), new THREE.SphereGeometry(0.15, 18, 12).scale(1, 0.82, 1), u, 2.48, -0.55), F.tube(M.dong, u, 2.33, -0.55, 0.05, 0.05, 0.03), F.rod(cloth("#f0b93a"), [u, 2.33, -0.55], [u, 2.14, -0.55], 0.014, 5);
+      const long = w - 0.7, bay = long / 4, z = b + 0.17, at = (k) => -long / 2 + (k + 0.5) * bay, A = Goods.ART;
+      for (let r = 0; r < 5; r++) F.box(M.goToi, 0, 0.5 + r * 0.42, z, long, 0.03, 0.32), F.box(M.goSang, 0, 0.498 + r * 0.42, z + 0.165, long, 0.034, 0.012);
+      for (let k = 0; k <= 4; k++) F.box(M.goToi, -long / 2 + k * bay, 0.48, z, 0.045, 2.14, 0.33);
+      F.box(M.goToi, 0, 2.6, z, long + 0.08, 0.06, 0.38), F.box(M.do, 0, 0.5, b + 0.012, long, 2.1, 0.012);
+      const y = (r) => 0.532 + r * 0.42, half = bay / 2 - 0.16, span = (k, r, m, make, dz = 0.02, ry = 0) => (line(F, m, at(k) - half, at(k) + half, y(r), z + dz, make, ry), [-1, 1].forEach((s) => tag(F, at(k) + s * half * 0.6, y(r) - 0.018, z + 0.174, k + r + s + 1)));
+      const pile = (art, a, e, high, n) => Array.from({ length: n }, (_, i) => Goods.wad(art, a, e, high).map(([q, g]) => [q, g.rotateY(((i * 5) % 3 - 1) * 0.06).translate(0, i * (high + 0.004), 0)])).flat();
+      // Ngăn 1: giấy vàng, giấy bạc từng xấp. Ngăn 2: nhang. Ngăn 3: đèn cầy, thỏi vàng. Ngăn 4: đồ giấy
+      for (let r = 0; r < 5; r++) span(0, r, 5, (i) => r % 2 ? pile(A.tien[(i + (r >> 1)) % 2], 0.19, 0.1, 0.045, 3 + ((i + r) % 3)) : pile(A.vang, 0.17, 0.17, 0.05, 2 + ((i * 2 + r) % 4)), 0.02, (i) => (r % 2 ? PI / 2 : 0) + ((i % 3) - 1) * 0.05);
+      for (let r = 0; r < 5; r++) span(1, r, r % 2 ? 9 : 7, (i) => (r % 2 ? Goods.incenseBox() : Goods.incense(13)), r % 2 ? 0.07 : 0.05, (i) => (r % 2 ? 0 : i * 0.7));
+      for (const r of [0, 3]) span(2, r, 10, (i) => Goods.candle(i % 2 ? 0.25 : 0.25 - (r ? 0.05 : 0)), 0.04);
+      for (const r of [1, 4]) F.box(M.do, at(2), y(r), z + 0.03, bay - 0.16, 0.03, 0.24), F.box(M.dong, at(2), y(r) + 0.026, z + 0.03, bay - 0.18, 0.006, 0.22), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((i) => set(F, Goods.ingot(1.15), at(2) - half + (i % 7 + (i > 6 ? 0.5 + 1 : 0)) * ((half * 2) / 6.4), y(r) + 0.032 + (i > 6 ? 0.05 : 0), z + 0.06)), [0, 1, 2, 3, 4, 5].forEach((i) => set(F, Goods.ingot(1.15), at(2) - half + 0.06 + i * ((half * 2) / 6), y(r) + 0.032, z - 0.03)), tag(F, at(2), y(r) - 0.018, z + 0.174, r + 2);
+      span(2, 2, 6, () => [[M.trang, Goods.kit.box(0.1, 0.2, 0.03)], [Goods.PAPER, Goods.plane(A.may, 0.098, 0.198).translate(0, 0.1, 0.0158)]], 0.07);
+      for (const r of [1, 3]) span(3, r, 4, (i) => Goods.pack((i + r) % 2 ? "ao" : "dep", 0.26, 0.3).map(([q, g]) => [q, g.rotateX(-0.1)]), 0.09);
+      for (const r of [0, 2, 4]) span(3, r, 3, () => Goods.house().map(([q, g]) => [q, g.scale(0.78, 0.74, 0.86)]), 0.0);
+      F.box(M.goToi, 0, 0, z, long, 0.48, 0.32), F.wall(0, 0, b + 0.16, w - 0.6, 2.4, 0.36);
+      for (let i = 0; i < 8; i++) { const s = long / 8, x = -long / 2 + (i + 0.5) * s; F.box(M.go, x, 0.06, z + 0.166, s - 0.05, 0.37, 0.014), F.box(M.goToi, x, 0.1, z + 0.172, s - 0.17, 0.29, 0.012), F.ball(M.dong, x + (i % 2 ? -1 : 1) * (s / 2 - 0.05), 0.26, z + 0.184, 0.016); }
+      // Lư hương với mâm bông trên đôn gỗ, rổ giấy cuộn
+      const q = -long / 2 + 0.3, e = -0.6;
+      F.box(M.goToi, q, 0, e, 0.46, 0.6, 0.4), F.box(M.goSang, q, 0.6, e, 0.52, 0.03, 0.46), F.wall(q, 0, e, 0.5, 0.95, 0.46), F.add(M.dong, new THREE.LatheGeometry([[0, 0], [0.05, 0], [0.035, 0.03], [0.1, 0.07], [0.115, 0.13], [0.09, 0.17], [0.105, 0.185], [0.095, 0.185], [0.08, 0.165]].map((p) => new THREE.Vector2(...p)), 24), q, 0.63, e), F.tube(M.beTong, q, 0.78, e, 0.085, 0.085, 0.012, { sides: 20 });
+      for (let i = 0; i < 5; i++) F.rod(c("#8a5a34"), [q + Math.cos(i * 1.3) * 0.03, 0.78, e + Math.sin(i * 1.3) * 0.03], [q + Math.cos(i * 1.3) * 0.05, 1.03, e + Math.sin(i * 1.3) * 0.05], 0.003, 4), F.ball(SCREEN("#ff7a3a"), q + Math.cos(i * 1.3) * 0.05, 1.03, e + Math.sin(i * 1.3) * 0.05, 0.005);
+      steam.push(F.P(q, 1.08, e));
+      const o = long / 2 - 0.25;
+      F.tube(c("#b07a42"), o, 0, e, 0.24, 0.18, 0.34, { sides: 26 }), F.add(c("#8f5f30"), new THREE.TorusGeometry(0.24, 0.018, 6, 28), o, 0.34, e, PI / 2), F.wall(o, 0, e, 0.44, 0.6, 0.44); for (let i = 0; i < 9; i++) F.rod([gloss("#c2353c"), c("#f0cf6a"), gloss("#d9a441")][i % 3], [o + Math.cos(i * 2.4) * 0.1, 0.1, e + Math.sin(i * 2.4) * 0.1], [o + Math.cos(i * 2.4) * 0.17, 0.68 + (i % 3) * 0.06, e + Math.sin(i * 2.4) * 0.17], 0.026, 12);
+      for (const [i, u] of [-2, -1, 0, 1, 2].entries()) F.rod(M.than, [u, G - 0.1, -0.5], [u, 2.84, -0.5], 0.004, 4), set(F, Goods.lantern(i % 2 ? "#e0a53a" : "#c2353c", i % 2 ? 0.95 : 1.15), u, 2.84, -0.5);
       thing(F, "Mua đèn lồng giấy 15K", 0, 0.6, b + 0.2, w - 0.8, 1.7, 0.4, "denlong");
     },
     diennuoc(F, w, D) {
@@ -316,7 +450,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       const b = -D + 0.24, side = w / 2 - 0.24, green = gloss("#3f6b4f"), navy = gloss("#1f4f96");
       counter(F, -0.5, -3.3, 3.4, 0.62, green, M.goSang, 0.98);
       F.sign([["TRỰC BAN", 1]], -0.5, 0.56, -2.975, 1.7, 0.36, { bg: "#fdf6dc", fg: "#234a34", lit: false, frame: false });
-      F.box(M.than, -1.5, 1.03, -3.4, 0.24, 0.02, 0.18), F.box(M.than, -1.5, 1.11, -3.42, 0.5, 0.32, 0.03), F.box(SCREEN("#bfe0ff"), -1.5, 1.13, -3.438, 0.46, 0.28, 0.006), F.box(M.than, -1.5, 1.03, -3.42, 0.05, 0.1, 0.04); // màn hình quay vô trong
+      Goods.desk(F, -1.4, 1.03, -3.36, { screen: "don", way: -1, pad: "#1f4f96" }), set(F, Goods.pens("#234a34"), -0.05, 1.03, -3.12), set(F, Goods.mug("#f3f1ea"), -0.98, 1.03, -3.12);
       F.box(M.trang, -0.5, 1.03, -3.22, 0.44, 0.025, 0.3), F.box(navy, -0.5, 1.032, -3.06, 0.46, 0.012, 0.02), F.rod(navy, [-0.3, 1.065, -3.28], [-0.42, 1.065, -3.16], 0.008, 6); // sổ trực
       F.box(M.do, 0.55, 1.03, -3.32, 0.22, 0.07, 0.2), F.rod(M.do, [0.45, 1.13, -3.32], [0.65, 1.13, -3.32], 0.028, 10), bell(F, 0.95, 1.03, -3.14);
       F.sign([["CÔNG AN PHƯỜNG BỜ KÊNH", 1.3], ["Tiếp dân tại quầy này, không tiếp qua cuộc gọi video", 0.72]], -0.5, 2.24, b + 0.02, 4.4, 0.86, { bg: "#a8242c", fg: "#ffe08a", lit: true });
@@ -344,9 +478,9 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       // Bàn đường dây nóng bên phải: máy tính, điện thoại đỏ, tai nghe. Người chơi ngồi quay lưng ra cửa
       const u = side - 1.2, d = -2.5;
       table(F, u, d, 1.7, 0.72, M.goSang), chair(F, u, d + 0.72, 1, navy);
-      F.box(M.than, u - 0.36, 0.74, d - 0.14, 0.2, 0.015, 0.14), F.box(M.than, u - 0.36, 0.75, d - 0.16, 0.04, 0.12, 0.03), F.box(M.than, u - 0.36, 0.84, d - 0.16, 0.54, 0.34, 0.025), F.sign([["ĐƯỜNG DÂY NÓNG", 1.1], ["đang có người gọi", 0.8]], u - 0.358, 1.01, d - 0.142, 0.49, 0.29, { bg: "#173f73", fg: "#ffffff", frame: false });
+      Goods.desk(F, u - 0.22, 0.74, d - 0.16, { screen: "don", pad: "#1f4f96", towerAt: [u - 0.66, 0, d - 0.05] }), F.sign([["ĐƯỜNG DÂY NÓNG", 1.1], ["đang có người gọi", 0.8]], u, 2.02, b + 0.02, 1.5, 0.4, { bg: "#173f73", fg: "#ffffff", lit: true });
       F.box(M.do, u + 0.36, 0.74, d - 0.02, 0.24, 0.07, 0.2), F.rod(M.do, [u + 0.25, 0.85, d - 0.02], [u + 0.47, 0.85, d - 0.02], 0.028, 10), F.box(M.trang, u + 0.02, 0.742, d + 0.12, 0.28, 0.008, 0.2);
-      F.add(M.than, new THREE.TorusGeometry(0.085, 0.012, 8, 22, PI), u + 0.66, 0.76, d + 0.06, -PI / 2), F.ball(M.than, u + 0.575, 0.77, d + 0.06, 0.03), F.ball(M.than, u + 0.745, 0.77, d + 0.06, 0.03);
+      set(F, Goods.headset("#1f4f96"), u + 0.62, 0.74, d + 0.2, 0.4), set(F, Goods.pens("#c2353c"), u + 0.72, 0.74, d - 0.2);
       // Bàn chị Vân phía sau
       const u2 = side - 1.15, d2 = -4.55;
       table(F, u2, d2, 1.5, 0.66, M.goSang), chair(F, u2, d2 - 0.76, -1, navy), F.box(M.inox, u2 + 0.15, 0.74, d2, 0.36, 0.02, 0.25), F.box(M.inox, u2 + 0.15, 0.76, d2 + 0.13, 0.36, 0.24, 0.015, { rx: 0.2 }), cup(F, u2 - 0.42, 0.74, d2 + 0.08, gloss("#7a4a2a"), 1.2);
@@ -363,6 +497,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       const Q = H.frame(...pt(F, side, -3.3), F.facing - PI / 2);
       frameArt(Q, 0, 1.82, 0.02, 1.5, 0.94, { lines: [["LỠ RỒI THÌ SAO?", 1.2, "#a8242c"], ["1. Gọi ngân hàng khóa thẻ", 0.9], ["2. Giữ tin nhắn, đừng xóa", 0.9], ["3. Ra đây, có quạt có nước", 0.9]], bg: "#fdfdf8", fg: "#1d2b28" });
       F.plant(-side + 0.3, -0.45, 1.15, "dai"), fan(F, -0.5, -1.9), fan(F, side - 1.2, -3.6);
+      Goods.hang(Bw(F, D), [["dongho", 2.0 > side - 0.3 ? side - 0.4 : 2.0, 2.3, "#1f4f96"]]), Goods.hang(Rw(F, w, -1.3), [["chua", 0.2, 0.9], ["lich", -0.35, 1.4]]), Goods.hang(Lw(F, w, -4), [["lanh", 0, 2.4], ["khen", 0, 1.55]]), set(F, Goods.bin("#1f4f96"), side - 0.3, 0, -1.75);
       thing(F, "Bấm lấy số thứ tự", -1.5, 0.6, -0.72, 0.4, 0.7, 0.4, "bocso"), thing(F, "Coi bảng nhận mặt", -side + 0.05, 1.2, -2, 0.3, 1.2, 2.5, "nhanmat"), thing(F, "Coi tủ tang vật", t, 0.45, z + 0.1, 1.7, 0.9, 0.7, "tangvat"), thing(F, "Rót ly nước lọc", side - 0.28, 0.5, -0.55, 0.45, 0.9, 0.45, "nuocloc");
       thing(F, "Ngồi trực đường dây nóng, 20 phút", u + 0.1, 0.74, d, 1.5, 0.5, 0.6, "", "hotline");
     },
@@ -399,6 +534,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       frameArt(L, 0, 1.7, 0.02, 2, 1.1, { lines: [["TIN CỦA TỔ", 1.3, "#1f4f96"], ["Chủ nhật quét hẻm, ai ngủ quên thì quét chiều", 0.8], ["Góp quỹ: tới đây ký sổ, không chuyển khoản", 0.8, "#a8242c"], ["Ai thấy dép trái màu xanh thì báo Khang", 0.8]], bg: "#fdf6dc", fg: "#23262a" });
       for (let i = 0; i < 3; i++) chair(F, -side + 0.36, -1.3 - i * 0.56, 0, gloss("#2f6b52")), F.box(gloss("#2f6b52"), -side + 0.18, 0.6, -1.3 - i * 0.56, 0.035, 0.3, 0.4);
       fan(F, 0.2, -2.6);
+      Goods.hang(Lw(F, w, -3.6), [["lich", 0, 1.5], ["dongho", 0.1, 2.25, "#a8242c"]]), Goods.hang(Rw(F, w, -2.6), [["khen", 0, 1.75], ["khen", 0.5, 1.75], ["o", 0.3, 0.4]]), line(F, 4, -0.35, 0.95, 0.755, -2.18, (i) => Goods.mug(i % 2 ? "#f3f1ea" : "#b8d8e8"));
       thing(F, "Đánh trống tổ dân phố", x, 0.45, z + 0.1, 0.6, 0.6, 0.5, "trongto"), thing(F, "Đọc bảng tin của tổ", -side + 0.05, 1.1, -2, 0.3, 1.2, 2, "bangtin");
       thing(F, "Đọc loa phát thanh, 15 phút", u + 0.1, 0.86, d, 1.6, 0.5, 0.6, "", "loudspeak"), thing(F, "Soạn thùng thư phản ánh, 20 phút", side - 0.16, 0.9, -1.3, 0.4, 0.7, 0.6, "", "sortMail"), thing(F, "Soạn thùng thư phản ánh, 20 phút", 0.3, 0.74, -2.42, 1.5, 0.3, 0.5, "", "sortMail");
     },

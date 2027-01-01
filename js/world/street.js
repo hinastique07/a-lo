@@ -397,7 +397,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     });
     // Taxi
     vehicle(-1, 0, 6, 7.2, 4.1, 1.75, (m, g) => {
-      Vehicles.car(m, "#f0b52e", "#2b2d33");
+      Vehicles.car(m, "#f0b52e", "#2b2d33", true);
       m.box(M.vangTuoi, 0, 1.52, -0.4, 0.62, 0.16, 0.18);
       for (const f of [0, PI]) label(g, [["TAXI", 1]], 0, 1.6, -0.4 + (f ? -0.095 : 0.095), 0.52, 0.13, f, { bg: "#eab63a", fg: "#25272a" });
       for (const s of [-1, 1]) label(g, [["TAXI HẺM", 1.2], ["tới đầu hẻm là hết", 0.7]], s * 0.892, 0.78, 0.22, 0.92, 0.2, (s * PI) / 2, { bg: "transparent", fg: "#2b2d33" });

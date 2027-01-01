@@ -773,25 +773,6 @@ const Scenery = (() => {
     return [[m, m.base.map && !m.size ? new THREE.BoxGeometry(w, h, d) : softBox(w, h, d, m.size)]];
   }
 
-  // Một món hàng trên kệ, rộng s cao h, đáy ở gốc: chai, lon, hộp, gói bánh, hũ. shape từ 0 tới 1 chọn kiểu, có nhãn khác màu
-  function wares(m, s, h, shape) {
-    const cyl = (r, y, tall, n = 11, open = false, r2 = r) => new THREE.CylinderGeometry(r2, r, tall, n, 1, open).translate(0, y + tall / 2, 0);
-    const label = m.color === M.trang.color || m.color === "#e8e4d8" ? M.do : shape * 10 % 1 < 0.5 ? M.trang : M.giay, r = s * 0.42;
-    if (shape < 0.2) return [[m, new THREE.LatheGeometry([[0, 0], [r, 0], [r, h * 0.6], [r * 0.4, h * 0.8], [r * 0.38, h * 0.93]].map((p) => new THREE.Vector2(...p)), 11)], [label, joined([cyl(r * 1.03, h * 0.2, h * 0.28, 11, true), cyl(r * 0.46, h * 0.9, h * 0.1, 9)])]];
-    if (shape < 0.38) return [[m, cyl(r, h * 0.03, h * 0.74, 14)], [M.inox, joined([cyl(r * 0.9, 0, h * 0.03, 14), cyl(r, h * 0.77, h * 0.035, 14, false, r * 0.88)])], [label, cyl(r * 1.02, h * 0.26, h * 0.26, 14, true)]];
-    if (shape < 0.5) return [[m, cyl(r, 0, h * 0.72, 12)], [label, joined([cyl(r * 1.08, h * 0.72, h * 0.14, 12), cyl(r * 1.03, h * 0.18, h * 0.32, 12, true)])]];
-    if (shape < 0.72) {
-      // Gói bánh phồng: hai mép ép dẹp, bụng căng
-      const g = new THREE.SphereGeometry(1, 10, 8), p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) p.setXYZ(i, Math.sign(p.getX(i)) * Math.sqrt(Math.abs(p.getX(i))) * s * 0.5, (Math.sign(p.getY(i)) * Math.sqrt(Math.abs(p.getY(i))) * 0.47 + 0.5) * h, p.getZ(i) * 0.05);
-      g.computeVertexNormals();
-      const tag = new THREE.SphereGeometry(1, 10, 6).scale(s * 0.34, h * 0.2, 0.0535).translate(0, h * 0.55, 0);
-      return [[m, joined([g, new THREE.BoxGeometry(s, h * 0.07, 0.008).translate(0, h * 0.965, 0), new THREE.BoxGeometry(s, h * 0.06, 0.008).translate(0, h * 0.03, 0)])], [label, tag]];
-    }
-    const deep = Math.min(0.13, s * 1.4);
-    return [[m, softBox(s, h, deep).translate(0, h / 2, 0)], [label, new THREE.BoxGeometry(s + 0.004, h * (0.2 + (shape * 7 % 1) * 0.25), deep + 0.004).translate(0, h * 0.52, 0)]];
-  }
-
   // Mẻ dựng: mọi khối cùng chất liệu được đổ chung thành một lưới, máy chỉ phải vẽ vài chục lần.
   // Nhưng gộp cả khu phố vào một lưới thì thấy một góc cũng phải tính trọn. Nên trong lưới, đồ được xếp theo từng ô vuông 16 mét,
   // món nhỏ (con ốc, tay nắm cửa) nằm riêng một ngăn. Lúc vẽ chỉ đọc những ngăn trong tầm mắt, vẫn là một lần ra lệnh.
@@ -949,5 +930,5 @@ const Scenery = (() => {
     return batch;
   }
 
-  return { drawParts, paved, AIR, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, wares, inside, carved, ground, puddles };
+  return { drawParts, paved, AIR, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, inside, carved, ground, puddles };
 })();
