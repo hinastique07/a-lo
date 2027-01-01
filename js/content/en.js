@@ -5899,7 +5899,7 @@ const STAND_IN = {
 const Lang = (() => {
   const KEY = "ting-ting-ngon-ngu";
   const isVi = (s) => /[à-ỹđ]/i.test(s);
-  const money = (s) => s.replace(/\d{1,3}(?:\.\d{3})+(?=đ)/g, (n) => n.replaceAll(".", ","));
+  const money = (s) => s.replace(/\d{1,3}(?:\.\d{3})+(?=[đK])/g, (n) => n.replaceAll(".", ","));
 
   let words = null; // từ điển đã xếp sẵn: câu trọn để tra thẳng, câu có chỗ trống thì dò bằng mẫu
   let kept; // tên riêng giữ nguyên trong bản Anh: "Trúc", "Aunt Thảo"
@@ -5945,7 +5945,7 @@ const Lang = (() => {
     if (upper) return upper.replace(/^The /, "the ");
     const lower = words.get(s[0].toLowerCase() + s.slice(1)); // "Mày" đầu câu
     if (lower) return lower[0].toUpperCase() + lower.slice(1);
-    if (!isVi(s) || kept.has(s)) return s;
+    if (!isVi(s) || kept.has(s)) return money(s);
     if (/^[-+]?[\d.]+đ$/.test(s)) return money(s);
     for (const [shape, en] of patterns) {
       const holes = s.match(shape)?.slice(1).map(part);

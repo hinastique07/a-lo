@@ -827,7 +827,7 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
   .power { left: calc(100% + var(--bezel) - 6px); }
   .power i { margin-left: 8px; }
   .put-away { left: 50%; right: auto; top: calc(100% + 24px); bottom: auto; min-height: 44px; padding-right: 18px; transform: translateX(-50%); }
-  #goal { top: auto; bottom: calc(180px + env(safe-area-inset-bottom)); max-width: calc(100vw - 40px); font-size: 1rem; }
+  #goal { top: auto; bottom: calc(236px + env(safe-area-inset-bottom)); max-width: calc(100vw - 40px); font-size: 1rem; }
   .on-shift #goal { top: auto; }
   #timer { top: calc(116px + env(safe-area-inset-top)); width: calc(100vw - 32px); }
   #banners { top: calc(64px + env(safe-area-inset-top)); right: 12px; width: min(220px, 54vw); }

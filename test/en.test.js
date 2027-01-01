@@ -144,6 +144,7 @@ const { EN, Lang } = require("../js/content/en.js");
 HAI.look.thu = ["Món mới chưa dịch."];
 Lang.set("en");
 assert.equal(Lang.t("Món mới chưa dịch."), "Món mới chưa dịch.");
+assert.equal(Lang.t("1.800K một tháng"), "1,800K a month"); // tiền viết tắt cũng đổi dấu chấm thành dấu phẩy
 delete HAI.look.thu;
 const data = [...quickData(), ...flat(TRO)];
 const code = UI.flatMap((file) => codeStrings(file, data).map((s) => [file, s]));
