@@ -41,7 +41,7 @@ function show(html, time) {
   screenEl.innerHTML = html;
   screenEl.scrollTop = 0;
   // Mở app nào thì đồng hồ cũng phải khớp giờ trong game. Màn gọi điện thì tự đặt giờ của nó
-  if (!time && Tro.on()) time = "16:00";
+  if (!time && run?.intro) time = Tro.on() ? "16:00" : "21:00";
   if (!time && run?.game && !run.scene && !run.intro && html.includes('class="app')) time = hhmm(clockOf(run.game));
   if (time) clockEl.textContent = time;
   // mode quyết định khung bên ngoài: trang đầu, tờ giấy kể chuyện, hay điện thoại

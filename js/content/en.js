@@ -54,7 +54,7 @@ const EN = {
   "{}, báo cáo tin giả, rồi chọn phòng khác": "{}, report the fake listing, then pick another room",
   "{}, chọn một phòng để đi coi": "{} and pick a room to visit",
   "Tới {}, gặp {}": "Go to {} and meet {}",
-  "Vô {}, ngó kỹ {} chỗ có dấu vàng": "Enter {} and inspect {} gold-marked spots",
+  "{}: ngó kỹ {} chỗ có dấu vàng": "{}: inspect {} gold-marked spots",
   "Ưng thì nói với {} để thuê. Chưa ưng thì mở điện thoại chọn phòng khác": "Like it? Tell {}. Not sure? Pick another room on your phone",
   "Gọi tô phở 40K": "Order a bowl of pho, 40K",
   // Khu Bờ Bắc và đoạn đi tìm trọ

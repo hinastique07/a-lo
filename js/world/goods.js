@@ -416,6 +416,30 @@ const Goods = (() => {
       giay: (id, label) => new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.004, 0.21), [white, white, mat("#ffffff", { map: paper(label), roughness: 0.9 }), white, white, white]),
       hop: () => { const face = mat("#ffffff", { map: ginseng() }); return new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.07), [red, red, red, red, face, face]); },
       may: (id) => { const map = phone(APPS[id] ?? APPS.suadt); return new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.011, 0.175), [black, black, mat("#ffffff", { map, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.45 }), black, black, black]); },
+      // Khu Bờ Bắc: thẻ tập, chồi lan, van nhựa, thùng giấy. Khối chính có chiều cao để đặt lên bàn, mấy khối nhỏ gắn theo
+      the: () => {
+        const map = art(340, 220, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#1f2430"), g.addColorStop(1, "#5a2030"), (c.fillStyle = g), c.fillRect(0, 0, w, h), (c.strokeStyle = "#e9c46a"), (c.lineWidth = 6), c.strokeRect(12, 12, w - 24, h - 24), put(c, "MỎI MÀ VU", w / 2, 66, w * 0.8, 46, "#ffe08a"), put(c, "THẺ TRỌN ĐỜI", w / 2, 118, w * 0.8, 34, "#ffffff"), put(c, "199.000đ", w / 2, 170, w * 0.6, 32, "#ff8f7a"); });
+        return new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.006, 0.13), [red, red, mat("#ffffff", { map, roughness: 0.35 }), red, red, red]);
+      },
+      lan: () => {
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.066, 0.03, 24), mat("#7a5234")), leaf = mat("#4f9a4a", { side: THREE.DoubleSide }), rim = mat("#ffffff", { side: THREE.DoubleSide });
+        base.add(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.2, 24, 1, true).translate(0, 0.11, 0), mat("#dff3f6", { transparent: true, opacity: 0.28, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false })), new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.03, 20).translate(0, 0.03, 0), mat("#e9d9a8")));
+        for (let i = 0; i < 4; i++) for (const [m, k, lift] of [[rim, 1, 0], [leaf, 0.72, 0.0012]]) { const q = new THREE.SphereGeometry(1, 14, 8).scale(0.013 * k, 0.05 * (k * 0.4 + 0.6), 0.002).translate(0, 0.048, lift).rotateX(0.35 + i * 0.05).rotateY(i * 1.62).translate(0, 0.045 + i * 0.012, 0); base.add(new THREE.Mesh(q, m)); }
+        return base;
+      },
+      van: () => {
+        const blue = mat("#2f78c4"), yellow = mat("#f0b93a"), base = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.06, 20), yellow);
+        base.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 18).rotateZ(Math.PI / 2), yellow), new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.06, 12).translate(0, 0.055, 0), white), new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.008, 10, 28).rotateX(Math.PI / 2).translate(0, 0.085, 0), mat("#d8453f")));
+        for (const s of [-1, 1]) base.add(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.026, 6).rotateZ(Math.PI / 2).translate(s * 0.09, 0, 0), blue), new THREE.Mesh(new THREE.BoxGeometry(s > 0 ? 0.07 : 0.009, 0.007, s > 0 ? 0.009 : 0.07).translate(0, 0.085, 0), mat("#d8453f")));
+        return base;
+      },
+      thung: () => {
+        const card = mat("#c2955f", { roughness: 0.9 }), map = art(300, 200, (c, w, h) => { (c.fillStyle = "#c2955f"), c.fillRect(0, 0, w, h), (c.fillStyle = "#fffdf4"), c.fillRect(w * 0.14, h * 0.2, w * 0.72, h * 0.62), put(c, "BÍ MẬT", w / 2, h * 0.4, w * 0.6, 46, "#c9242e"), put(c, "đừng hỏi", w / 2, h * 0.64, w * 0.5, 30, "#25272a"); });
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.17, 0.2), [card, card, card, card, mat("#ffffff", { map, roughness: 0.9 }), card]), tape = mat("#e6d3a3", { roughness: 0.4 });
+        box.add(new THREE.Mesh(new THREE.BoxGeometry(0.274, 0.003, 0.045).translate(0, 0.086, 0), tape));
+        for (const s of [-1, 1]) box.add(new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.06, 0.045).translate(s * 0.136, 0.056, 0), tape));
+        return box;
+      },
     };
     return kinds[kind](id, label);
   }

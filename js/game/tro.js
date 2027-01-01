@@ -46,7 +46,7 @@ const Tro = (() => {
   const stateOf = (r) => (at().met.includes(r.id) ? (left(r).length ? "Đã gặp chủ" : "Đã coi kỹ") : "");
 
   function list() {
-    const row = (r, price, tag) => `<li><button class="row" data-act="troRoom" data-arg="${r.id}">${picture(r.id)}<span class="grow"><b>${r.name}</b><span>${short(price)} một tháng, ${r.at}</span></span>${tag ? `<span class="tag ${r.id === "gia" ? "bad" : ""}">${tag}</span>` : ""}</button></li>`;
+    const row = (r, price, tag) => `<li><button class="row" data-act="troRoom" data-arg="${r.id}">${picture(r.id)}<span class="grow"><b>${r.name}</b><span>${short(price)} một tháng, ${r.at}</span>${tag ? `<em class="tag ${r.id === "gia" ? "bad" : "good"}">${tag}</em>` : ""}</span></button></li>`;
     const rows = ROOMS_FOR_RENT.map((r) => row(r, HOMES[r.id].rent, stateOf(r)));
     rows.splice(1, 0, row(FAKE, FAKE.price, at().flagged ? "Đã gỡ" : at().know ? "Tin giả" : ""));
     app("Tìm trọ", `<p class="small">${World.ok ? "Chọn phòng, bấm Chỉ đường, rồi tới coi tận nơi." : "Đọc kỹ từng tin rồi chọn một phòng."} Trong ví có ${vnd(run.game.money)}.</p><ul class="list">${rows.join("")}</ul>`, { back: World.ok ? "closePhone" : "title", cls: "tro" });
@@ -68,10 +68,12 @@ const Tro = (() => {
     const t = at(), asked = (i) => t.asked.includes(`gia:${i}`);
     app(FAKE.name, `${picture("gia", "big-photo")}<p class="lead">${FAKE.ad}</p>
       <ul class="rows"><li><span>Tiền phòng</span><b>${vnd(FAKE.price)} một tháng</b></li><li><span>Đăng bởi</span><span>${FAKE.owner}, lập hôm qua</span></li><li><span>Địa chỉ</span><span>${asked(1) ? "Số 9 Bờ Bắc" : FAKE.at}</span></li></ul>
-      <div class="log">${FAKE.open.map((m) => `<div class="msg them">${m}</div>`).join("")}${bubbles("gia", FAKE.ask)}${t.lost ? `<div class="msg note receipt out">${icon("bank")}<span>Bạn đã chuyển ${vnd(t.lost)}</span></div><div class="msg them">${FAKE.paid[0]}</div><p class="msg day">${FAKE.paid[1]}</p>` : ""}${t.flagged ? `<p class="msg day">${FAKE.flagged}</p>` : ""}</div>
+      <div class="log">${FAKE.open.map((m) => `<div class="msg them">${m}</div>`).join("")}${bubbles("gia", FAKE.ask)}${t.lost ? `<div class="msg note receipt out">${icon("bank")}<span>Bạn đã chuyển ${vnd(t.lost)}</span></div><div class="msg them">${FAKE.paid[0]}</div><p class="msg day">${FAKE.paid[1]}</p>` : ""}${t.flagged ? `<p class="msg day">${FAKE.flagged}</p>` : ""}${t.flagged || t.lost ? `<p class="msg day"><b>${FAKE.lesson}</b></p>` : ""}</div>
       ${t.flagged || t.lost ? "" : `<div class="asks">${questions("gia", FAKE.ask, (i) => i < 2 || t.asked.some((k) => k.startsWith("gia:") || k.startsWith("chungcu:")) || t.met.includes("chungcu"))}</div>${World.ok && asked(1) ? button("troGo", t.go === "gia" ? "Đang chỉ đường tới số 9" : "Tới số 9 coi thử", "gia", "main") : ""}${t.know ? "" : button("troPay", `Chuyển cọc ${vnd(RULES.deposit)}`, "", "pay")}`}
       ${t.know && !t.flagged ? button("troFlag", "Báo cáo tin giả", "", "main") : ""}`, { back: "troList", cls: "tro" });
   }
+
+  const lastLine = () => screenEl.querySelector(".log").lastElementChild?.scrollIntoView({ block: "center" });
 
   // ---------- Gặp người, coi phòng ----------
 
@@ -90,8 +92,7 @@ const Tro = (() => {
       if (!at().asked.includes(arg)) at().asked.push(arg);
       if (arg === "gia:2") at().know = true;
       Sound.play("message");
-      page(id);
-      screenEl.querySelector(".log").lastElementChild?.scrollIntoView({ block: "center" });
+      page(id), lastLine();
     },
     troGo(id) {
       at().go = id;
@@ -101,16 +102,14 @@ const Tro = (() => {
     troPay() {
       if (!loseDeposit(run.game)) return toast("Trong ví không đủ tiền.");
       Sound.play("wrong");
-      fakePage();
-      toast(FAKE.lesson);
+      fakePage(), lastLine();
     },
     troFlag() {
       at().flagged = true;
       if (at().go === "gia") at().go = "";
       Sound.play("win");
       Fun.award("tro_gia");
-      fakePage();
-      toast(FAKE.lesson);
+      fakePage(), lastLine();
     },
     troKhang() {
       const first = !at().told;
@@ -209,7 +208,7 @@ const Tro = (() => {
     if (at().know && !at().flagged && !r) return `${key}, báo cáo tin giả, rồi chọn phòng khác`;
     if (!r) return `${key}, chọn một phòng để đi coi`;
     if (!at().met.includes(r.id)) return `Tới ${r.name}, gặp ${r.owner}`;
-    if (left(r).length) return `Vô ${r.room}, ngó kỹ ${left(r).length} chỗ có dấu vàng`;
+    if (left(r).length) return `${r.room}: ngó kỹ ${left(r).length} chỗ có dấu vàng`;
     return `Ưng thì nói với ${r.owner} để thuê. Chưa ưng thì mở điện thoại chọn phòng khác`;
   }
   return { actions, on, begin, app: list, sync, marks, target, goal };
