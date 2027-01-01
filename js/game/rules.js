@@ -71,6 +71,7 @@ function baseGame(mode, seed) {
     story: {}, away: [], // các chuyện riêng đang tới đâu (xem js/content/story.js), và ai đã đi xa
     spent: 0, minutes: 0, // tuần này đã tiêu vặt bao nhiêu, buổi này đã rong chơi mấy phút
     job: mode === "quick" ? "cafe" : "", raise: 0, path: "", quests: [], // nghề làm thêm (js/content/jobs.js), được tăng mấy đồng mỗi ca, nhánh kết, nhiệm vụ phụ đã xong
+    nha: {}, // chuyện từng nhà (js/content/places.js): { seen: manh mối đã coi, miss: khuyên sai mấy lần, done: xong tuần nào }
     fairs: {}, // sự kiện ở công viên bờ kênh, theo tháng: { notes, misses, end, paid } (xem js/content/fairs.js)
     diary: [], // tuần này đã làm gì, theo thứ tự: hoc, lam, hoi, bao, gap
     did: {}, big: {}, // việc của từng chặng đã làm với ai, và kết quả các sự kiện lớn (xem js/content/stages.js)

@@ -60,9 +60,9 @@ const Stage = (() => {
   function hud() {
     if (!long() || run.intro || run.scene || Shift.on) return "";
     const x = here();
-    if (run.game.big[x.id] || weeksLeft(x) < 0) return "";
+    if (run.game.big[x.id] || weeksLeft(x) < 0) return Nha.hud() && `<div class="quest">${Nha.hud()}</div>`;
     const main = Jobs.hud();
-    return `<div class="quest">${main ? `<p class="chinh">${main}</p>` : ""}<p><b>${x.big}</b> ${soon(x)}</p><ul>${x.tasks.map((t) => `<li class="${isDone(t) ? "ok" : ""}">${t.text}${t.need > 1 && !isDone(t) ? ` ${taskCount(run.game, t)}/${t.need}` : ""}</li>`).join("")}</ul></div>`;
+    return `<div class="quest">${Nha.hud()}${main ? `<p class="chinh">${main}</p>` : ""}<p><b>${x.big}</b> ${soon(x)}</p><ul>${x.tasks.map((t) => `<li class="${isDone(t) ? "ok" : ""}">${t.text}${t.need > 1 && !isDone(t) ? ` ${taskCount(run.game, t)}/${t.need}` : ""}</li>`).join("")}</ul></div>`;
   }
 
   // Thẻ mở chặng, thay cho thẻ đầu tháng

@@ -295,17 +295,15 @@ function buildAlley(scene) {
     [0, 1, 2].forEach((k) => box([M.do, M.den, M.trang][k], -HEDGE + 0.24, 0.44, 16.4 + k * 0.14, 0.24, 0.08, 0.1));
 
     // Tường cuối hẻm bên phải: gạch, giàn hoa giấy, cây của nhà bên trong
-    box(M.vang, HEDGE + 0.12, 0, 32, 0.24, 2.4, 10, { solid: true });
-    box(M.gachDo, HEDGE - 0.02, 0, 32, 0.07, 0.8, 10);
-    box(M.trangVoi, HEDGE + 0.12, 2.4, 32, 0.34, 0.09, 10);
+    // chừa một khoảng cho cổng vườn đi qua Chợ Ga, xem cho.js
+    for (const [a, b] of [[27, 34.7], [36.3, 37]]) box(M.vang, HEDGE + 0.12, 0, (a + b) / 2, 0.24, 2.4, b - a, { solid: true }), box(M.gachDo, HEDGE - 0.02, 0, (a + b) / 2, 0.07, 0.8, b - a), box(M.trangVoi, HEDGE + 0.12, 2.4, (a + b) / 2, 0.34, 0.09, b - a);
     leaves(M.la, HEDGE + 0.15, 2.75, 28.95, 0.7, 0.6, 1.75, 170, 0.42);
     leaves(M.hoaGiay, HEDGE + 0.05, 2.75, 28.95, 0.75, 0.62, 1.8, 225, 0.27);
     leaves(M.la, HEDGE - 0.02, 2.2, 29.2, 0.22, 0.5, 0.6, 46, 0.3);
     leaves(M.hoaGiay, HEDGE - 0.1, 2.15, 29.2, 0.26, 0.55, 0.65, 42, 0.24);
     tree(5.6, 33.4, 4.6, 2.3);
     tree(5.2, 28.6, 3.6, 1.7);
-    box(M.beTongToi, HEDGE + 3.5, -0.1, 32, 6.6, 0.1, 10);
-    box(M.kem, 9.2, 0, 32, 3, 6.4, 10);
+    box(dye("matte", "#6f9a4c"), HEDGE + 3.5, -0.1, 32, 6.6, 0.1, 10); // vườn nhỏ, cây cối nằm bên cho.js
     sign([["KHOAN CẮT", 1], ["BÊ TÔNG", 1]], HEDGE - 0.062, 1.5, 33.58, 1.4, 0.68, WEST, { bg: "transparent", fg: "rgb(130 40 34 / 0.85)", lit: false, kind: "son" });
 
     // Quán trà đá của Linh
@@ -925,7 +923,7 @@ function buildAlley(scene) {
     for (const [name, x, y, z, w, h, facing, tilt, look] of [
       ["canhgiac", E, 1.52, 27.85, 0.92, 0.69, WEST, -0.015],
       ["chodem", E, 1.72, 20.72, 0.56, 0.78, WEST, 0.03],
-      ["khoan", E, 1.55, 35.2, 0.56, 0.78, WEST, 0, "raw"],
+      ["khoan", E, 1.55, 34.28, 0.56, 0.78, WEST, 0, "raw"],
       ["phim", -E, 1.72, 34.75, 0.56, 0.8, EAST, -0.02, { old: 2 }],
       ["vun", -E, 1.6, 30.52, 0.46, 0.56, EAST, 0, "raw"],
       ["nhac", -11.5, 1.75, 51.24, 0.52, 0.73, PI, 0.025],

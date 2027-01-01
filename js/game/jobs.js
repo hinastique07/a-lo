@@ -280,7 +280,7 @@ const Jobs = (() => {
     const side = quests.filter((q) => World.ok || q.id === "cakhia").sort((a, b) => isDone(a) - isDone(b)).map((q) => `<li class="${isDone(q) ? "ok" : ""}"><b>${q.name} <span>${isDone(q) ? "Xong" : `${has(q)}/${q.need}`}</span></b><small>${isDone(q) ? q.done : `${nameOf(q.who)} nhờ. ${q.text} Thưởng ${vnd(q.money)}.`}</small></li>`).join("");
     if (World.ok) openPhone();
     app("Nhiệm vụ", `<h2>Nhiệm vụ chính</h2>${main}${button("lich", "Xem năm chặng của năm nhất")}
-      <h2>Nhiệm vụ phụ, làm cũng được, không làm cũng được</h2><ul class="todo">${side}</ul><p class="small">Kết đã mở qua các ván: ${opened().length} trên 12.</p>`, { cls: "timeline quests" });
+      ${Nha.list()}<h2>Nhiệm vụ phụ, làm cũng được, không làm cũng được</h2><ul class="todo">${side}</ul><p class="small">Kết đã mở qua các ván: ${opened().length} trên 12.</p>`, { cls: "timeline quests" });
   }
   // Một dòng trong ô nhiệm vụ ở góc màn hình
   function hud() {

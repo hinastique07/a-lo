@@ -1161,6 +1161,14 @@ html[lang="en"] .msg.pinned::after { content: "Pinned"; }
 .quests .way h2 { margin-bottom: -6px; }
 .quests h2 { margin-top: 18px; }
 .quest .chinh { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid rgb(255 255 255 / 0.25); color: #ffd98a; font-weight: 600; }
+.quest .nha { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid rgb(255 255 255 / 0.25); color: #bfe9ff; line-height: 1.3; }
+.quest .nha:only-child { margin: 0; padding: 0; border: 0; }
+.quest .nha b { display: block; color: #fff; }
+.quests details { margin-top: 8px; padding: 10px 14px; border-radius: 14px; background: var(--nen); }
+.quests summary { display: flex; justify-content: space-between; align-items: center; min-height: 28px; font-weight: 600; cursor: pointer; list-style: none; }
+.quests summary::-webkit-details-marker { display: none; }
+.quests summary span { color: var(--mo); font-weight: 400; }
+.quests details .todo { margin: 10px 0 4px; }
 /* Tờ tính tiền ở quầy 11/7 và nhãn trên gói hàng */
 #talk .till, #talk .label { display: block; width: min(400px, 100%); margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: var(--nen); font-size: 1rem; line-height: 1.5; }
 #talk .till > span { display: flex; justify-content: space-between; gap: 16px; }

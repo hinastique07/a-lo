@@ -202,6 +202,7 @@ function talkTo(who) {
   if (g.mode === "long" && people[who]?.meet && !g.met.includes(who)) options.push(["meetFace", "Rủ đi chơi, mất một buổi", who]);
   options.push(...(g.mode === "quick" && who === "vy" && canWork(g) ? [["askShift", "Xin đứng quầy một ca"]] : Jobs.offer(who)));
   if (g.slots === 0) options.length = 0;
+  options.unshift(...Nha.offer(who));
   if (PACT[who] && Stage.wants("hen") && !g.did.hen?.includes(who)) options.push(["pact", "Hẹn một câu hỏi bí mật", who]);
   if (who === "bac" && Stage.wants("abi")) options.push(["leaveAbi", "Nhờ bác coi Abi mấy ngày Tết"]);
   options.push(...chatPicks(who).slice(0, 2).map((i) => ["chatFace", chatLines(who)[i][0], `${who}:${i}`]));
@@ -313,7 +314,8 @@ function syncWorld() {
     const inFair = Fair.sync(); // gọi cả khi đang trong ca, để dọn sân
     Stage.sync();
     Jobs.sync();
-    World.mark(Jobs.on ? Jobs.marks() : Shift.on || run.intro ? [] : [...helpers(), ...inFair]);
+    Nha.sync();
+    World.mark(Jobs.on ? Jobs.marks() : Shift.on || run.intro ? [] : [...helpers(), ...inFair, ...Nha.marks()], Jobs.on || Shift.on || run.intro ? [] : Nha.news());
   }
   const unread = run.unread.length + (run.momReady ? 1 : 0);
   document.getElementById("take").hidden = run.intro; // đêm đầu điện thoại còn nằm trên bàn

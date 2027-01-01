@@ -499,6 +499,14 @@ const World = (() => {
   within(24, person("kien", 35.1, 34.45, 0, { doing: "folder", prop: hold(0, (m) => (m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.02), m.box(M.trang, 0.03, -0.13, 0.044, 0.17, 0.25, 0.006))) })), within(24, person("van", 38.8, 33.35, 0, { sit: true })), within(24, person("lien", -15.7, 12.7, Math.PI - 0.5, { doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#a8242c"), 0.03, -0.14, 0.03, 0.18, 0.25, 0.03)) }));
   within(18, person("ti", -11.2, 36.1, 0.3, { doing: "folder" })), within(18, person("disau", -22.3, 33.72, 0, { doing: "stir", prop: hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01)) }));
   within(18, person("miu", 12.2, 33.8, 0, { doing: "wipe" })), within(18, person("nga", 27.4, 33.75, 0)), within(18, person("ongsach", 15.95, 56.36, Math.PI, { sit: true, doing: "read", prop: hold(0, (m) => m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.17, 0.24, 0.03)) })), within(18, person("ba", -21.72, 55.4, Math.PI, { doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#c4573d"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) }));
+  // Khu Chợ Ga: nhà nào cũng có chủ
+  const note = (color) => hold(0, (m) => (m.box(dye("gloss", color), 0.03, -0.14, 0.03, 0.18, 0.25, 0.014), m.box(M.trang, 0.03, -0.13, 0.04, 0.15, 0.22, 0.005)));
+  for (const [id, x, z, turn, options] of [
+    ["thuy", 11.4, 10, 0, { doing: "folder", prop: note("#2f8f6b") }], ["khoi", 16.65, 10, 0, { doing: "wipe" }], ["binh", 27.92, 10.15, 0, { doing: "folder", prop: note("#8a6a3a") }], ["quynh", 33.4, 9.85, 0, {}],
+    ["an", 37.55, 10, 0, { sit: true }], ["tin", 27.25, 31.6, Math.PI, {}], ["huong", 34.9, 31.3, Math.PI, {}], ["lan", 39.1, 31.3, Math.PI, { sit: true, doing: "fan" }], ["chin", 27.6, 20.3, Math.PI, {}],
+    ["duy", 4.98, 56.65, Math.PI, { doing: "folder", prop: note("#2f78c4") }], ["tai", 11.5, 56.58, Math.PI, { doing: "stir", prop: hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01)) }], ["vinh", 23.62, 57.1, Math.PI, {}], ["sen", 29, 56.45, Math.PI, { doing: "wipe" }],
+    ["sinh", -17.6, 35.4, 0, {}], ["nhai", -4.4, 38.1, 0, {}], ["tamdn", 5.2, 38.1, 0, {}],
+  ]) within(18, person(id, x, z, turn, options));
   // Khu gầm cầu: anh Lộc coi kho, chị Duyên với bé Na ngoài hiên
   within(26, person("loc", 38.7, 65.6, WEST, { doing: "folder", prop: hold(0, (m) => (m.box(M.goSang, 0.03, -0.14, 0.03, 0.2, 0.28, 0.015), m.box(M.trang, 0.03, -0.13, 0.041, 0.17, 0.24, 0.005))) }));
   within(26, person("na", 18.9, 79.86, Math.PI, { sit: true })), within(26, person("duyen", 20.5, 79.5, Math.PI - 0.2, { doing: "folder" }));
@@ -558,20 +566,21 @@ const World = (() => {
     return [[x + Math.sin(turn) * 0.95, z + Math.cos(turn) * 0.95, 0.85], ...Object.values(cast).filter((p) => p.g.visible).map((p) => [p.g.position.x, p.g.position.z, 0.42])];
   }
 
-  // Dấu vàng lơ lửng trên đầu người giúp được vụ đang chờ
-  const markMat = new THREE.MeshBasicMaterial({ color: "#ffc93c" });
-  function mark(ids) {
+  // Dấu lơ lửng trên đầu: vàng là người đang cần gặp, xanh là chủ nhà có chuyện chưa kể
+  const markMat = new THREE.MeshBasicMaterial({ color: "#ffc93c" }), newsMat = new THREE.MeshBasicMaterial({ color: "#5cc8f2" });
+  function mark(ids, news = []) {
     for (const [id, p] of Object.entries(cast)) {
-      if (ids.includes(id) && !p.mark) {
+      const want = ids.includes(id), on = want || news.includes(id);
+      if (on && !p.mark) {
         p.mark = new THREE.Mesh(new THREE.OctahedronGeometry(0.075), markMat);
         p.mark.scale.y = 1.5;
         p.g.add(p.mark);
       }
-      if (p.mark) p.mark.visible = ids.includes(id);
+      if (p.mark) (p.mark.visible = on), (p.mark.material = want ? markMat : newsMat);
     }
   }
   // Khuya thì mấy sạp nghỉ. Còn Habibo trực đêm
-  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "coha", "phat", "nam", "bao", "tam", "van", "lien", "ti", "miu", "nga", "ongsach", "ba", "loc", "na", "duyen"].includes(id);
+  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "coha", "phat", "nam", "bao", "tam", "van", "lien", "ti", "miu", "nga", "ongsach", "ba", "loc", "na", "duyen", "thuy", "khoi", "binh", "quynh", "an", "tin", "huong", "lan", "chin", "duy", "tai", "vinh", "sen", "sinh", "nhai", "tamdn"].includes(id);
   // Mỗi tuần mọi người thay bộ khác, lệch nhau cho khỏi đổi đồng loạt
   function wardrobe(week) {
     Object.keys(cast).forEach((id, i) => LOOKS[id].outfits && !FAIR_FOLKS.includes(id) && People.dress(cast[id], Math.floor((week + i) / 2) % (LOOKS[id].outfits.length + 1)));
@@ -721,7 +730,7 @@ const World = (() => {
     // Lâu ngày không gặp thì chạy ra đón
     dog.missed = walking && away < 3 ? 0 : dog.missed + dt;
     const free = !dog.task && !dog.trick && !gags.chase && !playing;
-    if (free && walking && active() && dog.missed > 25 && away < 7 && (Math.abs(me.x) < HEDGE || me.z > 38 || me.z < 2 || inPark(me.x, me.z))) dog.task = { x: me.x, z: me.z, stop: 1.15, me: true, done: greet };
+    if (free && walking && active() && dog.missed > 25 && away < 7 && (Math.abs(me.x) < HEDGE || me.z > 38 || me.z < 2 || inPark(me.x, me.z) || inCho(me.x, me.z))) dog.task = { x: me.x, z: me.z, stop: 1.15, me: true, done: greet };
     if (dog.task?.me) Object.assign(dog.task, { x: me.x, z: me.z });
 
     // Bóng với dép trước, rồi tới chỗ được sai đi, sau cùng mới tới bạn
@@ -1409,7 +1418,7 @@ const World = (() => {
     if (far && !atEdge) onGag("edge");
     atEdge = far;
 
-    const here = mode === "film" ? place : mode !== "walk" ? "title" : me.z > 200 ? "phong" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 || inPark(me.x, me.z) ? "kenh" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
+    const here = mode === "film" ? place : mode !== "walk" ? "title" : me.z > 200 ? "phong" : inStore(me.x, me.z) || roomAt(me.x, me.z) ? "tiem" : me.z > 38 ? "pho" : me.z < 2 || inPark(me.x, me.z) ? "kenh" : inCho(me.x, me.z) ? "cho" : me.x < -HEDGE && me.z > 17 && me.z < 23 ? "phong" : me.x > HEDGE && me.z > 8 && me.z < 15 ? "quan" : "hem";
     if (here !== place) onPlace((place = here));
     // Tính bóng theo giây chứ không theo khung hình, để màn 144 Hz không phải làm gấp đôi màn 60 Hz
     if (t - lastShadow > shadowGap && sun.intensity > 0.6) (lastShadow = t), (renderer.shadowMap.needsUpdate = true);

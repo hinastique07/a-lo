@@ -49,12 +49,14 @@ const Goods = (() => {
     fill(hot, w * 0.16, h * 0.845, w * 0.68, 26, 13), write(c, sub, w / 2, h * 0.9, w * 0.6, 17, { color: fg === "#ffffff" || fg === "#fff1c9" ? "#2b1c14" : "#ffffff", weight: 800 });
     for (let i = 0; i < 11; i++) fill("#1c1e22", 8 + i * 3, h - 24, 1 + (i % 3) * 0.7, 18); // mã vạch
   });
+  const FOOD = 22; // bấy nhiêu món đầu là đồ ăn đồ dùng, sau đó là thuốc, chỉ nhà thuốc với phòng khám mới bày
   const ITEMS = [
     ["lon", ["BÒ NGỦ", "Tăng lực từ từ", "#2447a5", "#f0b93a", "#ffffff", "🐂"]], ["lon", ["CHANH CHẢNH", "Soda chanh", "#3f9a4a", "#f6ef6a", "#ffffff", "🍋"]], ["lon", ["CAM 417", "Cam có ga", "#e0702a", "#ffe08a", "#ffffff", "🍊"]],
     ["lon", ["DỪA TƯƠI", "Nước dừa lon", "#dcefd8", "#2f8f55", "#1f5a35", "🥥"]], ["lon", ["TRÀ ĐÀO", "Ít ngọt", "#f3b6a0", "#c2353c", "#7a1f24", "🍑"]], ["lon", ["CÀ PHÊ LON", "Đen đậm", "#2b1c16", "#d9a441", "#fff1c9", "☕"]],
     ["chai", ["NƯỚC MẮM NGOẠI", "40 độ đạm", "#8a2a1f", "#f0b93a", "#fff1c9", "🐟"], "#5a2412", "#c2353c"], ["chai", ["TƯƠNG ỚT", "Cay muốn khóc", "#f6e3b0", "#c2242c", "#a31d24", "🌶️"], "#c8281f", "#2f8f55"], ["chai", ["NƯỚC SUỐI", "Nhạt mà thiệt", "#dff1fb", "#2f78c4", "#1f4f96", "💧"], "#bfe3f4", "#2f78c4"], ["chai", ["DẦU PHỘNG", "Ép nguyên chất", "#f6d77a", "#a8642c", "#5a2a14", "🥜"], "#e6b23c", "#eab63a"], ["chai", ["RỬA CHÉN", "Hương chanh", "#e9f6c8", "#2f8f55", "#1f5a35", "🍋"], "#9fd35c", "#f3f1ea"],
     ["hop", ["MÌ HAI TÔM", "Tôm vẽ trên gói", "#d93f2a", "#ffd45c", "#ffffff", "🦐"]], ["sua", ["SỮA BÒ VUI", "Có đường", "#e6f2fb", "#2f78c4", "#1f4f96", "🐄"]], ["hop", ["BÁNH QUY BƠ", "Giòn tan", "#7a3b2a", "#f0c36a", "#fff1c9", "🍪"]], ["hop", ["TRÀ LÀI", "100 gói", "#2f6b52", "#e8dfb0", "#ffffff", "🍵"]], ["hop", ["BỘT GIẶT", "Trắng bóc", "#3f86d0", "#ffd45c", "#ffffff", "👕"]], ["hop", ["NGŨ CỐC", "Ăn sáng cho lẹ", "#f0b93a", "#c2353c", "#7a1f24", "🌾"]],
     ["goi", ["BIM BIM CUA", "Có mùi cua", "#e0563a", "#ffe08a", "#ffffff", "🦀"]], ["goi", ["KHOAI LÁT", "Nửa gói là gió", "#f3c53c", "#c2353c", "#7a1f24", "🥔"]], ["goi", ["KẸO DẺO", "Đủ màu", "#d96aa6", "#fff1c9", "#ffffff", "🍬"]], ["goi", ["ĐẬU RANG", "Muối ớt", "#6d8f3a", "#ffe08a", "#ffffff", "🌰"]], ["goi", ["RONG BIỂN", "Cuộn giòn", "#1f5a4a", "#9fe0c0", "#ffffff", "🌊"]],
+    ["thuoc", ["HẠ SỐT", "Viên sủi", "#e6f2fb", "#e0563a", "#1f4f96", "🌡️"]], ["thuoc", ["ĐAU ĐẦU", "Vì bài tập", "#fff3cf", "#2f8f6b", "#1f5a3a", "🤕"]], ["thuoc", ["VITAMIN C", "Chua lè", "#f08a2c", "#ffe08a", "#ffffff", "🍊"]], ["thuoc", ["BĂNG CÁ NHÂN", "Dán là hết khóc", "#fbd9e6", "#c2353c", "#7a1f4a", "🩹"]], ["siro", ["SIRO HO", "Vị dâu", "#f3d9e0", "#a8344a", "#7a1f24", "🍓"], "#5a2a1c", "#f3f1ea"], ["siro", ["DẦU GIÓ", "Mùi của ngoại", "#dff0d8", "#2f8f55", "#1f5a35", "🌿"], "#2f6b3a", "#eab63a"],
   ].map(([form, look, body, cap]) => ({ form, color: look[2], body, cap, art: label(look) }));
 
   // ---------- Vàng mã, đồ giấy, đồ treo tường ----------
@@ -109,6 +111,15 @@ const Goods = (() => {
   // ---------- Món hàng ----------
 
   const FORM = {
+    // Hộp thuốc nằm ngang, và chai siro vai tròn nắp vặn
+    thuoc({ art, color }, k) {
+      const w = 0.12 * k, h = 0.1 * k, d = 0.045 * k;
+      return [[m(color), box(w, h, d)], [PAPER, plane(art, w - 0.002, h - 0.002).translate(0, h / 2, d / 2 + 0.0008)], [M.trang, box(w * 0.3, 0.0012, d * 0.9, w * 0.2, h, 0)]];
+    },
+    siro({ art, body, cap }, k) {
+      const r = 0.03 * k, h = 0.15 * k;
+      return [[g(body), lathe([[0, 0.002], [r * 0.92, 0], [r, h * 0.05], [r, h * 0.62], [r * 0.8, h * 0.74], [r * 0.45, h * 0.8]], 16)], ...wrap(art, r * 1.02, h * 0.12, h * 0.44).map((q) => [PAPER, q]), [g(cap), cyl(r * 0.56, r * 0.56, h * 0.2, 0, h * 0.8, 0, 14)]];
+    },
     // Lon nhôm: cổ thắt, vành nắp, mặt nắp lõm, khoen giật
     lon({ art }, k, near) {
       const r = 0.034 * k, h = 0.126 * k;
@@ -139,10 +150,10 @@ const Goods = (() => {
       return [[SLICK, face(0)], [SLICK, face(1)], ...[0.004, h - 0.012].map((y) => [g(color), box(w, 0.011, 0.004, 0, y, 0)])];
     },
   };
-  const SIZE = { lon: [0.074, 0.126], chai: [0.084, 0.27], hop: [0.158, 0.19], sua: [0.086, 0.225], goi: [0.172, 0.23] }; // bề ngang, bề cao
+  const SIZE = { lon: [0.074, 0.126], chai: [0.084, 0.27], hop: [0.158, 0.19], sua: [0.086, 0.225], goi: [0.172, 0.23], thuoc: [0.126, 0.1], siro: [0.066, 0.15] }; // bề ngang, bề cao
   // Một món theo số thứ tự, cao nhất là high. near: đứng sát mặt người chơi nên nặn thêm chi tiết
   function item(i, high = 1, near = false) {
-    const it = ITEMS[((i % ITEMS.length) + ITEMS.length) % ITEMS.length], [w, h] = SIZE[it.form], k = Math.min(1.25, high / h);
+    const it = ITEMS[i >= FOOD && i < ITEMS.length ? i : ((i % FOOD) + FOOD) % FOOD], [w, h] = SIZE[it.form], k = Math.min(1.25, high / h);
     return { parts: FORM[it.form](it, k, near), wide: w * k, form: it.form };
   }
   const only = (...forms) => ITEMS.map((it, i) => i).filter((i) => forms.includes(ITEMS[i].form));
@@ -152,7 +163,7 @@ const Goods = (() => {
   // u, y, d là chỗ đặt, ry là xoay quanh trục đứng
   const put = (F, parts, u, y, d, ry = 0) => parts.forEach(([mat, q]) => F.add(mat, q, u, y, d, 0, ry, 0));
   // Một kệ hàng: mỗi loại đứng thành cụm vài món. edge: mép kệ cách hàng bao xa, để dán bảng giá, 0 là không dán
-  function rack(F, u0, u1, y, d, high = 0.22, list = ITEMS.map((_, i) => i), edge = 0.152) {
+  function rack(F, u0, u1, y, d, high = 0.22, list = ITEMS.map((_, i) => i).slice(0, FOOD), edge = 0.152) {
     const roll = dice;
     for (let u = u0 + 0.03; u < u1 - 0.06; ) {
       const i = list[Math.floor(roll() * list.length)], n = 2 + Math.floor(roll() * 3), first = item(i, high * (0.84 + roll() * 0.14));

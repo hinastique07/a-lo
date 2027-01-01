@@ -548,5 +548,6 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
     shell(F, w, depth, mat, k, { trim: trim ?? M.trang, ...look });
     kit.shade = kind === "net" ? 1 : 1.3, FIT[kind](F, w, depth, { ...look, ...more }), kit.shade = 1;
   };
-  return { room, spin, steam };
+  const tools = { thing, counter, table, chair, seat, lampHang, cup, frameArt, bell, fan, showcase, set, line, one, tag, Lw, Rw, Bw, fridge, SCREEN, CLEAR, pt, steam }; // khu Chợ Ga dùng lại, xem cho.js
+  return { room, spin, steam, FIT, tools };
 }

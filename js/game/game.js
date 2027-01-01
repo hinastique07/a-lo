@@ -596,6 +596,7 @@ const actions = {
   ...Fair.actions,
   ...Stage.actions,
   ...Jobs.actions,
+  ...Nha.actions,
   title: titleScreen,
   home: homeScreen,
   wake: () => wake(),

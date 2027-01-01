@@ -3,7 +3,7 @@
 // Dùng lại đồ nghề của alley.js: kit là chỗ gom khối, sign là bảng hiệu, tree là cây...
 
 const PHO = { x0: -25, x1: 39.4, z0: 38.2, road: 44.5, z1: 51.6 }; // phố đi được từ x0 tới x1
-const KENH = { x0: -20.2, x1: 15, rail: -5 }; // bờ kè đi được từ lan can tới sau lưng xóm
+const KENH = { x0: -20.2, x1: 28.6, rail: -5 }; // bờ kè đi được từ lan can tới sau lưng xóm
 const PARK = { x0: -20.3, x1: -8.6, z1: 9 }; // công viên bờ kênh nối liền với bờ kè, xem park.js
 const inPark = (x, z) => x < PARK.x1 && z < PARK.z1;
 
@@ -17,7 +17,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const lampAt = []; // chỗ cần quầng sáng: x, y, z, cỡ, vệt sáng dưới đất rộng bao nhiêu
   const { pane } = H;
   const things = []; // món bấm được trong mấy tiệm và trong trường
-  const { room, spin, steam } = makeRooms(kit, sign, H, { scene, plant, stool, things });
+  const { room, spin, steam, FIT, tools } = makeRooms(kit, sign, H, { scene, plant, stool, things });
 
   // ---------- Đồ dùng chung ----------
 
@@ -499,13 +499,15 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const town = buildTown(scene, { kit, sign, stool, motorbike, H, lampAt });
   const props = buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench, bobbing, town, lampAt });
   const park = buildPark(scene, { kit, sign, H, shop, room, bench, shadeTree, lampAt, flags: props.flags, planter: props.planter, mural: props.mural });
+  buildCho(scene, { kit, sign, H, shop, room, FIT, T: tools, bench, shadeTree, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
+  kit.flush();
   buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, motorbike, cat: props.cat, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   kit.flush(false);
   town.out.things.push(...things, ...park.things); // gom sau cùng: nhà tổ dân phố nằm trong công viên cũng góp đồ vô things
   row(HAM.tay, -25.4, 38.7, 1), row(HAM.tay, -27, 51.6, -1), row(31, GAM.lane[0] - 0.24, 51.6, -1), row(GAM.lane[1] + 0.24, HAM.dong, 51.6, -1);
   kit.flush(false);
   row(-59.6, -20.6, 2.2, -1);
-  row(20.6, HAM.dong, 2.2, -1);
+  row(CHO.lane[1], HAM.dong, 2.2, -1);
   box(M.beTong, 14, -2.4, KENH.rail - 24.4, 190, 2.6, 0.5);
   box(dye("matte", "#7d9a58"), 14, -0.1, KENH.rail - 28, 190, 0.2, 7);
   row(-65, HAM.dong, KENH.rail - 27.5, 1), row(HAM.dong + 7, 90, KENH.rail - 27.5, 1);

@@ -78,6 +78,7 @@ const Ward = (() => {
   function options(who) {
     const g = run.game, title = (id) => arcs[id].title;
     return [
+      ...Nha.offer(who),
       ...openArcs(g).filter((id) => arcs[id].ward && !g.story[id].ward).map((id) => ["wardAsk", `Hỏi giùm: ${title(id)}, 20 phút`, `${who}:${id}`]),
       ...(who === "lien" ? [] : Object.keys(arcs).filter((id) => canReport(g, id, arcs)).map((id) => ["wardReport", `Trình báo: ${title(id)}`, `${who}:${id}`])),
       ...(who === "lien" ? ["sortMail", "loudspeak"] : ["hotline"]).map((id) => [id, { hotline: "Xin trực đường dây nóng, 20 phút", sortMail: "Phụ soạn thùng thư, 20 phút", loudspeak: "Xin đọc loa phát thanh, 15 phút" }[id]]),
