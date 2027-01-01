@@ -236,7 +236,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
 
   // ---------- Sân chơi: voi tuột, xích đu, tường vẽ phấn ----------
 
-  const swings = [];
+  const swings = [], ears = Object.assign([], { wild: 0 });
   function playground() {
     const sand = c("#e6d2a4"), edge = dye("clay", "#c4694a", 0.9), grey = dye("smooth", "#a9cfe4"), dark = dye("smooth", "#93bdd6"), cream = c("#f4ead2");
     const pit = (x, z, a, b) => { // hố cát tròn, viền gạch
@@ -250,14 +250,17 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     orb(grey, 0.1, 1.12, 0, 0.98, 0.56, 0.62), orb(grey, -0.92, 1.3, 0, 0.5, 0.52, 0.5);
     for (const x of [-0.5, 0.7]) for (const s of [-1, 1]) { tube(grey, ex + x, 0, ez + s * 0.36, 0.19, 0.22, 1, { sides: 22 }); for (let i = -1; i < 2; i++) orb(cream, x - 0.19, 0.07, s * 0.36 + i * 0.1, 0.035, 0.05, 0.045); }
     for (const s of [-1, 1]) {
-      orb(dark, -0.72, 1.36, s * 0.56, 0.34, 0.42, 0.07, 0, s * 0.45), orb(c("#eab8b0"), -0.74, 1.35, s * 0.6, 0.23, 0.3, 0.055, 0, s * 0.45);
+      { // tai gắn bản lề ở mép trước, có người tuột là vẫy
+        const g = new THREE.Group(), m = Scenery.makeBatch(g), ear = (mat, x, y, z, a, b, d) => m.add(mat, new THREE.SphereGeometry(1, 34, 24).scale(a, b, d), place(x, y, z, 0, s * 0.45, 0));
+        g.position.set(ex - 1, 1.36, ez + s * 0.43), ear(dark, 0.28, 0, s * 0.13, 0.34, 0.42, 0.07), ear(c("#eab8b0"), 0.26, -0.01, s * 0.17, 0.23, 0.3, 0.055), m.flush(), scene.add(g), ears.push({ g, s });
+      }
       orb(M.trang, -1.3, 1.46, s * 0.27, 0.07, 0.1, 0.07), orb(M.than, -1.355, 1.45, s * 0.285, 0.032, 0.05, 0.035), orb(M.trang, -1.38, 1.475, s * 0.28, 0.012, 0.014, 0.012);
       orb(c("#e58f8a"), -1.27, 1.24, s * 0.36, 0.05, 0.05, 0.05);
     }
     add(dark, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.02, 1.2, 0], [1.16, 1.02, 0.02], [1.14, 0.8, 0.06]].map(([x, y, z]) => new THREE.Vector3(ex + x, y, ez + z))), 12, 0.022, 8), new THREE.Matrix4()), ball(M.than, ex + 1.14, 0.78, ez + 0.06, 0.045);
     // Máng tuột: lòng bóng, hai gờ hai bên
     const path3 = new THREE.CatmullRomCurve3([[0.35, 1.72], [-0.5, 1.7], [-1.15, 1.42], [-1.85, 0.78], [-2.4, 0.36], [-2.95, 0.22]].map(([x, y]) => new THREE.Vector3(ex + x, y, ez)));
-    const slab = (m, half, y0, y1, off) => { const s = new THREE.Shape([[-half, y0], [half, y0], [half, y1], [-half, y1]].map(([a, b]) => new THREE.Vector2(b, a + off))); add(m, new THREE.ExtrudeGeometry(s, { steps: 40, bevelEnabled: false, extrudePath: path3 }), new THREE.Matrix4()); };
+    const slab = (m, half, y0, y1, off) => { const s = new THREE.Shape([[-half, y0], [half, y0], [half, y1], [-half, y1]].map(([a, b]) => new THREE.Vector2(a + off, b))); add(m, new THREE.ExtrudeGeometry(s, { steps: 40, bevelEnabled: false, extrudePath: path3 }), new THREE.Matrix4()); };
     slab(gloss("#eab63a"), 0.27, -0.05, 0.02, 0), slab(grey, 0.05, -0.1, 0.17, 0.31), slab(grey, 0.05, -0.1, 0.17, -0.31);
     for (const [x, h] of [[-2, 0.55], [-2.75, 0.16]]) box(grey, ex + x, 0, ez, 0.16, h, 0.5);
     // Yên đỏ viền vàng trên lưng, bậc thang và tay vịn phía sau
@@ -339,9 +342,11 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
   more.kho(), more.gam(), kit.flush(false);
   return {
     yard: scene.children.slice(from),
-    swings,
+    swings, ears,
     update(dt, t) {
       for (const s of swings) (s.push = Math.max(0.05, s.push * (1 - dt * 0.28))), (s.g.rotation.x = Math.sin(t * 2.1 + s.at) * s.push);
+      ears.wild = Math.max(0, ears.wild - dt);
+      for (const { g, s } of ears) g.rotation.y = -s * (Math.max(0, Math.sin(t * 0.9)) * 0.08 + Math.min(1, ears.wild) * (0.3 + Math.sin(t * 15) * 0.3));
     },
   };
 }

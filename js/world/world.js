@@ -735,11 +735,11 @@ const World = (() => {
     let away = Math.hypot(me.x - pos.x, me.z - pos.z);
 
     // Bạn nhảy thì nó nghiêng đầu ngó, bạn té thì nó chạy lại coi
-    if (walking && me.y > 0 && !dog.up && away < 3.5 && !dog.trick) dog.curious = 1.4;
+    if (walking && me.y > 0.3 && !dog.up && away < 3.5 && !dog.trick) dog.curious = 1.4;
     if (walking && me.fall && !dog.down && away < 9) dog.task = { x: me.x, z: me.z, stop: 0.75, done: () => (dog.puff("tim", 3), (dog.happy = 3)) };
     // Bạn ngồi xuống là nó hiểu: tới giờ vuốt ve
     if (walking && me.low && !dog.low && away > 1.3 && away < 9 && !dog.trick) dog.task = { x: me.x, z: me.z, stop: 1.1, me: true, done: greet };
-    [dog.up, dog.down, dog.low] = [me.y > 0, me.fall > 0, me.low];
+    [dog.up, dog.down, dog.low] = [me.y > 0.3, me.fall > 0, me.low];
     // Lâu ngày không gặp thì chạy ra đón
     dog.missed = walking && away < 3 ? 0 : dog.missed + dt;
     const free = !dog.task && !dog.trick && !gags.chase && !playing;
@@ -844,7 +844,7 @@ const World = (() => {
     const k = cast.khang;
     k.g.position.set(-6.2 + x, 0, 20.9 + z), Object.assign(k.home, { x: -6.2 + x, z: 20.9 + z }), (k.near = 24);
     setDoor(true);
-    floor = null, flowKey = "", stale = true;
+    floor = null, flowKey = "", stale = true, shapes.moved();
     if (floorReady) makeFloor();
   }
 
@@ -882,7 +882,7 @@ const World = (() => {
     const person = best.act === "chatWith" || best.act === "talkTo"; // nói chuyện được qua song sắt, kính quầy
     for (const s of solids) {
       if (person && Math.min(s.max.x - s.min.x, s.max.z - s.min.z) < 0.12) continue;
-      if (!s.intersectsBox(best.area) && ray.ray.intersectBox(s, hitPoint) && hitPoint.distanceTo(camera.position) < near - 0.05) return null;
+      if (!s.containsPoint(camera.position) && !s.intersectsBox(best.area) && ray.ray.intersectBox(s, hitPoint) && hitPoint.distanceTo(camera.position) < near - 0.05) return null;
     }
     return best;
   }
@@ -977,29 +977,43 @@ const World = (() => {
   }
   let crouch = 0; // mắt đang hạ xuống bao nhiêu mét
   const LOW_EYE = 0.84;
-  // Ngồi xuống chỉ hạ mắt và đi chậm lại, thân vẫn chiếm chỗ như cũ. Vậy nên không chui được vô gầm đồ rồi kẹt trong đó.
-  const sit = (on = !me.low) => (me.low = on && !me.fixed && !me.fall && mode === "walk");
+  // Ngồi thì người chỉ còn cao chừng này, nên chui được dưới bàn, dưới lưới. Còn vướng trên đầu thì chưa đứng dậy được
+  const TALL = 1.4, SHORT = 0.62;
+  const sit = (on = !me.low) => (me.low = (on || (me.low && mode === "walk" && roofAt(me.x, me.z) < me.y + TALL)) && !me.fixed && !me.fall && mode === "walk");
   const BODY = 0.24; // nửa bề ngang của bạn
   // Đứng ở (x, z) thì lấn vào khối b bao nhiêu mét, 0 là không chạm
-  const into = (b, x, z) => Math.max(0, Math.min(x + BODY - b.min.x, b.max.x - x + BODY, z + BODY - b.min.z, b.max.z - z + BODY));
-  // Bước được khi không chạm gì, hoặc đang lỡ lún thì bước đó phải làm bớt lún. Xét riêng từng món,
+  const into = (b, x, z, r = BODY) => Math.max(0, Math.min(x + r - b.min.x, b.max.x - x + r, z + r - b.min.z, b.max.z - z + r));
+  // Bước được khi không chạm gì, hoặc đang lỡ lún thì bước đó không được lún thêm (kẹt giữa hai món vẫn lách ngang ra được). Xét riêng từng món,
   // nên đứng sát người khác không còn là vé đi xuyên tường.
-  // foot: chân đang cao tới đâu. Món nào thấp hơn thì bước qua được
-  function blocked(x, z, x0 = x, z0 = z, foot = 0.35) {
-    const worse = (now, was) => now > 0 && (now >= was || (x === x0 && z === z0));
-    return solids.some((b) => b.min.y < 1.4 && b.max.y > Math.min(foot, CLIMB) && worse(into(b, x, z), into(b, x0, z0))) ||
+  // foot: chân đang cao tới đâu, món nào thấp hơn thì bước qua được. head: đầu cao tới đâu, món nào treo cao hơn thì chui qua được
+  // fine: xét theo dáng thật của món đồ (shape.js). Người đi đường với xe đạp thì xét hộp thô cho nhẹ
+  function blocked(x, z, x0 = x, z0 = z, foot = 0.35, head = TALL, fine = false) {
+    const worse = (now, was) => now > 0 && (now > was + 1e-6 || (x === x0 && z === z0));
+    const r = (b) => (fine && b.max.y <= foot + 0.3 ? 0.1 : BODY); // dưới đầu gối thì người thon lại, nhờ vậy leo được cầu thang dốc
+    const deep = (list, x, z) => { let most = 0; for (const b of list) if (b.min.y < head && b.max.y > Math.min(foot, CLIMB)) most = Math.max(most, into(b, x, z, r(b))); return most; };
+    return solids.some((b) => { if (!into(b, x, z)) return false; const list = (fine && shapes.fresh(b)) || [b]; return worse(deep(list, x, z), deep(list, x0, z0)); }) ||
       worse(into(door.open ? door.leaf : door.wall, x, z), into(door.open ? door.leaf : door.wall, x0, z0)) || // cửa mở thì cánh cửa nằm trong phòng
       (z > 40 && alley.street.cars.some((c) => worse(into(c.box, x, z), into(c.box, x0, z0)))) || // xe ngoài phố
       worse(0.62 - Math.hypot(crowd()[0][0] - x, crowd()[0][1] - z), 0.62 - Math.hypot(crowd()[0][0] - x0, crowd()[0][1] - z0)) || // xe bánh mì
       Object.values(cast).some(({ g }) => g.visible && worse(0.42 - Math.hypot(g.position.x - x, g.position.z - z), 0.42 - Math.hypot(g.position.x - x0, g.position.z - z0)));
   }
   // Nhảy: bật lên, trọng lực kéo xuống, chân chạm món gì thấp thì đứng luôn trên đó
-  const CLIMB = 0.9; // cao hơn mức này thì không leo lên được, khỏi trèo rào ra khỏi xóm
-  const flying = () => me.y > 0 || me.vy > 0;
+  const CLIMB = 1.75; // cao hơn mức này thì không leo lên được, khỏi trèo rào ra khỏi xóm
+  const STEP = 0.35; // bậc thấp cỡ này thì bước lên luôn, khỏi nhảy
+  const shapes = makeShapes(scene, { solids, movers });
+  const under = (b, x, z, r) => x + r > b.min.x && x - r < b.max.x && z + r > b.min.z && z - r < b.max.z;
+  const standing = () => !me.vy;
   function floorAt(x, z) {
     let top = 0;
-    for (const b of solids) if (b.max.y > top && b.max.y <= Math.min(me.y + 0.2, CLIMB) && x + 0.12 > b.min.x && x - 0.12 < b.max.x && z + 0.12 > b.min.z && z - 0.12 < b.max.z) top = b.max.y;
+    const most = Math.min(me.y + (standing() ? STEP : 0.2), CLIMB);
+    for (const b of solids) if (b.min.y < 3 && under(b, x, z, 0.12)) for (const q of shapes.fresh(b) ?? [b]) if (q.max.y > top && q.max.y <= most && under(q, x, z, 0.12)) (top = q.max.y), (me.on = b);
     return top;
+  }
+  // Mặt dưới của món treo ngay trên đầu
+  function roofAt(x, z) {
+    let low = 99;
+    for (const b of solids) if (under(b, x, z, 0.2)) for (const q of shapes.fresh(b) ?? [b]) if (q.min.y < low && q.min.y > me.y + 0.5 && under(q, x, z, 0.2)) low = q.min.y;
+    return low;
   }
   // ---------- Xe đạp của bạn ----------
 
@@ -1123,24 +1137,27 @@ const World = (() => {
       const { x, z } = TOWN.moving.hammocks[me.ride.seat];
       return getOff([[x - 0.9, z - 0.9], [x + 0.9, z - 0.9], [x, z - 1.9], [x, z + 1.9]].find(([a, b]) => !blocked(a, b)) ?? [x, z - 2.2]);
     }
-    if (me.fixed || me.fall || me.bike || me.load || me.slide || mode !== "walk" || me.vy || me.y > floorAt(me.x, me.z) + 0.01) return;
+    if (me.fixed || me.fall || me.bike || me.load || me.slide || mode !== "walk" || !standing()) return;
     if (me.low) return void sit(false); // đang ngồi thì phím nhảy là đứng dậy
-    me.vy = 3.9;
+    me.vy = 4.4;
     Sound.play("jump");
   }
   function rise(dt) {
-    if (flying()) {
-      const down = floorAt(me.x, me.z);
+    shapes.near(me.x, me.z);
+    const down = floorAt(me.x, me.z);
+    if (standing() && Math.abs(down - me.y) <= STEP + 0.01) me.y = down; // bậc thềm, dốc thoải: chân bám theo mặt
+    else {
       me.vy -= 10.5 * dt;
       me.y += me.vy * dt;
-      if (me.y > 0.98) (me.y = 0.98), (me.vy = Math.min(0, me.vy)); // đụng trần
+      const top = Math.min(roofAt(me.x, me.z) - 1.62, indoors(me.x, me.z) ? Math.max(0.98, down) : 9); // đụng trần
+      if (me.vy > 0 && me.y > top) (me.y = Math.max(down, top)), (me.vy = -0.01);
       if (me.vy <= 0 && me.y <= down) {
-        if (me.vy < -1.5) Sound.play("step");
+        if (me.vy < -1.5) Sound.play("step"), me.on?.wet && down > 0 && (Sound.play("pour"), moves.spray(new THREE.Vector3(me.x - Math.sin(me.yaw) * 0.7, down + 0.1, me.z - Math.cos(me.yaw) * 0.7), "nuoc"));
         me.y = down;
         me.vy = 0;
       }
     }
-    me.lift += (me.y - me.lift) * Math.min(1, dt * 24);
+    me.lift += (me.y - me.lift) * Math.min(1, dt * (standing() ? 13 : 24));
   }
   function walk(dt, free) {
     rise(dt);
@@ -1161,10 +1178,11 @@ const World = (() => {
     me.vz += ((-side * sin - ahead * cos) * speed - me.vz) * ease;
     const going = Math.hypot(me.vx, me.vz);
     if (going < 0.05) return (me.bob += (Math.round(me.bob / Math.PI) * Math.PI - me.bob) * ease);
-    const foot = flying() ? me.y + 0.2 : 0.35;
-    if (!blocked(me.x + me.vx * dt, me.z, me.x, me.z, foot)) me.x += me.vx * dt;
-    if (!blocked(me.x, me.z + me.vz * dt, me.x, me.z, foot)) me.z += me.vz * dt;
-    if (me.vy || me.y > floorAt(me.x, me.z) + 0.01) return; // đang lơ lửng thì không có tiếng chân
+    const foot = me.y + (standing() ? STEP : 0.2), head = me.y + (me.low ? SHORT : TALL);
+    const lost = shapes.outside(me.x, me.z), can = (x, z) => !blocked(x, z, me.x, me.z, foot, head, true) && (lost || !shapes.outside(x, z));
+    if (can(me.x + me.vx * dt, me.z)) me.x += me.vx * dt;
+    if (can(me.x, me.z + me.vz * dt)) me.z += me.vz * dt;
+    if (!standing()) return; // đang lơ lửng thì không có tiếng chân
     const before = Math.floor(me.bob / Math.PI);
     me.bob += going * dt * 3.7;
     if (Math.floor(me.bob / Math.PI) !== before) Sound.play("step");
@@ -1367,7 +1385,11 @@ const World = (() => {
     renderer.setRenderTarget(null);
     await Promise.race([ready, new Promise((done) => setTimeout(done, 8000))]);
     stale = renderer.shadowMap.needsUpdate = true;
+    (tidied = -9), tidy();
+    for (const o of [...skipped]) if (o.getWorldPosition(spot).distanceTo(camera.position) < KEEP) skipped.delete(o), (o.layers.mask = 1);
     lens.render(scene, camera);
+    // Tường nhà, bảng hiệu không bao giờ dời chỗ: khỏi tính lại vị trí mỗi khung hình
+    for (const o of scene.children) if (o.isMesh && !o.children.length && !movers.has(o) && (o.userData.items || o.geometry.type === "PlaneGeometry")) o.updateMatrixWorld(true), (o.matrixAutoUpdate = o.matrixWorldAutoUpdate = false);
     for (const o of hidden) o.visible = false;
     for (const o of culled) o.frustumCulled = true;
     // Món bằng ngón tay thì bóng của nó không ai thấy
@@ -1378,12 +1400,15 @@ const World = (() => {
   // Khỏi vẽ thứ có vẽ cũng không thấy: món nhỏ xíu ở tít xa, và tấm bảng đang quay lưng lại.
   // Dùng layers chứ không dùng visible, vì visible có chỗ khác đang bật tắt
   const TINY = 0.0045; // nhỏ hơn chừng này so với khoảng cách thì trên màn hình chỉ còn vài chấm
+  const FAINT = 0.009; // tấm giấy, tấm bảng xa chừng đó thì chữ đọc không ra, lại dẹp lép nên khỏi vẽ
   const spot = new THREE.Vector3(), way = new THREE.Vector3(), skipped = new Set(), spots = new WeakMap();
   let tidied = -9, seenSum = 0;
   function tidy(t) {
+    load(2.5);
     if (t - tidied < 0.12) return;
     tidied = t ?? -9;
     let sum = 0;
+    queue = [];
     const { x: cx, y: cy, z: cz } = camera.position, across = cz < 2.5 && cy < 4, deep = cz < -51 && Math.abs(cx) > 4.6; // đứng sau dãy phố Bờ Bắc thì nhà bên kia kênh bị che hết
     scene.traverseVisible((o) => {
       if (!o.isMesh) return;
@@ -1399,13 +1424,54 @@ const World = (() => {
       const far = spot.length(), r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
       const back = g.type === "PlaneGeometry" && o.material.side === THREE.FrontSide && !o.castShadow && way.set(e[8], e[9], e[10]).dot(spot) > 0.3;
       const wx = spot.x + cx, wz = spot.z + cz;
-      const skip = back || r < far * TINY || (deep && wz > 2 && wz < 90) ||
+      const flat = g.type === "PlaneGeometry", wait = flat && o.material.map?.isCanvasTexture && !loaded(o.material.map);
+      let skip = back || r < far * (flat ? FAINT : TINY) || (deep && wz > 2 && wz < 90) ||
         (across && wz > 12 && wz < 90 && r < 4 && spot.y + cy + r < 6 && Math.abs(wx) - r > 3 && !(wx > 8 && wz < 40)); // từ bờ kênh ngó vô thì chỉ thấy khúc giữa hẻm, đồ thấp hai bên đã có nhà che
+      if (!skip && wait) queue.push([r / far, o]), (skip = true); // chưa có ảnh thì xếp hàng chờ nạp, nạp xong mới hiện
       if (skip === skipped.has(o)) return;
       o.layers.mask = skip ? 0 : 1;
       skip ? skipped.add(o) : skipped.delete(o);
     });
+    queue.sort((a, b) => a[0] - b[0]); // tấm nào choán nhiều màn hình nhất thì nằm cuối, lấy ra trước
+    if (t === undefined || lastEye.distanceTo(camera.position) > 4) load(Infinity); // vừa nhảy sang chỗ khác thì nạp hết một lượt
+    lastEye.copy(camera.position);
     if (sum !== seenSum) (seenSum = sum), (stale = true); // có món đứng yên vừa hiện ra hay biến mất
+    // Người ở xa: chỉ thân mình đổ bóng, xa hơn nữa thì thôi. Mỗi người có chục khúc, khúc nào cũng phải vẽ thêm một lượt để tính bóng
+    for (const p of Object.values(cast)) {
+      const gap = Math.hypot(p.g.position.x - cx, p.g.position.z - cz), level = gap < 9 ? 2 : gap < 24 ? 1 : 0;
+      if (p.shade === level && p.shadeOf === p.faceMat) continue;
+      (p.shade = level), (p.shadeOf = p.faceMat);
+      p.hips.traverse((o) => { if (!o.isMesh) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.castShadow = (o.userData.cast ??= o.castShadow) && (level === 2 || (level === 1 && o.geometry.boundingSphere.radius > 0.13)); });
+    }
+  }
+  // Ảnh của tấm bảng, khuôn mặt ở xa chưa dùng tới thì trả bộ nhớ lại cho card đồ họa. Tới gần three.js tự nạp lại
+  let queue = [];
+  const lastEye = new THREE.Vector3(1e3, 0, 0);
+  function load(ms) {
+    for (const end = performance.now() + ms; queue.length && performance.now() < end; ) {
+      const [, o] = queue.pop(), m = o.material;
+      for (const map of [m.map, m.bumpMap, m.emissiveMap]) if (map) renderer.initTexture(map);
+      (o.layers.mask = 1), skipped.delete(o);
+    }
+  }
+  const loaded = (map) => !!renderer.properties.get(map).__webglTexture, KEEP = 45;
+  let swept = 0;
+  function sweep(t) {
+    if (t - swept < 2) return;
+    swept = t;
+    const used = new Set(), idle = new Set();
+    const walk = (o, shown) => {
+      shown &&= o.visible;
+      const m = o.material;
+      if (m?.map?.isCanvasTexture && !o.userData.items) {
+        const e = o.matrixWorld.elements, keep = (shown && o.layers.mask) || Math.hypot(e[12] - camera.position.x, e[14] - camera.position.z) < KEEP;
+        for (const map of [m.map, m.bumpMap, m.emissiveMap]) if (map) (keep ? used : idle).add(map);
+        if (!keep && o.layers.mask && o.geometry.type === "PlaneGeometry" && o.frustumCulled) (o.layers.mask = 0), skipped.add(o); // lúc hiện lại thì phải qua hàng chờ nạp
+      }
+      for (const q of o.children) walk(q, shown);
+    };
+    walk(scene, true);
+    for (const map of idle) if (!used.has(map) && loaded(map)) map.dispose();
   }
 
   // ---------- Cảnh phim ----------
@@ -1414,7 +1480,13 @@ const World = (() => {
   // zoom nhỏ thì như kính tele, blur là hậu cảnh mờ bao nhiêu
   let reel = null;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const moves = makeMoves(scene, camera, { me, movers, still, stir: () => (stale = true) }); // món nào bấm vào cũng động đậy (xem moves.js)
+  const moves = makeMoves(scene, camera, {
+    me, movers, still, stir: () => (stale = true),
+    wake: {
+      xeom: () => (cast.om.hail = clock + 2.2), cauca: () => ((cast.cau.hail = clock + 2.2), (alley.street.fishing.tug = 1.8)),
+      voituot: () => (TOWN.moving.gam.ears.wild = 3.6), daiphun: () => (alley.street.north.gush = 2.6), thapdongho: () => (alley.street.north.whirl = 2.4),
+    },
+  }); // món nào bấm vào cũng động đậy (xem moves.js)
   function film(shots, onShot = () => {}) {
     const line = (points) => (typeof points === "function" ? { getPoint: (k, out) => out.set(...points(k)) } : new THREE.CatmullRomCurve3((points.length < 2 ? [points[0], points[0]] : points).map((p) => new THREE.Vector3(...p))));
     return new Promise((done) => {
@@ -1488,7 +1560,7 @@ const World = (() => {
         // Nhìn thấp hơn đầu một chút, để mặt người nằm ở nửa trên, chừa chỗ cho khung chữ
         me.pitch += (Math.atan2(headAt.y - (watching === dog ? 0 : me.aim ?? 0.2) - me.eye + crouch, Math.hypot(dx, dz)) - (watching === dog ? (camera.fov * Math.PI / 180) * (115 / innerHeight) : 0) - me.pitch) * Math.min(1, calm * 6);
       }
-      crouch += ((watching === dog || me.low ? Math.max(0, me.eye - LOW_EYE) : 0) - crouch) * Math.min(1, calm * 9); // chơi với chó thì ngồi xổm xuống
+      crouch += ((watching === dog || me.low ? Math.max(0, me.eye - Math.min(LOW_EYE, roofAt(me.x, me.z) - me.y - 0.13)) : 0) - crouch) * Math.min(1, calm * 9); // chơi với chó thì ngồi xổm xuống
       camera.position.set(me.x, me.eye + me.lift - crouch + Math.sin(me.bob) ** 2 * 0.014, me.z); // sin² lên xuống tròn, không nảy cục như |sin|
       camera.position.y += (me.air ?? 0) + incline(me.x, me.z);
       camera.rotation.set(me.pitch + (me.sway ?? 0), me.yaw, (me.air ?? 0) * 0.4 + (me.lean ?? 0));
@@ -1519,7 +1591,7 @@ const World = (() => {
     moves.update(calm);
     moves.arms.visible &&= mode === "walk" && !watching;
     follow();
-    tidy(t);
+    tidy(t), sweep(t);
     weather(dt, t);
     CLOCK.value = t;
     // Soi gương tốn công vẽ gấp đôi nên chỉ làm lúc cần: đứng gần kênh, hoặc trời mưa mà đang ở ngoài. Máy yếu thì thôi
@@ -1647,7 +1719,7 @@ const World = (() => {
   update(0.02, 0.2);
 
   return {
-    ok: true, nest: alley.nest, scene, camera, me, blocked, input, things, cast, deskPhone, ODDS, KEEPSAKES,
+    ok: true, nest: alley.nest, scene, camera, me, blocked, solids, shapes, floorAt, roofAt, input, things, cast, deskPhone, ODDS, KEEPSAKES,
     warm, quality, thing, movingThing, pick, look, jump, goTo, setTime, setRain, lightsOut, setDoor, walkTo, face, mark, odd, fair, stage: setStage, chase, keepsakes, gather, film, cut, photo, portrait,
     get time() { return now; },
     get rain() { return rain; },

@@ -145,7 +145,7 @@ const Fun = (() => {
     stare("Nhìn thùng rác", [1.98, 0, 36.2], [0.55, 0.9, 0.6], "thungrac");
     stare("Nhìn góc thờ nhỏ", [8, 0, 14.55], [0.5, 0.6, 0.55], "banthogoc");
     stare("Hỏi chú xe ôm", [5.1, 0.3, 40.2], [0.8, 1.5, 0.8], "xeom");
-    stare("Hỏi chú câu cá", [1.6, 0, -4.15], [0.8, 1.5, 0.8], "cauca");
+    stare("Hỏi chú câu cá", [3.7, 0, -4.15], [0.8, 1.5, 0.8], "cauca");
     stare("Nhìn xuống kênh", [-1.6, 0.2, -5], [2.6, 1, 0.5], "kenh");
     stare("Coi giờ xe buýt", [9, 0.5, 50.9], [2.6, 1.7, 0.3], "xebuyt");
     stare("Ngó nồi hủ tiếu", [18.4, 0.5, 49.9], [1.6, 1.4, 0.8], "hutieu");

@@ -10,7 +10,7 @@ const inPark = (x, z) => x < PARK.x1 && z < PARK.z1;
 const VACH = [-5, 19.4]; // hai chỗ có vạch qua đường
 
 function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
-  const { paint, R, M, WINDOWS, dye, makeBatch } = Scenery;
+  const { paint, R, M, WINDOWS, dye, makeBatch } = Scenery, fishing = new THREE.Group(); // cần câu của chú câu cá
   const { box, tube, ball, rod, blade, leaves, add, place, wall } = kit;
   const PI = Math.PI;
   const NORTH = PI, SOUTH = 0; // mặt chữ quay về -z, +z
@@ -270,9 +270,12 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
 
     pole(3, 0.6);
     stool(3.7, -4.15, M.xanhNhua); // chỗ chú câu cá ngồi, cần gác qua lan can
-    rod(M.goSang, [3.72, 0.62, -4.5], [4, 1.9, -7.6], 0.012, 6);
-    rod(M.trang, [4, 1.9, -7.6], [4.05, level, -7.9], 0.003, 4);
-    ball(M.do, 4.05, level + 0.03, -7.9, 0.05);
+    { // cần câu xoay quanh chỗ gác, hỏi chuyện thì chú giật cần
+      const g = fishing, m = makeBatch(g), by = (x, y, z) => [x - 3.72, y - 0.62, z + 4.5];
+      g.position.set(3.72, 0.62, -4.5), (g.tug = 0);
+      m.rod(M.goSang, [0, 0, 0], by(4, 1.9, -7.6), 0.012, 6), m.rod(M.trang, by(4, 1.9, -7.6), by(4.05, level, -7.9), 0.003, 4), m.ball(M.do, ...by(4.05, level + 0.03, -7.9), 0.05);
+      m.flush(), scene.add(g);
+    }
     tube(M.xanhNhua, 4.2, 0, -4.25, 0.16, 0.13, 0.28, { sides: 18 });
 
     // Nước
@@ -493,6 +496,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     drive(dt, people);
     const you = people.find((q) => q[2]);
     screen(you);
+    { const g = fishing; (g.tug = Math.max(0, g.tug - dt)), (g.rotation.x = Math.sin(t * 1.1) * 0.006 + Math.sin(Math.min(1, g.tug / 0.5) * 1.57) * (0.2 + Math.sin(t * 13) * 0.05)); }
     town.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
     props.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 40 });
     campus.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
@@ -538,5 +542,5 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const HOUR = { sang: 7.25, chieu: 15, toi: 19.2, khuya: 23.2, tat: 23.2 };
   // Đổi buổi hay đổ mưa: đồng hồ trường quay theo, bướm về ngủ, đom đóm ra
   api.mood = (time, rain) => ((campus.hour = HOUR[time] ?? 7.25), Object.assign(life.day, { time, rain }));
-  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs, homes: bac.homes, wharf: bac.wharf, bicycle: bac.bicycle, lots: { ...bac.lots, cho: choLot, gam: gam.yard, store: town.out.store } });
+  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs, homes: bac.homes, wharf: bac.wharf, fishing, north: bac.moving, bicycle: bac.bicycle, lots: { ...bac.lots, cho: choLot, gam: gam.yard, store: town.out.store } });
 }

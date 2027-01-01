@@ -15,7 +15,7 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
   const { counter, table, chair, seat, lampHang, frameArt, bell, fan, showcase, set, line, one, tag, Lw, Rw, Bw, fridge, SCREEN, CLEAR, pt } = T, inThing = T.thing;
   const PI = Math.PI, NORTH = PI, SOUTH = 0, EAST_ = PI / 2, WEST_ = -PI / 2;
   const c = (q) => dye("matte", q), gloss = (q) => dye("gloss", q), cloth = (q) => dye("cloth", q), { box: B, soft, cyl, lathe, ring } = Goods.kit;
-  const moving = { hands: [], drums: [], wheels: [] }, JETS = 10, DROPS = 900;
+  const moving = { hands: [], drums: [], wheels: [], gush: 0, whirl: 0 }, JETS = 10, DROPS = 900;
   const { x0, x1, bank, front, back, yard, end } = BAC;
 
   // ---------- Đồ dùng riêng của khu này ----------
@@ -426,7 +426,7 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
     for (const r of [4.4, 6.4]) add(dark, new THREE.RingGeometry(r - 0.16, r + 0.16, 60), place(cx, 0.008, cz, -PI / 2)); for (let i = 0; i < 12; i++) { const a = (i * PI) / 6; add(dark, new THREE.PlaneGeometry(0.2, 1.9), new THREE.Matrix4().makeRotationY(a).setPosition(cx + Math.sin(a) * 5.4, 0.007, cz + Math.cos(a) * 5.4).multiply(new THREE.Matrix4().makeRotationX(-PI / 2))); }
     // Bồn nước tròn
     const stone = dye("plaster", "#ece4d2", 1.6), pool = dye(new THREE.MeshStandardMaterial({ color: "#4f9fb0", roughness: 0.06, metalness: 0.1, envMapIntensity: 1.3 }));
-    add(stone, new THREE.CylinderGeometry(3.2, 3.3, 0.5, 56, 1, true), place(cx, 0.25, cz)), add(stone, new THREE.CylinderGeometry(2.86, 2.86, 0.5, 56, 1, true).scale(-1, 1, 1), place(cx, 0.25, cz)), add(stone, new THREE.RingGeometry(2.8, 3.36, 60), place(cx, 0.505, cz, -PI / 2)), add(pool, new THREE.CircleGeometry(2.88, 50), place(cx, 0.36, cz, -PI / 2)); wall(cx, 0, cz, 4.7, 2.5, 4.7), wall(cx, 0, cz, 6.3, 0.52, 2.6), wall(cx, 0, cz, 2.6, 0.52, 6.3);
+    add(stone, new THREE.CylinderGeometry(3.2, 3.3, 0.5, 56, 1, true), place(cx, 0.25, cz)), add(stone, new THREE.CylinderGeometry(2.86, 2.86, 0.5, 56, 1, true).scale(-1, 1, 1), place(cx, 0.25, cz)), add(stone, new THREE.RingGeometry(2.8, 3.36, 60), place(cx, 0.505, cz, -PI / 2)), add(pool, new THREE.CircleGeometry(2.88, 50), place(cx, 0.36, cz, -PI / 2)); wall(cx, 0, cz, 6.72, 2.5, 6.72), Object.assign(kit.solids.at(-1), { fit: true, wet: true });
     for (let i = 0; i < JETS; i++) { const a = (i * PI * 2) / JETS; tube(M.inox, cx + Math.cos(a) * 2.45, 0.3, cz + Math.sin(a) * 2.45, 0.03, 0.04, 0.14); }
     // Đài phun nước hai tầng bằng đá, trên đỉnh là búp sen
     const gold = gloss("#d9a441"), carve = (list) => new THREE.LatheGeometry(list.map(([r, y]) => new THREE.Vector2(r, y)), 48);
@@ -570,15 +570,19 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
   let clock = 0;
   // hour: mấy giờ, để tháp đồng hồ chỉ cho đúng
   function update(dt, hour) {
-    for (const [g, k] of moving.hands) g.rotation.z = -((hour * k) % 12 === 0 && k < 1 ? 0 : hour * k) * Math.PI * 2;
+    // Ngước nhìn tháp: kim quay vù mấy vòng rồi chỉ lại đúng giờ
+    moving.whirl = Math.max(0, moving.whirl - dt);
+    const ahead = (moving.whirl / 2.4) ** 2 * 3;
+    for (const [g, k] of moving.hands) g.rotation.z = -((hour * k) % 12 === 0 && k < 1 ? 0 : hour * k) * Math.PI * 2 - ahead * (k < 1 ? 1 : 3) * Math.PI * 2;
     for (const d of moving.drums) d.g.rotation.x += d.s * dt;
     for (const g of moving.wheels) g.rotation.z += dt * 4;
     if (!moving.drops.visible) return;
     // Mỗi vòi 40 giọt nối đuôi nhau, kéo dài theo hướng bay nên nhìn ra tia nước chứ không ra từng hạt
-    clock += dt;
+    clock += dt, (moving.gush = Math.max(0, moving.gush - dt));
+    const high = 1 + Math.sin(Math.min(1, moving.gush / 1.2) * Math.PI * 0.5) * 1.5; // vừa ném xu: nước phụt cao lên
     for (let i = 0; i < DROPS; i++) {
       const part = i < 400 ? 0 : i < 700 ? 1 : 2, n = [JETS, 20, 10][part], first = [0, 400, 700][part], a = ((i % n) * Math.PI * 2) / n + part * 0.2, k = (clock * [0.75, 1.1, 1.3][part] + Math.floor((i - first) / n) / [40, 15, 20][part] + ((i * 7) % 5) * 0.004) % 1;
-      const at = (k) => [[2.45 - k * 0.95, 1.56 + k * 0.42, 0.82 + k * 0.3][part], [0.44 + k * 1.28 + Math.sin(k * Math.PI) * 0.75, 1.74 - k * k * 1.36, 2.5 - k * k * 0.8][part]], [r, y] = at(k), [r2, y2] = at(k + 0.02);
+      const at = (k) => [[2.45 - k * 0.95, 1.56 + k * 0.42, 0.82 + k * 0.3][part], [0.44 + k * 1.28 + Math.sin(k * Math.PI) * 0.75 * high, 1.74 - k * k * 1.36, 2.5 - k * k * 0.8][part]], [r, y] = at(k), [r2, y2] = at(k + 0.02);
       const tilt = Math.atan2(y2 - y, r2 - r), long = 1 + Math.hypot(r2 - r, y2 - y) * 75, c = Math.cos(a), s = Math.sin(a), e = Math.cos(tilt), f = Math.sin(tilt);
       // Cột 1: dọc theo đường bay, dài ra. Cột 2, 3: bề ngang
       moving.drops.setMatrixAt(i, drop.set(c * e * long, -c * f, -s, c * r, f * long, e, 0, y, s * e * long, -s * f, c, s * r, 0, 0, 0, 1));

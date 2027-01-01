@@ -475,9 +475,10 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
   }
   pho(), kit.flush();
   hem();
-  const inLanes = kit.flush();
+  const inLanes = kit.flush(), alone = (m) => (m.userData.apart = true);
   kenh();
   const byCanal = kit.flush();
+  inLanes.forEach(alone), byCanal.forEach(alone);
   truong(), kit.flush();
 
   function update(dt, t, you) {

@@ -701,6 +701,35 @@ const Scenery = (() => {
     });
     return out;
   }
+  // Bản lưới thưa để vẽ lúc đứng xa: điểm nào nằm chung một ô vuông cỡ `step` mét thì gom về một điểm, tam giác nào dẹp lép thì bỏ.
+  // Chỉ làm lại danh sách góc, không thêm điểm nào. Trả về null nếu bớt chẳng được bao nhiêu
+  let slots = new Int32Array(1 << 12), stamps = new Int32Array(1 << 12), stamp = 0;
+  function sparse({ attributes, index, boundingBox: { min, max } }, step) {
+    const pos = attributes.position.array, nor = attributes.normal.array, n = pos.length / 3, total = index?.count ?? n;
+    if (total < 60) return null;
+    const wide = Math.floor((max.x - min.x) / step + 0.5) + 1, tall = Math.floor((max.y - min.y) / step + 0.5) + 1;
+    if (slots.length < n * 4) (slots = new Int32Array(2 ** Math.ceil(Math.log2(n * 4)))), (stamps = new Int32Array(slots.length)), (stamp = 0);
+    const mask = slots.length - 1, home = new Int32Array(n), lead = new Int32Array(n), faces = new Int32Array(n);
+    // Tìm trong bảng xem khóa này có ai giữ chưa, chưa thì v giữ
+    const claim = (keys, v) => { let i = Math.imul(keys[v], 0x9e3779b1) >>> 12 & mask; while (stamps[i] === stamp) { if (keys[slots[i]] === keys[v]) return i; i = (i + 1) & mask; } (stamps[i] = stamp), (slots[i] = v); return i; };
+    stamp++;
+    for (let v = 0; v < n; v++) {
+      const a = v * 3, x = Math.abs(nor[a]), y = Math.abs(nor[a + 1]), z = Math.abs(nor[a + 2]), axis = x > y && x > z ? 0 : y > z ? 1 : 2;
+      home[v] = Math.floor((pos[a] - min.x) / step + 0.5) + wide * (Math.floor((pos[a + 1] - min.y) / step + 0.5) + tall * Math.floor((pos[a + 2] - min.z) / step + 0.5));
+      (lead[v] = slots[claim(home, v)]), (faces[v] = home[v] * 6 + axis * 2 + (nor[a + axis] < 0));
+    }
+    // Cạnh gắt thì hai mặt hai hướng, không gom chung được. Ưu tiên điểm trùng chỗ với điểm dẫn đầu cho khỏi hở khe
+    const same = (v) => { const a = v * 3, b = lead[v] * 3; return pos[a] === pos[b] && pos[a + 1] === pos[b + 1] && pos[a + 2] === pos[b + 2]; };
+    const at = new Int32Array(n);
+    stamp++;
+    for (let v = 0; v < n; v++) { const i = (at[v] = claim(faces, v)); if (slots[i] !== v && !same(slots[i]) && same(v)) slots[i] = v; }
+    const out = [];
+    for (let i = 0; i < total; i += 3) {
+      const a = index ? index.array[i] : i, b = index ? index.array[i + 1] : i + 1, c = index ? index.array[i + 2] : i + 2;
+      if (home[a] !== home[b] && home[b] !== home[c] && home[a] !== home[c]) out.push(slots[at[a]], slots[at[b]], slots[at[c]]);
+    }
+    return out.length < total * 0.7 ? out : null;
+  }
   // Kéo một đường gấp khúc [cao, nhô] chạy ngang w mét. mirror: làm luôn mặt sau
   function swept(w, line, size, smooth) {
     const pos = [], nor = [], uv = [], order = [], n = line.length;
@@ -776,19 +805,23 @@ const Scenery = (() => {
   // Mẻ dựng: mọi khối cùng chất liệu được đổ chung thành một lưới, máy chỉ phải vẽ vài chục lần.
   // Nhưng gộp cả khu phố vào một lưới thì thấy một góc cũng phải tính trọn. Nên trong lưới, đồ được xếp theo từng ô vuông 16 mét,
   // món nhỏ (con ốc, tay nắm cửa) nằm riêng một ngăn. Lúc vẽ chỉ đọc những ngăn trong tầm mắt, vẫn là một lần ra lệnh.
-  const CELL = 16, SMALL = [[0.09, 16], [0.3, 36]]; // món nhỏ hơn bao nhiêu mét thì đứng xa mấy mét là thôi vẽ
-  const sight = new THREE.Frustum(), lookAll = new THREE.Matrix4(), eyeAt = new THREE.Vector3();
+  const CELL = 16, SMALL = [[0.09, 16], [0.3, 36], [0.7, 75]]; // món nhỏ hơn bao nhiêu mét thì đứng xa mấy mét là thôi vẽ
+  const sight = new THREE.Frustum(), lookAll = new THREE.Matrix4(), eyeAt = new THREE.Vector3(), moved = new THREE.Sphere();
+  const THIN = [[8, 0.025], [26, 0.08], [60, 0.22]]; // đứng xa mấy mét thì vẽ lưới thưa, gom điểm theo ô mấy mét
   let picked = null; // những ngăn sắp vẽ, null là vẽ trọn lưới
   function partly(mesh, cells) {
-    const mine = { starts: new Int32Array(cells.length), counts: new Int32Array(cells.length), n: 0 };
+    const still = mesh.parent.isScene, mine = { starts: new Int32Array(cells.length), counts: new Int32Array(cells.length), n: 0 };
     // from: máy quay đang chụp (mắt người chơi, gương, hoặc mặt trời lúc tính bóng). eye: chỗ người chơi đứng
     // k: tính bóng thì món nhỏ chỉ cần đổ bóng lúc đứng gần
     const choose = (from, eye, k) => {
       sight.setFromProjectionMatrix(lookAll.multiplyMatrices(from.projectionMatrix, from.matrixWorldInverse));
       eyeAt.setFromMatrixPosition(eye.matrixWorld);
       let n = 0, end = -1;
-      for (const { ball, start, count, reach } of cells) {
-        if (eyeAt.distanceTo(ball.center) - ball.radius > reach * k || !sight.intersectsSphere(ball)) continue;
+      for (const { ball: own, looks, reach } of cells) {
+        const ball = still ? own : moved.copy(own).applyMatrix4(mesh.matrixWorld); // xe chạy thì hộp chạy theo xe
+        const gap = eyeAt.distanceTo(ball.center) - ball.radius;
+        if (gap > reach * k || !sight.intersectsSphere(ball)) continue;
+        const [start, count] = looks[gap < THIN[0][0] ? 0 : gap < THIN[1][0] ? 1 : gap < THIN[2][0] ? 2 : 3];
         if (start === end) mine.counts[n - 1] += count; // hai ngăn liền nhau thì đọc một lèo
         else (mine.starts[n] = start * 4), (mine.counts[n++] = count);
         end = start + count;
@@ -807,9 +840,39 @@ const Scenery = (() => {
     let many = gl.getExtension("WEBGL_multi_draw");
     renderer.domElement.addEventListener("webglcontextrestored", () => (many = gl.getExtension("WEBGL_multi_draw")));
     gl.drawElements = (mode, count, type, at) => {
-      if (!picked || !many) whole(mode, count, type, at);
+      if (!picked) whole(mode, count, type, at);
+      else if (!many) for (let i = 0; i < picked.n; i++) whole(mode, picked.counts[i], type, picked.starts[i]); // trình duyệt không có lệnh gộp thì vẽ từng ngăn
       else if (picked.n) many.multiDrawElementsWEBGL(mode, picked.counts, 0, type, picked.starts, 0, picked.n);
     };
+  }
+  // Mỗi khu dựng xong lại đổ ra một lưới riêng, nên cùng một chất liệu mà có tới hai chục lưới. Dựng xong hết thì hàn lại thành một:
+  // máy ra lệnh vẽ ít hơn mấy lần. apart: khu nào có lúc ẩn lúc hiện thì để riêng
+  function weld(scene, apart) {
+    const kin = new Map();
+    for (const o of scene.children) if (o.userData.items && o.visible && !o.material.transparent && !apart.has(o) && !o.userData.apart) { const key = o.material.uuid + o.castShadow; kin.has(key) ? kin.get(key).push(o) : kin.set(key, [o]); }
+    for (const list of kin.values()) {
+      if (list.length < 2) continue;
+      const g = new THREE.BufferGeometry(), shapes = list.map((o) => o.geometry), total = (f) => list.reduce((n, o) => n + f(o), 0);
+      const join = (arrays) => { const out = new arrays[0].constructor(arrays.reduce((n, a) => n + a.length, 0)); arrays.reduce((at, a) => (out.set(a, at), at + a.length), 0); return out; };
+      for (const [key, a] of Object.entries(shapes[0].attributes)) {
+        const all = join(shapes.map((s) => s.attributes[key].array));
+        g.setAttribute(key, a.data ? new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(all, a.data.stride), a.itemSize, 0, a.normalized) : new THREE.BufferAttribute(all, a.itemSize, a.normalized));
+      }
+      const full = total((o) => o.userData.full), index = new Uint32Array(total((o) => o.geometry.index.count)), items = new Uint32Array(total((o) => o.userData.items.length)), cells = [];
+      let point = 0, near = 0, rest = full, nth = 0;
+      for (const o of list) {
+        const mine = o.geometry.index.array, size = o.userData.full, [head, tail] = [near, rest - size], shift = ([start, count]) => [start + (start < size ? head : tail), count];
+        for (let i = 0; i < mine.length; i++) index[i + (i < size ? head : tail)] = mine[i] + point;
+        for (const i of o.userData.items) items[nth++] = i + head;
+        // Lưới nhỏ chưa chia ngăn thì coi như một ngăn
+        const own = o.userData.cells ?? [{ ball: (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere), start: 0, count: size, looks: [[0, size], [0, size], [0, size], [0, size]], reach: Infinity }];
+        for (const c of own) cells.push({ ball: c.ball, reach: c.reach, start: c.start + head, count: c.count, looks: c.looks.map(shift) });
+        point += o.geometry.attributes.position.count, near += size, rest += mine.length - size, scene.remove(o);
+      }
+      g.setIndex(new THREE.BufferAttribute(index, 1)), g.setDrawRange(0, full);
+      const mesh = new THREE.Mesh(g, list[0].material);
+      (mesh.castShadow = list[0].castShadow), (mesh.receiveShadow = true), Object.assign(mesh.userData, { full, items }), scene.add(mesh), partly(mesh, cells);
+    }
   }
   function makeBatch(parent) {
     const heaps = new Map();
@@ -818,7 +881,9 @@ const Scenery = (() => {
       shade: 1, // trong nhà thì tối hơn ngoài trời
       solids: [], // tường, bàn, tủ: không đi xuyên qua được
       add(m, geometry, matrix) {
-        const g = geometry.clone();
+        // Chép vị trí với hướng mặt thôi, hai thứ sắp bị xoay theo ma trận. Phần còn lại xài chung, chép trọn thì lúc mở game chậm thêm mấy giây
+        const { position, normal, uv } = geometry.attributes;
+        const g = shapeOf(position.array.slice(), normal.array.slice(), uv.array).setIndex(geometry.index);
         if (matrix) g.applyMatrix4(matrix);
         if (!heaps.has(m.base)) heaps.set(m.base, []);
         tone.set(m.color).multiplyScalar(batch.shade * (0.96 + paint() * 0.08));
@@ -838,7 +903,7 @@ const Scenery = (() => {
         batch.solids.push(new THREE.Box3(new THREE.Vector3(x - w / 2, y, z - d / 2), new THREE.Vector3(x + w / 2, y + h, z + d / 2)));
       },
       tube: (m, x, y, z, r1, r2, h, { sides = 14, rx = 0, ry = 0, rz = 0 } = {}) => batch.add(m, new THREE.CylinderGeometry(r1, r2, h, sides), batch.place(x, y + h / 2, z, rx, ry, rz)),
-      ball: (m, x, y, z, r, sy = 1, sx = 1, sz = 1) => batch.add(m, new THREE.SphereGeometry(r, 14, 10), batch.place(x, y, z).scale(new THREE.Vector3(sx, sy, sz))),
+      ball: (m, x, y, z, r, sy = 1, sx = 1, sz = 1) => batch.add(m, new THREE.SphereGeometry(r, ...(r < 0.03 ? [8, 6] : r < 0.07 ? [10, 8] : [14, 10])), batch.place(x, y, z).scale(new THREE.Vector3(sx, sy, sz))),
       // Thanh tròn nối hai điểm
       rod(m, a, b, r, sides = 8) {
         const [p, q] = [new THREE.Vector3(...a), new THREE.Vector3(...b)];
@@ -897,33 +962,58 @@ const Scenery = (() => {
         const made = [], sizeOf = (p) => p.index?.count ?? p.attributes.position.count;
         const pour = (mat, heap, cells) => {
           const g = new THREE.BufferGeometry();
-          for (const [key, size] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) g.setAttribute(key, new THREE.BufferAttribute(chain(heap.map((p) => p.attributes[key].array)), size));
-          g.setIndex(new THREE.BufferAttribute(orders(heap), 1));
+          g.setAttribute("position", new THREE.BufferAttribute(chain(heap.map((p) => p.attributes.position.array)), 3));
+          // Hướng mặt và màu không cần số thực 4 byte mỗi trục: nén lại thì đỡ một phần ba bộ nhớ card đồ họa, mắt không phân biệt được
+          const n = g.attributes.position.count, nor = new Int8Array(n * 4), tint = new Uint16Array(n * 4);
+          let v = 0;
+          for (const { attributes: { normal: { array: a }, color: { array: c } } } of heap) for (let i = 0; i < a.length; i += 3, v += 4) for (let k = 0; k < 3; k++) (nor[v + k] = Math.round(a[i + k] * 127)), (tint[v + k] = Math.min(1, c[i + k]) * 65535);
+          g.setAttribute("normal", new THREE.BufferAttribute(nor, 4, true)), g.setAttribute("color", new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(tint, 4), 3, 0, true));
+          if (["map", "bumpMap", "normalMap", "roughnessMap", "emissiveMap", "alphaMap"].some((k) => mat[k])) g.setAttribute("uv", new THREE.BufferAttribute(chain(heap.map((p) => p.attributes.uv.array)), 2));
+          const order = orders(heap), lists = [order];
+          if (cells) {
+            let end = order.length, from = 0;
+            const base = heap.map((p) => { const was = from; from += p.attributes.position.count; return was; });
+            for (const [, step] of THIN) for (const cell of cells) {
+              const list = [], before = cell.looks.at(-1);
+              let at = cell.start;
+              for (let i = cell.first; i < cell.last; i++) {
+                const p = heap[i], size = sizeOf(p), less = sparse(p, step);
+                if (less) for (const q of less) list.push(q + base[i]); else for (let j = at; j < at + size; j++) list.push(order[j]);
+                at += size;
+              }
+              if (list.length > before[1] * 0.85) cell.looks.push(before); // bớt chẳng bao nhiêu thì xài chung
+              else cell.looks.push([end, list.length]), (end += list.length), lists.push(Uint32Array.from(list));
+            }
+          }
+          const all = new Uint32Array(lists.reduce((n, a) => n + a.length, 0));
+          lists.reduce((at, a) => (all.set(a, at), at + a.length), 0);
+          g.setIndex(new THREE.BufferAttribute(all, 1)), g.setDrawRange(0, order.length);
           const mesh = new THREE.Mesh(g, mat);
           mesh.receiveShadow = true;
           mesh.castShadow = shadow && !mat.transparent;
           parent.add(mesh);
           made.push(mesh);
           let at = 0;
+          mesh.userData.full = order.length; // lưới gốc dài tới đây, phía sau là mấy bản thưa
           mesh.userData.items = Uint32Array.from(heap, (p) => { const was = at; at += sizeOf(p); return was; }); // từng khối nằm ở đâu trong lưới, để moves.js cắt đúng món ra
 
           if (cells) partly(mesh, cells);
         };
         const size = new THREE.Vector3(), mid = new THREE.Vector3();
         for (const [mat, heap] of heaps) {
-          if (!parent.isScene || heap.reduce((n, p) => n + p.attributes.position.count, 0) < 900) { pour(mat, heap); continue; } // ít quá thì khỏi chia
+          if (heap.reduce((n, p) => n + p.attributes.position.count, 0) < 900) { pour(mat, heap); continue; } // ít quá thì khỏi chia
           const cells = new Map();
           for (const p of heap) {
             p.computeBoundingBox(), p.boundingBox.getSize(size), p.boundingBox.getCenter(mid);
-            const tier = SMALL.findIndex(([most]) => Math.max(size.x, size.y, size.z) < most), key = [Math.floor(mid.x / CELL), Math.floor(mid.z / CELL), tier].join();
+            const tier = SMALL.findIndex(([most]) => Math.max(size.x, size.y, size.z) < most), key = (parent.isScene ? [Math.floor(mid.x / CELL), Math.floor(mid.z / CELL), tier] : [0, 0, tier]).join();
             if (!cells.has(key)) cells.set(key, []);
             cells.get(key).push(p);
           }
-          let at = 0;
+          let at = 0, nth = 0;
           const parts = [...cells].map(([key, list]) => {
-            const box = new THREE.Box3(), start = at;
+            const box = new THREE.Box3(), start = at, first = nth;
             for (const p of list) box.union(p.boundingBox), (at += sizeOf(p));
-            return { ball: box.getBoundingSphere(new THREE.Sphere()), start, count: at - start, reach: SMALL[key.split(",")[2]]?.[1] ?? Infinity };
+            return { ball: box.getBoundingSphere(new THREE.Sphere()), start, count: at - start, looks: [[start, at - start]], first, last: (nth += list.length), reach: SMALL[key.split(",")[2]]?.[1] ?? Infinity };
           });
           pour(mat, [...cells.values()].flat(), parts);
         }
@@ -934,5 +1024,5 @@ const Scenery = (() => {
     return batch;
   }
 
-  return { drawParts, paved, AIR, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, inside, carved, ground, puddles };
+  return { drawParts, paved, AIR, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, weld, softBox, block, inside, carved, ground, puddles };
 })();

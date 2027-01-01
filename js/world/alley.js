@@ -25,7 +25,7 @@ function buildAlley(scene) {
     const look = { bg, fg, lit, frame, parent, weight, hand, kind, art };
     const type = Print.kindOf(lines, w, h, look), cut = Print.CUT.has(type), clear = bg === "transparent";
     // Bảng nhỏ cũng phải đủ điểm ảnh để đứng gần đọc được
-    const dots = Math.max(sharp, 300 / Math.max(w, h));
+    const dots = Math.min(Math.max(sharp, 300 / Math.max(w, h)), 1400 / Math.max(w, h)); // và không tấm nào quá 1400 điểm, to nữa chỉ tốn bộ nhớ
     // Bảng lớn thì chữ và viền nổi hẳn lên khỏi nền, xem carved() trong scenery.js
     const rise = type === "bang" && !clear && Math.min(w, h) >= 0.3 && Math.max(w, h) > 1 ? Object.assign(document.createElement("canvas"), { width: Math.round(w * dots * 0.6), height: Math.round(h * dots * 0.6) }) : null;
     const map = texture(Math.round(w * dots), Math.round(h * dots), (c, cw, ch) => Print.draw(type, c, cw, ch, lines, { ...look, wide: w }, rise));
@@ -991,5 +991,6 @@ function buildAlley(scene) {
   for (const s of [-1, 1]) leaf.ball(M.inox, s * 0.05, 1.02, -0.83, 0.03);
   leaf.flush();
   out.door = pivot;
+  Scenery.weld(scene, new Set(Object.values(out.street.lots).flat()));
   return out;
 }

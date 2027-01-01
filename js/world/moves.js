@@ -1,10 +1,12 @@
 // Chuyển động khi bấm vào đồ vật. Luật: món nào bấm được thì món đó phải nhúc nhích.
-// Mỗi loại món có một hàng trong bảng MOVES ở cuối file, gồm tối đa bốn phần:
+// Mỗi loại món có một hàng trong bảng MOVES ở cuối file, gồm tối đa năm phần:
 //   o: chính món đồ động đậy kiểu gì      h: tay bạn làm gì, đang cầm món gì
+//   d: cánh tủ mở ra khép lại
 //   b: thứ bắn ra (nước, khói, nốt nhạc)   c: cả người bạn chuyển động (đu, tuột, nhún)
 // Đồ trong xóm được gộp thành vài khối lớn cho nhẹ máy, nên lúc bấm mới cắt đúng món đó ra khỏi khối (hàm grab).
 
-function makeMoves(scene, camera, { me, movers, still, stir }) {
+// wake: món tự có máy móc riêng (đài phun, kim đồng hồ, tai voi) thì gọi đúng bộ phận đó chạy
+function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, UP = V(0, 1, 0);
   const smooth = (k) => (k = Math.max(0, Math.min(1, k)), k * k * (3 - 2 * k)), bell = (k) => Math.sin(PI * Math.max(0, Math.min(1, k)));
   // Vào êm, ở lại, ra êm. a: phần đầu dùng để đưa vào
@@ -18,21 +20,21 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
   // top: chỉ lấy phần trên (0.3 là ba phần mười phía trên), dùng cho nắp nồi, nắp thùng. Món dài như cái quầy thì chỉ lấy khúc trước mặt
   const item = new THREE.Box3(), loose = new THREE.Box3(), mine = V(), its = V(), c = V();
   function grab(t, { top = 0, pivot = "day", grow = 0.1, live = false } = {}) {
-    if (live) return wrap(t);
+    if (live) return wrap(t, pivot);
     if (t.g) return (t.g.userData.rest ??= t.g.position.clone()), (t.g.userData.size ??= t.area.getSize(V())), t.g; // món đã là một khối riêng
     const { min, max } = t.area, axis = max.x - min.x > max.z - min.z ? "x" : "z", long = max[axis] - min[axis];
     const at = camera.position[axis] - (axis === "x" ? Math.sin(me.yaw) : Math.cos(me.yaw)) * 1.2, piece = long > 2.2 ? Math.max(0, Math.min(Math.ceil(long / 1.3) - 1, Math.floor((at - min[axis]) / 1.3))) : -1;
     return (piece >= 0 && slice(t, piece, axis, { top, pivot, grow })) || slice(t, -1, axis, { top, pivot, grow });
   }
   // Con mèo, cái võng đang tự cử động: không cắt ra mà bọc thêm một lớp ngoài, để nó vừa thở vừa nhúc nhích theo tay mình
-  function wrap(t) {
+  function wrap(t, pivot) {
     if (cuts.has(t)) return cuts.get(t);
     t.area.getCenter(c);
     let best = null, near = 1.2;
     for (const o of scene.children) if (o.isGroup && o.children.length) { const d = item.setFromObject(o).getCenter(its).distanceTo(c); item.getSize(its); if (d < near && Math.max(its.x, its.z) < 3.4 && its.y < 1.8) (near = d), (best = o); }
     if (!best) return null;
     const out = new THREE.Group(), back = new THREE.Group();
-    item.setFromObject(best).getCenter(out.position), (out.position.y = item.min.y), back.position.copy(out.position).negate();
+    item.setFromObject(best).getCenter(out.position), (out.position.y = pivot === "tren" ? item.max.y : item.min.y), back.position.copy(out.position).negate();
     scene.add(out), out.add(back), back.add(best);
     (out.userData.rest = out.position.clone()), (out.userData.size = item.getSize(V()));
     cuts.set(t, out);
@@ -49,12 +51,13 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
     box.getSize(mine);
     const found = [], within = new THREE.Box3();
     // Khối nào có tâm nằm trong hộp và không thò ra ngoài quá thì thuộc về món này. Lần đầu tìm kỹ, không thấy gì mới nới tay
-    const belongs = (slack) => (item.getCenter(c), item.getSize(its), box.containsPoint(c) && item.max.y > 0.045 && its.x < mine.x + slack && its.y < mine.y + slack && its.z < mine.z + slack);
+    let slim = 99;
+    const belongs = (slack) => (item.getCenter(c), item.getSize(its), box.containsPoint(c) && item.max.y > 0.045 && its.x < mine.x + slack && its.y < mine.y + slack && its.z < mine.z + slack && Math.min(its.x, its.y, its.z) < slim);
     const look = (slack) => scene.traverseVisible((o) => {
       if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.geometry.attributes.position || Array.isArray(o.material) || !inside(o)) return;
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
       if (!ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld).intersectsBox(box)) return;
-      const { position } = o.geometry.attributes, index = o.geometry.index, m = o.matrixWorld, total = index ? index.count : position.count, { items, cells } = o.userData;
+      const { position } = o.geometry.attributes, index = o.geometry.index, m = o.matrixWorld, total = o.userData.full ?? index?.count ?? position.count, { items, cells } = o.userData;
       const take = [], id = (i) => (index ? index.getX(i) : i);
       const check = (from, to) => {
         item.makeEmpty();
@@ -74,6 +77,7 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
     look(grow);
     if (found.reduce((n, [, take]) => n + take.length, 0) < 2) found.length = 0, look(0.5);
     if (!found.length) box.expandByScalar(0.25), look(0.3);
+    if (!found.length) (slim = 0.15), look(1.4); // bức tranh, tấm bảng to hơn khung bấm
     const parent = found.find(([o]) => o.parent !== scene)?.[0].parent ?? scene, same = found.length && found.every(([o]) => o.parent === parent), host = same ? parent : scene;
     const g = new THREE.Group(), away = new THREE.Matrix4();
     for (const [o, take] of found) for (const i of take) for (let k = 0; k < 3; k++) { const { index, attributes } = o.geometry; within.expandByPoint(p.fromBufferAttribute(attributes.position, index ? index.getX(i + k) : i + k).applyMatrix4(o.matrixWorld)); }
@@ -84,10 +88,10 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
       host.add(g), g.updateMatrixWorld(true);
       const back = new THREE.Matrix4().copy(g.matrixWorld).invert();
       for (const [o, take] of found) {
-        const { index, attributes } = o.geometry, made = new THREE.BufferGeometry(), total = (index ?? attributes.position).count / 3;
+        const { index, attributes } = o.geometry, made = new THREE.BufferGeometry(), total = (o.userData.full ?? (index ?? attributes.position).count) / 3;
         for (const [name, a] of Object.entries(attributes)) {
-          const list = new a.array.constructor(take.length * 3 * a.itemSize);
-          take.forEach((i, n) => { for (let k = 0; k < 3; k++) { const from = (index ? index.getX(i + k) : i + k) * a.itemSize; for (let c = 0; c < a.itemSize; c++) list[(n * 3 + k) * a.itemSize + c] = a.array[from + c]; } });
+          const list = new a.array.constructor(take.length * 3 * a.itemSize), stride = a.data?.stride ?? a.itemSize;
+          take.forEach((i, n) => { for (let k = 0; k < 3; k++) { const from = (index ? index.getX(i + k) : i + k) * stride; for (let c = 0; c < a.itemSize; c++) list[(n * 3 + k) * a.itemSize + c] = a.array[from + c]; } });
           made.setAttribute(name, new THREE.BufferAttribute(list, a.itemSize, a.normalized));
         }
         made.applyMatrix4(away.multiplyMatrices(back, o.matrixWorld));
@@ -95,7 +99,7 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
         part.castShadow = o.castShadow, part.receiveShadow = o.receiveShadow, part.renderOrder = o.renderOrder;
         g.add(part);
         if (take.length === total) o.visible = false; // cả tấm nằm gọn trong món này, như tấm bảng hay tờ giấy
-        else if (index) for (const i of take) index.array[i + 1] = index.array[i + 2] = index.array[i], (index.needsUpdate = true);
+        else if (index) cut(o, take);
         else for (const i of take) for (let k = 1; k < 3; k++) for (let c = 0; c < 3; c++) attributes.position.array[(i + k) * 3 + c] = attributes.position.array[i * 3 + c], (attributes.position.needsUpdate = true);
       }
       g.userData.rest = g.position.clone();
@@ -113,6 +117,18 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
     }
     known.set(key, g);
     return g;
+  }
+
+  // Xóa mấy tam giác này khỏi lưới lớn, cả trong những bản lưới thưa vẽ lúc đứng xa. Chỉ gửi lại đúng khúc vừa đổi, lưới dài cả triệu số
+  function cut({ geometry: { index }, userData: { cells } }, take) {
+    const list = index.array, gone = new Set();
+    const drop = (i) => { const last = index.updateRanges.at(-1); (list[i + 1] = list[i + 2] = list[i]), last?.start + last?.count === i ? (last.count += 3) : index.addUpdateRange(i, 3); };
+    for (const i of take) for (let k = 0; k < 3; k++) gone.add(list[i + k]);
+    for (const { start, count, looks } of cells ?? []) {
+      if (!take.some((i) => i >= start && i < start + count)) continue;
+      for (const [from, n] of new Set(looks.slice(1))) if (from !== start) for (let i = from; i < from + n; i += 3) if (gone.has(list[i])) drop(i);
+    }
+    take.forEach(drop), (index.needsUpdate = true);
   }
 
   // ---------- Món đồ động đậy ----------
@@ -334,6 +350,48 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
   };
   const toyBox = new Map();
 
+  // ---------- Cánh tủ ----------
+
+  // Món to mà lắc có nửa phân thì nhìn như đứng yên. Chạy thử trước, thấy nhẹ quá thì tăng lực cho tới mức mắt nhận ra
+  const ghost = new THREE.Object3D(), corner = V(), was = V();
+  function enough(g, [kind, a, { least } = {}], side) {
+    const { x, y, z } = g.userData.size, want = least ?? Math.max(0.03, Math.min(0.045, 0.02 + Math.max(x, y, z) * 0.02));
+    if (kind === "an") return [kind, a];
+    let most = 0;
+    ghost.userData.size = g.userData.size;
+    for (let k = 0.02; k < 1; k += 0.03) {
+      ghost.position.set(0, 0, 0), ghost.quaternion.identity(), ghost.scale.set(1, 1, 1), OBJECT[kind](ghost, k, a, side), ghost.updateMatrix();
+      for (const sx of [-0.5, 0.5]) for (const sy of [0, 1]) for (const sz of [-0.5, 0.5]) was.set(x * sx, y * sy, z * sz), (most = Math.max(most, corner.copy(was).applyMatrix4(ghost.matrix).distanceTo(was)));
+    }
+    if (most >= want) return [kind, a];
+    const more = (a * want) / Math.max(most, 1e-5);
+    return !(more < (kind === "nhun" ? 1.6 : 9)) ? ["nay", want * 1.3] : [kind, more]; // tấm mỏng dính thì nhún không thấy, cho nảy lên
+  }
+
+  // Dựng một cánh đúng cỡ mặt trước, mở ra thấy đồ bên trong rồi khép lại. face: mặt trước quay hướng nào, back: lùi vô bao nhiêu so với mép
+  const leafs = new Map();
+  function openDoor(t, { face, back = 0, w, h, y, color, glass, clothes, step }) {
+    if (!leafs.has(t)) {
+      const g = new THREE.Group(), leaf = new THREE.Group();
+      if (!glass) {
+        put(g, cube(w, h, 0.012), clothes ? "#4a4438" : "#f4fbff", 0, h / 2, 0, undefined, clothes ? "" : "sang");
+        // Tủ quần áo: thanh treo với năm cái áo, dưới là chồng đồ xếp. Tủ lạnh: hai ngăn để đồ
+        if (clothes) put(g, cyl(0.009, 0.009, w * 0.96, 8), "#c9ccd0", 0, h * 0.9, 0.03, [0, 0, PI / 2], "sat"), ["#d8242c", "#f7f4ea", "#2f78c4", "#25272a", "#ffd45c"].forEach((c, i) => { const x = (i - 2) * w * 0.18, y = h * (0.7 - (i % 2) * 0.02); put(g, cube(w * 0.13, h * 0.3, 0.03), c, x, y, 0.024), put(g, cube(w * 0.17, h * 0.07, 0.028), c, x, y + h * 0.125, 0.022), put(g, cyl(0.003, 0.003, h * 0.06, 6), "#c9ccd0", x, h * 0.88, 0.026); }), ["#59a7b5", "#e58f8a", "#f3e6d0", "#48a35b"].forEach((c, i) => put(g, cube(w * (0.5 - (i % 2) * 0.05), 0.05, 0.035), c, -w * 0.2, 0.06 + i * 0.053, 0.022)), ["#8a5a34", "#4f9fd0"].forEach((c, i) => put(g, cube(w * 0.2, 0.09, 0.035), c, w * (0.18 + i * 0.22), 0.05, 0.022));
+        else for (const k of [0.34, 0.66]) put(g, cube(w * 0.96, 0.014, 0.02), "#b9cdd4", 0, h * k, 0.014);
+        if (!clothes) [["#e0472f", -0.32, 0.01], ["#48a35b", -0.1, 0.01], ["#4f9fd0", 0.24, 0.01], ["#ffd45c", -0.24, 0.36], ["#f3c6a0", 0.08, 0.36], ["#e58f8a", 0.3, 0.36], ["#7a5ab0", -0.05, 0.68], ["#48a35b", 0.25, 0.68]].forEach(([c, u, k], i) => put(g, cube(w * 0.17, h * (0.15 + (i % 3) * 0.04), 0.02), c, u * w, h * (k + 0.1), 0.018));
+      }
+      leaf.position.set(-w / 2, 0, 0.03), g.add(leaf), (g.userData.leaf = leaf);
+      put(leaf, cube(w, h, 0.02), color, w / 2, h / 2, 0, undefined, glass ? "kinh" : ""), put(leaf, cube(0.02, h * 0.3, 0.025), "#8f9499", w * 0.9, h * 0.52, 0.022, undefined, "sat");
+      if (glass) for (const [u, v, a, b] of [[0, 0.5, 0.05, 1], [1, 0.5, 0.05, 1], [0.5, 0, 1, 0.03], [0.5, 1, 1, 0.03]]) put(leaf, cube(a === 1 ? w : a, b === 1 ? h : b, 0.03), "#25272a", u * w, v * h, 0);
+      g.traverse((o) => movers.add(o)), scene.add(g), leafs.set(t, g);
+    }
+    const g = leafs.get(t), { min, max } = t.area, at = (a) => (min[a] + max[a]) / 2;
+    // Dãy tủ dài có nhiều cánh: mở cánh trước mặt bạn
+    const u = step ? at("x") + (Math.max(-step.n / 2, Math.min(step.n / 2 - 1, Math.floor((me.x - at("x")) / step.w))) + 0.5) * step.w : at("x");
+    face === "x" ? (g.position.set(max.x - back, min.y + y, at("z")), (g.rotation.y = PI / 2)) : (g.position.set(u, min.y + y, max.z - back), (g.rotation.y = 0));
+    return (g.visible = true), g;
+  }
+
   // ---------- Cả người chuyển động ----------
 
   // Trả về [x, y, z, ngửa, nghiêng]: lệch bao nhiêu so với chỗ đang đứng. side: hướng từ món đồ về phía bạn. mid: giữa món đồ
@@ -357,21 +415,21 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
   const MOVES = {
     // Phòng của bạn
     dayOneCall: { o: ["rung", 1], h: ["nghe", "dienthoai"], s: 1.4 }, sleep: { o: ["nhun", 1.4], c: "nam", s: 1.6 },
-    tuLanh: { o: ["rung", 0.35], h: ["keo"], b: "lanh", s: 1.5 }, lich: { o: ["lac", 1.6], h: ["cham"], b: "giay", s: 1.2 }, budgetBoard: { o: ["lac", 0.7], h: ["chi"], s: 1.3 },
-    noicom: { o: ["mo", 1, { top: 0.4 }], h: ["nhac"], b: "khoi", s: 1.9 }, tuquanao: { o: ["rung", 0.6], h: ["keo"], b: "bui", s: 1.5 }, laptop: { o: ["lui", 0.25], h: ["bam"], b: "sao", s: 1.5 },
+    tuLanh: { d: { face: "x", back: -0.022, w: 0.6, h: 0.79, y: 0.03, color: "#f2f2ee" }, h: ["keo"], b: "lanh", s: 1.5 }, lich: { o: ["lac", 1.6], h: ["cham"], b: "giay", s: 1.2 }, budgetBoard: { o: ["lac", 0.7], h: ["chi"], s: 1.3 },
+    noicom: { o: ["mo", 1, { top: 0.4 }], h: ["nhac"], b: "khoi", s: 1.9 }, tuquanao: { d: { face: "x", back: 0.072, w: 0.6, h: 1.55, y: -0.15, color: "#b7c7a4", clothes: true }, h: ["keo"], b: "bui", s: 1.5 }, laptop: { o: ["lui", 0.25], h: ["bam"], b: "sao", s: 1.5 },
     dongho: { o: ["lac", 0.9], h: ["chi"], s: 1.3 }, heodat: { o: ["lac", 2.6], h: ["nhac"], b: "xu", s: 1.5 }, tuoicay: { o: ["nhun", 1.2], h: ["tuoi", "binh"], b: "nuoc", s: 2 }, binhnuoc: drink("#bfe6f4"), batQuat: { h: ["bam"], s: 0.8, o: ["lac", 0.25] },
     linh: { o: ["nhac", 0.06], h: ["cham"], s: 1.5 }, khang: { o: ["lac", 1.5], h: ["go"], s: 1.4 }, vy: { o: ["xoay", 1], h: ["cham"], s: 1.5 }, quan: { o: ["nhac", 0.07], h: ["doc", "sach", "#2f6ac0"], s: 2 }, di: { o: ["lac", 1], h: ["cham"], b: "tim", s: 1.5 }, me: { o: ["xoay", 1], h: ["ngua"], b: "vun", s: 1.6 },
     door: { h: ["keo"], s: 0.7 }, dan: { o: ["rung", 0.5], h: ["gay"], b: "not", s: 2 },
     // Hẻm
-    knockDoor: { o: ["rung", 0.25, { grow: 0.7 }], h: ["go"], b: "song", s: 1 }, readSign: { o: ["lac", 1], h: ["chi"], s: 1.2 }, board: { o: ["lac", 0.5], h: ["chi"], s: 1.4 }, thungrac: { o: ["nhun", 0.9], h: ["nem", "lon"], b: "bui", s: 1.3 },
+    knockDoor: { o: ["rung", 0.25, { grow: 0.7, least: 0.018 }], h: ["go"], b: "song", s: 1 }, readSign: { o: ["lac", 1], h: ["chi"], s: 1.2 }, board: { o: ["lac", 0.5], h: ["chi"], s: 1.4 }, thungrac: { o: ["nhun", 0.9], h: ["nem", "lon"], b: "bui", s: 1.3 },
     banthogoc: { o: ["nhun", 0.25], h: ["ghe"], b: "khoi", c: "cui", s: 1.8 }, xeom: { h: ["vay"], s: 1.3 }, cauca: { h: ["vay"], s: 1.3, b: "nuoc" }, kenh: { h: ["rai", "hat"], b: "nuoc", c: "ruon", s: 1.6 }, xebuyt: { o: ["lac", 0.4], h: ["chi"], s: 1.4 }, hutieu: { o: ["mo", 0.7, { top: 0.35 }], h: ["nhac"], b: "khoi", s: 1.8 },
-    cayphuong: { h: ["vuot"], b: "canh", s: 1.8 }, guong_xemay: { o: ["xoay", 0], h: ["cham"], b: "sao", s: 1.3, c: "ruon" },
+    cayphuong: { h: ["vuot"], b: "canh", s: 1.8 }, guong_xemay: { o: ["lac", 0.6], h: ["cham"], b: "sao", s: 1.3, c: "ruon" },
     quatang: { o: ["lac", 1.2], h: ["cham"], s: 1.3 }, qr: { o: ["lac", 1], h: ["chup", "dienthoai"], b: "sao", s: 1.4 }, toroi: { o: ["lac", 1.6], h: ["cuonto", "giay", "#ffe37a"], b: "giay", s: 1.9 }, goihang: { o: ["nhac", 0.16], h: ["nhac"], s: 1.5 }, thongbao: { o: ["lac", 1.4], h: ["chi"], s: 1.3 }, quayqua: { o: ["nhun", 0.5], h: ["ngam", "tui", "#d8453f"], b: "sao", s: 1.7 },
-    hopthu: { o: ["mo", 0.5, { top: 0.35 }], h: ["cuonto", "giay"], s: 1.8 }, thutro: { o: ["lac", 0.6], h: ["nhet", "giay"], s: 1.5 }, chim: { o: ["lac", 2.2, { pivot: "tren" }], h: ["cham"], b: "la", s: 1.7 }, loco: { c: "loco", b: "bui", s: 2.3 }, vong: { s: 0.1 }, ngutrua: { o: ["lac", 0.4, { live: true, pivot: "tren" }], h: ["vay"], s: 1.6 },
+    hopthu: { o: ["mo", 0.5, { top: 0.35 }], h: ["cuonto", "giay"], s: 1.8 }, thutro: { o: ["lac", 0.6], h: ["nhet", "giay"], s: 1.5 }, chim: { o: ["lac", 2.2, { pivot: "tren", live: true }], h: ["cham"], b: "la", s: 1.7 }, loco: { c: "loco", b: "bui", s: 2.3 }, vong: { s: 0.1 }, ngutrua: { o: ["lac", 0.4, { live: true, pivot: "tren" }], h: ["vay"], s: 1.6 },
     coituong: { o: ["nhun", 0.3], h: ["nhac"], s: 1.6, b: "bui" }, meo: { o: ["nhun", 0.9, { live: true }], h: ["vuot"], b: "tim", s: 2 }, conquay: { o: ["rung", 0.3], h: ["cham"], t: "conquay", s: 3 }, tearFlyer: { o: ["nghieng", 1.3], h: ["keo"], b: "giay", s: 0.9 }, findSandal: { o: ["nhac", 0.3], h: ["nhat", "dep"], s: 1.3, b: "sao" }, codeScan: { h: ["chup", "dienthoai"], b: "sao", s: 1.3, o: ["lac", 0.7] },
     nhaClue: { o: ["nhac", 0.05], h: ["ngua"], b: "sao", s: 1.5 }, troLook: { o: ["rung", 0.3], h: ["cham"], b: "bui", s: 1.3 },
     // Phố
-    chuongxe: { o: ["lac", 0.25], h: ["bam"], b: "song", s: 1 }, kem: eat("kem", "#f6d9a8", ["nhun", 0.6], "lanh"), choca: { h: ["rai", "hat"], b: "vun", t: "ca", s: 2.2 }, daxay: drink("#8fd0f0", ["rung", 1]), tumat: { o: ["rung", 0.2], h: ["keo"], b: "lanh", s: 1.8 }, mi: { o: ["rung", 0.25], h: ["ngam", "tui", "#e0472f"], s: 1.9 },
+    chuongxe: { o: ["lac", 0.25], h: ["bam"], b: "song", s: 1 }, kem: eat("kem", "#f6d9a8", ["nhun", 0.6], "lanh"), choca: { h: ["rai", "hat"], b: "vun", t: "ca", s: 2.2 }, daxay: drink("#8fd0f0", ["rung", 1]), tumat: { d: { face: "z", back: 0.1, w: 1.14, h: 2.2, y: -0.1, color: "#cfeef4", glass: true, step: { n: 8, w: 1.2125 } }, h: ["keo"], b: "lanh", s: 1.8 }, mi: { o: ["rung", 0.25], h: ["ngam", "tui", "#e0472f"], s: 1.9 },
     maynuoc: { o: ["rung", 0.8], h: ["nhet", "xu"], t: "lonroi", s: 1.8 }, gapthu: { o: ["rung", 0.15], h: ["quay"], s: 3 }, bao: { o: ["nhun", 0.5], h: ["cuonto", "giay", "#e9e4d6"], s: 2 }, trada: drink("#c99a4a"), xoayvai: { h: ["quay"], s: 1.8 }, sach: read(["rung", 0.2], "sach", "#1f5a4c"), busTo: { h: ["vay"], s: 1 }, ticket: { o: ["rung", 0.5], h: ["nhat", "ve"], s: 1.6 },
     denlong: { o: ["lac", 0.5, { pivot: "tren" }], h: ["ngam", "den"], b: "sao", s: 2 }, bongden: { o: ["rung", 0.2], h: ["ngam", "bongden"], b: "sao", s: 2 }, guongtoc: { o: ["lac", 0.12], h: ["vuot"], b: "sao", s: 1.7 }, chiakhoa: { o: ["rung", 0.5], h: ["ngam", "chia"], s: 1.7 }, okhoa: { o: ["lac", 1.5], h: ["nhet", "chia"], s: 1.5 },
     hutieuto: { o: ["nhun", 0.5], h: ["gap", "to", "#c98a4a"], b: "khoi", s: 3 }, comtam: { o: ["nhun", 0.5], h: ["gap", "dia"], b: "khoi", s: 3 }, pho: { o: ["nhun", 0.6], h: ["gap", "to", "#d9a860"], b: "khoi", s: 3 }, mitrung: { o: ["nhun", 0.4], h: ["gap", "to", "#f0c060"], b: "khoi", s: 3 }, trasua: drink("#c9a07a"), banhsu: eat("banh", "#e8b668"), kemchuoi: eat("que", "#f3e2b8", ["nhun", 0.5], "lanh"), keodua: eat("keo", undefined, ["rung", 0.4], "vun"),
@@ -387,13 +445,13 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
     // Gầm cầu
     banbi: { h: ["cham"], t: "bi", c: "cui", s: 1.6 }, jobBoard: { o: ["lac", 0.3], h: ["chi"], b: "giay", s: 1.4 }, voituot: { h: ["ghe"], c: "tuot", s: 3.2 }, xichdu: { h: ["ghe"], c: "du", s: 4.5 }, vephan: { h: ["viet", "phan"], t: "phan", b: "bui", s: 3 },
     // Bờ Bắc
-    bancotest: { o: ["nhun", 0.2], h: ["nem", "xucxac"], t: "xucxac", s: 2 }, baocat: { o: ["lui", 0.5, { pivot: "tren" }], h: ["dam"], b: "bui", s: 1.7 }, nangta: { o: ["nhac", 0.42], h: ["nang"], s: 2.2 }, maychay: { o: ["rung", 0.12], h: ["dam"], c: "chay", s: 3 }, docam: { o: ["rung", 0.3], h: ["chi"], b: "sao", s: 1.5 }, maygiat: { o: ["rung", 0.9], h: ["bam"], b: "bongxa", s: 2 }, tuido: { o: ["rung", 0.3], h: ["cham"], s: 1.4 }, xuongrong: { o: ["lac", 0.6], h: ["cham"], b: "sao", s: 1.1 }, ngaihoa: { o: ["lac", 0.4], h: ["nhac"], b: "canh", t: "buom", c: "cui", s: 2 },
+    bancotest: { o: ["nhun", 0.2], h: ["nem", "xucxac"], t: "xucxac", s: 2 }, baocat: { o: ["lui", 0.5, { pivot: "tren" }], h: ["dam"], b: "bui", s: 1.7 }, nangta: { o: ["nhac", 0.42], h: ["nang"], s: 2.2 }, maychay: { o: ["rung", 0.12, { least: 0.02 }], h: ["dam"], c: "chay", s: 3 }, docam: { o: ["rung", 0.3], h: ["chi"], b: "sao", s: 1.5 }, maygiat: { o: ["rung", 0.9], h: ["bam"], b: "bongxa", s: 2 }, tuido: { o: ["rung", 0.3], h: ["cham"], s: 1.4 }, xuongrong: { o: ["lac", 0.6], h: ["cham"], b: "sao", s: 1.1 }, ngaihoa: { o: ["lac", 0.4], h: ["nhac"], b: "canh", t: "buom", c: "cui", s: 2 },
     bomxe: { o: ["nhun", 0.5], h: ["bomhoi", "bom"], s: 2.2, b: "bui" }, bandap: { o: ["rung", 0.25], h: ["quay"], s: 2 }, dacau: { h: ["vay"], t: "cau", s: 3.2 }, coco: { o: ["nhun", 0.3], h: ["chi"], c: "cui", s: 2 }, xiennuong: eat("xien"), keobong: eat("bong", undefined, ["nhun", 0.8], "sao"), nuocmia: drink("#b7c95a", ["rung", 1]), bapnuong: eat("bap"), hoca: { o: ["rung", 0.05], h: ["cham"], t: "ca", b: "nuoc", s: 1.9 }, meongu: { o: ["nhun", 0.5], h: ["vuot"], b: "tim", s: 2 }, chuotchay: { o: ["rung", 0.7], h: ["cham"], s: 1.5 },
-    thapdongho: { o: ["rung", 0.15], h: ["che"], b: "la", s: 1.6 }, daiphun: { h: ["nem", "xu"], b: "nuoc", s: 1.6 },
-    thangmay: { o: ["rung", 0.1], h: ["bam"], b: "sao", s: 1.3 }, truotvan: { h: ["vay"], c: "van", s: 3 }, giochay: { o: ["rung", 0.25], h: ["che"], s: 1.5 }, chuphinh: { o: ["rung", 0.3], h: ["ngam", "anh"], b: "sao", s: 2.2 }, cachep: { h: ["rai", "hat"], t: "ca", b: "vun", s: 2 },
+    thapdongho: { h: ["che"], b: "la", s: 1.6 }, daiphun: { h: ["nem", "xu"], b: "nuoc", s: 1.6 },
+    thangmay: { o: ["an", 0.5], h: ["bam"], b: "sao", s: 1.3 }, truotvan: { h: ["vay"], c: "van", s: 3 }, giochay: { o: ["rung", 0.25], h: ["che"], s: 1.5 }, chuphinh: { o: ["rung", 0.3], h: ["ngam", "anh"], b: "sao", s: 2.2 }, cachep: { h: ["rai", "hat"], t: "ca", b: "vun", s: 2 },
     // Quán cà phê, trong ca
     pour: { o: ["nghieng", 0.8], h: ["rot", "chai", "#f4efe2"], b: "nuoc", s: 0.8 }, spill: { o: ["nghieng", 1.3], h: ["rot", "ly"], b: "nuoc", s: 0.8 }, serve: { h: ["ngam", "ly"], s: 0.8 }, tablet: { o: ["nhac", 0.05], h: ["bam"], s: 0.8 }, qrStand: { o: ["xoay", 1], h: ["cham"], s: 1 }, recipes: { o: ["nhac", 0.05], h: ["cham"], s: 1 }, askShift: { o: ["rung", 0.05], h: ["vay"], s: 1 }, fairLook: { o: ["lac", 0.4], h: ["chi"], s: 1.4 },
-    shipTo: { h: ["bung", "thung"], s: 1.3 }, northTake: { c: "cui", s: 0.8 }, northDrop: { c: "cui", b: "bui", s: 0.7 }, northFood: { h: ["nhat", "tui"], b: "bui", s: 1.5 }, northStudy: { h: ["doc", "sach", "#2f78c4"], s: 1.2 }, bikeOn: { h: ["keo"], s: 0.4 }, bikeOff: { s: 0.1 }, catchCock: { h: ["keo"], b: "canh", s: 1 }, bocau: { h: ["vay"], b: "la", s: 1.3 }, askBread: { h: ["vay"], s: 1 }, passerBy: { h: ["vay"], s: 1.1 }, abi: { s: 0.1 },
+    shipTo: { h: ["bung", "thung"], s: 1.3 }, northTake: { c: "cui", s: 0.8 }, northDrop: { c: "cui", b: "bui", s: 0.7 }, northFood: { o: ["nay", 0.06], h: ["nhat", "tui"], b: "bui", s: 1.5 }, northStudy: { h: ["doc", "sach", "#2f78c4"], s: 1.2 }, bikeOn: { h: ["keo"], s: 0.4 }, bikeOff: { s: 0.1 }, catchCock: { h: ["keo"], b: "canh", s: 1 }, bocau: { h: ["vay"], b: "la", s: 1.3 }, askBread: { h: ["vay"], s: 1 }, passerBy: { h: ["vay"], s: 1.1 }, abi: { s: 0.1 },
   };
   const ownMove = new Set(["talkTo", "chatWith", "troKhang", "troHost", "troNine", "fairTalk", "homeTalk", "backToGuest", "abi"]); // người với Abi tự có nét mặt, cử chỉ
   const kindOf = (t) => (["toy", "stare", "lookOdd", "lookKeep", "lookAt"].includes(t.act) ? String(t.arg).split(":")[0] : t.act);
@@ -411,8 +469,9 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
     const one = { m, kind, t: 0, s: m.s, side: side.clone(), mid: mid.clone(), top: ["conquay", "xucxac"].includes(m.t) ? t.area.min.y + 0.02 : t.area.max.y };
     const again = playing.findIndex((x) => x.thing === t);
     if (again >= 0) settle(playing[again]), playing.splice(again, 1);
-    one.thing = t;
-    if (m.o && !t.follow) one.g = grab(t, m.o[2]);
+    one.thing = t, wake[kind]?.();
+    if (m.o && !t.follow && (one.g = grab(t, m.o[2]))) one.o = enough(one.g, m.o, one.side);
+    if (m.d) one.door = openDoor(t, m.d);
     if (m.t) {
       if (!toyBox.has(m.t)) { const g = new THREE.Group(); TOYS[m.t][0](g), g.traverse((o) => movers.add(o)), scene.add(g), toyBox.set(m.t, g); }
       one.toy = toyBox.get(m.t), (one.toy.visible = true);
@@ -431,6 +490,7 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
   function settle(one) {
     if (one.g) one.g.position.copy(one.g.userData.rest), one.g.quaternion.identity(), one.g.scale.set(1, 1, 1);
     if (one.toy) one.toy.visible = false;
+    if (one.door) one.door.visible = false;
     if (one.body) (me.busy = false), (me.shift = null);
   }
   const H = { at: V(), rot: new THREE.Euler(), hang: V(), item: null };
@@ -456,7 +516,8 @@ function makeMoves(scene, camera, { me, movers, still, stir }) {
       const one = playing[i], k = Math.min(1, (one.t += dt) / one.s);
       settle({ g: one.g });
       if (k >= 1) { settle(one), playing.splice(i, 1); continue; }
-      if (one.g) OBJECT[one.m.o[0]](one.g, k, one.m.o[1], one.side);
+      if (one.g) OBJECT[one.o[0]](one.g, k, one.o[1], one.side);
+      if (one.door) one.door.userData.leaf.rotation.y = -1.75 * hold(k, 0.3);
       if (one.toy) one.toy.rotation.set(0, 0, 0), one.toy.position.set(one.mid.x, one.top, one.mid.z), TOYS[one.m.t][1](one.toy, k, one.side);
       if (one.body) me.shift = one.body(k, one.side, one.mid);
     }
