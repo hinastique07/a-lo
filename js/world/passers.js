@@ -31,7 +31,7 @@ function makeBrolly(p, color, trim) {
 
 function makePassers({ person, hold, camera, me, dog, cast, cars, clear, free, few, center }) {
   const { M, dye } = Scenery;
-  const phone = hold(1, (m) => (m.box(M.than, -0.034, -0.125, 0, 0.01, 0.15, 0.074), m.box(dye(new THREE.MeshBasicMaterial({ color: "#bfe0ff" })), -0.04, -0.118, 0, 0.002, 0.136, 0.064)), true);
+  const phone = hold(1, (m) => m.box(M.than, -0.02, -0.12, 0.035, 0.074, 0.15, 0.012));
   const PROPS = {
     dicho: hold(0, (m) => {
       // Giỏ đi chợ: rau, củ, ổ bánh mì thò ra
@@ -63,8 +63,8 @@ function makePassers({ person, hold, camera, me, dog, cast, cars, clear, free, f
     Object.assign(p, { passer: true, near: 34, order: i, node: null, slack: 0, life: 0, stay: 0, met: -99, hail: 0, base: 1.12 + (i % 4) * 0.13 });
     if (id === "ongdao") p.base = 0.78;
     if (["dicho", "thoho", "giaohang", "mebim", "cauthu"].includes(id)) p.load = 0.13; // tay xách đồ thì dang ra một chút
-    // Bóng của món đồ cầm tay thì không ai để ý, bỏ bớt cho nhẹ
-    for (const part of p.fore) part.traverse((o) => (o.castShadow = false));
+    // Bóng của bàn tay, bàn chân thì không ai để ý, bỏ bớt cho nhẹ
+    for (const part of [...p.fore, ...p.feet]) part.traverse((o) => (o.castShadow = false));
     return p;
   });
   const COLORS = [["#2f6ac0", "#2f6ac0"], ["#e0b83f", "#f7f1e3"], ["#d8453f", "#f7f1e3"], ["#33363d", "#33363d"], ["#e58fb0", "#f9dfe8"], ["#4f9f7a", "#4f9f7a"]];

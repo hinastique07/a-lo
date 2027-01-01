@@ -41,6 +41,7 @@ const World = (() => {
       if (what !== scene || !lights.length || !shadowMap.needsUpdate || !gl.blitFramebuffer) return drawAll(lights, what, eye);
       const { shadow } = lights[0], back = renderer.getRenderTarget();
       if (stale || !shadow.map || !kept) {
+        for (const p of Object.values(cast)) p.g.traverse((o) => movers.add(o)); // người thì lúc nào cũng nhúc nhích
         const moving = [];
         houses = [];
         scene.traverse((o) => o.castShadow && o.isMesh && (o.isSkinnedMesh || movers.has(o) ? moving : houses).push(o));
@@ -441,7 +442,7 @@ const World = (() => {
   const cast = {};
   let passers = null; // người đi đường, xem passers.js
   function person(id, x, z, turn, options = {}, shown = true) {
-    const p = People.make(id, { ...options, later: true });
+    const p = People.make(id, options);
     p.g.position.set(x, 0, z);
     p.g.rotation.y = turn;
     p.g.visible = shown;
@@ -449,8 +450,7 @@ const World = (() => {
     scene.add(p.g);
     return (cast[id] = p);
   }
-  // flat: đồ mỏng đặt trên lòng bàn tay, ngón tay duỗi ra đỡ chứ không nắm
-  const hold = (side, build, flat) => Object.assign((p) => {
+  const hold = (side, build) => (p) => {
     const g = new THREE.Group();
     g.position.set(...(p.grip ?? [0, -0.225, 0.02])); // giữa lòng bàn tay
     p.fore[side].add(g);
@@ -458,18 +458,18 @@ const World = (() => {
     const m = Scenery.makeBatch(g);
     build(m);
     m.flush();
-  }, { side, flat });
+  };
   const { M, dye } = Scenery;
-  const smartphone = (m) => (m.box(M.than, -0.034, -0.125, 0, 0.01, 0.15, 0.074), m.box(dye(new THREE.MeshBasicMaterial({ color: "#bfe0ff" })), -0.04, -0.118, 0, 0.002, 0.136, 0.064)); // nằm gọn trong lòng bàn tay, màn hình quay ra
-  person("khang", -6.2, 20.9, 1.2, { sit: true, doing: "phone", prop: hold(1, smartphone, true) });
+  const smartphone = (m) => (m.box(M.than, -0.02, -0.12, 0.035, 0.074, 0.15, 0.012), m.box(dye(new THREE.MeshBasicMaterial({ color: "#bfe0ff" })), -0.02, -0.113, 0.0285, 0.064, 0.136, 0.002));
+  person("khang", -6.2, 20.9, 1.2, { sit: true, doing: "phone", prop: hold(1, smartphone) });
   person("vy", 7.2, 13.2, -1.35, { doing: "wipe", prop: hold(0, (m) => m.tube(M.kinh, 0, -0.07, 0.03, 0.038, 0.032, 0.12)) });
   person("quan", -12.1, 50.5, Math.PI - 0.25, { doing: "folder", prop: hold(0, (m) => (m.box(dye("gloss", "#2f5fa8"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.02), m.box(M.trang, 0.03, -0.13, 0.044, 0.17, 0.25, 0.006))) });
   person("linh", 1.35, 28.5, 0.05, { sit: true, doing: "tea", prop: hold(1, (m) => (m.tube(M.kinh, 0, -0.08, 0.03, 0.036, 0.03, 0.12), m.tube(M.banhMi, 0, -0.075, 0.03, 0.03, 0.026, 0.07))) });
   person("bac", -1.75, 25.8, 1.2, { sit: true, doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#d9b56b"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) });
   const vendor = person("co", 0.35, 10, 0, { doing: "push" });
-  for (const id of ["khach", "khach2", "khach3", "khach4"]) person(id, 1.2, 11.4, EAST, { prop: hold(1, smartphone, true) }, false);
+  for (const id of ["khach", "khach2", "khach3", "khach4"]) person(id, 1.2, 11.4, EAST, { prop: hold(1, smartphone) }, false);
   // Người ngoài phố: chú xe ôm, chú câu cá, sinh viên đi qua đi lại (patrol: hai đầu quãng đường)
-  person("om", 5.1, 40.22, Math.PI, { sit: true, doing: "phone", prop: hold(1, smartphone, true) }).g.position.y = 0.34;
+  person("om", 5.1, 40.22, Math.PI, { sit: true, doing: "phone", prop: hold(1, smartphone) }).g.position.y = 0.34;
   person("cau", 1.6, -4.15, Math.PI, { sit: true });
   person("sv", -20, 50.1, WEST, {}).patrol = [[-22.5, 50.1], [-14.6, 50.1]];
   person("sv2", -8.2, 54, 0, {}).patrol = [[-8.2, 53.6], [-7, 64.9], [-7, 73.6], [-7, 64.9]];
@@ -483,7 +483,7 @@ const World = (() => {
   // Trong lớp, trong tiệm: chỉ vẽ khi mình tới gần, near là bao xa
   const within = (near, p) => ((p.near = near), p);
   within(20, person("thay", -4.75, 80.15, EAST, { doing: "folder", prop: hold(0, (m) => m.box(dye("gloss", "#8a3f35"), 0.03, -0.14, 0.03, 0.2, 0.28, 0.03)) }));
-  within(16, person("hs1", -1.48, 79.75, WEST, { sit: true })), within(16, person("hs2", -1.48, 82.87, WEST, { sit: true, doing: "phone", prop: hold(1, smartphone, true) })), within(16, person("hs3", 0.14, 82.87, WEST, { sit: true }));
+  within(16, person("hs1", -1.48, 79.75, WEST, { sit: true })), within(16, person("hs2", -1.48, 82.87, WEST, { sit: true, doing: "phone", prop: hold(1, smartphone) })), within(16, person("hs3", 0.14, 82.87, WEST, { sit: true }));
   // Sân sau: cô Hà phòng máy, thầy Phát thể dục, hai bạn câu lạc bộ, bác Tám làm vườn
   within(20, person("coha", -15.9, 96.9, Math.PI * 0.75, { doing: "folder", prop: hold(0, (m) => m.box(M.than, 0.03, -0.14, 0.03, 0.22, 0.16, 0.012)) })), within(34, person("phat", 5.7, 98.3, 1.5, { doing: "folder", prop: hold(0, (m) => m.ball(M.cam, 0.02, -0.16, 0.06, 0.12)) }));
   within(30, person("nam", 4.55, 114.1, Math.PI, { sit: true, doing: "fan" })), within(30, person("bao", 8.75, 114.6, -Math.PI / 2, { sit: true }));
@@ -1385,10 +1385,6 @@ const World = (() => {
     for (const s of alley.spin) (s.now = (s.now ?? 1) + ((s.off ? 0 : 1) - (s.now ?? 1)) * Math.min(1, calm * 1.4)), (s[0].rotation[s[1]] += calm * s[2] * s.now);
     alley.sway.forEach((g, i) => (g.rotation.x = Math.sin(t * 1.3 + i) * 0.09 + Math.sin(t * 2.9 + i * 2) * 0.03 + (rain ? 0.12 : 0)));
 
-    // Nặn người: ai đứng sát ống kính thì phải có ngay, còn lại thì nặn dần
-    const folk = Object.values(cast);
-    People.tend(folk, camera.position);
-    for (let i = 0; i < 20 && folk.some((p) => (p.grow || p.next) && p.g.visible && p.g.position.distanceTo(camera.position) < 9); i++) People.tend(folk, camera.position, true);
     for (const [id, p] of Object.entries(cast)) {
       p.g.matrixWorldAutoUpdate = p.g.visible; // đang khuất thì khỏi tính mấy chục khớp xương
       if (!p.g.visible) continue;
@@ -1399,9 +1395,9 @@ const World = (() => {
       if (p.goal) stride(p, dt);
       // Người ở khu khác thì khỏi vẽ, khỏi cử động
       p.hips.visible = Math.hypot(p.g.position.x - camera.position.x, p.g.position.z - camera.position.z) < (mode === "walk" && me.z > 3 && me.z < 36 && Math.abs(p.g.position.x) > 8 ? 9 : p.near ?? 48);
-      if (!isUp(id) || p.grow) p.hips.visible = false;
+      if (!isUp(id)) p.hips.visible = false;
       p.hips.matrixWorldAutoUpdate = p.hips.visible;
-      if (p.hips.visible) People.detail(p, (p.g.position.distanceTo(camera.position) * camera.fov) / 68), People.animate(p, t, calm, mode === "walk" ? camera.position : null);
+      if (p.hips.visible) People.animate(p, t, calm, mode === "walk" ? camera.position : null);
       if (p.mark?.visible) (p.mark.position.y = (p.sit ? 1.62 : 1.92) + Math.sin(t * 2.4) * 0.04), (p.mark.rotation.y = t * 1.8);
     }
     gags.update(calm, t, mode === "walk" && free && !me.fixed, Math.hypot(me.vx, me.vz));
