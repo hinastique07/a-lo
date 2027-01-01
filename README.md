@@ -43,10 +43,12 @@ Refusing everyone doesn't work. Some friends really are in trouble, and turning 
 
 ## Worth a look
 
+- **First, find a room.** The nine-month game opens at a bus station with two suitcases and nowhere to sleep. Visit four real rooms, meet the owners, check what the photos hide, then sign. A fifth listing is a deposit scam. Your choice sets your rent and your free time for the year.
 - **The scammer learns.** The final call reuses the trick you fell for earlier. Question him back until he hangs up, or simply hang up.
 - **Four part-time jobs, four stories.** Make coffee, deliver parcels, run the till at a corner shop, or tutor a ten-year-old. Each job plays differently, meets its own kind of scam, and has its own three-chapter story. No job, no wages.
 - **Twelve endings.** The last chapter of your job's story can go three ways. Evidence you kept from earlier chapters makes the best one easier to reach.
 - **Eight side quests.** Find a lost sandal, tear down loan shark flyers, teach the dog. All optional, all paid.
+- **Two sides of a canal.** Cross the footbridge or take the bus to North Bank: a walking street, a dorm, an apartment block, a bus station, and 12 neighbors who each have a story to check.
 - **Under the viaduct.** Through the school gate there is a parcel depot, a tutoring house, a vegetable patch and a ring for marbles.
 - **Surprise messages.** A scholarship abroad, a tutoring job, easy work from home, a bubble tea voucher, a ward officer, a relief fund, a power cut, a new friend. Each one can be real or fake. Stay silent and they chase you; report the fake ones and they never come back. The quick game includes the scholarship one.
 - **A police station and a neighborhood office.** Walk over and ask in person, and it costs no half-day. You can also help out there: take hotline calls, sort real letters from fake ones, or read a warning over the alley loudspeaker.
