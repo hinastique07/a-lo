@@ -22,6 +22,44 @@ const World = (() => {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false; // tự chọn lúc nào cần tính lại bóng
   Scenery.drawParts(renderer);
+
+  // Bóng nhà cửa vẽ một lần rồi cất. Mỗi lượt sau chép tấm đã cất ra, chỉ vẽ thêm bóng của thứ đang cử động.
+  // Thứ nào cử động: tidy() dòm vị trí, thấy món nào nhúc nhích thì ghi tên vào movers
+  let stale = true, kept = null;
+  const movers = new WeakSet();
+  {
+    const gl = renderer.getContext(), { shadowMap, properties } = renderer, drawAll = shadowMap.render.bind(shadowMap), wipe = renderer.clear;
+    const frameOf = (target) => properties.get(target).__webglFramebuffer;
+    const copy = (from, to) => {
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frameOf(from)), gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frameOf(to));
+      gl.blitFramebuffer(0, 0, from.width, from.height, 0, 0, from.width, from.height, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    };
+    let houses = [];
+    const only = (list, run) => { for (const o of list) o.castShadow = false; run(); for (const o of list) o.castShadow = true; };
+    shadowMap.render = (lights, what, eye) => {
+      if (what !== scene || !lights.length || !shadowMap.needsUpdate || !gl.blitFramebuffer) return drawAll(lights, what, eye);
+      const { shadow } = lights[0], back = renderer.getRenderTarget();
+      if (stale || !shadow.map || !kept) {
+        const moving = [];
+        houses = [];
+        scene.traverse((o) => o.castShadow && o.isMesh && (o.isSkinnedMesh || movers.has(o) ? moving : houses).push(o));
+        only(moving, () => drawAll(lights, what, eye));
+        if (kept?.width !== shadow.map.width) {
+          kept?.dispose();
+          kept = new THREE.WebGLRenderTarget(shadow.map.width, shadow.map.height);
+          renderer.setRenderTarget(kept);
+        }
+        copy(shadow.map, kept);
+        renderer.setRenderTarget(back);
+        stale = false;
+        shadowMap.needsUpdate = true;
+      }
+      renderer.clear = () => copy(kept, shadow.map);
+      only(houses, () => drawAll(lights, what, eye));
+      renderer.clear = wipe;
+    };
+  }
   const lens = makeLens(renderer);
 
   const alley = buildAlley(scene);
@@ -33,19 +71,23 @@ const World = (() => {
   const sky = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
-    uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() }, cloud: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, dir: { value: new THREE.Vector3(0, 1, 0) }, cover: { value: 0.5 }, disc: { value: 1 }, star: { value: 0 }, time: { value: 0 } },
+    uniforms: { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() }, cloud: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, dir: { value: new THREE.Vector3(0, 1, 0) }, cover: { value: 0.5 }, disc: { value: 1 }, star: { value: 0 }, time: { value: 0 } },
     vertexShader: "varying vec3 way; void main() { way = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    fragmentShader: `varying vec3 way; uniform vec3 top, low, cloud, sun, dir; uniform float cover, disc, star, time;
+    fragmentShader: `varying vec3 way; uniform vec3 top, mid, low, cloud, sun, dir; uniform float cover, disc, star, time;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
     float puff(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += noise(p) * a; p = p * 2.03 + 17.0; a *= 0.5; } return s; }
     void main() {
       vec3 d = normalize(way);
       float h = max(d.y, 0.0), near = max(dot(d, dir), 0.0);
-      vec3 color = mix(low, top, pow(h, 0.55)) + sun * (pow(near, 7.0) * 0.16 + pow(near, 90.0) * 0.35) * disc;
+      vec3 color = mix(mix(low, mid, smoothstep(0.0, 0.3, h)), top, smoothstep(0.1, 0.8, h)) + sun * (pow(near, 7.0) * 0.16 + pow(near, 90.0) * 0.35) * disc;
       color += sun * smoothstep(0.9988, 0.9994, near) * 7.0 * disc;
       if (star > 0.0) { vec2 g = d.xz / (d.y + 0.35) * 46.0; float s = hash(floor(g)); vec2 q = fract(g) - 0.5; color += star * step(0.972, s) * smoothstep(0.13, 0.0, length(q)) * (0.5 + 0.5 * sin(time * 2.0 + s * 900.0)) * smoothstep(0.05, 0.4, d.y); }
       if (d.y > 0.0) {
+        // Mây tơ tít trên cao: sợi dài kéo theo gió, bắt nắng trước
+        vec2 hi = d.xz / (d.y + 0.12);
+        float wisp = puff(vec2(hi.x * 0.55 + hi.y * 0.25, hi.y * 2.6 - hi.x * 0.7) + puff(hi * 0.8) * 0.9 + time * 0.002);
+        color = mix(color, cloud * 1.05 + sun * (0.1 + pow(near, 4.0) * 0.5) * disc, smoothstep(0.5, 0.86, wisp) * smoothstep(0.03, 0.3, d.y) * 0.6);
         // Mây: chỗ dày thì đục, mép tơi ra. Dò thêm một bước về phía nắng để biết mặt nào sáng, mặt nào tối
         vec2 p = d.xz / (d.y + 0.2) * 1.35 + time * 0.006, s = normalize(dir.xz + 0.001) * 0.16;
         float n = puff(p + puff(p * 0.7) * 0.35), c = smoothstep(1.0 - cover, 1.17 - cover, n), thick = clamp((puff(p + s + puff((p + s) * 0.7) * 0.35) - n) * 3.2 + (n - 1.0 + cover) * 1.1, 0.0, 1.0);
@@ -65,9 +107,27 @@ const World = (() => {
   skyOnly.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 14), sky));
   const mirror = new THREE.PMREMGenerator(renderer);
   let reflection = null;
-  function reflect() {
-    reflection?.dispose();
+  const around = new THREE.CubeCamera(0.3, 170, new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }));
+  // street: chụp cả phố sáu mặt quanh giữa đường, nên kính xe, kính tiệm soi ra dãy nhà thật. Đang đổi giờ thì chỉ chụp trời cho nhẹ
+  function reflect(street = false) {
+    const old = reflection;
     reflection = mirror.fromScene(skyOnly, 0.02);
+    old?.dispose();
+    scene.environment = reflection.texture;
+    if (!street || touch) return;
+    const walkers = [...Object.values(cast), ...alley.street.cars].map((p) => p.g).filter((g) => g.visible), was = dome.position.clone();
+    for (const g of walkers) g.visible = false;
+    dome.position.copy(around.position.set(-2, 2.4, 44.5));
+    const level = MIRROR.map.value;
+    MIRROR.map.value = Scenery.NOTHING;
+    scene.updateMatrixWorld();
+    around.update(renderer, scene);
+    MIRROR.map.value = level;
+    for (const g of walkers) g.visible = true;
+    dome.position.copy(was);
+    const sky = reflection;
+    reflection = mirror.fromCubemap(around.renderTarget.texture);
+    sky.dispose();
     scene.environment = reflection.texture;
   }
 
@@ -75,13 +135,13 @@ const World = (() => {
   // sun: hướng nắng tính từ giữa hẻm. lamp: đèn đường. indoor: đèn trong nhà. win: cửa sổ sáng đèn.
 
   const TIMES = {
-    sang: { top: "#2f7fc9", low: "#c4e0ea", cloud: "#ffffff", sun: "#ffe6bd", ground: "#b8a07c", air: "#d3e3f8", fog: "#cfe2ec", tint: "#fff6e8", shaft: 0.35, power: 3.9, dir: [9, 13, 8], cover: 0.52, disc: 1, star: 0, hemi: 2.1, lamp: 0, indoor: 0.7, win: 0, near: 24, far: 135, exposure: 1.0, bloom: 0.5, dust: 0.5, ray: 1 },
-    chieu: { top: "#3f74c2", low: "#ffc48c", cloud: "#ffdcc0", sun: "#ffb070", ground: "#957f74", air: "#c9cdf0", fog: "#f2cbaa", tint: "#fff6ee", shaft: 0.5, power: 4.3, dir: [-6, 8.5, 22], cover: 0.56, disc: 1, star: 0, hemi: 1.65, lamp: 0.22, indoor: 0.6, win: 0.25, near: 16, far: 105, exposure: 1.02, bloom: 0.62, dust: 0.65, ray: 0 },
-    toi: { top: "#122a68", low: "#f2a184", cloud: "#7d78ac", sun: "#8f9ae8", ground: "#6b5a62", air: "#8aa0e6", fog: "#6a6f9e", tint: "#fffaf6", shaft: 0, power: 0.45, dir: [-6, 8.5, 22], cover: 0.5, disc: 0.12, star: 0.35, hemi: 1.3, lamp: 1.35, indoor: 1.1, win: 1.1, near: 18, far: 120, exposure: 1.12, bloom: 1.1, dust: 0.1, ray: 0 },
-    khuya: { top: "#040a1c", low: "#17305c", cloud: "#1d2c4c", sun: "#a9c0f5", ground: "#3a4258", air: "#6d8fe0", fog: "#14264a", tint: "#fafbff", shaft: 0, power: 0.55, dir: [7, 14, -9], cover: 0.4, disc: 0.45, star: 1, hemi: 1.2, lamp: 1.4, indoor: 1, win: 0.75, near: 14, far: 100, exposure: 1.15, bloom: 1.1, dust: 0.05, ray: 0 },
-    tat: { top: "#02040c", low: "#101c36", cloud: "#0a1120", sun: "#6f88c0", ground: "#090b10", air: "#35508c", fog: "#060b16", tint: "#dfe9ff", shaft: 0, power: 0.4, dir: [7, 14, -9], cover: 0.6, disc: 0.1, star: 0.4, hemi: 1.05, lamp: 0, indoor: 0, win: 0, near: 6, far: 50, exposure: 1.1, bloom: 0.8, dust: 0, ray: 0 },
+    sang: { top: "#2068b8", mid: "#5fa6dc", low: "#cfe6ea", split: 0.45, flare: 0, cloud: "#ffffff", sun: "#ffe6bd", ground: "#b8a07c", air: "#d3e3f8", fog: "#cfe2ec", tint: "#fff6e8", shaft: 0.5, power: 3.9, dir: [9, 13, 8], cover: 0.52, disc: 1, star: 0, hemi: 2.1, lamp: 0, indoor: 0.7, win: 0, near: 24, far: 135, exposure: 0.92, bloom: 0.5, dust: 0.5, ray: 1 },
+    chieu: { top: "#2f5fae", mid: "#ee9c8c", low: "#ffb766", split: 0.8, flare: 0, cloud: "#ffd0b4", sun: "#ffb070", ground: "#957f74", air: "#c9cdf0", fog: "#f2cbaa", tint: "#fff6ee", shaft: 1.1, power: 4.6, dir: [-6, 8.5, 22], cover: 0.56, disc: 1, star: 0, hemi: 1.85, lamp: 0.22, indoor: 0.6, win: 0.25, near: 16, far: 105, exposure: 1.02, bloom: 0.62, dust: 0.65, ray: 0 },
+    toi: { top: "#122a68", mid: "#8d5f96", low: "#f79a72", split: 0.7, flare: 0.16, cloud: "#7d78ac", sun: "#8f9ae8", ground: "#6b5a62", air: "#8aa0e6", fog: "#6a6f9e", tint: "#fffaf6", shaft: 0, power: 0.45, dir: [-6, 8.5, 22], cover: 0.5, disc: 0.12, star: 0.35, hemi: 1.3, lamp: 1.35, indoor: 1.1, win: 1.1, near: 18, far: 120, exposure: 1.12, bloom: 1.1, dust: 0.1, ray: 0 },
+    khuya: { top: "#040a1c", mid: "#0c1c42", low: "#1c3766", split: 0.5, flare: 0.16, cloud: "#1d2c4c", sun: "#a9c0f5", ground: "#3a4258", air: "#6d8fe0", fog: "#14264a", tint: "#fafbff", shaft: 0, power: 0.55, dir: [7, 14, -9], cover: 0.4, disc: 0.45, star: 1, hemi: 1.2, lamp: 1.4, indoor: 1, win: 0.75, near: 14, far: 100, exposure: 1.15, bloom: 1.1, dust: 0.05, ray: 0 },
+    tat: { top: "#02040c", mid: "#081024", low: "#101c36", split: 0.3, flare: 0, cloud: "#0a1120", sun: "#6f88c0", ground: "#090b10", air: "#35508c", fog: "#060b16", tint: "#dfe9ff", shaft: 0, power: 0.4, dir: [7, 14, -9], cover: 0.6, disc: 0.1, star: 0.4, hemi: 1.05, lamp: 0, indoor: 0, win: 0, near: 6, far: 50, exposure: 1.1, bloom: 0.8, dust: 0, ray: 0 },
   };
-  const COLORS = ["top", "low", "cloud", "sun", "ground", "air", "fog", "tint"];
+  const COLORS = ["top", "mid", "low", "cloud", "sun", "ground", "air", "fog", "tint"];
   const read = (t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, COLORS.includes(k) ? new THREE.Color(v) : k === "dir" ? new THREE.Vector3(...v).normalize() : v]));
   const MOODS = Object.fromEntries(Object.entries(TIMES).map(([k, t]) => [k, read(t)]));
   // Trộn hai trạng thái ánh sáng, k chạy từ 0 tới 1
@@ -156,6 +216,25 @@ const World = (() => {
     const cone = new THREE.Mesh(new THREE.ConeGeometry(wide * 0.2, y, 36, 1, true), coneMat);
     cone.position.set(x, y / 2, z);
     scene.add(cone);
+  }
+  // Ánh đèn màu hắt ra: một quầng quanh bảng, một vệt loang trên nền phía trước. Cả phố gộp thành một lần vẽ
+  const spillMat = new THREE.MeshBasicMaterial({ map: puffMap, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false });
+  {
+    const pos = [], col = [], uv = [], tone = new THREE.Color();
+    for (const [w, h, x, y, z, facing, color] of alley.tubes) {
+      const out = [Math.sin(facing), Math.cos(facing)], side = [Math.cos(facing), -Math.sin(facing)];
+      tone.set(color);
+      const quad = (at, k) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) pos.push(...at(a, b)), col.push(tone.r * k, tone.g * k, tone.b * k), uv.push((a + 1) / 2, (b + 1) / 2); };
+      quad((a, b) => [x + side[0] * a * (w / 2 + 0.9) + out[0] * 0.03, y + b * (h / 2 + 0.8), z + side[1] * a * (w / 2 + 0.9) + out[1] * 0.03], 0.55);
+      // b chạy từ xa vào gần; bảng treo cao thì vệt dưới đất rộng và nhạt hơn
+      if (y < 6) quad((a, b) => [x + side[0] * a * (w / 2 + 1.2) + out[0] * (0.9 - b * 2.1), 0.17, z + side[1] * a * (w / 2 + 1.2) + out[1] * (0.9 - b * 2.1)], 1.5 / Math.max(y, 1.5));
+    }
+    const g = new THREE.BufferGeometry();
+    for (const [name, list, n] of [["position", pos, 3], ["color", col, 3], ["uv", uv, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+    const spill = new THREE.Mesh(g, spillMat);
+    spill.name = "anhden";
+    spillMat.side = THREE.DoubleSide;
+    scene.add(spill);
   }
   // Đèn xe ban đêm: bóng trước vàng, đèn hậu đỏ, vệt sáng quét trên đường. Gắn vào xe nên xe chạy đâu đèn theo đó
   const headMat = new THREE.SpriteMaterial({ map: puffMap, color: "#fff0c8", blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
@@ -273,14 +352,14 @@ const World = (() => {
     if (tx !== at.x || tz !== at.z) {
       at.set(tx, 0, tz);
       sun.position.copy(state.dir).normalize().multiplyScalar(50).add(at);
-      renderer.shadowMap.needsUpdate = true;
+      stale = renderer.shadowMap.needsUpdate = true;
     }
     const lamp = lamps.find((l) => l.roam).light.position;
     const at2 = z > QUE + 30 ? [0.5, 2.3, O_LUA + 0.3] : z > 200 ? [0, 2.3, QUE + 0.7] : me.fixed && x < -10 && z < 10 ? [-10.5, 2.6, -0.5] : inStore(x, z) ? [19.6, 2.8, 35] : roomAt(x, z)?.lamp ?? (x > 3 && z > 88 && z < 104 ? [8.3, 5.6, 93] : z > 20 ? [Math.max(-20, Math.min(28, x)), 5.6, Math.max(44.5, Math.min(114, z))] : [Math.max(-7, Math.min(13, x)), 4, -2.2]);
     lamp.set(...at2);
   }
 
-  let lastReflect = -9;
+  let lastReflect = -9, settled = false; // settled: đổi giờ xong xuôi, đã chụp cảnh phố để soi
   function weather(dt, t) {
     const moving = glide < 1;
     if (moving) {
@@ -297,12 +376,14 @@ const World = (() => {
       if (l.roam && ((me.fixed && me.z < 40) || inStore(camera.position.x, camera.position.z) || roomAt(camera.position.x, camera.position.z))) l.light.intensity = Math.min(l.light.intensity, camera.position.z > QUE + 30 ? 1.3 : camera.position.z > 200 ? 9 : roomAt(camera.position.x, camera.position.z)?.bright ?? 4.8); // trong phòng thì tường sát đèn, để sáng như ngoài phố là cháy trắng
     });
     sky.uniforms.time.value = t;
-    if (!moving && !drying && stage < 0) return;
+    if (!moving && !drying && stage < 0) { if (!settled) (settled = true), reflect(true); return; }
+    settled = false;
 
     const s = state, gray = wet * 0.72, u = sky.uniforms;
-    const dull = (c, k = gray) => c.clone().lerp(new THREE.Color().setScalar((c.r + c.g + c.b) * 0.27), k);
+    const dull = (c, k = gray, out = c.clone()) => out.lerp(new THREE.Color().setScalar((c.r + c.g + c.b) * 0.27), k);
     u.top.value.copy(dull(s.top));
     u.low.value.copy(dull(s.low));
+    u.mid.value.copy(dull(s.mid));
     u.cloud.value.copy(dull(s.cloud)).multiplyScalar(1 - wet * 0.32);
     u.sun.value.copy(s.sun);
     u.dir.value.copy(s.dir).normalize();
@@ -322,12 +403,21 @@ const World = (() => {
     BASE.lamp.emissiveIntensity = 0.25 + s.lamp * 1.5 * (stage >= 1 ? 0.12 : 1);
     WINDOWS.forEach((m, i) => (m.emissiveIntensity = s.win * 1.25 * (stage > 0 && i < stage * 1.5 ? 0 : 1)));
     alley.glow.forEach((m) => (m.emissiveIntensity = s.lamp * (stage >= 1 ? 0 : 0.85)));
+    alley.neon.color.setScalar(0.55 + s.lamp * (stage >= 1 ? 0 : 0.85));
+    spillMat.opacity = s.lamp * 0.5 * (stage >= 1 ? 0 : 1); // ban ngày chỉ là ống thủy tinh màu, tối thì rực lên
     haloMat.opacity = s.lamp * 0.34 * (stage >= 2 ? 0 : 1);
     headMat.opacity = tailMat.opacity = Math.min(1, s.lamp * 0.85) * (stage >= 1 ? 0 : 1);
     poolMat.opacity = s.lamp * 0.36 * (stage >= 1 ? 0 : 1);
     coneMat.uniforms.power.value = s.lamp * (0.11 + wet * 0.1) * (stage >= 1 ? 0.2 : 1);
     rayMat.opacity = s.ray * 0.34 * (1 - wet);
-    lens.sun.copy(u.dir.value);
+    lens.shadow = sun.shadow;
+    Scenery.AIR.value.copy(u.low.value).lerp(u.mid.value, 0.35);
+    dull(Scenery.AIR.value, 0.45, Scenery.AIR.value);
+    for (const k of ["low", "mid", "top"]) lens.look[k].value.copy(u[k].value);
+    lens.look.sun.value.copy(u.dir.value);
+    lens.look.glow.value.copy(s.sun).multiplyScalar(u.disc.value);
+    lens.look.split.value = s.split;
+    lens.look.flare.value = s.flare;
     lens.sunColor.copy(s.sun).multiplyScalar(s.shaft * (1 - wet));
     // Lúc không soi gương thì mặt đường ướt ăn theo màu chân trời
     const { low } = u;
@@ -342,7 +432,7 @@ const World = (() => {
     lens.look.bloom.value = s.bloom;
     lens.look.tint.value.copy(s.tint);
     lens.look.dark.value = now === "tat" ? 0.6 : now === "khuya" ? 0.18 : 0;
-    renderer.shadowMap.needsUpdate = true;
+    stale = renderer.shadowMap.needsUpdate = true;
     if (glide === 1 || t - lastReflect > 0.4) (lastReflect = t), reflect();
   }
 
@@ -510,6 +600,7 @@ const World = (() => {
   // Thân hình và cử động nằm bên dog.js. Ở đây chỉ quyết định: đi đâu, làm gì.
   // follow: còn đi theo bao lâu. task: chỗ được sai tới. plan: việc tự bày ra lúc rảnh. missed: bao lâu chưa gặp bạn
   const dog = Object.assign(Dog.make(scene), { follow: 0, task: null, plan: "ngoi", rest: 6, missed: 30, speed: 0, spin: 0, stroke: 0, up: false, down: false, begging: false });
+  dog.g.traverse((o) => movers.add(o)); // da lông Abi nhúc nhích cả lúc nằm yên
   // Tìm đường cho Abi: chia nền xóm thành ô 0,2 m, rồi loang từ đích ra từng vòng như nước đổ.
   // Mỗi ô nhớ mình cách đích mấy bước, nên Abi cứ bước sang ô có số nhỏ hơn là tới nơi.
   const CELL = 0.2, COLS = 334, ROWS = 636, WESTMOST = -25.6, NORTHMOST = -10;
@@ -1086,7 +1177,7 @@ const World = (() => {
       sun.shadow.mapSize.setScalar(size);
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
-      renderer.shadowMap.needsUpdate = true;
+      stale = renderer.shadowMap.needsUpdate = true;
     }
     resize();
   }
@@ -1114,9 +1205,10 @@ const World = (() => {
   canvas.addEventListener("webglcontextlost", () => onLost((lost = true)));
   canvas.addEventListener("webglcontextrestored", () => {
     lost = false;
+    kept = null; // card đồ họa quên hết rồi
     reflect();
     set(Math.max(0.5, scale * 0.8));
-    renderer.shadowMap.needsUpdate = true;
+    stale = renderer.shadowMap.needsUpdate = true;
     onLost(false);
   });
 
@@ -1133,26 +1225,33 @@ const World = (() => {
     const ready = renderer.compileAsync(scene, camera);
     renderer.setRenderTarget(null);
     await Promise.race([ready, new Promise((done) => setTimeout(done, 8000))]);
-    renderer.shadowMap.needsUpdate = true;
+    stale = renderer.shadowMap.needsUpdate = true;
     lens.render(scene, camera);
     for (const o of hidden) o.visible = false;
     for (const o of culled) o.frustumCulled = true;
     // Món bằng ngón tay thì bóng của nó không ai thấy
     scene.traverse((o) => { if (o.isMesh && o.castShadow && !o.isInstancedMesh && o.geometry.boundingSphere?.radius < 0.07) o.castShadow = false; });
-    renderer.shadowMap.needsUpdate = true;
+    stale = renderer.shadowMap.needsUpdate = true;
   }
 
   // Khỏi vẽ thứ có vẽ cũng không thấy: món nhỏ xíu ở tít xa, và tấm bảng đang quay lưng lại.
   // Dùng layers chứ không dùng visible, vì visible có chỗ khác đang bật tắt
   const TINY = 0.0045; // nhỏ hơn chừng này so với khoảng cách thì trên màn hình chỉ còn vài chấm
-  const spot = new THREE.Vector3(), way = new THREE.Vector3(), skipped = new Set();
-  let tidied = -9;
+  const spot = new THREE.Vector3(), way = new THREE.Vector3(), skipped = new Set(), spots = new WeakMap();
+  let tidied = -9, seenSum = 0;
   function tidy(t) {
     if (t - tidied < 0.12) return;
     tidied = t ?? -9;
+    let sum = 0;
     scene.traverseVisible((o) => {
-      if (!o.isMesh || o.isInstancedMesh || !o.frustumCulled) return;
+      if (!o.isMesh) return;
       const g = o.geometry, e = o.matrixWorld.elements;
+      if (o.castShadow && !o.isSkinnedMesh && !movers.has(o)) {
+        const is = e[12] + e[13] * 3.1 + e[14] * 7.7 + e[0] * 1.3 + e[1] * 2.3 + e[6] * 5.9 + e[8] * 4.7 + e[5] * 1.9, was = spots.get(o);
+        if (was !== undefined && Math.abs(was - is) > 1e-4) movers.add(o), (stale = true);
+        else spots.set(o, is), (sum += o.id);
+      }
+      if (o.isInstancedMesh || !o.frustumCulled) return;
       if (!g.boundingSphere) g.computeBoundingSphere();
       spot.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).sub(camera.position);
       const far = spot.length(), r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis();
@@ -1162,6 +1261,7 @@ const World = (() => {
       o.layers.mask = skip ? 0 : 1;
       skip ? skipped.add(o) : skipped.delete(o);
     });
+    if (sum !== seenSum) (seenSum = sum), (stale = true); // có món đứng yên vừa hiện ra hay biến mất
   }
 
   // ---------- Cảnh phim ----------
@@ -1290,6 +1390,7 @@ const World = (() => {
     People.tend(folk, camera.position);
     for (let i = 0; i < 20 && folk.some((p) => (p.grow || p.next) && p.g.visible && p.g.position.distanceTo(camera.position) < 9); i++) People.tend(folk, camera.position, true);
     for (const [id, p] of Object.entries(cast)) {
+      p.g.matrixWorldAutoUpdate = p.g.visible; // đang khuất thì khỏi tính mấy chục khớp xương
       if (!p.g.visible) continue;
       if (id === "co" && !p.goal) {
         pushCart(p, calm);
@@ -1299,7 +1400,8 @@ const World = (() => {
       // Người ở khu khác thì khỏi vẽ, khỏi cử động
       p.hips.visible = Math.hypot(p.g.position.x - camera.position.x, p.g.position.z - camera.position.z) < (mode === "walk" && me.z > 3 && me.z < 36 && Math.abs(p.g.position.x) > 8 ? 9 : p.near ?? 48);
       if (!isUp(id) || p.grow) p.hips.visible = false;
-      if (p.hips.visible) People.animate(p, t, calm, mode === "walk" ? camera.position : null);
+      p.hips.matrixWorldAutoUpdate = p.hips.visible;
+      if (p.hips.visible) People.detail(p, (p.g.position.distanceTo(camera.position) * camera.fov) / 68), People.animate(p, t, calm, mode === "walk" ? camera.position : null);
       if (p.mark?.visible) (p.mark.position.y = (p.sit ? 1.62 : 1.92) + Math.sin(t * 2.4) * 0.04), (p.mark.rotation.y = t * 1.8);
     }
     gags.update(calm, t, mode === "walk" && free && !me.fixed, Math.hypot(me.vx, me.vz));
@@ -1332,7 +1434,7 @@ const World = (() => {
     camera.rotation.set(pitch, yaw, 0);
     dome.position.copy(camera.position);
     tidy();
-    renderer.shadowMap.needsUpdate = true;
+    stale = renderer.shadowMap.needsUpdate = true;
     const blur = lens.look.blur.value;
     lens.look.blur.value = 0;
     lens.render(scene, camera);

@@ -500,7 +500,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const skyline = buildSkyline(scene, { kit, sign, H, lampAt });
   xeCo();
 
-  const life = buildLife(scene, { steam, trees, garden: [[TRUONG.x, 67.4, 1.2], [13, 48.75, 0.9], [-16.5, -2.6, 1]] });
+  const life = buildLife(scene, { steam, trees, lamps: lampAt, garden: [[TRUONG.x, 67.4, 1.2], [13, 48.75, 0.9], [-16.5, -2.6, 1]] });
   const HOUR = { sang: 7.25, chieu: 15, toi: 19.2, khuya: 23.2, tat: 23.2 };
   // Đổi buổi hay đổ mưa: đồng hồ trường quay theo, bướm về ngủ, đom đóm ra
   api.mood = (time, rain) => ((campus.hour = HOUR[time] ?? 7.25), Object.assign(life.day, { time, rain }));

@@ -73,7 +73,7 @@ const Scenery = (() => {
     for (let i = 0; i < drips; i++) {
       const x = paint() * w, len = R(300, 60), wide = R(9, 2);
       const g = c.createLinearGradient(0, 0, 0, len);
-      g.addColorStop(0, "rgb(60 62 50 / 0.13)");
+      g.addColorStop(0, "rgb(60 62 50 / 0)"), g.addColorStop(0.2, "rgb(60 62 50 / 0.13)"); // mờ dần ở cả hai đầu, không thì lặp tới đâu có lằn ngang tới đó
       g.addColorStop(1, "rgb(60 62 50 / 0)");
       c.fillStyle = g;
       c.fillRect(x, 0, wide, len);
@@ -430,17 +430,18 @@ const Scenery = (() => {
   const NOTHING = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   NOTHING.needsUpdate = true;
   const MIRROR = { level: null, map: { value: NOTHING }, matrix: { value: new THREE.Matrix4() }, wet: { value: 0 }, water: { value: 0 } };
-  const CLOCK = { value: 0 }, LOANG = { value: loang }, PUDDLES = { value: puddles };
+  const AIR = { value: new THREE.Color() }, CLOCK = { value: 0 }, // AIR: màu trời sát chân trời, để mặt đường soi mờ mờ
+    LOANG = { value: loang }, PUDDLES = { value: puddles };
 
   // Chèn thêm vài dòng vào chất liệu của three.js. at: vị trí thật trong xóm, up: mặt đang ngửa lên cỡ nào
   function extend(mat, name, { vertex = "", color = "", last = "", head = "" }) {
     const before = mat.onBeforeCompile;
     mat.onBeforeCompile = (s, r) => {
       before.call(mat, s, r);
-      Object.assign(s.uniforms, { loang: LOANG, puddle: PUDDLES, clock: CLOCK, mirrorMap: MIRROR.map, mirrorMatrix: MIRROR.matrix, wetness: MIRROR.wet, waterPower: MIRROR.water });
+      Object.assign(s.uniforms, { loang: LOANG, puddle: PUDDLES, clock: CLOCK, mirrorMap: MIRROR.map, mirrorMatrix: MIRROR.matrix, wetness: MIRROR.wet, waterPower: MIRROR.water, air: AIR });
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt, vUp; uniform float clock;")
         .replace("#include <begin_vertex>", `#include <begin_vertex>\n${vertex}\nvAt = (modelMatrix * vec4(transformed, 1.0)).xyz; vUp = mat3(modelMatrix) * normal;`);
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt, vUp; uniform sampler2D loang, puddle, mirrorMap; uniform mat4 mirrorMatrix; uniform float clock, wetness, waterPower;\n" + head)
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt, vUp; uniform sampler2D loang, puddle, mirrorMap; uniform mat4 mirrorMatrix; uniform float clock, wetness, waterPower; uniform vec3 air;\n" + head)
         .replace("#include <color_fragment>", "#include <color_fragment>\n" + color)
         .replace("#include <opaque_fragment>", last + "\n#include <opaque_fragment>");
     };
@@ -558,7 +559,18 @@ const Scenery = (() => {
       diffuseColor.rgb *= 1.0 + (big - 0.5) * 0.5 + (mid - 0.5) * 0.28;
       diffuseColor.rgb *= 1.0 - wetness * 0.45;
     }`,
-    last: `if (wetness > 0.01 && flatness > 0.0) {
+    last: `if (flatness > 0.0 && wetness < 0.99) {
+      // Đường khô cũng bóng: nhìn xiên thì ánh trời loang trên mặt nhựa, nhìn về phía mặt trời thì sạn đá lấp lánh
+      vec3 see = normalize(cameraPosition - vAt);
+      float grit = texture2D(loang, vAt.xz * 2.3).r, worn = texture2D(loang, vAt.xz * 0.11 + 0.4).r, low = pow(1.0 - max(see.y, 0.0), 4.0), dry = flatness * (1.0 - wetness);
+      outgoingLight += air * low * (0.1 + 0.34 * smoothstep(0.35, 0.7, worn)) * (0.7 + 0.6 * grit) * dry * (0.35 + 0.65 * clamp(dot(reflectedLight.indirectDiffuse, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)) * 0.6, 0.01), 0.0, 1.0));
+      #if NUM_DIR_LIGHTS > 0
+      vec3 halfway = normalize(see + inverseTransformDirection(directionalLights[0].direction, viewMatrix));
+      float lit = clamp(dot(reflectedLight.directDiffuse, vec3(1.0)) / max(dot(diffuseColor.rgb * directionalLights[0].color, vec3(1.0)) * 0.12, 0.001), 0.0, 1.0);
+      outgoingLight += directionalLights[0].color * lit * pow(max(halfway.y, 0.0), 40.0 + 90.0 * grit) * (0.05 + 0.5 * low) * dry;
+      #endif
+    }
+    if (wetness > 0.01 && flatness > 0.0) {
       vec3 look = normalize(cameraPosition - vAt);
       float pool = 1.0 - smoothstep(0.25, 0.72, texture2D(puddle, vAt.xz * 0.125).g + (texture2D(loang, vAt.xz * 0.6).r - 0.5) * 0.3);
       vec2 ring = (vec2(texture2D(loang, vAt.xz * 1.3 + clock * 0.05).r, texture2D(loang, vAt.zx * 1.3 - clock * 0.05).r) - 0.5) * mix(0.05, 0.016, pool);
@@ -938,5 +950,5 @@ const Scenery = (() => {
     return batch;
   }
 
-  return { drawParts, paved, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, wares, inside, carved, ground, puddles };
+  return { drawParts, paved, AIR, MIRROR, NOTHING, CLOCK, extend, paint, R, M, BASE, WINDOWS, dye, texture, makeBatch, softBox, block, wares, inside, carved, ground, puddles };
 })();

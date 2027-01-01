@@ -369,14 +369,21 @@ const People = (() => {
 
     const p = { id, g, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, wear, make: { sit, prop }, frame: look.kid ? { from: 1.62 * tall, to: 1.55 * tall, far: 1.5 } : { from: 1.53 * tall, to: 1.49 * tall, far: 1.62 }, sit, doing, talking: false, step: 0, phase: (id.length * 7 + id.charCodeAt(0)) % 10, blinkAt: 1 };
     if (prop) prop(p);
-    // Nặn da thịt lên bộ xương, hai lượt: thân trước, đầu sau. Mỗi lượt tốn vài chục phần ngàn giây nên cả xóm thì nặn dần, xem tend
+    // Nặn da thịt lên bộ xương, hai lượt: thân trước, đầu sau. Nặn tại chỗ thì mỗi lượt tốn vài chục phần ngàn giây, hình khựng lại,
+    // nên nhờ thợ phụ nặn trước (p.hire), xong mới lắp vô. Chưa kịp có, hay máy không có thợ phụ, thì nặn tại chỗ
+    const patterned = !!(look.jersey || look.cloth || look.vest || ["hoodie", "jacket"].includes(top)), grip = prop?.side === undefined || prop?.flat ? [] : [prop.side];
+    p.hire = () => {
+      p.asked = true;
+      ask({ look, sit, grip, cloth: patterned }, (packs) => (p.packs = packs));
+    };
+    p.skins = [];
     p.grow = () => {
       p.grow = growHead;
       g.updateWorldMatrix(true, true);
       // Áo có hình thì có tấm vải vẽ riêng, còn lại dùng chung một chất liệu
-      const cloth = (look.jersey || look.cloth || look.vest || ["hoodie", "jacket"].includes(top)) && Sculpt.flesh({ map: clothMap(look) });
-      Body.make(look, { bones: { hips, chest, arms, fore, thighs, shins, feet, head, flaps }, cloth, sit, grip: prop?.side === undefined || prop.flat ? [] : [prop.side] });
-
+      const cloth = patterned && (look.still ? Sculpt.skinMat : Sculpt.flesh({ map: clothMap(look) }));
+      const packs = p.packs?.body ?? Body.mold(look, { cloth: patterned, sit, grip }).map((pack) => [pack]);
+      p.skins.push(...Body.make(packs, { bones: { hips, chest, arms, fore, thighs, shins, feet, head, flaps }, cloth }));
     };
     const growHead = () => {
       p.grow = null;
@@ -398,7 +405,8 @@ const People = (() => {
         return (drawn[what + mood] = t);
       };
       faceMat.map = faceMap("rest");
-      const { set: setFace } = Head.make(look, skull, faceMat);
+      const { set: setFace, meshes } = Head.make(look, skull, faceMat, p.packs?.head);
+      p.skins.push(...meshes), (p.packs = null);
       if (look.hat === "nonla") {
         const hat = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.21, 40, 6, true), new THREE.MeshLambertMaterial({ map: hatMap(), side: THREE.DoubleSide }));
         hat.position.set(0, 0.17 * headH, -0.01);
@@ -411,6 +419,31 @@ const People = (() => {
     return p;
   }
 
+  // ---------- Thợ phụ: nan.js chạy ở luồng riêng, nặn xong thì gửi mấy dãy số về ----------
+  const waiting = new Map();
+  let helper = null, count = 0;
+  if (typeof importScripts !== "function") {
+    const quit = () => { helper = null; for (const done of waiting.values()) done(null); waiting.clear(); };
+    try {
+      helper = new Worker("js/world/nan.js");
+      helper.onerror = quit;
+      helper.onmessage = ({ data: [n, out] }) => { const done = waiting.get(n); waiting.delete(n); done?.(out); };
+    } catch { quit(); } // mở game bằng cách bấm đúp vào file thì trình duyệt không cho thuê thợ phụ
+  }
+  const ask = (job, done) => (helper ? (waiting.set(++count, done), helper.postMessage([count, job])) : done(null));
+  // Việc thợ phụ làm: bản mịn để nhìn gần, bản gọn để nhìn xa
+  function mold({ look, sit, grip, cloth }) {
+    const both = (make) => { const fine = make(); Sculpt.grade = 0.5; const plain = make(); Sculpt.grade = 1; return fine.map((pack, i) => [pack, plain[i]]); };
+    return { body: both(() => Body.mold(look, { cloth, sit, grip })), head: both(() => Head.make(look, new THREE.Group(), null).packs.map(([pack]) => pack)) };
+  }
+  // Đứng xa thì thay bằng bản gọn: trên màn hình chỉ cao chừng trăm chấm, không ai nhận ra
+  function detail(p, far) {
+    const want = far > (p.plain ? 10 : 12) ? 1 : 0;
+    if (want === p.plain) return;
+    p.plain = want;
+    for (const m of p.skins) if (m.userData.far) m.geometry = m.userData.far[want];
+  }
+
   const finish = (p) => { while (p.grow) p.grow(); };
 
   // Thay đồ: dựng thân mới rồi lắp vào đúng chỗ người cũ đang đứng
@@ -421,12 +454,12 @@ const People = (() => {
     const n = p.next;
     if (n.grow) return n.grow();
     p.next = null;
-    const { g, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap, setFace, held } = n;
+    const { g, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap, setFace, held, skins } = n;
     if (p.brolly) chest.add(p.brolly.g);
     p.g.remove(p.hips);
-    p.hips.traverse((o) => o.isMesh && (o.geometry.dispose(), o.material !== skinMat && o.material !== Sculpt.skinMat && (o.material.map?.dispose(), o.material.dispose())));
+    p.hips.traverse((o) => o.isMesh && ((o.userData.far ?? [o.geometry]).forEach((g) => g.dispose()), o.material !== skinMat && o.material !== Sculpt.skinMat && (o.material.map?.dispose(), o.material.dispose())));
     for (const child of [...g.children]) p.g.add(child);
-    Object.assign(p, { grow: null, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap, setFace, held });
+    Object.assign(p, { grow: null, plain: 0, hips, chest, arms, fore, thighs, shins, feet, flaps, head, skull, faceMat, faceMap, setFace, held, skins });
   }
   // Ai chưa nặn, chưa thay áo thì tới lượt: đang thấy với gần ống kính nặn trước, mỗi lần gọi một người
   // Làm xong một việc thì nghỉ gấp mấy lần thời gian vừa tốn, để hình không khựng. now: cần ngay, khỏi nghỉ
@@ -435,22 +468,32 @@ const People = (() => {
   function tend(folk, eye, now) {
     const from = performance.now();
     if (!now && from < rest) return;
-    let best = null, near = Infinity;
+    let best = null, near = Infinity, order = null, first = Infinity;
     for (const p of folk) {
       if (!p.grow && !p.next) continue;
-      const far = Math.hypot(p.g.position.x - eye.x, p.g.position.z - eye.z) + (p.g.visible ? 0 : 500);
+      const far = Math.hypot(p.g.position.x - eye.x, p.g.position.z - eye.z) + (p.g.visible ? 0 : 500), job = p.next ?? p;
+      if (helper && !job.asked && far < first) (first = far), (order = job);
+      if (helper && !now && job.packs === undefined) continue; // thợ phụ đang nặn
       if (far < near) (near = far), (best = p);
     }
-    if (near > 25 && seats.length) seats.shift()();
-    else if (best) best.next ? swap(best) : best.grow();
+    if (order && waiting.size < 3) order.hire();
+    if (best) best.next ? swap(best) : best.grow();
+    else if (seats.length && waiting.size < 2) seats.shift()();
     rest = performance.now() + (performance.now() - from) * (near < 25 ? 3 : 9);
   }
 
   // Người ngồi yên trên xe: tạo dáng một lần rồi đúc thành khối liền, máy khỏi tính xương mỗi khung hình.
   // at: chỗ đặt mông. hands, feet: tay chân với tới đâu (tính từ mông, trái trước phải sau). grade: độ mịn
   const statueMat = Sculpt.flesh();
-  function still(parent, look, { at: spot, scale = 1, hands, feet, lean = 0, nod = 0, turn = 0, grade = 1 }) {
-    seats.push(() => {
+  function still(parent, look, options) {
+    seats.push(() => ask({ look, options }, (made) => {
+      const mesh = new THREE.Mesh(Sculpt.shape(made ?? statue(look, options)), statueMat);
+      mesh.position.set(...options.at);
+      mesh.castShadow = (options.grade ?? 1) === 1, mesh.receiveShadow = true;
+      parent.add(mesh);
+    }));
+  }
+  function statue(look, { scale = 1, hands, feet, lean = 0, nod = 0, turn = 0, grade = 1 }) {
       Sculpt.grade = grade;
       const p = make("still", { look: { ...look, still: true, blank: false }, sit: true }), v = new THREE.Vector3(), n = new THREE.Vector3();
       Sculpt.grade = 1;
@@ -483,14 +526,9 @@ const People = (() => {
         for (const i of m.geometry.index.array) index.push(first + i);
         m.geometry.dispose();
       });
-      const g = new THREE.BufferGeometry();
-      for (const [k, list, size] of [["position", pos, 3], ["normal", nor, 3], ["color", col, 3], ["bong", bong, 1]]) g.setAttribute(k, new THREE.Float32BufferAttribute(list, size));
-      g.setIndex(index);
-      const mesh = new THREE.Mesh(g, statueMat);
-      mesh.position.set(...spot);
-      mesh.castShadow = grade === 1, mesh.receiveShadow = true;
-      parent.add(mesh);
-    });
+      const out = { index: new Uint32Array(index) };
+      for (const [k, list, size] of [["position", pos, 3], ["normal", nor, 3], ["color", col, 3], ["bong", bong, 1]]) out[k] = [new Float32Array(list), size];
+      return out;
   }
 
   // Tư thế: góc của từng khớp. Dấu trừ là đưa ra phía trước.
@@ -613,5 +651,5 @@ const People = (() => {
     if (p.faceMat.map !== next) p.faceMat.map = next;
   }
 
-  return { make, dress, tend, still, animate, bake, at, pill, orb };
+  return { make, dress, tend, mold, statue, detail, still, animate, bake, at, pill, orb };
 })();

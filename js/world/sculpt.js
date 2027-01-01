@@ -150,7 +150,8 @@ const Sculpt = (() => {
         }
         this.weave(first, rows, sides, true);
       },
-      mesh(mat) {
+      // Xong thì gói lại thành mấy dãy số, để thợ phụ (nan.js) gửi qua cho luồng chính
+      pack() {
         // Mặt nào quay ngược so với hướng của điểm thì lật lại, không thì ánh sáng bị ngược
         for (let i = 0; i < index.length; i += 3) {
           const [a, b, c] = [index[i] * 3, index[i + 1] * 3, index[i + 2] * 3];
@@ -158,15 +159,23 @@ const Sculpt = (() => {
           const side = (uy * vz - uz * vy) * (nor[a] + nor[b] + nor[c]) + (uz * vx - ux * vz) * (nor[a + 1] + nor[b + 1] + nor[c + 1]) + (ux * vy - uy * vx) * (nor[a + 2] + nor[b + 2] + nor[c + 2]);
           if (side < 0) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]];
         }
-        const g = new THREE.BufferGeometry();
-        for (const [k, list, n] of [["position", pos, 3], ["normal", nor, 3], ["color", col, 3], ["bong", bong, 1], ["uv", uv, 2], ["skinWeight", sw, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(list, n));
-        g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4));
-        g.setIndex(index);
-        const m = new THREE.SkinnedMesh(g, mat);
-        m.castShadow = m.receiveShadow = true;
-        return m;
+        const out = { skinIndex: [new Uint16Array(si), 4], index: new Uint32Array(index) };
+        for (const [k, list, n] of [["position", pos, 3], ["normal", nor, 3], ["color", col, 3], ["bong", bong, 1], ["uv", uv, 2], ["skinWeight", sw, 4]]) out[k] = [new Float32Array(list), n];
+        return out;
       },
     };
+  }
+  function shape({ index, ...lists }) {
+    const g = new THREE.BufferGeometry().setIndex(new THREE.BufferAttribute(index, 1));
+    for (const [k, [list, n]] of Object.entries(lists)) g.setAttribute(k, new THREE.BufferAttribute(list, n));
+    return g;
+  }
+  // packs: [bản mịn để nhìn gần, bản gọn để nhìn xa (có khi không có)]
+  function skin([fine, plain], mat) {
+    const m = new THREE.SkinnedMesh(shape(fine), mat);
+    m.castShadow = m.receiveShadow = true;
+    if (plain) m.userData.far = [m.geometry, shape(plain)];
+    return m;
   }
 
   // ---------- Bộ đồ nghề nặn mặt ngoài của một công thức ----------
@@ -192,5 +201,5 @@ const Sculpt = (() => {
     out.weave(first, used, cols, loop);
   }
 
-  return { PI, clamp, mix, fade, bell, V, tint, blend, join, carve, rod, egg, curve, reach, touch, slope, flesh, skinMat, tray, wrap, less, set grade(n) { grade = n; } };
+  return { PI, clamp, mix, fade, bell, V, tint, blend, join, carve, rod, egg, curve, reach, touch, slope, flesh, skinMat, tray, shape, skin, wrap, less, set grade(n) { grade = n; } };
 })();

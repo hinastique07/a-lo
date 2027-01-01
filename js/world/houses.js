@@ -181,15 +181,17 @@ function makeHouses(kit, sign, { plant, glow }) {
     },
     // Sân thượng: giàn cây, dây phơi đồ
     santhuong(F, w, depth, top, mat, k) {
+      const f = Math.min(1, (depth - 0.2) / 2.75); // nhà mỏng thì giàn thu lại, chân nào cũng phải đứng trên mái
       F.box(mat, 0, top, -0.08, w, 0.3, 0.14);
       for (const h of [0.6, 0.95]) F.rod(M.inox, [-w / 2, top + h, -0.08], [w / 2, top + h, -0.08], 0.025);
       for (let i = 0; i <= 6; i++) F.rod(M.inox, [-w / 2 + (i * w) / 6, top + 0.3, -0.08], [-w / 2 + (i * w) / 6, top + 0.95, -0.08], 0.018);
-      for (const s of [-1, 1]) for (const d of [-0.9, -2.6]) F.rod(M.goToi, [s * w * 0.4, top, d], [s * w * 0.4, top + 2.2, d], 0.05);
-      for (let i = 0; i < 7; i++) F.box(M.goToi, 0, top + 2.2, -0.7 - i * 0.34, w * 0.94, 0.07, 0.06);
-      const [x, , z] = F.P(-w * 0.2, 0, -1.6);
+      for (const s of [-1, 1]) for (const d of [-0.9 * f, -2.6 * f]) F.rod(M.goToi, [s * w * 0.4, top, d], [s * w * 0.4, top + 2.2, d], 0.05);
+      for (let i = 0; i < 7; i++) F.box(M.goToi, 0, top + 2.2, (-0.7 - i * 0.34) * f, w * 0.94, 0.07, 0.06);
+      const [x, , z] = F.P(-w * 0.2, 0, -1.6 * f);
       kit.leaves(M.la, x, top + 2.35, z, 0.9, 0.3, 0.9, 60, 0.42), kit.leaves(M.hoaGiay, x, top + 2.4, z, 0.9, 0.35, 0.9, 40, 0.3);
       for (let i = 0; i < 3; i++) F.plant(-w * 0.3 + i * w * 0.3, -0.5, 0.9, ["hoa", "la", "dai"][(i + k) % 3], top);
-      ["#d8453f", "#f3f1ea", "#2f78c4", "#f0b93a"].forEach((c, i) => F.box(dye("cloth", c), w * 0.1 + i * 0.36, top + 1.05, -2.1, 0.3, 0.6, 0.02));
+      F.rod(M.than, [-w * 0.4, top + 1.66, -2.6 * f], [w * 0.4, top + 1.66, -2.6 * f], 0.008);
+      ["#d8453f", "#f3f1ea", "#2f78c4", "#f0b93a"].forEach((c, i) => F.box(dye("cloth", c), Math.min(w * 0.1, w * 0.4 - 1.35) + i * 0.36, top + 1.05, -2.6 * f, 0.3, 0.6, 0.02));
     },
     // Mái tôn chồm ra, cũ cũ
     ton(F, w, depth, top, mat, k) {

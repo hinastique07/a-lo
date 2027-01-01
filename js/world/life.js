@@ -2,7 +2,7 @@
 // đàn cò bay ngang trời, diều trên kênh. Không thứ nào cản đường, chỉ để nhìn.
 // Mỗi loại gom vào một lệnh vẽ duy nhất, và chỉ tính những gì ở gần người chơi.
 
-function buildLife(scene, { steam, trees, garden }) {
+function buildLife(scene, { steam, trees, garden, lamps }) {
   const PI = Math.PI, rnd = (a, b) => a + Math.random() * (b - a);
   const kinds = [], day = { time: "sang", rain: false };
   const near = (you, x, z, far) => Math.hypot(x - you.x, z - you.z) < far;
@@ -117,6 +117,46 @@ function buildLife(scene, { steam, trees, garden }) {
       if (!bugs.cloud.visible) return;
       home.forEach(([x, z], i) => bugs.set(i, x + Math.sin(t * 0.3 + i) * 1.1, 0.9 + Math.sin(t * 0.5 + i * 1.9) * 0.55, z + Math.cos(t * 0.26 + i * 2) * 0.9, 0.85, 1, 0.35, Math.max(0, Math.sin(t * 1.4 + i * 2.4)) ** 2));
       bugs.done();
+    });
+  }
+
+  // ---------- Thiêu thân lượn quanh đèn đường ----------
+  {
+    const EACH = 6, home = lamps.filter((l) => l[4]), bugs = dots(home.length * EACH, 0.07, { blending: THREE.AdditiveBlending });
+    kinds.push((dt, t, you) => {
+      bugs.cloud.visible = !day.rain && (day.time === "toi" || day.time === "khuya");
+      if (!bugs.cloud.visible) return;
+      home.forEach(([x, y, z], l) => {
+        const show = near(you, x, z, 20);
+        for (let i = 0; i < EACH; i++) {
+          const k = t * (1.7 + i * 0.35) + i * 2.1 + l, r = 0.28 + 0.2 * Math.sin(t * 0.9 + i * 1.7);
+          bugs.set(l * EACH + i, x + Math.cos(k) * r, show ? y - 0.15 + Math.sin(k * 1.6) * 0.2 : -50, z + Math.sin(k * 1.2) * r, 1, 0.9, 0.65, 0.8);
+        }
+      });
+      bugs.done();
+    });
+  }
+
+  // ---------- Máy bay cao tít, kéo theo vệt khói. Đêm thì chỉ thấy đèn nháy ----------
+  {
+    const LONG = 70, plane = new THREE.Group(), white = new THREE.MeshBasicMaterial({ color: "#f4f6f8", side: THREE.DoubleSide });
+    const hull = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 3.6, 4, 8).rotateZ(PI / 2), white);
+    const wing = new THREE.Mesh(sheet([[0.7, 0, 0], [-0.9, 0, 2.3], [-1.3, 0, 2.3], [-0.5, 0, 0], [-1.3, 0, -2.3], [-0.9, 0, -2.3], [-1.6, 0, 0], [-2.1, 0, 0.9], [-2.3, 0, 0], [-2.1, 0, -0.9], [-1.6, 0.1, 0], [-2.2, 0.9, 0]], Array(12).fill("#ffffff"), [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 6, 7, 8, 6, 8, 9, 10, 11, 8]), white);
+    const smoke = new THREE.BufferGeometry(), at2 = [], fade = [];
+    for (const z of [-0.8, 0.8]) for (const [x, y, a] of [[-2, 0, 0.9], [-LONG, 0, 0], [-LONG, 1.1, 0], [-2, 0, 0.9], [-LONG, 1.1, 0], [-2, 0.3, 0.9]]) at2.push(x, y, z), fade.push(1, 1, 1, a);
+    smoke.setAttribute("position", new THREE.Float32BufferAttribute(at2, 3)), smoke.setAttribute("color", new THREE.Float32BufferAttribute(fade, 4));
+    const trail = new THREE.Mesh(smoke, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    const blink = dots(1, 1.6, { blending: THREE.AdditiveBlending, fog: false });
+    white.fog = false;
+    plane.add(hull, wing, trail), scene.add(plane);
+    let far = -60;
+    kinds.push((dt) => {
+      const night = day.time === "toi" || day.time === "khuya";
+      far = far > 420 ? -130 : far + dt * 7; // bay qua hết rồi vắng một lúc mới có chuyến sau
+      plane.visible = !day.rain && !night && far < 200, blink.cloud.visible = !day.rain && night && far < 130;
+      plane.position.set(far, 72, 78 - far * 0.2), (plane.rotation.y = 0.2);
+      trail.material.color.set(day.time === "chieu" ? "#ffd2b0" : "#ffffff");
+      blink.set(0, far, 72, 78 - far * 0.2, 1, 0.25, 0.2, far % 9 < 1.4 ? 1 : 0.12), blink.done();
     });
   }
 

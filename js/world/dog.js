@@ -108,7 +108,7 @@ const Dog = (() => {
     const mesh = bake([]);
     mesh.geometry = g;
     mesh.frustumCulled = false;
-    const [c, t, up, a, b] = [V(), V(), V(), V(), V()];
+    const [c, t, up, a, b] = [V(), V(), V(), V(), V()], round = Array.from({ length: sides }, (_, s) => [Math.cos((s / sides) * PI * 2), Math.sin((s / sides) * PI * 2)]);
     const spline = (pts, u, out) => {
       const i = Math.min(pts.length - 2, Math.floor(u)), k = u - i;
       const [p0, p1, p2, p3] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]];
@@ -130,13 +130,11 @@ const Dog = (() => {
         up.crossVectors(t, a);
         const [rx, ry] = radius(k);
         for (let s = 0; s < sides; s++) {
-          const w = (s / sides) * PI * 2, cx = Math.cos(w), sy = Math.sin(w), i = (r * sides + s) * 3;
-          for (const [q, ax] of [[0, "x"], [1, "y"], [2, "z"]]) {
-            position[i + q] = c[ax] + a[ax] * cx * rx + up[ax] * sy * ry;
-            normal[i + q] = a[ax] * cx + up[ax] * sy + (r === 0 ? -t[ax] * 2 : r === rings - 1 ? t[ax] * 2 : 0);
-          }
-          const len = Math.hypot(normal[i], normal[i + 1], normal[i + 2]);
-          for (let q = 0; q < 3; q++) normal[i + q] /= len;
+          // Viết thẳng từng trục: chạy hàng ngàn điểm mỗi khung hình nên phải gọn
+          const cx = round[s][0], sy = round[s][1], i = (r * sides + s) * 3, x = cx * rx, y = sy * ry, cap = r === 0 ? -2 : r === rings - 1 ? 2 : 0;
+          position[i] = c.x + a.x * x + up.x * y, position[i + 1] = c.y + a.y * x + up.y * y, position[i + 2] = c.z + a.z * x + up.z * y;
+          const nx = a.x * cx + up.x * sy + t.x * cap, ny = a.y * cx + up.y * sy + t.y * cap, nz = a.z * cx + up.z * sy + t.z * cap, len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+          normal[i] = nx / len, normal[i + 1] = ny / len, normal[i + 2] = nz / len;
         }
       }
       g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;

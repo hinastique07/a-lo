@@ -7,7 +7,7 @@ function makeLens(renderer) {
   const shot = picture({ depthBuffer: true, samples: 4, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
   const corners = [picture(), picture()];
   const soft = [4, 8, 16].map(() => [picture(), picture()]);
-  const shafts = picture();
+  const shafts = [picture(), picture()], streaks = picture();
 
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
@@ -72,37 +72,73 @@ function makeLens(renderer) {
       gl_FragColor = vec4(min(c, vec3(24.0)), 1.0);
     }`
   );
-  // Tia nắng: từ mỗi điểm đi dần về phía mặt trời, gặp càng nhiều trời trống thì càng sáng. Nhà với cây che thì thành vệt
+  // Luồng nắng có khối: đi từ mắt ra tới vật, dừng mười sáu lần, mỗi lần hỏi bóng nắng xem chỗ đó có nắng lọt tới không.
+  // Nhà, mái che, tán cây chắn bớt thì nắng thành từng vệt xiên. Nhìn ngược nắng thì sáng hơn, sát đất thì bụi dày hơn
   const shaftPass = pass(
-    { map: corners[0].texture, sunAt: new THREE.Vector2(), aspect: 1 },
-    `uniform sampler2D map; uniform vec2 sunAt; uniform float aspect;
+    { depth: shot.depthTexture, unproject: new THREE.Matrix4(), toWorld: new THREE.Matrix4(), shade: null, toShade: new THREE.Matrix4(), sun: new THREE.Vector3() },
+    `#include <packing>
+    uniform sampler2D depth, shade; uniform mat4 unproject, toWorld, toShade; uniform vec3 sun;
     void main() {
-      vec2 way = (sunAt - at) / 28.0, p = at + way * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))));
-      float sum = 0.0, k = 1.0;
-      for (int i = 0; i < 28; i++) {
-        vec2 off = (p - sunAt) * vec2(aspect, 1.0);
-        sum += texture2D(map, p).z * k * smoothstep(0.75, 0.0, length(off));
-        k *= 0.965; p += way;
+      vec4 v = unproject * vec4(vec3(at, texture2D(depth, at).x) * 2.0 - 1.0, 1.0);
+      vec3 eye = toWorld[3].xyz, way = mat3(toWorld) * (v.xyz / v.w);
+      float whole = length(way), len = min(whole, 42.0);
+      way /= whole;
+      vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
+      float sum = 0.0, lag = (mod(cell.x * 5.0 + cell.y * 9.0 + floor(cell.y * 0.5) * 2.0, 16.0) + 0.5) / 16.0;
+      for (int i = 0; i < 16; i++) {
+        vec3 p = eye + way * len * (float(i) + lag) / 16.0, s = (toShade * vec4(p, 1.0)).xyz;
+        vec2 out2 = abs(s.xy - 0.5);
+        float lit = max(out2.x, out2.y) > 0.5 || s.z > 1.0 ? 0.6 : step(s.z - 0.0012, unpackRGBAToDepth(texture2D(shade, s.xy)));
+        sum += lit * exp(-max(p.y, 0.0) * 0.1);
       }
-      gl_FragColor = vec4(vec3(sum / 28.0), 1.0);
+      float face = dot(way, sun), halo = 0.16 + 0.84 * pow(max(face * 0.5 + 0.5, 0.0), 7.0);
+      gl_FragColor = vec4(sum / 16.0 * len / 42.0 * halo, clamp(-v.z / v.w / 45.0, 0.0, 1.0), 0.0, 1.0);
+    }`
+  );
+  // Vệt lóe ngang của bóng đèn ban đêm, như quay bằng ống kính phim. Tính trên tấm nhỏ cho nhẹ
+  const streakPass = pass(
+    { map: soft[1][0].texture },
+    `uniform sampler2D map;
+    void main() {
+      vec3 streak = vec3(0.0);
+      for (int i = -7; i <= 7; i++) { float q = float(i); streak += max(texture2D(map, at + vec2(q * 0.013, 0.0)).rgb - 1.3, 0.0) * (1.0 - abs(q) / 8.0); }
+      gl_FragColor = vec4(streak / (1.0 + streak) * vec3(0.75, 0.85, 1.15), 1.0);
     }`
   );
   const finalPass = pass(
     {
-      map: shot.texture, corner: corners[1].texture, a: soft[0][0].texture, b: soft[1][0].texture, c: soft[2][0].texture,
-      exposure: 1, bloom: 0.5, tint: new THREE.Color(1, 1, 1), rich: 1.08, blur: 0, sharp: 0.015, dark: 0, time: 0, useCorner: 1, shaft: shafts.texture, sunlight: new THREE.Color(0, 0, 0),
+      map: shot.texture, depth: shot.depthTexture, corner: corners[1].texture, a: soft[0][0].texture, b: soft[1][0].texture, c: soft[2][0].texture, px: new THREE.Vector2(),
+      exposure: 1, bloom: 0.5, tint: new THREE.Color(1, 1, 1), rich: 1.08, blur: 0, sharp: 0.015, dark: 0, time: 0, useCorner: 1, shaft: shafts[1].texture, streaks: streaks.texture, sunlight: new THREE.Color(0, 0, 0),
+      split: 0.5, flare: 0, // split: vùng tối ngả lạnh, vùng sáng ngả ấm tới đâu. flare: vệt lóe ngang của bóng đèn ban đêm
+      toWorld: new THREE.Matrix4(), view: new THREE.Vector2(), low: new THREE.Color(), mid: new THREE.Color(), top: new THREE.Color(), glow: new THREE.Color(), fog: new THREE.Color(), sun: new THREE.Vector3(), fogAt: new THREE.Vector2(10, 100),
     },
-    `uniform sampler2D map, corner, a, b, c, shaft; uniform float exposure, bloom, rich, blur, sharp, dark, time, useCorner; uniform vec3 tint, sunlight;
+    `uniform sampler2D map, depth, corner, a, b, c, shaft, streaks; uniform float exposure, bloom, rich, blur, sharp, dark, time, useCorner, split, flare;
+    uniform vec3 tint, sunlight, low, mid, top, glow, fog, sun; uniform vec2 px, view, fogAt; uniform mat4 toWorld;
     vec3 film(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
     void main() {
       vec3 color = texture2D(map, at).rgb;
+      // Nét hơn một chút: kéo điểm này xa khỏi bốn điểm bên cạnh, nhưng không vượt quá điểm sáng nhất và tối nhất trong đám
+      if (useCorner > 0.0) {
+        vec3 n = texture2D(map, at + vec2(0.0, px.y)).rgb, s = texture2D(map, at - vec2(0.0, px.y)).rgb, e = texture2D(map, at + vec2(px.x, 0.0)).rgb, w = texture2D(map, at - vec2(px.x, 0.0)).rgb;
+        color = clamp(color + (color - (n + s + e + w) * 0.25) * 0.55, min(color, min(min(n, s), min(e, w))), max(color, max(max(n, s), max(e, w))));
+      }
       vec2 k = texture2D(corner, at).xy;
       float shade = mix(1.0, mix(k.x, 1.0, smoothstep(0.35, 1.0, k.y)), useCorner);
       color *= mix(vec3(0.2, 0.2, 0.3), vec3(1.0), shade); // góc kẹt ngả xanh lạnh chứ không đen kịt
+      // Vật ở xa chìm vào đúng màu trời ở hướng đó, không phải một màu sương chung: phía mặt trời thì vàng rực, phía kia thì xanh
+      float d = texture2D(depth, at).x;
+      if (d < 0.99999) {
+        float far = 17.0 / (170.05 - (d * 2.0 - 1.0) * 169.95), f = smoothstep(fogAt.x, fogAt.y, far);
+        vec3 way = normalize(mat3(toWorld) * vec3((at * 2.0 - 1.0) * view, -1.0));
+        float h = max(way.y, 0.0) * 0.75, near = max(dot(way, sun), 0.0);
+        vec3 air = mix(mix(low, mid, smoothstep(0.0, 0.3, h)), top, smoothstep(0.1, 0.8, h)) + glow * (pow(near, 7.0) * 0.16 + pow(near, 90.0) * 0.35);
+        color *= mix(vec3(1.0), mix(air, fog, 0.25) / max(fog, 0.02), f); // nhân chứ không cộng, để lòng hầm đen vẫn đen
+      }
       vec3 near = texture2D(a, at).rgb;
       color = mix(color, near, blur * smoothstep(sharp, sharp + 0.045, k.y));
       vec3 light = max(near - 0.95, 0.0) * 0.5 + max(texture2D(b, at).rgb - 0.8, 0.0) * 0.7 + max(texture2D(c, at).rgb - 0.6, 0.0) * 0.8;
       light /= 1.0 + light * 1.5; // tường trắng gặp nắng gắt thì lóa vừa thôi, không cháy trắng cả mảng
+      if (flare * useCorner > 0.0) light += texture2D(streaks, at).rgb * flare;
       color = (color + light * bloom + sunlight * texture2D(shaft, at).r) * tint * exposure;
       vec2 edge = at - 0.5;
       color *= 1.0 - dot(edge, edge) * (0.42 + dark * 1.7);
@@ -111,7 +147,8 @@ function makeLens(renderer) {
       color = film(color);
       float gray = dot(color, vec3(0.2126, 0.7152, 0.0722));
       color = mix(vec3(gray), color, rich - dark * 0.45);
-      color = mix(color * 12.92, 1.055 * pow(color, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, color));
+      color *= mix(vec3(1.0), mix(vec3(0.86, 0.97, 1.16), vec3(1.05, 1.0, 0.93), smoothstep(0.02, 0.5, gray)), split);
+      color = mix(color * 12.92, 1.055 * pow(max(color, 0.0), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, color));
       float noise = fract(sin(dot(gl_FragCoord.xy + fract(time) * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
       gl_FragColor = vec4(color + noise * 0.009, 1.0);
     }`
@@ -145,24 +182,28 @@ function makeLens(renderer) {
     lens.mirror.map.value = twin.texture;
   }
 
+  const calm = ([rough, done]) => {
+    smoothPass.uniforms.map.value = rough.texture;
+    smoothPass.uniforms.px.value.set(1 / rough.width, 1 / rough.height);
+    draw(smoothPass, done);
+  };
   const look = finalPass.uniforms;
   let shotOf = null; // ảnh soi gương đang giữ là của mặt gương cao bao nhiêu
-  const spot = new THREE.Vector3();
   const lens = {
     look,
     corners: true, // máy yếu thì tắt
     mirror: Scenery.MIRROR, // level: độ cao mặt gương, null là không soi
-    sun: new THREE.Vector3(), sunColor: new THREE.Color(0, 0, 0), // hướng mặt trời, và tia nắng mạnh cỡ nào
+    sunColor: new THREE.Color(0, 0, 0), shadow: null, // tia nắng mạnh cỡ nào, và tấm bóng nắng để biết chỗ nào có nắng
     size(w, h) {
       shotOf = null;
       shot.setSize(w, h);
       corners.forEach((t) => t.setSize(w >> 1, h >> 1));
       soft.forEach((pair, i) => pair.forEach((t) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))));
-      shafts.setSize(Math.max(2, w >> 2), Math.max(2, h >> 2));
+      const [sw, sh] = [Math.max(2, Math.round(w / 3)), Math.max(2, Math.round(h / 3))];
+      shafts.forEach((t) => t.setSize(sw, sh)), streaks.setSize(sw, sh);
       twin.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1));
-      shaftPass.uniforms.aspect.value = w / h;
+      look.px.value.set(1 / w, 1 / h);
       cornerPass.uniforms.px.value.set(1 / w, 1 / h);
-      smoothPass.uniforms.px.value.set(2 / w, 2 / h);
       cornerPass.uniforms.aspect.value = w / h;
     },
     // rich = false: bỏ khử răng cưa và góc kẹt cho máy yếu
@@ -176,6 +217,7 @@ function makeLens(renderer) {
     render(scene, eye, target = null) {
       // Chụp gương tốn gần bằng vẽ cả cảnh, nên hai khung hình mới chụp lại một lần
       const { level } = lens.mirror;
+      scene.updateMatrixWorld(), (scene.matrixWorldAutoUpdate = false); // tính vị trí mọi món đúng một lần cho cả mấy lượt chụp
       if (level !== null && level !== shotOf) reflectScene(scene, eye, level), (shotOf = level);
       else shotOf = null;
       renderer.setRenderTarget(shot);
@@ -184,15 +226,20 @@ function makeLens(renderer) {
         cornerPass.uniforms.unproject.value.copy(eye.projectionMatrixInverse);
         cornerPass.uniforms.zoom.value = eye.projectionMatrix.elements[5];
         draw(cornerPass, corners[0]);
-        smoothPass.uniforms.map.value = corners[0].texture;
-        draw(smoothPass, corners[1]);
+        calm(corners);
       }
-      // Mặt trời nằm đâu trên màn hình. Ra khỏi khung thì tia nhạt dần rồi tắt
-      const at = spot.copy(lens.sun).multiplyScalar(100).add(eye.position).project(eye), off = Math.max(Math.abs(at.x), Math.abs(at.y));
-      const beam = lens.corners && at.z < 1 ? Math.max(0, Math.min(1, (1.7 - off) / 0.7)) : 0;
-      look.sunlight.value.copy(lens.sunColor).multiplyScalar(beam);
-      if (beam > 0 && lens.sunColor.r > 0.01) shaftPass.uniforms.sunAt.value.set(at.x * 0.5 + 0.5, at.y * 0.5 + 0.5), draw(shaftPass, shafts);
-      else look.sunlight.value.setRGB(0, 0, 0);
+      look.toWorld.value.copy(eye.matrixWorld);
+      look.view.value.set(eye.projectionMatrixInverse.elements[0], eye.projectionMatrixInverse.elements[5]);
+      if (scene.fog) look.fog.value.copy(scene.fog.color), look.fogAt.value.set(scene.fog.near, scene.fog.far);
+      const beam = lens.corners && lens.shadow?.map && lens.sunColor.r > 0.01;
+      look.sunlight.value.copy(lens.sunColor).multiplyScalar(beam ? 1 : 0);
+      if (beam) {
+        const u = shaftPass.uniforms;
+        u.unproject.value.copy(eye.projectionMatrixInverse), u.toWorld.value.copy(eye.matrixWorld);
+        u.toShade.value.copy(lens.shadow.matrix), (u.shade.value = lens.shadow.map.texture), u.sun.value.copy(look.sun.value);
+        draw(shaftPass, shafts[0]);
+        calm(shafts);
+      }
       look.useCorner.value = lens.corners ? 1 : 0;
       let from = shot.texture;
       for (const [one, two] of soft) {
@@ -205,6 +252,7 @@ function makeLens(renderer) {
         draw(blurPass, one);
         from = one.texture;
       }
+      if (lens.corners && look.flare.value) draw(streakPass, streaks);
       draw(finalPass, target);
       renderer.setRenderTarget(null);
     },

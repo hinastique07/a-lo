@@ -18,6 +18,7 @@ function buildAlley(scene) {
 
   // ---------- Bảng hiệu và giấy dán ----------
 
+  const tubes = [];
   // facing: hướng mặt chữ quay về. lit: hộp đèn, tối tới thì sáng. hand: giấy viết tay
   // kind: loại bảng, xem KINDS trong print.js. Bỏ trống thì máy tự đoán
   function sign(lines, x, y, z, w, h, facing, { bg = "#b8323a", fg = "#ffe08a", lit = true, frame = lit, parent = scene, tilt = 0, weight, hand = false, kind, art, sharp = w < 1 ? 520 : 200 } = {}) {
@@ -34,6 +35,9 @@ function buildAlley(scene) {
     const mat = Print.SHINY.has(type) ? new THREE.MeshPhongMaterial({ ...skin, specular: "#4a4a4a", shininess: 46, bumpMap: map, bumpScale: 0.7 }) : new THREE.MeshLambertMaterial(skin);
     if (rise) (mat.bumpMap = new THREE.CanvasTexture(rise)), (mat.bumpMap.anisotropy = 4), Scenery.carved(mat, Math.min(0.06, Math.min(w, h) * 0.075), true);
     if (lit) out.glow.push(mat);
+    // Bảng lớn ngoài trời thì có ống đèn màu chạy viền, chừa vài tiệm cho đỡ giống nhau. Chọn theo chỗ đứng nên lần nào mở cũng như nhau
+    const pick = Math.abs(Math.round(x * 31 + z * 57 + w * 13));
+    if (lit && parent === scene && !tilt && Math.max(w, h) >= 1.3 && Math.min(w, h) >= 0.3 && pick % 4) tubes.push([w, h, x, y, z, facing, ["#ff3d8b", "#25d5ff", "#ffa52e", "#4dffa0", "#a86bff"][pick % 5]]);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     mesh.position.set(x, y, z);
     mesh.rotation.set(0, facing, tilt, "YXZ");
@@ -959,6 +963,20 @@ function buildAlley(scene) {
   feast();
   out.stages = buildStages(scene, { kit, sign, qrArt });
   backs();
+  out.tubes = tubes;
+  // Ống đèn màu: uốn theo viền bảng, bo bốn góc
+  out.neon = new THREE.MeshBasicMaterial({ vertexColors: true });
+  {
+    const b = makeBatch(scene), mat = dye(out.neon), at = new THREE.Matrix4();
+    for (const [w, h, x, y, z, facing, color] of tubes) {
+      const [X, Y] = [w / 2 - 0.045, h / 2 - 0.045], r = 0.07, path = [];
+      for (const [i, [sx, sy]] of [[1, 1], [-1, 1], [-1, -1], [1, -1]].entries()) for (const k of [0, 0.5, 1]) { const q = (i + k) * (PI / 2); path.push(new THREE.Vector3(sx * (X - r) + Math.cos(q) * r, sy * (Y - r) + Math.sin(q) * r, 0)); }
+      const line = new THREE.CurvePath();
+      path.forEach((p, i) => line.add(new THREE.LineCurve3(p, path[(i + 1) % path.length])));
+      b.add({ ...mat, color }, new THREE.TubeGeometry(line, 48, 0.016, 5, true), at.makeRotationY(facing).setPosition(x + Math.sin(facing) * 0.035, y, z + Math.cos(facing) * 0.035));
+    }
+    b.flush(false);
+  }
 
   // Cửa phòng 04 mở và đóng được. Bản lề ở z = 22,3
   const pivot = new THREE.Group();

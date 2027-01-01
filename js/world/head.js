@@ -44,15 +44,33 @@ const Head = (() => {
     return { f, w, h, she, gap: gap * w, ey: ey * h, ny: ty * h, my: my * h, at: (x, y) => 0.26 - touch(f, x, y, 0.26, 0, 0, -1) };
   }
 
-  // bones: { head, skull }. map: tranh vẽ miệng, má hồng, nếp nhăn. Trả về các lưới với bộ xương mặt
-  function make(look, skull, faceMat) {
+  // bones: { head, skull }. map: tranh vẽ miệng, má hồng, nếp nhăn. packs: thợ phụ nặn sẵn rồi thì đưa vô, khỏi nặn lại.
+  function make(look, skull, faceMat, packs) {
     const F = field(look), { f, w, h, she } = F, blank = !!look.blank, fc = look.face ?? {};
     // still: người ngồi yên trong xe, không cần tranh mặt, màu da với môi tô thẳng lên điểm
-    const out = tray(), mask = look.still ? out : tray(), tone = new THREE.Color(), white = new THREE.Color("#ffffff"), skin = new THREE.Color(look.skin), warm = blend(look.skin, "#c2412f", blank ? 0 : 0.3);
+    const tone = new THREE.Color(), white = new THREE.Color("#ffffff"), skin = new THREE.Color(look.skin), warm = blend(look.skin, "#c2412f", blank ? 0 : 0.3);
     const shade = (c, k) => tone.copy(c).multiplyScalar(k);
     const node = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z), parent.add(g); return g; };
     const mid = V(0, -0.012 * h, -0.006);
 
+    // ---------- Mắt ----------
+    const eye = fc.eye ?? {}, brow = fc.brow ?? {}, kind = SHAPE[eye.shape ?? "tron"], big = (eye.s ?? 1) * (she ? 1.03 : 0.97), R = 0.0236 * big;
+    const eyes = [], uppers = [], lowers = [], brows = [], hairTone = new THREE.Color(look.hair), browTone = new THREE.Color(brow.color ?? look.hair).lerp(skin, 0.1);
+    const open = [asin(clamp(kind[1], 0, 0.97)), asin(clamp(kind[2], 0, 0.97))];
+    let zEye = 0;
+    for (const s of [-1, 1]) {
+      const x = s * F.gap, y = F.ey, z = (zEye = F.at(x, y)) - R * 0.62;
+      const socket = node(skull, x, y, z);
+      socket.rotation.set(0, s * 0.13, s * (eye.tilt ?? 0) * 0.8);
+      socket.scale.set(kind[0] * 1.06, 1, 0.94);
+      eyes.push(node(socket)), uppers.push(node(socket)), lowers.push(node(socket));
+      brows.push(node(skull, x + s * PX, y - (brow.y ?? -30) * PY * h * 0.94, 0));
+    }
+    const bones = [skull, ...eyes, ...uppers, ...lowers, ...brows];
+    skull.updateMatrixWorld(true);
+    const local = (b) => skull.matrixWorld.clone().invert().multiply(b.matrixWorld);
+    const mold = () => {
+    const out = tray(), mask = look.still ? out : tray();
     // ---------- Mặt ----------
     // Điểm dồn về phía trước cho mũi môi mịn, sau gáy thưa vì có tóc che
     const rows = less(58), cols = less(64), near = (k) => k * (0.42 + 0.58 * k * k);
@@ -78,22 +96,6 @@ const Head = (() => {
       if (fc.ears) out.add(People.orb(0.0072, 10), fc.ears, People.at(s * (ex + 0.0115), -0.054 * h, -0.006), 0.95, SKULL);
     }
 
-    // ---------- Mắt ----------
-    const eye = fc.eye ?? {}, brow = fc.brow ?? {}, kind = SHAPE[eye.shape ?? "tron"], big = (eye.s ?? 1) * (she ? 1.03 : 0.97), R = 0.0236 * big;
-    const eyes = [], uppers = [], lowers = [], brows = [], hairTone = new THREE.Color(look.hair), browTone = new THREE.Color(brow.color ?? look.hair).lerp(skin, 0.1);
-    const open = [asin(clamp(kind[1], 0, 0.97)), asin(clamp(kind[2], 0, 0.97))];
-    let zEye = 0;
-    for (const s of [-1, 1]) {
-      const x = s * F.gap, y = F.ey, z = (zEye = F.at(x, y)) - R * 0.62;
-      const socket = node(skull, x, y, z);
-      socket.rotation.set(0, s * 0.13, s * (eye.tilt ?? 0) * 0.8);
-      socket.scale.set(kind[0] * 1.06, 1, 0.94);
-      eyes.push(node(socket)), uppers.push(node(socket)), lowers.push(node(socket));
-      brows.push(node(skull, x + s * PX, y - (brow.y ?? -30) * PY * h * 0.94, 0));
-    }
-    const bones = [skull, ...eyes, ...uppers, ...lowers, ...brows];
-    skull.updateMatrixWorld(true);
-    const local = (b) => skull.matrixWorld.clone().invert().multiply(b.matrixWorld);
     if (!blank) for (const [i, s] of [-1, 1].entries()) {
       // Con mắt: vẽ theo vòng tròn quanh trục nhìn. Lòng trắng, viền tròng, tròng, con ngươi
       const iris = 0.6 * kind[3], pupil = iris * 0.5, I = new THREE.Color(eye.iris ?? "#4a2d1b"), deep = tint(I, 0.32), glow = blend(I, "#e0a35a", 0.42), M = local(eyes[i]), A = [];
@@ -164,7 +166,10 @@ const Head = (() => {
       for (const s of [-1, 1]) for (const [y, e] of [[top(1.1), 0.004], [-0.09 * h, -0.05 * h]]) { const a = reach(g, 0, y, -0.006, s * sin(1.15), 0, cos(1.15), 0.3), b = reach(f, 0, e, -0.02, s, 0, 0) + 0.004; out.strand([V(s * sin(1.15) * a, y, -0.006 + cos(1.15) * a), V(s * b, (y + e) / 2, 0.014), V(s * b, e, -0.02)], () => 0.0016, () => 0.0016, () => V(s, 0, 0), look.mask, 0, SKULL, { rows: 6, sides: 4 }); }
     }
 
-    const meshes = look.still ? [out.mesh(skinMat)] : [mask.mesh(faceMat), out.mesh(skinMat)], skeleton = new THREE.Skeleton(bones);
+    return look.still ? [out.pack()] : [mask.pack(), out.pack()];
+    };
+    packs ??= mold().map((pack) => [pack]);
+    const meshes = packs.map((pack, i) => Sculpt.skin(pack, i || look.still ? skinMat : faceMat)), skeleton = new THREE.Skeleton(bones);
     for (const m of meshes) {
       m.castShadow = m.material === skinMat; // lớp chân tóc bao trọn cái sọ, để nó đổ bóng là đủ
       skull.add(m), m.updateMatrixWorld(true);
@@ -187,7 +192,7 @@ const Head = (() => {
       }
     };
     set({});
-    return { meshes, set };
+    return { meshes, set, packs };
   }
 
   // ---------- Tóc ----------

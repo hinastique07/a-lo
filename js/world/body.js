@@ -3,7 +3,7 @@
 
 const Body = (() => {
   if (!window.THREE) return null;
-  const { PI, clamp, mix, fade, bell, V, tint, blend, join, rod, egg, curve, reach, touch, slope, tray, wrap, skinMat } = Sculpt;
+  const { PI, clamp, mix, fade, bell, V, tint, blend, join, rod, egg, curve, reach, touch, slope, tray, wrap, skin, skinMat } = Sculpt;
   const { abs, min, max, sin, cos, hypot, sqrt, atan2 } = Math;
   const OUT = 0.65; // tay dang bao nhiêu lúc nặn
   const [HIPS, CHEST, ARM, FORE, THIGH, SHIN, FOOT, HEAD, FLAP] = [0, 1, 2, 4, 6, 8, 10, 12, 13]; // số thứ tự khúc xương, trái trước phải sau
@@ -16,8 +16,8 @@ const Body = (() => {
   const ROWS = [-0.07, 0, 0.14, 0.32, 0.41, 0.475, 0.505];
   const paintRow = (y) => { let i = 1; while (i < 6 && ROWS[i] < y) i++; return clamp((i - 1 + (y - ROWS[i - 1]) / (ROWS[i] - ROWS[i - 1])) / 6, 0, 1); };
 
-  // bones: các khớp do people.js dựng. cloth: chất liệu có tranh, nếu áo có hoa văn. grip: tay nào đang cầm đồ
-  function make(look, { bones, cloth, sit, grip = [] }) {
+  // Chỉ tính toán, không đụng tới khung cảnh, nên thợ phụ làm được. cloth: áo có hoa văn không. grip: tay nào đang cầm đồ
+  function mold(look, { cloth, sit, grip = [] }) {
     const { fat = 1, belly = 0, tall = 1, top = look.jersey ? "tee" : "shirt" } = look;
     const kid = tall < 0.9, she = !!look.lash && !kid, wide = 1 + (fat - 1) * 0.6, slim = she ? 0.92 : 1;
     const loose = { hoodie: 0.013, jacket: 0.012, sweater: 0.009, vest: 0.007, baba: 0.007, aodai: -0.001, dress: 0 }[top] ?? 0.003;
@@ -314,14 +314,17 @@ const Body = (() => {
       out.strand(pts, () => 0.0046, () => 0.0012, () => N, look.jersey.trim, 0, undefined, { rows: 18 });
     }
 
-    // ---------- Gắn vô xương ----------
+    return sheet ? [out.pack(), sheet.pack()] : [out.pack()];
+  }
+
+  // Gắn vô xương. bones: các khớp do people.js dựng. cloth: chất liệu có tranh
+  function make(packs, { bones, cloth }) {
     // Dang tay ra đúng như lúc nặn, ghi lại vị trí xương, rồi thả tay xuống
     const { hips, chest, arms, fore, thighs, shins, feet, head, flaps } = bones, list = [hips, chest, ...arms, ...fore, ...thighs, ...shins, ...feet, head, ...(flaps.length ? flaps : [hips, hips])];
     arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * OUT));
     const root = hips.parent;
     root.updateMatrixWorld(true);
-    const bonesNow = new THREE.Skeleton(list), meshes = [out.mesh(skinMat)];
-    if (sheet) meshes.push(sheet.mesh(cloth));
+    const bonesNow = new THREE.Skeleton(list), meshes = packs.map((pack, i) => skin(pack, i ? cloth : skinMat));
     for (const m of meshes) {
       hips.add(m), m.updateMatrixWorld(true);
       m.bind(bonesNow, m.matrixWorld);
@@ -380,5 +383,5 @@ const Body = (() => {
     }
   }
 
-  return { make };
+  return { mold, make };
 })();
