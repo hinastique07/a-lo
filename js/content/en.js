@@ -4,6 +4,28 @@
 // Chạy node test/en.test.js để biết còn sót câu nào của ván nhanh.
 const EN = {
   // Khu Bờ Bắc và đoạn đi tìm trọ
+  "Ôm gấu bông chưa ai nhận": "Hug the unclaimed teddy bear",
+  "Mở ngăn tủ nhận hàng": "Open a pickup locker",
+  "Rải thóc cho gà": "Feed the chickens",
+  "Bắt tay bù nhìn": "Shake the scarecrow's hand",
+  "Xoay bi lắc": "Spin the foosball rods",
+  "Lục đồ thanh lý": "Dig through the second-hand pile",
+  "Kéo thử vali": "Try pulling the suitcase",
+  "Ôm một cái. Con gấu không hỏi điểm giữa kỳ, không hỏi bao giờ có người yêu.": "One hug. The bear does not ask about your midterm or your love life.",
+  "Nhãn ghi: người nhận không ghi tên. Con gấu ngồi đó chờ, ai đi ngang cũng ôm ké.": "The label says: no name given. The bear sits and waits, and everyone who walks by steals a hug.",
+  "Ngăn mở sẵn, trong có một thùng nhỏ. Không phải của bạn, khép lại cho người ta.": "The door is already open, with a small box inside. It is not yours, so you close it for them.",
+  "Màn hình nhắc: chỉ bấm mã vào đây. Ai gọi điện xin mã thì cúp máy.": "The screen says: only type your code here. If someone calls asking for it, hang up.",
+  "Thóc rơi xuống, cả chuồng chạy lại. Con trắng giả bộ không quan tâm, rồi ăn nhiều nhất.": "The grain lands and the whole coop runs over. The white one acts bored, then eats the most.",
+  "Gà con mổ trúng chân gà mẹ. Gà mẹ nhìn bạn.": "A chick pecks its mother's foot. The mother looks at you.",
+  "Bắt tay xong rơi ra ba cọng rơm. Bù nhìn vẫn cười, rất chuyên nghiệp.": "Three straws fall out after the handshake. The scarecrow keeps smiling, very professional.",
+  "Chim sẻ đậu trên vai nó từ sáng. Hai bên đã có thỏa thuận.": "A sparrow has sat on its shoulder since morning. They have an agreement.",
+  "Xoay một vòng, thủng lưới. Lưới nhà mình.": "One spin and it is a goal. In your own net.",
+  "Trúng cột! Cả đội đứng im, tại tụi nó dính vô cái cây sắt.": "Off the post! The whole team stands still, because they are stuck on a metal rod.",
+  "Cuốn giáo trình năm ngoái, bên trong ghi sẵn đáp án. Sai hết.": "Last year's textbook with the answers already written in. All of them wrong.",
+  "Cái nồi cơm còn tốt, chỉ thiếu cái nắp, cái ruột và dây điện. À không, đủ mà, mình nhìn lộn.": "The rice cooker works, it only lacks a lid, a pot and a cord. Oh wait, it has them all, you were looking wrong.",
+  "Kéo ra được nửa mét thì nhớ ra: vali này của người ta. Đẩy lại chỗ cũ.": "Half a metre in, you remember this is someone else's suitcase. You push it back.",
+  "Bánh xe kêu lộc cộc. Nghe là muốn về quê liền.": "The wheels clatter. One listen and you want to go home.",
+  // Khu Bờ Bắc và đoạn đi tìm trọ
   "Đẩy kiện hàng lên băng lăn": "Push the parcel up the rollers",
   "Kiện trôi lên một đoạn rồi tuột về. Anh Lộc nói lên được kệ là phải đẩy có tâm.": "The parcel rolls up a bit, then slides back. Lộc says it only reaches the shelf if you push it with heart.",
   "Con lăn kêu rào rào. Bưu Phẩm mở một mắt rồi nhắm lại.": "The rollers rattle. Parcel opens one eye, then closes it.",

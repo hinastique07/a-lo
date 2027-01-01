@@ -19,7 +19,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     // Cỏ mọc thành bụi, chừa lối đi
     for (let i = 0; i < 430; i++) {
       const x = R(33, 14.6), z = R(80, 58.6);
-      if ((z > 66.4 && z < 70) || (x < 23.8 && z > 75) || (x > 17.8 && x < 20.8 && z > 69) || (x > 27.4 && x < 31.4 && z > 72) || Math.hypot((x - 17.5) / 2.8, (z - 62.3) / 2.1) < 1 || Math.hypot((x - 26.7) / 3.3, (z - 61.5) / 1.8) < 1) continue;
+      if ((z > 66.4 && z < 70) || (Math.abs(x - 24.3) < 1.1 && Math.abs(z - 76.5) < 0.9) || (x < 23.8 && z > 75) || (x > 17.8 && x < 20.8 && z > 69) || (x > 27.4 && x < 31.4 && z > 72) || Math.hypot((x - 17.5) / 2.8, (z - 62.3) / 2.1) < 1 || Math.hypot((x - 26.7) / 3.3, (z - 61.5) / 1.8) < 1) continue;
       for (let k = 0; k < 6; k++) kit.blade(dye("blade", k % 2 ? "#5c9a45" : "#86b556"), [x + Math.cos(k * 2.4) * 0.08, 0, z + Math.sin(k * 2.4) * 0.08], [Math.cos(k * 1.7) * 0.5, 1, Math.sin(k * 1.7) * 0.5], 0.13 + (i % 4) * 0.035, 0.018, 0.2);
       if (i % 4 === 0) for (let k = 0; k < 4; k++) { const a = k * 2.1 + i, fx = x + Math.cos(a) * 0.2, fz = z + Math.sin(a) * 0.2; rod(dye("matte", "#5c8a3f"), [fx, 0, fz], [fx, 0.13, fz], 0.005, 4), ball(c(["#fffdf4", "#f5c542", "#f2a7bd"][(i / 4) % 3]), fx, 0.14, fz, 0.026, 0.6); } // bông dại
     }
@@ -144,7 +144,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     F.box(M.sat, hx, 0.03, hd + 0.16, 0.44, 0.015, 0.34), Goods.put(F, Goods.carton(0.42, 0.34, 0.32, 1), hx, 0.046, hd + 0.17), Goods.put(F, Goods.carton(0.38, 0.28, 0.3, 6), hx, 0.39, hd + 0.16, 0.05), F.wall(hx, 0, hd + 0.05, 0.5, 1.2, 0.5);
     motorbike(34.6, 62.4, "#d8352b", EAST_), motorbike(34.6, 63.7, "#d8352b", EAST_);
     for (const q of [62.4, 63.7]) box(gloss("#d8352b"), 33.95, 0.86, q, 0.5, 0.5, 0.52), box(M.trang, 33.95, 1.05, q, 0.51, 0.12, 0.53), sign([["GIAO LẸ 417", 1]], 33.69, 1.11, q, 0.44, 0.1, WEST_, { bg: "#f6f4ec", fg: "#c2242c", lit: false, frame: false });
-    sign([["HÔM NAY", 1.2], ["Gói đã giao: nhiều", 0.9], ["Gói bị mèo nằm: 1", 0.9]], 36.02, 1.7, z + 4.4, 0.95, 0.7, WEST_, { bg: "#1f4a2a", fg: "#ffffff", lit: false });
+    sign([["HÔM NAY", 1.2], ["Gói đã giao: nhiều", 0.9], ["Gói bị mèo nằm: 1", 0.9]], 35.78, 1.7, z + 4.4, 0.95, 0.7, WEST_, { bg: "#1f4a2a", fg: "#ffffff", lit: false });
     for (const q of [-2.4, 2.4]) box(H.LIGHT, 38.4, 3.02, z + q, 1.2, 0.05, 0.12), lampAt.push([38.4, 2.95, z + q, 1, 6]);
   }
 
@@ -334,7 +334,9 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
 
   schoolGate(), laneOut(), kit.flush(false); // hai cái cổng thấy được từ phố và từ trường, để riêng
   const from = scene.children.length;
-  ground(), depot(), house(), yard(), corners(), playground(), backWalls(), kit.flush(false);
+  ground(), depot(), house(), yard(), corners(), playground(), backWalls();
+  const more = buildDoDac({ kit, sign, H, bench, stool, plant, motorbike, thing });
+  more.kho(), more.gam(), kit.flush(false);
   return {
     yard: scene.children.slice(from),
     swings,

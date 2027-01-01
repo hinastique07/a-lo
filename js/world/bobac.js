@@ -559,8 +559,9 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
   const lots = {};
   let wharf = null;
   const group = (name, ...parts) => { const from = scene.children.length; parts.forEach((p) => p()), kit.flush(); lots[name] = scene.children.slice(from); };
+  const more = buildDoDac({ kit, sign, H, bench, stool, plant, motorbike, thing });
   cau(), boKe(), kit.flush();
-  group("giua", gocPho, quangTruong), group("tay", tay, () => (wharf = buildBenGhe(scene, { kit, sign, H, shop, row, bench, palm, boat, bobbing, stall, motorbike, lampAt, thing, look, deep, P3 }))), group("dong", dong);
+  group("giua", gocPho, quangTruong), group("tay", tay, more.tro, () => (wharf = buildBenGhe(scene, { kit, sign, H, shop, row, bench, palm, boat, bobbing, stall, motorbike, lampAt, thing, look, deep, P3 }))), group("dong", dong, more.dong);
   wall(x0 - 0.1, 0, (back + end) / 2, 0.4, 4, back - end), wall(x1 + 0.3, 0, (bank + end) / 2, 0.4, 4, bank - end);
   row(48.6, 84, front, 1);
   kit.flush(false);
