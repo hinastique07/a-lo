@@ -4,6 +4,10 @@
 // Chạy node test/en.test.js để biết còn sót câu nào của ván nhanh.
 const EN = {
   // Khu Bờ Bắc và đoạn đi tìm trọ
+  "Đẩy kiện hàng lên băng lăn": "Push the parcel up the rollers",
+  "Kiện trôi lên một đoạn rồi tuột về. Anh Lộc nói lên được kệ là phải đẩy có tâm.": "The parcel rolls up a bit, then slides back. Lộc says it only reaches the shelf if you push it with heart.",
+  "Con lăn kêu rào rào. Bưu Phẩm mở một mắt rồi nhắm lại.": "The rollers rattle. Parcel opens one eye, then closes it.",
+  // Khu Bờ Bắc và đoạn đi tìm trọ
   "Ông Châu": "Grandpa Châu",
   "Chị Nguyệt": "Nguyệt",
   "Bà Hai Lúa": "Grandma Hai Lúa",

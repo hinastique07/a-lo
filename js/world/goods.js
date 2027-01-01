@@ -30,6 +30,7 @@ const Goods = (() => {
     dua: cell(384, 256, (_, w, h) => { fill("#3a2a5a", 0, 0, w, h * 0.5), fill("#e8792b", 0, h * 0.38, w, h * 0.14); (c.fillStyle = "#ffd45c"), c.beginPath(), c.arc(w / 2, h * 0.46, 30, 0, 7), c.fill(), fill("#2f6b3a", 0, h * 0.5, w, h * 0.5); (c.fillStyle = "#4a4d55"), c.beginPath(), c.moveTo(w * 0.47, h * 0.5), c.lineTo(w * 0.53, h * 0.5), c.lineTo(w * 1.02, h), c.lineTo(-w * 0.02, h), c.fill(); for (let i = 0; i < 6; i++) { const t = (i / 6) ** 1.7; fill("#f3f1ea", w / 2 - 2 - t * 5, h * (0.52 + t * 0.48), 4 + t * 10, 4 + t * 16); } icon("🏎️", w * 0.5, h * 0.82, 64), write(c, "VÒNG 2/3", 48, 20, 90, 17), write(c, "88", w - 44, h - 28, 60, 36), write(c, "km/h", w - 44, h - 10, 50, 11); }),
     quay: cell(384, 256, (_, w, h) => { fill("#f2f4f6", 0, 0, w, h), fill("#1f4f96", 0, 0, w, 32), write(c, "BÁN HÀNG", 12, 17, 200, 17, { align: "left" }); ["#f0b93a", "#e0762f", "#48a35b", "#4f9fd0", "#d96aa6", "#8d5bb0", "#c2353c", "#59b7a5", "#a8642c"].forEach((q, i) => (fill(q, 12 + (i % 3) * 76, 44 + Math.floor(i / 3) * 66, 68, 58, 7), bars(20 + (i % 3) * 76, 88 + Math.floor(i / 3) * 66, 50, 1, "rgb(255 255 255 / 0.85)"))); fill("#ffffff", 244, 44, 128, 150, 6), bars(254, 58, 76, 8, "#9aa5b4", 15), bars(344, 58, 20, 8, "#5a6575", 15), fill("#2f8f55", 244, 202, 128, 40, 7), write(c, "THU TIỀN", 308, 223, 110, 18); }),
     don: cell(384, 256, (_, w, h) => { fill("#e9efe9", 0, 0, w, h), fill("#1f5a3a", 0, 0, w, 36), write(c, "TIẾP NHẬN TIN BÁO", 14, 19, 300, 17, { align: "left" }); ["Họ tên", "Số lạ gọi tới", "Giả làm ai", "Đòi bao nhiêu"].forEach((t, i) => (write(c, t, 16, 58 + i * 40, 120, 13, { align: "left", color: "#2b3a30", weight: 700 }), fill("#ffffff", 140, 46 + i * 40, 226, 25, 4), bars(148, 56 + i * 40, 150, 1, "#8a9a90"))), fill("#c2353c", 236, 212, 130, 30, 6), write(c, "LƯU HỒ SƠ", 301, 228, 110, 14); }),
+    kien: cell(320, 200, (_, w, h) => { fill("#eef2f6", 0, 0, w, h), fill("#d8352b", 0, 0, w, 28), write(c, "KIỆN HÀNG HÔM NAY", 12, 15, 220, 15, { color: "#ffffff", align: "left" }); [["Hẻm 417", "#48a35b", "Đã giao"], ["Chợ", "#eab63a", "Đang đi"], ["Bờ Bắc", "#eab63a", "Đang đi"], ["Trường", "#48a35b", "Đã giao"], ["Mèo nằm", "#d8453f", "Kẹt"]].forEach(([a, q, b], i) => { const y = 36 + i * 28; fill("#ffffff", 10, y, w - 20, 23, 4), fill("#c89b62", 17, y + 5, 14, 13, 2), write(c, a, 40, y + 12, 90, 13, { color: "#25272a", align: "left" }), fill("#c9d0da", 136, y + 9, 60, 5, 2), fill(q, w - 92, y + 4, 74, 15, 7), write(c, b, w - 55, y + 12, 66, 11, { color: "#ffffff" }); }), taskbar(w, h); }),
     phim: cell(384, 256, (_, w, h) => { fill("#0d0f16", 0, 0, w, h); const g = c.createRadialGradient(w / 2, 100, 10, w / 2, 100, 170); g.addColorStop(0, "#f2c179"), g.addColorStop(1, "#27314a"), (c.fillStyle = g), c.fillRect(0, 16, w, 190); icon("🌅", w / 2, 100, 110), write(c, "Tập 417: Ai cũng khóc", w / 2, 190, 300, 16, { weight: 700, edge: "#000000" }), fill("#3a4152", 20, 222, w - 40, 6, 3), fill("#d8453f", 20, 222, 190, 6, 3), fill("#ffffff", 204, 218, 14, 14, 7); }),
     in: cell(384, 256, (_, w, h) => { fill("#aab4c2", 0, 0, w, h), fill("#2b3242", 0, 0, w, 30), write(c, "Luận văn bản cuối (9).pdf", 12, 16, 300, 14, { align: "left", weight: 700 }); for (const x of [70, 204]) fill("#ffffff", x, 44, 114, 158, 2), fill("#2b3242", x + 20, 58, 74, 7, 2), bars(x + 12, 76, 90, 10, "#b8c0cc"); fill("#2f78c4", 128, 212, 128, 32, 7), write(c, "IN 2 MẶT", 192, 229, 110, 15); }),
     so: cell(256, 212, (_, w, h) => { fill("#eef4fb", 0, 0, w, h), fill("#1f4f96", 0, 0, w, 46), write(c, "MỜI BẤM SỐ", w / 2, 25, w * 0.86, 27), write(c, "417", w / 2, 104, w * 0.8, 78, { color: "#c2242c" }), write(c, "trước bạn: 0 người", w / 2, 160, w * 0.84, 20, { color: "#3a4a5a", weight: 700 }), fill("#48a35b", 24, 178, w - 48, 24, 12); }),
@@ -81,6 +82,8 @@ const Goods = (() => {
     chua: cell(128, 128, (_, w, h) => { fill("#f3f1ea", 0, 0, w, h), fill("#c2242c", 0, 0, w, 30), write(c, "CHỮA CHÁY", 64, 16, 118, 18), icon("🔥", 36, 72, 42), icon("👉", 90, 72, 36), write(c, "Rút chốt, bóp cò", 64, 112, 118, 14, { color: "#25272a", weight: 700 }); }),
     gia: ["5K", "10K", "15K", "20K", "25K", "50K"].map((t, i) => cell(64, 48, (_, w, h) => { fill(i % 2 ? "#ffe36a" : "#fffdf2", 0, 0, w, h), fill("#c2242c", 0, 0, w, 11), write(c, t, w / 2, 31, 56, 27, { color: "#c2242c" }); })),
     giay: cell(192, 128, (_, w, h) => { fill("#fffdf5", 0, 0, w, h); for (let i = 0; i < 7; i++) fill("#a9c6e0", 0, 22 + i * 15, w, 1.5); (c.strokeStyle = "#2f4f96"), (c.lineWidth = 2); for (let i = 0; i < 5; i++) { c.beginPath(); for (let x = 12; x < 110 + ((i * 31) % 60); x += 3) c.lineTo(x, 18 + i * 15 + Math.sin(x * 0.9 + i) * 3.5); c.stroke(); } }),
+    nhan: cell(192, 128, (_, w, h) => { fill("#ffffff", 0, 0, w, h), fill("#d8352b", 0, 0, w, 20), write(c, "KIỆN HÀNG", 8, 11, 120, 14, { color: "#ffffff", align: "left" }); for (let i = 0, x = 8; x < 112; i++) { const b = 2 + ((i * 7) % 3); i % 2 || fill("#16181d", x, 28, b, 34), (x += b); } for (let i = 0; i < 49; i++) (i * 5 + (i >> 2)) % 3 && fill("#16181d", 130 + (i % 7) * 7, 28 + Math.floor(i / 7) * 7, 7, 7); for (let i = 0; i < 4; i++) fill("#8b919c", 8, 72 + i * 12, [104, 88, 96, 60][i], 5), fill("#8b919c", 130, 88 + i * 9, 48, 3); }),
+    nhetay: cell(96, 96, (_, w, h) => { fill("#d8352b", 0, 0, w, h), fill("#ffffff", 7, 7, w - 14, h - 32), icon("🥚", w / 2, 36, 42), write(c, "NHẸ TAY", w / 2, h - 13, w - 10, 17, { color: "#ffffff" }); }),
   };
   if (py + row > SIDE) console.warn("Tấm ảnh nhãn hàng đã đầy", py + row);
 
@@ -163,6 +166,37 @@ const Goods = (() => {
 
   // u, y, d là chỗ đặt, ry là xoay quanh trục đứng
   const put = (F, parts, u, y, d, ry = 0) => parts.forEach(([mat, q]) => F.add(mat, q, u, y, d, 0, ry, 0));
+  // ---------- Kiện hàng ----------
+
+  // Thùng giấy: băng keo dán dọc, nhãn mã vạch, tem nhẹ tay hoặc mũi tên in đỏ
+  const sticker = (w, x, y, z) => [PAPER, plane(ART.nhan, w, w * 0.66).translate(x, y, z)];
+  const carton = (w, h, d, k) => [
+    [m(["#c89b62", "#b98a52", "#d3aa72", "#a97b48"][k % 4]), box(w, h, d)], [m("#e3cb97"), box(0.055, h + 0.003, d + 0.004)], [m("#7a5630"), box(w - 0.01, 0.002, 0.005, 0, h + 0.0015, 0)],
+    sticker(Math.min(0.15, w * 0.42), w * 0.26, h * 0.6, d / 2 + 0.003),
+    ...[PI / 2, -PI / 2, PI].map((a, i) => { const [mat, q] = sticker(0.12, d * (i < 2 ? 0.18 : 0), h * 0.6, (i < 2 ? w : d) / 2 + 0.003); return [mat, q.rotateY(a)]; }),
+    ...(k % 3 ? [[RED, box(0.01, h * 0.28, 0.002, -w * 0.32, h * 0.3, d / 2)], [RED, box(0.034, 0.01, 0.002, -w * 0.32, h * 0.55, d / 2)]] : [[PAPER, plane(ART.nhetay, 0.085, 0.085).translate(-w * 0.3, h * 0.58, d / 2 + 0.003)]]),
+  ];
+  // Sáu kiểu kiện: thùng giấy, chồng túi ni lông, hộp nắp màu, bó ống tranh, thùng xốp, phong bì dựng. Trả về cả cỡ để xếp cho khít
+  function parcel(k) {
+    const kind = [0, 1, 0, 2, 0, 3, 1, 0, 4, 0, 5, 2, 0][k % 13], q = ["#3f8f8a", "#5b6470", "#eab63a", "#eceff1", "#d8603f", "#4f7fb8"];
+    if (kind === 0) { const w = 0.3 + ((k * 5) % 4) * 0.06, h = 0.2 + ((k * 7) % 4) * 0.055; return { w, h, parts: carton(w, h, 0.36, k) }; }
+    if (kind === 1) return { w: 0.38, h: 0.3, parts: [0, 1, 2].flatMap((i) => [[g(q[(k + i * 2) % 6]), soft(0.37 - i * 0.03, 0.1, 0.34, (i % 2) * 0.014, i * 0.097, 0)], [g(q[(k + i * 2) % 6]), box(0.34 - i * 0.03, 0.006, 0.38, (i % 2) * 0.014, 0.046 + i * 0.097, 0)], sticker(0.11, 0.06 - i * 0.07, 0.056 + i * 0.097, 0.192)]) };
+    if (kind === 2) return { w: 0.34, h: 0.24, parts: [[M.trang, box(0.32, 0.17, 0.34)], [g(q[k % 6]), box(0.335, 0.075, 0.355, 0, 0.165, 0)], sticker(0.12, 0.06, 0.085, 0.172)] };
+    if (kind === 3) return { w: 0.26, h: 0.22, parts: [[-0.065, 0.06], [0.065, 0.06], [0, 0.17]].flatMap(([x, y], i) => [[m("#b98a52"), cyl(0.056, 0.056, 0.42, 0, -0.21, 0, 16).rotateX(PI / 2).translate(x, y, 0)], [g(q[(k + i) % 6]), cyl(0.059, 0.059, 0.03, 0, 0, 0, 16).rotateX(PI / 2).translate(x, y, 0.2)]]) };
+    if (kind === 4) return { w: 0.44, h: 0.3, parts: [[M.trang, soft(0.42, 0.22, 0.36)], [M.trang, soft(0.435, 0.075, 0.375, 0, 0.222, 0)], [g("#4f9fd0"), box(0.05, 0.3, 0.38, -0.12, 0, 0)], sticker(0.14, 0.08, 0.12, 0.183), [PAPER, plane(ART.nhetay, 0.08, 0.08).translate(-0.02 - 0.19 + 0.02, 0.11, 0.184)]] };
+    return { w: 0.3, h: 0.28, parts: Array.from({ length: 7 }, (_, i) => [m(["#e0b66a", "#eceff1", "#d8a24e"][(i + k) % 3]), box(0.03, 0.25 - (i % 3) * 0.02, 0.33).rotateZ(-0.06).translate(-0.12 + i * 0.04, 0.012, 0)]) };
+  }
+  // Xếp kiện dọc theo mặt kệ từ u0 tới u1, còn hở phía trên thì chồng thêm thùng nhỏ. high: khoảng trống tới tầng trên
+  function parcels(F, u0, u1, y, d, high, k) {
+    for (let u = u0; ; k++) {
+      const one = parcel(k);
+      if (u + one.w > u1) { if (u1 - u < 0.3) return k + 1; continue; }
+      put(F, one.parts, u + one.w / 2, y, d, ((k * 3) % 5 - 2) * 0.025);
+      const left = high - one.h;
+      if (left > 0.13 && k % 13 !== 5) put(F, carton(one.w * 0.72, Math.min(0.17, left - 0.03), 0.27, k + 1), u + one.w / 2, y + one.h + 0.002, d, ((k * 7) % 5 - 2) * 0.05);
+      u += one.w + 0.025;
+    }
+  }
   // Một kệ hàng: mỗi loại đứng thành cụm vài món. edge: mép kệ cách hàng bao xa, để dán bảng giá, 0 là không dán
   function rack(F, u0, u1, y, d, high = 0.22, list = ITEMS.map((_, i) => i).slice(0, FOOD), edge = 0.152) {
     const roll = dice;
@@ -444,5 +478,5 @@ const Goods = (() => {
     return kinds[kind](id, label);
   }
 
-  return { clue, ITEMS, ART, SCREENS, PAPER, SLICK, LIT, item, only, put, rack, books, desk, monitor, keyboard, mouse, tower, headset, pens, mug, pad, till, binder, ream, sack, hang, bin, clock, calendar, award, socket, cooler, extinguisher, wad, incense, incenseBox, candle, ingot, pack, house, lantern, plane, stick, copier, ticketer, fountain, safe, padlock, washbed, eggs, toolboard, corkboard, trophy, kit: { box, soft, cyl, lathe, pipe, ring } };
+  return { clue, carton, parcel, parcels, ITEMS, ART, SCREENS, PAPER, SLICK, LIT, item, only, put, rack, books, desk, monitor, keyboard, mouse, tower, headset, pens, mug, pad, till, binder, ream, sack, hang, bin, clock, calendar, award, socket, cooler, extinguisher, wad, incense, incenseBox, candle, ingot, pack, house, lantern, plane, stick, copier, ticketer, fountain, safe, padlock, washbed, eggs, toolboard, corkboard, trophy, kit: { box, soft, cyl, lathe, pipe, ring } };
 })();

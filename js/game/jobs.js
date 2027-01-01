@@ -20,6 +20,7 @@ const Jobs = (() => {
     if (!long() || run.intro || run.scene || Shift.on) return;
     if (run.game.job && !trial()) return questPage();
     talkEl.hidden = true;
+    if (World.ok) speakUp(null); // máy quay thôi nhìn người vừa nói, hậu cảnh nét lại
     const rows = Object.entries(list).map(([id, x]) => `<li><img src="${portrait(x.boss)}" alt=""><div><h3>${x.name}</h3><p class="small">${x.at}</p><p>${x.play}</p><p class="small">${x.fit}</p></div>${id === run.game.job ? "<b>Đang làm</b>" : button("takeJob", "Chọn", id, "main")}</li>`).join("");
     Fair.show("chapter jobs", `<div><h2 tabindex="-1">Chọn việc làm thêm</h2>
       <p class="lead">Mỗi ca bốn tiếng, công ${vnd(RULES.shiftPay)}, cuối tháng lãnh. Trong tháng 9 còn đổi được, sang tháng 10 là làm tới hết năm nhất. Truyện chính và cái kết của bạn đi theo nghề này.</p>

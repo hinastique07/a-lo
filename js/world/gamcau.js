@@ -64,38 +64,86 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
 
   // Kho Giao Lẹ 417, dựa lưng vô chân cầu
   function depot() {
-    const z = 65.4, card = c("#c99a63"), tape = c("#e6d3a8"), steel = M.sat;
+    const z = 65.4, card = c("#c99a63"), steel = M.sat;
     box(dye("metal", "#d9a13a"), 38.7, 3.32, z, 6, 0.08, 9.4, { rz: -0.07 });
     for (const q of [-4.4, 0, 4.4]) rod(steel, [35.95, 0, z + q], [35.95, 3.5, z + q], 0.055), wall(35.95, 0, z + q, 0.16, 3, 0.16), rod(steel, [35.95, 3.44, z + q], [41.4, 3.08, z + q], 0.04, 6);
     rod(steel, [35.95, 3.46, z - 4.5], [35.95, 3.46, z + 4.5], 0.045);
     sign([["KHO GIAO LẸ 417", 1.5], ["Lẹ nhưng không ẩu", 0.75]], 35.8, 4.05, z, 5.4, 0.86, WEST_, { bg: "#d8352b", fg: "#ffffff" });
-    // Kệ hàng sát tường, thùng đủ cỡ
-    for (const q of [-3.4, 0, 3.4]) {
-      const wide = q ? 2.4 : 2.8;
-      for (const s of [-1, 1]) for (const d of [40.72, 41.24]) box(steel, d, 0, z + q + (s * wide) / 2, 0.05, 2.3, 0.05);
-      for (const y of [0.18, 0.95, 1.7]) {
-        box(M.goSang, 40.98, y, z + q, 0.6, 0.05, wide);
-        if (!q && y > 1.6) continue; // chỗ của Bưu Phẩm
-        for (let at = -wide / 2 + 0.2, i = 0; at < wide / 2 - 0.2; i++) {
-          const w = 0.26 + ((i * 7 + q * 3 + y * 10) % 4) * 0.08, h = 0.22 + ((i * 5 + 3) % 4) * 0.08;
-          box(i % 4 === 2 ? gloss("#4f9fd0") : card, 40.98, y + 0.05, z + q + at + w / 2, 0.42, h, w - 0.03), box(tape, 40.98, y + 0.052 + h, z + q + at + w / 2, 0.43, 0.004, 0.05), box(M.trang, 40.765, y + 0.05 + h * 0.4, z + q + at + w / 2, 0.006, 0.09, 0.12);
-          at += w;
-        }
+    const F = H.frame(41.34, z, WEST_), blue = gloss("#2f5fa8"), org = gloss("#e07b2c"), red = gloss("#d8352b");
+    // Vách tôn sau kệ, che cửa vòm cầu
+    F.box(dye("metal", "#9fb0bb"), 0, 0, 0.02, 9.3, 3.02, 0.04);
+    for (let u = -4.5; u <= 4.5; u += 0.3) F.box(dye("metal", "#8799a5"), u, 0, 0.05, 0.05, 3.02, 0.03);
+    // Ba kệ sắt năm tầng, mỗi kệ một tuyến giao
+    let k = 0;
+    [["TUYẾN BỜ BẮC", "#2f8071"], ["TUYẾN HẺM 417", "#d8352b"], ["TUYẾN CHỢ, TRƯỜNG", "#2f5fa8"]].forEach(([name, color], i) => {
+      const cu = (i - 1) * 2.98, wide = 2.8, from = cu - wide / 2 + 0.06, to = cu + wide / 2 - 0.06;
+      for (const s of [-1, 1]) {
+        const u = cu + (s * wide) / 2;
+        for (const d of [0.12, 0.72]) F.box(blue, u, 0, d, 0.055, 2.72, 0.055), F.box(M.than, u, 0, d, 0.11, 0.015, 0.11);
+        for (let j = 0; j < 5; j++) F.rod(blue, [u, 0.2 + j * 0.5, j % 2 ? 0.12 : 0.72], [u, 0.7 + j * 0.5, j % 2 ? 0.72 : 0.12], 0.011, 5);
       }
-      wall(40.98, 0, z + q, 0.7, 2.3, wide);
-    }
+      for (let r = 0; r < 5; r++) {
+        const y = 0.16 + r * 0.53;
+        for (const d of [0.12, 0.72]) F.box(org, cu, y - 0.075, d, wide - 0.05, 0.06, 0.035);
+        F.box(M.goSang, cu, y - 0.018, 0.42, wide - 0.06, 0.018, 0.6);
+        for (let j = 0; j < 5; j++) F.box(M.trang, from + 0.25 + j * 0.54, y - 0.066, 0.74, 0.12, 0.042, 0.004);
+        if (i === 1 && r === 3) Goods.parcels(F, from, cu - 0.72, y, 0.42, 0.42, 9), Goods.parcels(F, cu + 0.36, to, y, 0.42, 0.42, 4); // giữa kệ là chỗ nằm của Bưu Phẩm
+        else k = Goods.parcels(F, from, to, y, 0.42, 0.42, k);
+      }
+      F.sign([[name, 1]], cu, 2.84, 0.74, 2.5, 0.24, { bg: color, fg: "#ffffff", lit: false, frame: false });
+      F.wall(cu, 0, 0.42, wide, 2.7, 0.66);
+    });
     cat(40.95, 1.75, z - 0.2, WEST_, "#d9822b", "#8a4a1c", "mèo Bưu Phẩm");
-    sign([["BƯU PHẨM", 1.2], ["Quản lý kho", 0.8]], 40.66, 1.62, z + 0.75, 0.62, 0.2, WEST_, { bg: "#fff1c9", fg: "#5a2a14", lit: false });
-    // Bàn nhận hàng: cân, sổ, băng keo
-    box(M.go, 37.6, 0.78, z, 0.75, 0.06, 2.2), wall(37.6, 0, z, 0.75, 0.9, 2.2);
-    for (const s of [-1, 1]) for (const d of [-0.3, 0.3]) box(M.goToi, 37.6 + d, 0, z + s, 0.07, 0.78, 0.07);
-    box(gloss("#2f5fa8"), 37.6, 0.84, z - 0.7, 0.36, 0.08, 0.36), box(M.inox, 37.6, 0.92, z - 0.7, 0.4, 0.02, 0.4), box(card, 37.6, 0.94, z - 0.7, 0.28, 0.2, 0.26);
-    box(gloss("#c93a40"), 37.55, 0.84, z + 0.1, 0.3, 0.03, 0.22), box(M.trang, 37.55, 0.872, z + 0.1, 0.27, 0.006, 0.19);
-    add(tape, new THREE.TorusGeometry(0.06, 0.025, 8, 20), place(37.55, 0.87, z + 0.6, PI / 2));
-    // Chồng thùng chờ giao, xe đẩy, hai chiếc xe giao hàng
-    for (const [x, q, y, w] of [[36.7, 3.5, 0, 0.6], [37.3, 3.6, 0, 0.55], [36.95, 3.5, 0.5, 0.5], [39.6, -3.9, 0, 0.6]]) box(card, x, y, z + q, w, 0.46, w), box(tape, x, y + 0.462, z + q, w + 0.004, 0.004, 0.07), y || wall(x, 0, z + q, w, 0.9, w);
+    F.sign([["BƯU PHẨM, QUẢN LÝ KHO", 1]], -0.18, 1.675, 0.765, 0.84, 0.1, { bg: "#fff1c9", fg: "#5a2a14", lit: false, frame: false });
+
+    // Quầy gửi nhận: cân điện tử, máy tính, máy in nhãn, súng quét mã
+    const at = 3.64, top = 1;
+    F.box(M.than, 0, 0, at, 3.5, 0.09, 0.56), F.box(red, 0, 0.09, at, 3.6, 0.86, 0.62), F.box(M.trang, 0, 0.3, at, 3.61, 0.1, 0.632), F.box(M.goSang, 0, 0.95, at, 3.76, 0.05, 0.76), F.wall(0, 0, at, 3.7, 1, 0.74);
+    F.sign([["GIAO LẸ 417", 1]], 0, 0.66, at + 0.325, 1.7, 0.28, { bg: "#d8352b", fg: "#ffffff", lit: false, frame: false });
+    for (const [u, name] of [[-1, "GỬI HÀNG"], [1, "NHẬN HÀNG"]]) { F.sign([[name, 1]], u, 2.62, at + 0.1, 1.3, 0.3, { bg: "#ffd45c", fg: "#5a2a14", lit: false }), sign([[name, 1]], 41.34 - at + 0.04, 2.62, z + u, 1.3, 0.3, EAST_, { bg: "#ffd45c", fg: "#5a2a14", lit: false }); for (const s of [-0.5, 0.5]) F.rod(M.than, [u + s, 2.76, at + 0.08], [u + s, 3.4, at + 0.08], 0.008, 5); }
+    F.box(blue, -1.25, top, at, 0.46, 0.06, 0.44), F.box(M.inox, -1.25, top + 0.06, at, 0.48, 0.02, 0.46), F.rod(M.than, [-1.56, top, at], [-1.56, top + 0.42, at], 0.014), F.box(M.than, -1.56, top + 0.4, at, 0.2, 0.13, 0.05), F.sign([["2,4 kg", 1]], -1.56, top + 0.465, at + 0.028, 0.17, 0.09, { bg: "#0d2b1c", fg: "#8ff0a8", lit: true, frame: false });
+    Goods.put(F, Goods.carton(0.36, 0.25, 0.3, 3), -1.25, top + 0.08, at, 0.1);
+    Goods.desk(F, 0.95, top, at - 0.08, { screen: "kien", way: -1, pad: "#d8352b" });
+    F.box(M.than, 0.38, top, at - 0.1, 0.2, 0.16, 0.22), F.box(M.xam, 0.38, top + 0.16, at - 0.1, 0.16, 0.02, 0.18), F.add(Goods.PAPER, Goods.plane(Goods.ART.nhan, 0.13, 0.086), 0.38, top + 0.06, at + 0.05, -0.7), F.add(Goods.PAPER, Goods.plane(Goods.ART.nhan, 0.13, 0.086), 0.36, top + 0.004, at + 0.14, -PI / 2, 0, 0.2); // máy in nhãn
+    F.box(M.than, -0.72, top, at - 0.05, 0.1, 0.03, 0.1), F.rod(M.than, [-0.72, top + 0.03, at - 0.05], [-0.72, top + 0.2, at - 0.02], 0.018, 8), F.box(gloss("#eab63a"), -0.72, top + 0.17, at + 0.01, 0.07, 0.06, 0.15, { rx: 0.25 }); // súng quét mã
+    F.add(card, new THREE.TorusGeometry(0.055, 0.022, 8, 20), -0.42, top + 0.078, at, 0, PI / 2), F.box(red, -0.42, top, at, 0.06, 0.05, 0.2); // băng keo trên đế cắt
+    Goods.put(F, Goods.pad(), -0.12, top, at + 0.06, 0.1), Goods.put(F, Goods.pens("#2f5fa8"), 0.1, top, at - 0.08);
+    Goods.put(F, Goods.parcel(1).parts, 1.58, top, at + 0.08, 0.1);
+
+    // Băng lăn dốc nhẹ từ quầy lên kệ: đẩy kiện lên, buông tay thì nó tuột về
+    const roll = -2.72, high = (d) => 0.86 - d * 0.07;
+    for (const s of [-0.29, 0.29]) F.rod(blue, [roll + s, high(1), 1], [roll + s, high(3.6), 3.6], 0.032, 8);
+    for (let d = 1.06; d < 3.58; d += 0.115) F.add(M.inox, new THREE.CylinderGeometry(0.024, 0.024, 0.54, 10), roll, high(d) + 0.014, d, 0, 0, PI / 2);
+    for (const d of [1.15, 2.3, 3.45]) { for (const s of [-0.29, 0.29]) F.rod(blue, [roll + s, 0, d], [roll + s, high(d), d], 0.024, 8); F.rod(blue, [roll - 0.29, 0.25, d], [roll + 0.29, 0.25, d], 0.016, 6); }
+    F.box(org, roll, high(3.6) - 0.02, 3.62, 0.6, 0.12, 0.03), F.wall(roll, 0, 2.3, 0.64, 1, 2.7);
+    for (const [d, n] of [[1.3, 4], [1.82, 3], [3.3, 2]]) Goods.put(F, Goods.carton(0.4, 0.26, 0.36, n), roll, high(d) + 0.055, d, PI);
+    thing("Đẩy kiện hàng lên băng lăn", [41.34 - 3.3, high(3.3) + 0.045, z + roll], [0.44, 0.3, 0.46], "banglan");
+
+    // Hai lồng xe chở hàng ở đầu bắc
+    for (const [d, n] of [[4.86, 5], [3.98, 21]]) {
+      const u = -4.05, w = 0.4, t = 0.34;
+      F.box(blue, u, 0.14, d, 0.84, 0.05, 0.72);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) F.rod(M.inox, [u + a * w, 0.19, d + b * t], [u + a * w, 1.6, d + b * t], 0.016, 8), F.ball(M.than, u + a * 0.34, 0.07, d + b * 0.28, 0.065);
+      for (const y of [0.55, 0.95, 1.35, 1.6]) for (const b of [-1, 1]) F.rod(M.inox, [u - w, y, d + b * t], [u + w, y, d + b * t], 0.009, 6), b < 0 || F.rod(M.inox, [u - w, y, d - t], [u - w, y, d + t], 0.009, 6);
+      for (let i = 1; i < 7; i++) for (const b of [-1, 1]) F.rod(M.inox, [u - w + i * 0.114, 0.19, d + b * t], [u - w + i * 0.114, 1.6, d + b * t], 0.005, 5);
+      for (let r = 0; r < 4; r++) for (const s of [-0.19, 0.19]) Goods.put(F, Goods.carton(0.35 - ((r + n) % 2) * 0.03, 0.3, 0.5, n + r * 2 + (s > 0)), u + s, 0.19 + r * 0.303, d, ((r + n) % 3 - 1) * 0.03);
+      F.wall(u, 0, d, 0.86, 1.6, 0.74);
+    }
+    // Hai pallet hàng chờ giao, xe đẩy tay
+    for (const [d, n, tall] of [[4.35, 2, 3], [2.95, 11, 2]]) {
+      const u = 3.72;
+      for (const s of [-0.45, 0, 0.45]) F.box(M.goSang, u + s, 0, d, 0.1, 0.1, 1.04); for (let i = 0; i < 6; i++) F.box(M.goSang, u, 0.1, d - 0.45 + i * 0.18, 1.08, 0.025, 0.13);
+      for (let r = 0; r < tall; r++) for (const a of [-1, 1]) for (const b of [-1, 1]) Goods.put(F, Goods.carton(0.5, 0.36, 0.48, n + r + (a > 0) + (b > 0) * 2), u + a * 0.255, 0.125 + r * 0.364, d + b * 0.245, ((r + a + b + 9) % 3 - 1) * 0.02);
+      tall < 3 && Goods.put(F, Goods.parcel(1).parts, u - 0.2, 0.853, d, 0.3);
+      F.wall(u, 0, d, 1.1, 0.13 + tall * 0.364, 1.06);
+      for (const [a, w, t] of [[0.62, 1.34, 0.05], [-0.62, 1.34, 0.05]]) F.box(c("#eab63a"), u, 0.012, d + a, w, 0.006, t); for (const a of [-0.65, 0.65]) F.box(c("#eab63a"), u + a, 0.012, d, 0.05, 0.006, 1.2);
+    }
+    const hx = 3.2, hd = 5.5;
+    for (const s of [-0.19, 0.19]) F.rod(red, [hx + s, 0.1, hd], [hx + s, 1.25, hd - 0.28], 0.018, 8), F.add(M.than, new THREE.CylinderGeometry(0.11, 0.11, 0.05, 20), hx + s * 1.25, 0.11, hd - 0.1, 0, 0, PI / 2);
+    for (const y of [0.35, 0.75, 1.25]) { const d = hd - ((y - 0.1) / 1.15) * 0.28; F.rod(red, [hx - 0.19, y, d], [hx + 0.19, y, d], 0.014, 8); }
+    F.box(M.sat, hx, 0.03, hd + 0.16, 0.44, 0.015, 0.34), Goods.put(F, Goods.carton(0.42, 0.34, 0.32, 1), hx, 0.046, hd + 0.17), Goods.put(F, Goods.carton(0.38, 0.28, 0.3, 6), hx, 0.39, hd + 0.16, 0.05), F.wall(hx, 0, hd + 0.05, 0.5, 1.2, 0.5);
     motorbike(34.6, 62.4, "#d8352b", EAST_), motorbike(34.6, 63.7, "#d8352b", EAST_);
-    for (const q of [62.4, 63.7]) box(gloss("#d8352b"), 33.95, 0.86, q, 0.5, 0.5, 0.52), box(M.trang, 33.95, 1.05, q, 0.51, 0.12, 0.53);
+    for (const q of [62.4, 63.7]) box(gloss("#d8352b"), 33.95, 0.86, q, 0.5, 0.5, 0.52), box(M.trang, 33.95, 1.05, q, 0.51, 0.12, 0.53), sign([["GIAO LẸ 417", 1]], 33.69, 1.11, q, 0.44, 0.1, WEST_, { bg: "#f6f4ec", fg: "#c2242c", lit: false, frame: false });
     sign([["HÔM NAY", 1.2], ["Gói đã giao: nhiều", 0.9], ["Gói bị mèo nằm: 1", 0.9]], 36.02, 1.7, z + 4.4, 0.95, 0.7, WEST_, { bg: "#1f4a2a", fg: "#ffffff", lit: false });
     for (const q of [-2.4, 2.4]) box(H.LIGHT, 38.4, 3.02, z + q, 1.2, 0.05, 0.12), lampAt.push([38.4, 2.95, z + q, 1, 6]);
   }
