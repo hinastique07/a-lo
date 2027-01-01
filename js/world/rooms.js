@@ -563,7 +563,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       F.plant(-side + 0.3, -0.45, 1.15, "dai"), fan(F, -0.5, -1.9), fan(F, side - 1.2, -3.6);
       Goods.hang(Bw(F, D), [["dongho", 2.0 > side - 0.3 ? side - 0.4 : 2.0, 2.3, "#1f4f96"]]), Goods.hang(Rw(F, w, -1.3), [["chua", 0.2, 0.9], ["lich", -0.35, 1.4]]), Goods.hang(Lw(F, w, -4), [["lanh", 0, 2.4], ["khen", 0, 1.55]]), set(F, Goods.bin("#1f4f96"), side - 0.3, 0, -1.75);
       thing(F, "Bấm lấy số thứ tự", -1.5, 0.6, -0.72, 0.4, 0.7, 0.4, "bocso"), thing(F, "Coi bảng nhận mặt", -side + 0.05, 1.2, -2, 0.3, 1.2, 2.5, "nhanmat"), thing(F, "Coi tủ tang vật", t, 0.45, z + 0.1, 1.7, 0.9, 0.7, "tangvat"), thing(F, "Rót ly nước lọc", side - 0.28, 0.5, -0.55, 0.45, 0.9, 0.45, "nuocloc");
-      thing(F, "Ngồi trực đường dây nóng, 20 phút", u + 0.1, 0.74, d, 1.5, 0.5, 0.6, "", "hotline");
+      thing(F, "Ngồi trực đường dây nóng", u + 0.1, 0.74, d, 1.5, 0.5, 0.6, "", "hotline");
     },
     // Nhà văn hóa xóm: bàn họp phủ khăn đỏ, thùng thư phản ánh, bàn loa phát thanh, trống
     todanpho(F, w, D) {
@@ -600,7 +600,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       fan(F, 0.2, -2.6);
       Goods.hang(Lw(F, w, -3.6), [["lich", 0, 1.5], ["dongho", 0.1, 2.25, "#a8242c"]]), Goods.hang(Rw(F, w, -2.6), [["khen", 0, 1.75], ["khen", 0.5, 1.75], ["o", 0.3, 0.4]]), line(F, 4, -0.35, 0.95, 0.755, -2.18, (i) => Goods.mug(i % 2 ? "#f3f1ea" : "#b8d8e8"));
       thing(F, "Đánh trống tổ dân phố", x, 0.45, z + 0.1, 0.6, 0.6, 0.5, "trongto"), thing(F, "Đọc bảng tin của tổ", -side + 0.05, 1.1, -2, 0.3, 1.2, 2, "bangtin");
-      thing(F, "Đọc loa phát thanh, 15 phút", u + 0.1, 0.86, d, 1.6, 0.5, 0.6, "", "loudspeak"), thing(F, "Soạn thùng thư phản ánh, 20 phút", side - 0.16, 0.9, -1.3, 0.4, 0.7, 0.6, "", "sortMail"), thing(F, "Soạn thùng thư phản ánh, 20 phút", 0.3, 0.74, -2.42, 1.5, 0.3, 0.5, "", "sortMail");
+      thing(F, "Đọc loa phát thanh", u + 0.1, 0.86, d, 1.6, 0.5, 0.6, "", "loudspeak"), thing(F, "Soạn thùng thư phản ánh", side - 0.16, 0.9, -1.3, 0.4, 0.7, 0.6, "", "sortMail"), thing(F, "Soạn thùng thư phản ánh", 0.3, 0.74, -2.42, 1.5, 0.3, 0.5, "", "sortMail");
     },
     // Quán chè của ngoại bán kênh, dùng cho căn nào chưa có đồ riêng
   };

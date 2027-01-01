@@ -20,15 +20,10 @@ const Toys = (() => {
     nuoc: [6000, "Nước suối", ["Nước lạnh. Đi bộ nãy giờ, uống vô tỉnh hẳn."]],
     mi: [9000, "Mì ly", ["Đổ nước sôi, đợi ba phút. Phút thứ hai là mở nắp rồi.", "Mì ly ăn ở quầy nhìn ra đường. Coi như đi nhà hàng."]],
   };
-  // Mỗi thứ tốn mấy phút rảnh. Không có tên trong đây thì không tốn
-  const MINUTES = { bapnuoc: 10, traicay: 10, banhnha: 10, xethu: 5, cannang: 5, docao: 5, domat: 5, toroi: 5, mohinh: 10, caulong: 20, voituot: 5, xichdu: 10, vephan: 10, vietthu: 10, kem: 10, lon: 5, daxay: 10, che: 15, banhtrang: 15, hoa: 10, banhbao: 10, nuoc: 5, hutieuto: 20, comtam: 20, trasua: 15, banhsu: 10, photo: 10, muasach: 10, kemchuoi: 10, keodua: 5, denlong: 10, bongden: 5, mitrung: 20,
-    gapthu: 5, maynuoc: 5, banbi: 5, vong: 20, sachcu: 10, sach: 10, thuvien: 20, choinet: 30, bongban: 20, khan: 10, nonla: 10, kinh: 10, loco: 5, coituong: 10, xoayvai: 5, dan: 10, hosen: 10, choi: 15, maytinh: 20, hatthu: 10, clbco: 20, vuonrau: 15, danttrong: 10,
-    pho: 20, xiennuong: 10, keobong: 5, nuocmia: 5, bapnuong: 10, chuphinh: 5, bancotest: 15, conquay: 5, baocat: 10, nangta: 15, maychay: 20, bandap: 5, dacau: 15, coco: 15, truotvan: 15, aloto: 5, xe: 5 };
-  const LATE = "Hết giờ rảnh rồi. Vô việc chính của buổi này trước: đi học, đi làm, đi gặp ai đó. Không thì về giường ngủ tới sáng mai.";
-  const STUCK = { gio: LATE, vat: "Tuần này hết tiền tiêu vặt rồi. Thứ Hai tới lại có.", vi: "Trong ví không đủ tiền. Để bữa khác." };
+  const STUCK = { vat: "Tuần này hết tiền tiêu vặt rồi. Thứ Hai tới lại có.", vi: "Trong ví không đủ tiền. Để bữa khác." };
   let stuck = ""; // vì sao vừa rồi không mua được
-  function pay(price, note, id) {
-    stuck = STUCK[buySmall(run.game, price, MINUTES[id] ?? 0, note)] ?? "";
+  function pay(price, note) {
+    stuck = STUCK[buySmall(run.game, price, note)] ?? "";
     Sound.play(stuck ? "wrong" : "coin");
     syncWorld();
     return !stuck;
@@ -62,7 +57,7 @@ const Toys = (() => {
   });
   function buy(id) {
     const [price, note, lines] = GOODS[id];
-    if (!pay(price, note, id)) return say(stuck), false;
+    if (!pay(price, note)) return say(stuck), false;
     setTimeout(() => Sound.play("munch"), 700);
     Fun.count("an");
     return next(id, lines);
@@ -118,6 +113,7 @@ const Toys = (() => {
     suong: { lines: ["Chiều ra hành lang ngồi, gió kênh mát lắm con.", "Trọ của cô có nội quy một dòng: thấy mưa thì kéo đồ giùm nhau.", "Chồng cô chèo đò ngang khúc này hai chục năm. Có cầu rồi thì ổng chèo ngang cho đỡ nhớ."], bye: "Dạ, để con ra hóng gió" },
     bong: { lines: ["Đồ trắng bên này, đồ màu bên kia, đồ hôi thì con tự biết đem ra hiên.", "Tuần này cô nhặt được mười một chiếc vớ. Không có đôi nào hết.", "Trong túi quần khách có gì cô cũng trả lại. Hôm qua trả lại được một lời hứa viết trên giấy."], bye: "Dạ, con đem đồ qua sau" },
     lua: { lines: ["Cây này ba ngày tưới một lần. Tưới mỗi ngày là yêu quá hóa úng.", "Sen đá hợp với sinh viên lắm: thiếu nước, thiếu nắng, vẫn cười.", "Nói chuyện với cây thì cây mau lớn. Em thử kể chuyện thi cử coi, nó rụng lá liền."], bye: "Để em về đo cái cửa sổ" },
+    muoi: { lines: ["Ghe về từ bốn giờ sáng. Cam này hái hôm qua, còn nguyên cuống.", "Coi xoài thì ngửi cái cuống, đừng bóp trái của chú.", "Dưa hấu gõ nghe bộp bộp là chín. Gõ hoài thì mua giùm chú một trái."], bye: "Dạ, con đi một vòng đã" },
     chau: { lines: ["Xe kêu cót két là nó đang đòi dầu. Người kêu cót két thì ông chịu.", "Chiếc này ông đi từ hồi con cháu chưa có. Giờ nó vẫn chạy, ông thì dắt.", "Bơm miễn phí. Vá thì hai chục. Kể chuyện đời thì ông trả tiền cho cháu."], bye: "Dạ, để con dắt xe qua" },
     nghiem: { lines: ["Mười giờ rưỡi khóa cổng. Mười giờ hai chín chú vẫn còn hiền.", "Tên chú là Nghiêm. Tính thì không, mà khỏi nói cho tụi nó biết.", "Phòng nào nấu lẩu là chú biết liền. Tại chú thèm."], bye: "Dạ, em về đúng giờ" },
     diep: { lines: ["Nhẹ chân nha, có ba đứa vừa ngủ trưa dậy để chuẩn bị ngủ chiều.", "Nhà này nhận mèo lạc, chó đi chơi, với người cần ngồi yên một chút.", "Bạn Miu trà sữa qua đây hoài. Bạn đó nói tới thăm họ hàng."], bye: "Dạ, em đi nhẹ ra" },
@@ -130,12 +126,12 @@ const Toys = (() => {
   function chat(who, text) {
     if (!FOLKS[who]) return Ward.meet(who, text); // người ở đồn công an và nhà tổ dân phố
     const f = FOLKS[who];
-    const options = (f.buys ?? []).map((id) => ["buyFrom", `${GOODS[id][1]}, ${vnd(GOODS[id][0])}${MINUTES[id] ? `, ${MINUTES[id]} phút` : ""}`, `${who}:${id}`]);
+    const options = (f.buys ?? []).map((id) => ["buyFrom", `${GOODS[id][1]}, ${vnd(GOODS[id][0])}`, `${who}:${id}`]);
     if (f.wears) {
-      for (const [id, name, price] of WEARS) options.push((run.fun.tuDo ?? []).includes(id) ? ["wearAbi", run.fun.abiDo === id ? `${name}: cởi ra` : `${name}: mặc vô`, id] : ["wearAbi", `${name}, ${vnd(price)}, ${MINUTES[id]} phút`, id]);
+      for (const [id, name, price] of WEARS) options.push((run.fun.tuDo ?? []).includes(id) ? ["wearAbi", run.fun.abiDo === id ? `${name}: cởi ra` : `${name}: mặc vô`, id] : ["wearAbi", `${name}, ${vnd(price)}`, id]);
     }
     if (f.extra) options.push(f.extra);
-    options.unshift(...Nha.offer(who), ...Jobs.offer(who));
+    options.unshift(...Bac.offer(who), ...Nha.offer(who), ...Jobs.offer(who));
     if (who === "habibo" && Stage.wants("qua")) options.unshift(["giftMom", `Hộp bánh Tết cho mẹ, ${vnd(TET.gift)}`]);
     talk(who, text ?? Nha.after(who) ?? next(who, f.lines), [...options, ["endTalk", f.bye]]);
   }
@@ -143,6 +139,7 @@ const Toys = (() => {
   // ---------- Đồ vật ----------
 
   const LINES = {
+    daiphun: ["Đồng xu chạm nước, lăn hai vòng rồi nằm yên.", "Dưới đáy hồ toàn xu. Không đồng nào của bạn, trừ đồng vừa rồi.", "Nước bắn lên mát cả mặt."],
     cannang: ["Kim nhảy qua, nhảy lại, rồi chọn con số làm mình buồn.", "Bỏ balo xuống cân lại. Nhẹ hơn hẳn. Balo nặng thiệt chứ không phải mình."],
     tuthuoc: ["Hộp nào cũng có số đăng ký, hạn dùng, tên nhà máy. Nhìn ngay ngắn thấy khỏe ngang.", "Có hộp vitamin hình con gấu. Dưới ghi: gấu nào cũng chỉ một viên mỗi ngày."],
     tudt: ["Cái máy gập, cái máy trượt, cái máy có ăng ten. Bảo tàng của những cuộc gọi lỡ.", "Giá ghi: máy cũ, nghĩa tình còn mới."],
@@ -187,7 +184,7 @@ const Toys = (() => {
     heodat: ["Lắc nghe leng keng. Mười hai đồng tiền lẻ, giàu theo kiểu ồn ào.", "Con heo nhìn mình. Mình nhìn con heo. Cuối tháng tính tiếp.", "Có tờ giấy dán dưới bụng: chỉ đập khi thật sự cần, trà sữa không tính."],
     tuoicay: ["Tưới một chút thôi. Lần trước tưới nhiều quá, nó bơi.", "Có một lá mới mọc. Cả phòng họp lại coi.", "Cây xương rồng nhà người ta bảy năm không chết. Cây này cần động viên."],
     binhnuoc: ["Nước mát. Bình này hai đứa thay phiên vác, tháng này tới lượt Khang.", "Uống nước đi. Cà phê không tính là nước."],
-    dongho: ["Đồng hồ chạy đúng giờ, chỉ có mình là hay trễ.", "Đi học, đi làm hay đi gặp ai đều mất bốn tiếng. Đi ăn thì vài phút."],
+    dongho: ["Đồng hồ chạy đúng giờ, chỉ có mình là hay trễ.", "Đi học, đi làm hay đi gặp ai đều mất bốn tiếng. Đi dạo thì nhớ ngó đồng hồ."],
     chuongxe: ["Kính coong! Cả phố quay lại nhìn.", "Kính coong. Tiếng chuông hiền ghê."],
     choca: ["Mấy con cá ùa tới giành vụn bánh mì.", "Con cá to nhất lúc nào cũng tới sau cùng. Vậy mà ăn nhiều nhất.", "Rắc từ từ thôi, cho con nhỏ ăn với."],
     bocau: ["Bầy bồ câu bay vù lên, lượn một vòng rồi đáp xuống chỗ khác."],
@@ -227,13 +224,13 @@ const Toys = (() => {
     giochay: ["Quê Ngoại 7 giờ, Biển Xa 9 giờ, Ngủ Nướng thì không có chuyến.", "Chuyến cuối ghi: 17 giờ, trễ thì mai. Ngắn gọn mà thấm."],
     dacau: ["Tâng được bốn cái. Cái thứ năm trái cầu đi thăm mái nhà.", "Đá qua, không ai đá lại. Trái cầu nằm đó, hai bên nhìn nhau."],
     coco: ["Hai ông cụ nhìn bàn cờ mười phút. Một ông ngủ rồi, chưa biết ông nào.", "\"Chiếu!\" Ông kia nói: \"Trải đi.\" Ván cờ dừng lại để cãi chuyện chiếu nào."],
-    aloto: ["Áp tai vô. Nghe tiếng gió, tiếng xe, với tiếng mình: à lố?", "Cái điện thoại to bằng căn phòng mà vẫn không ai gọi. Thoải mái ghê."],
+
     thapdongho: ["Đồng hồ chạy đúng giờ. Cả khu này chỉ có nó là chưa từng trễ.", "Con chim đậu lên kim phút. Năm phút vừa rồi dài hơn bình thường."],
     truotvan: ["Trượt được hai mét! Một mét là trượt, mét kia là té.", "Đứng lên ván, ván đi trước, mình đi sau. Hai đứa chưa thống nhất."],
     thangmay: ["Bấm nút. Đèn sáng. Thang máy số hai trả lời: Kẹt.", "Thang từ từ xuống tầng 3, suy nghĩ, rồi lên lại tầng 5."],
     batquat: [["Bật quạt. Mát.", "Quạt quay lại rồi. Giấy tờ trên bàn bay lên chào."], ["Tắt quạt. Im ru.", "Quạt dừng. Nghe được cả tiếng thạch sùng."]],
   };
-  const SOUNDS = { cannang: "squeak", tuthuoc: "paper", tudt: "click", oplung: "click", buukien: "paper", vietthu: "paper", domat: "paper", bandotau: "paper", toroi: "paper", thungca: "pour", gieng: "pour", caulong: "clack", voituot: "slip", xichdu: "squeak", vephan: "paper", bocso: "belling", nhanmat: "paper", tangvat: "paper", nuocloc: "pour", trongto: "trong", bangtin: "paper", hosen: "pour", maytinh: "click", hatthu: "boing", clbco: "clack", vuonrau: "pour", bangclb: "paper", banbi: "clack", danttrong: "badum", thutro: "paper", loco: "jump", coituong: "clack", xoayvai: "squeak", cachep: "pour", dan: "dan", heodat: "coin", tuoicay: "pour", binhnuoc: "pour", dongho: "click", chuongxe: "belling", chiakhoa: "belling", okhoa: "clack", sachcu: "paper", noiquy: "paper", thuvien: "paper", choinet: "slip", bongban: "bonk", choca: "pour", tumat: "whoosh", trong: "trong", thungrac: "clack", hopthu: "clack", trada: "pour", sach: "paper", bao: "paper", meo: "meo", bocau: "flap", mi: "clack", maygiat: "pour", tuido: "paper", hoca: "pour", meongu: "meo", chuotchay: "squeak", bancotest: "clack", conquay: "whoosh", baocat: "bonk", nangta: "clack", maychay: "squeak", docam: "clack", bomxe: "whoosh", bandap: "squeak", giochay: "paper", dacau: "bonk", coco: "clack", aloto: "ring", truotvan: "slip", thangmay: "belling" };
+  const SOUNDS = { cannang: "squeak", tuthuoc: "paper", tudt: "click", oplung: "click", buukien: "paper", vietthu: "paper", domat: "paper", bandotau: "paper", toroi: "paper", thungca: "pour", gieng: "pour", caulong: "clack", voituot: "slip", xichdu: "squeak", vephan: "paper", bocso: "belling", nhanmat: "paper", tangvat: "paper", nuocloc: "pour", trongto: "trong", bangtin: "paper", hosen: "pour", maytinh: "click", hatthu: "boing", clbco: "clack", vuonrau: "pour", bangclb: "paper", banbi: "clack", danttrong: "badum", thutro: "paper", loco: "jump", coituong: "clack", xoayvai: "squeak", cachep: "pour", dan: "dan", heodat: "coin", tuoicay: "pour", binhnuoc: "pour", dongho: "click", chuongxe: "belling", chiakhoa: "belling", okhoa: "clack", sachcu: "paper", noiquy: "paper", thuvien: "paper", choinet: "slip", bongban: "bonk", choca: "pour", tumat: "whoosh", trong: "trong", thungrac: "clack", hopthu: "clack", trada: "pour", sach: "paper", bao: "paper", meo: "meo", bocau: "flap", mi: "clack", maygiat: "pour", tuido: "paper", hoca: "pour", meongu: "meo", chuotchay: "squeak", bancotest: "clack", conquay: "whoosh", baocat: "bonk", nangta: "clack", maychay: "squeak", docam: "clack", bomxe: "whoosh", bandap: "squeak", giochay: "paper", dacau: "bonk", coco: "clack", daiphun: "coin", truotvan: "slip", thangmay: "belling" };
   const DOES = {
     hosen: () => (World.street.campus.yard.fed = 9),
     choca: () => (town.fed = 7),
@@ -245,9 +242,6 @@ const Toys = (() => {
 
   const actions = {
     toy(kind) {
-      const free = !GOODS[kind] && !["maynuoc", "gapthu"].includes(kind);
-      if (free && !pass(run.game, MINUTES[kind.split(":")[0]] ?? 0)) return say(LATE);
-      if (free) syncWorld();
       if (kind.startsWith("vong:")) {
         World.ride("vong", +kind.slice(5)), Fun.count("choi"), Sound.play("squeak");
         return say(next("vong", [isTouch ? "Kéo cần lái để đưa võng, bấm Nhảy để ngồi dậy." : "Giữ W để đưa võng. Bấm phím cách để ngồi dậy.", "Cót két, cót két. Trời xanh ghê.", "Nằm xuống là quên mất định đi đâu."]));
@@ -262,7 +256,7 @@ const Toys = (() => {
     // Máy gắp thú: cái kẹp chạy qua, hạ xuống, rồi mới biết trúng hay trật
     claw() {
       if (gripping) return;
-      if (!pay(5000, "Gắp thú", "gapthu")) return say(stuck);
+      if (!pay(5000, "Gắp thú")) return say(stuck);
       gripping = true;
       town.claw = 3;
       say("Cái kẹp chạy ra... hạ xuống...");
@@ -288,7 +282,6 @@ const Toys = (() => {
     },
     // Xe buýt 417 chạy vòng hai bên kênh, đỡ phải lội bộ
     busTo(stop) {
-      if (!pass(run.game, MINUTES.xe)) return say(LATE);
       Sound.play("belling");
       fade(stop === "xenam" ? "Xe buýt 417 chạy về cổng trường" : "Xe buýt 417 chạy qua Bờ Bắc", () => World.goTo(stop));
     },
@@ -308,7 +301,7 @@ const Toys = (() => {
     wearAbi(id) {
       const [, name, price] = WEARS.find((w) => w[0] === id), own = (run.fun.tuDo ??= []);
       if (!own.includes(id)) {
-        if (!pay(price, name, id)) return chat("sau", stuck);
+        if (!pay(price, name)) return chat("sau", stuck);
         own.push(id);
       } else if (run.fun.abiDo === id) {
         run.fun.abiDo = "";
@@ -323,7 +316,7 @@ const Toys = (() => {
   };
 
   if (World.ok) {
-    for (const { label, at, size, arg, act = "toy" } of [...town.things, ...World.nest.things]) World.thing(act === "toy" && MINUTES[arg.split(":")[0]] && arg !== "mi" ? `${label}, ${MINUTES[arg.split(":")[0]]} phút` : label, at, size, act, arg, ready);
+    for (const { label, at, size, arg, act = "toy" } of [...town.things, ...World.nest.things]) World.thing(label, at, size, act, arg, ready);
     World.movingThing("Lại gần bầy bồ câu", town.moving.birds[0].g, 1.4, 0.5, "toy", "bocau", ready);
     World.thing("Đánh trống trường", [-12.4, 0.5, 53.4], [0.9, 1.1, 0.9], "toy", "trong", ready);
     World.thing("Đi xe buýt qua Bờ Bắc", [9, 0.6, 50], [2.4, 2.2, 0.6], "busTo", "xebac", ready);

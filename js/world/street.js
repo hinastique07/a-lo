@@ -250,7 +250,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
       box(M.kem, x + s * 0.3, 0, -1.4, 0.24, 2.2, 7.4, { solid: true });
       box(M.trangVoi, x + s * 0.3, 2.2, -1.4, 0.34, 0.08, 7.4);
     }
-    sign([["KHÚC NÀY ĐANG NGỦ TRƯA", 1], ["mời quay lại", 0.7]], x0 - 0.17, 1.5, 0.75, 2.1, 0.5, PI / 2, { bg: "#2f6b52", fg: "#ffffff", lit: false, frame: false });
+    sign([["HẾT LỐI ĐI BỘ", 1], ["qua cầu để sang bến ghe", 0.7]], x0 - 0.17, 1.5, 0.75, 2.1, 0.5, PI / 2, { bg: "#2f6b52", fg: "#ffffff", lit: false, frame: false });
     sign([["NƯỚC SÂU", 1], ["Trẻ em đi cùng người lớn", 0.7]], x1 + 0.17, 1.5, 0.75, 2.1, 0.5, -PI / 2, { bg: "#c32f35", fg: "#fff2c4", lit: false, frame: false });
     for (const x of [-13, -6.2, 6.9, 13, 21.5]) {
       tube(M.sat, x, 0, rail + 0.6, 0.035, 0.06, 2.9, { sides: 10 });
@@ -523,7 +523,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const choLot = buildCho(scene, { kit, sign, H, shop, room, FIT, T: tools, bench, shadeTree, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   const gam = (town.out.moving.gam = buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, motorbike, cat: props.cat, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) }));
   kit.flush(false);
-  const bac = buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T: tools, bench, shadeTree, streetLamp, palm, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
+  const bac = buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T: tools, bench, shadeTree, streetLamp, palm, stool, plant, motorbike, boat, bobbing, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   town.out.things.push(...things, ...park.things); // gom sau cùng: nhà tổ dân phố nằm trong công viên cũng góp đồ vô things
   row(HAM.tay, -25.4, 38.7, 1), row(HAM.tay, -27, 51.6, -1), row(31, GAM.lane[0] - 0.24, 51.6, -1), row(GAM.lane[1] + 0.24, HAM.dong, 51.6, -1);
   kit.flush(false);
@@ -538,5 +538,5 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const HOUR = { sang: 7.25, chieu: 15, toi: 19.2, khuya: 23.2, tat: 23.2 };
   // Đổi buổi hay đổ mưa: đồng hồ trường quay theo, bướm về ngủ, đom đóm ra
   api.mood = (time, rain) => ((campus.hour = HOUR[time] ?? 7.25), Object.assign(life.day, { time, rain }));
-  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs, homes: bac.homes, lots: { ...bac.lots, cho: choLot, gam: gam.yard, store: town.out.store } });
+  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs, homes: bac.homes, wharf: bac.wharf, bicycle: bac.bicycle, lots: { ...bac.lots, cho: choLot, gam: gam.yard, store: town.out.store } });
 }

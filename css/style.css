@@ -77,7 +77,8 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
 #status .slots { display: flex; gap: 4px; margin: 4px 0 3px; }
 #status .slots li { width: 24px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.38); }
 #status .slots .done { background: #fff; }
-#status .slots .now { background: var(--den); }
+#status .slots .now { width: 48px; background: linear-gradient(90deg, var(--den) max(10%, var(--qua, 0%)), rgb(255 255 255 / 0.38) 0); }
+#status .when .late { color: #ffc9b8; font-weight: 600; }
 #status .slots svg { display: none; }
 
 #goal { position: absolute; top: calc(20px + env(safe-area-inset-top)); left: 50%; width: max-content; max-width: min(440px, 38vw); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; transform: translateX(-50%); }
@@ -104,6 +105,9 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 26px; 
 #hud:has(#use:not([hidden])) #aim { border-color: var(--den); transform: none; }
 #use { position: absolute; left: 50%; top: calc(50% + 28px); display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 16px 6px 8px; border: 0; border-radius: 12px; background: #fff; color: var(--muc); font-weight: 600; text-shadow: none; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); transform: translateX(-50%); }
 #use kbd { min-width: 30px; height: 30px; border-radius: 8px; background: var(--den); box-shadow: none; }
+#use.low { top: auto; bottom: 138px; opacity: 0.85; }
+#hud:has(#use.low) #aim { border-color: transparent !important; }
+body:has(#use.low:not([hidden])) :is(#sit, #jump) { visibility: hidden; }
 /* Phím bấm: mặt trắng, bấm thì lún xuống và vàng lên */
 .cap { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 7px; background: #fff; font-size: 0.9375rem; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 3px 0 rgb(0 0 0 / 0.28); transition: translate 0.06s, box-shadow 0.06s; }
 .cap.down { translate: 0 2px; background: var(--den); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.14), 0 1px 0 rgb(0 0 0 / 0.28); }

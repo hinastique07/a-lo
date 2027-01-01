@@ -97,7 +97,8 @@ const Nha = (() => {
       sign.scale.y = 1.5, (sign.position.y = 0.3), g.add(sign), g.position.set(...from), (g.visible = false), World.scene.add(g);
       const here = () => long() && !run.scene && !Shift.on && !!at(p.id) && !at(p.id).done && !at(p.id).seen.includes(i);
       props.push([g, here]);
-      World.thing(`Coi: ${label}`, [from[0], from[1] - 0.2, from[2]], [0.6, 0.6, 0.6], "nhaClue", `${p.id}:${i}`, here);
+      const spot = World.thing(`Coi: ${label}`, [from[0], from[1] - 0.2, from[2]], [0.6, 0.6, 0.6], "nhaClue", `${p.id}:${i}`, here);
+      spot.g = g;
     });
   }
   if (World.ok) build();

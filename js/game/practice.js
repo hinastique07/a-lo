@@ -229,13 +229,13 @@ const Practice = (() => {
     const u = p.fly - 0.95, down = Math.sqrt((end[0] - 0.12) / 4.9), out = p.how === "vo" ? 0.15 : 1.5;
     ball.position.set(hx + u * out * 0.35, u < down ? end[0] - 4.9 * u * u : 0.12 + Math.abs(Math.sin((u - down) * 6)) * 0.7 * Math.exp((down - u) * 2), end[1] - u * out);
   }
-  // Ném chơi ngoài giờ: tốn 15 phút rảnh, không tính điểm
+  // Ném chơi ngoài giờ, không tính điểm
   function free() {
     if (!run || run.intro || run.scene || Shift.on) return;
     if (classKind(run.game) === "bong" && run.game.classes && !p) return act("classInfo", "bong");
-    if (!pass(run.game, 15)) return World.ok && endTalk(), toast("Hết giờ rảnh rồi. Vô việc chính của buổi này trước.");
+
     quit();
-    p = { kind: "bong", free: true, i: 0, got: 0, done: (right, who, text) => Lessons.page(World.ok && World.cast.phat.g.visible ? who : "", text, [["throwFree", "Ném năm trái nữa, 15 phút"], ["endLesson", "Cất bóng"]], "Sân bóng rổ") };
+    p = { kind: "bong", free: true, i: 0, got: 0, done: (right, who, text) => Lessons.page(World.ok && World.cast.phat.g.visible ? who : "", text, [["throwFree", "Ném năm trái nữa"], ["endLesson", "Cất bóng"]], "Sân bóng rổ") };
     nextBall();
   }
 

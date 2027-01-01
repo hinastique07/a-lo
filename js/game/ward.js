@@ -1,5 +1,5 @@
 // Đồn công an phường và nhà tổ dân phố: hỏi tận nơi, trình báo, trực đường dây nóng, soạn thùng thư, đọc loa phát thanh.
-// Nhà dựng ở js/world/rooms.js. Việc nào cũng chỉ tốn phút rảnh, không tốn tiền và không tốn buổi.
+// Nhà dựng ở js/world/rooms.js. Việc nào cũng không tốn tiền và không tốn buổi.
 
 const Ward = (() => {
   const { arcs, report } = STORY;
@@ -58,16 +58,15 @@ const Ward = (() => {
       ["Thấy hình xin giúp trên mạng thì sao?", ["Gọi thẳng bệnh viện hay người đó hỏi rồi góp", "Hình càng buồn thì càng thật", "Nhiều tim là uy tín"], "Cô bán bánh mì hỏi xin số bệnh viện, ghi lên thùng xe.", "Hình thì ai lấy về cũng được. Phải hỏi tới tận người trong hình."],
       ["Kết bằng câu nào cho ấm?", ["Góp ít hay nhiều đều quý, miễn tới đúng người", "Nhà nào chưa góp, tổ đọc tên bây giờ", "Góp xong khỏi cần biết tiền đi đâu"], "Có tiếng vỗ tay. Bác Liên nói là vỗ muỗi, mà bác cười.", "Hù bà con thì mai mốt loa kêu là đóng cửa hết."]]],
   ];
-  // Ba việc: tốn mấy phút, ngồi đâu, xong thì đứng đâu, mấy câu, đúng mấy câu là đạt
+  // Ba việc: ngồi đâu, xong thì đứng đâu, mấy câu, đúng mấy câu là đạt
   const JOBS = {
-    hotline: { name: "Đường dây nóng", minutes: 20, seat: "tongdai", boss: "van", n: 4, need: 3, count: "truc" },
-    sortMail: { name: "Thùng thư tổ dân phố", minutes: 20, seat: "phanthu", boss: "lien", n: 6, need: 5, count: "thu" },
-    loudspeak: { name: "Loa phát thanh", minutes: 15, seat: "loa", boss: "lien", n: 3, need: 2, count: "loa" },
+    hotline: { name: "Đường dây nóng", seat: "tongdai", boss: "van", n: 4, need: 3, count: "truc" },
+    sortMail: { name: "Thùng thư tổ dân phố", seat: "phanthu", boss: "lien", n: 6, need: 5, count: "thu" },
+    loudspeak: { name: "Loa phát thanh", seat: "loa", boss: "lien", n: 3, need: 2, count: "loa" },
   };
 
   const ready = () => !!run && !run.intro && !run.scene && !run.billDue && !Shift.on;
   const page = (who, text, options, name) => Lessons.page(who, text, options, name, { title: name ?? CONTENT.xom.names[who], back: "phone" });
-  const LATE = "Hết giờ rảnh rồi. Vô việc chính của buổi này trước, xong rồi ghé lại.";
   const turns = {};
   const next = (id, list) => list[(turns[id] = (turns[id] ?? Math.floor(Math.random() * list.length)) + 1) % list.length];
   const deal = (id, list, n) => Array.from({ length: n }, () => next(id, list));
@@ -79,9 +78,9 @@ const Ward = (() => {
     const g = run.game, title = (id) => arcs[id].title;
     return [
       ...Nha.offer(who),
-      ...openArcs(g).filter((id) => arcs[id].ward && !g.story[id].ward).map((id) => ["wardAsk", `Hỏi giùm: ${title(id)}, 20 phút`, `${who}:${id}`]),
+      ...openArcs(g).filter((id) => arcs[id].ward && !g.story[id].ward).map((id) => ["wardAsk", `Hỏi giùm: ${title(id)}`, `${who}:${id}`]),
       ...(who === "lien" ? [] : Object.keys(arcs).filter((id) => canReport(g, id, arcs)).map((id) => ["wardReport", `Trình báo: ${title(id)}`, `${who}:${id}`])),
-      ...(who === "lien" ? ["sortMail", "loudspeak"] : ["hotline"]).map((id) => [id, { hotline: "Xin trực đường dây nóng, 20 phút", sortMail: "Phụ soạn thùng thư, 20 phút", loudspeak: "Xin đọc loa phát thanh, 15 phút" }[id]]),
+      ...(who === "lien" ? ["sortMail", "loudspeak"] : ["hotline"]).map((id) => [id, { hotline: "Xin trực đường dây nóng", sortMail: "Phụ soạn thùng thư", loudspeak: "Xin đọc loa phát thanh" }[id]]),
     ];
   }
   const meet = (who, text) => ready() && page(who, text ?? next(who, FOLKS[who].lines), [...options(who), ["wardLeave", FOLKS[who].bye]]);
@@ -94,11 +93,10 @@ const Ward = (() => {
       meet(who);
     });
   }
-  // Hỏi tận nơi: chỉ tốn phút rảnh. Câu trả lời được chép vào khung chat để khỏi quên
+  // Hỏi tận nơi, không tốn buổi. Câu trả lời được chép vào khung chat để khỏi quên
   function ask(arg) {
     const [who, id] = arg.split(":"), s = run?.game.story[id], key = arcs[id].who;
     if (!ready() || !s || s.end || s.ward) return;
-    if (!pass(run.game, 20)) return meet(who, LATE);
     s.ward = 1;
     const text = arcs[id].ward[s.real ? "real" : "fake"];
     say(key, "other", text, `${CONTENT.xom.names[who]}, nói trực tiếp`);
@@ -130,7 +128,6 @@ const Ward = (() => {
     if (!ready() || p) return;
     const sorry = (text) => (World.ok ? (endTalk(), Fun.murmur(text)) : toast(text));
     if (id === "loudspeak" && timeOf(run.game) === "khuya") return sorry("Khuya rồi. Bật loa giờ này thì cả hẻm lên phường hết.");
-    if (!pass(run.game, job.minutes)) return sorry(LATE);
     const talkOf = id === "loudspeak" ? next(id, TALKS) : null;
     const rounds = id === "hotline" ? deal(id, CALLS, job.n).map(([name, who, ask, answers, good, bad]) => ({ who, name, ask, answers, good, bad }))
       : talkOf ? talkOf[1].map(([ask, answers, good, bad]) => ({ who: "lien", ask, answers, good, bad }))

@@ -44,10 +44,10 @@ const HAI = {
 
   // Đụng chỗ hết đường ở hai đầu phố và hai đầu bờ kênh
   edge: [
-    "Đi nữa là ra khỏi trò chơi thiệt đó. Ở lại đi, trong này còn bánh mì.",
+    "Hết lối đi bộ rồi. Quay lại thôi.",
     "Bạn nhìn con đường xa tít. Con đường nhìn lại bạn. Cả hai đều chưa đóng tiền phòng.",
-    "Khúc này chưa ai vẽ. Bước qua là rớt xuống nền trắng, lạnh lắm.",
-    "Bản đồ ghi: từ đây trở đi có rồng. Thật ra là có công trình, mà nghe rồng cho sang.",
+    "Khúc này đang sửa đường, phải vòng lại.",
+    "Đi bộ tới đây là xa nhà lắm rồi. Để bữa khác bắt xe buýt đi tiếp.",
   ],
 
   // Bị xe quệt trúng ngoài phố. Không ai bị sao hết

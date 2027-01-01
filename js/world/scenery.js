@@ -796,6 +796,7 @@ const Scenery = (() => {
       mine.n = n;
       picked = mine;
     };
+    mesh.userData.cells = cells;
     mesh.onBeforeRender = (r, s, camera) => choose(camera, camera, 1);
     mesh.onBeforeShadow = (r, o, camera, light) => choose(light, camera, 0.4);
     mesh.onAfterRender = mesh.onAfterShadow = () => (picked = null);
@@ -893,7 +894,7 @@ const Scenery = (() => {
         batch.add(m, g, matrix);
       },
       flush(shadow = true) {
-        const made = [];
+        const made = [], sizeOf = (p) => p.index?.count ?? p.attributes.position.count;
         const pour = (mat, heap, cells) => {
           const g = new THREE.BufferGeometry();
           for (const [key, size] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) g.setAttribute(key, new THREE.BufferAttribute(chain(heap.map((p) => p.attributes[key].array)), size));
@@ -903,9 +904,12 @@ const Scenery = (() => {
           mesh.castShadow = shadow && !mat.transparent;
           parent.add(mesh);
           made.push(mesh);
+          let at = 0;
+          mesh.userData.items = Uint32Array.from(heap, (p) => { const was = at; at += sizeOf(p); return was; }); // từng khối nằm ở đâu trong lưới, để moves.js cắt đúng món ra
+
           if (cells) partly(mesh, cells);
         };
-        const size = new THREE.Vector3(), mid = new THREE.Vector3(), sizeOf = (p) => p.index?.count ?? p.attributes.position.count;
+        const size = new THREE.Vector3(), mid = new THREE.Vector3();
         for (const [mat, heap] of heaps) {
           if (!parent.isScene || heap.reduce((n, p) => n + p.attributes.position.count, 0) < 900) { pour(mat, heap); continue; } // ít quá thì khỏi chia
           const cells = new Map();

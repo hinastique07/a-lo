@@ -128,7 +128,7 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
     // Sau lưng khu Bờ Bắc: nhà phố che chân, rồi mới tới nhà cao tầng
     line(-103, -59, -45, EAST_);
     [[-34, 10, "#e6d3a8", "#b5633f"], [-12, 8, "#cfdcd8", "#3d8a86"], [16, 11, "#ead0c2", "#bf5f48"], [38, 9, "#d6dfe8", "#5273a8"]].forEach(([x, f, a, b], i) => flats(x, -118 - (i % 2) * 6, SOUTH, 16, 11, f, a, b, i + 2));
-    flats(-66, -52, EAST_, 16, 11, 9, "#e9d8b0", "#b8643f", 2), glassy(-64, -76, EAST_, 14, 12, 12, "#8b979e", 1), old(-62, -98, EAST_, 18, 6, "#e2c78e", 3), site(62, -126, SOUTH, 14, 11, 8);
+    flats(-84, -52, EAST_, 16, 11, 9, "#e9d8b0", "#b8643f", 2), glassy(-64, -76, EAST_, 14, 12, 12, "#8b979e", 1), old(-62, -98, EAST_, 18, 6, "#e2c78e", 3), site(62, -126, SOUTH, 14, 11, 8);
   }
   function west() {
     flats(-92, 22, EAST_, 17, 11, 11, "#e9d8b0", "#b8643f", 2), glassy(-98, 46, EAST_, 14, 12, 14, "#72899a", 5), flats(-92, 72, EAST_, 17, 11, 9, "#d5e0dc", "#3f8a80", 7), old(-78, 2, EAST_, 18, 5, "#dcc08c", 2);
@@ -285,7 +285,7 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
       for (let i = 0; i < 10; i++) { const a = span[0] + (i * long) / 10, b = a + long / 10; rod(steel, i % 2 ? [q, top + 4.4, a] : [q, top + 0.4, a], i % 2 ? [q, top + 0.4, b] : [q, top + 4.4, b], 0.1, 6), i && rod(steel, [q, top + 0.4, a], [q, top + 4.4, a], 0.06, 6); }
     }
     for (const z of [-21, -12, -3.6]) kit.box(M.beTong, mid, -2.6, z, thick * 0.6, top + 1.9, 1.1), kit.box(M.trangVoi, mid, top - 1.1, z, thick * 0.8, 0.4, 1.6);
-    sign([["CẦU ĐƯỜNG TÀU 417", 1.2], ["Ngồi trên cao, vẫy tay giùm", 0.7]], x - 0.12, 6.75, ROAD, 5.6, 1.1, WEST_, { bg: "#7a2a22", fg: "#ffe9b8" });
+    sign([["CẦU ĐƯỜNG TÀU 417", 1.2], ["Xe cao quá 4,5 m không qua được", 0.7]], x - 0.12, 6.75, ROAD, 5.6, 1.1, WEST_, { bg: "#7a2a22", fg: "#ffe9b8" });
     sign([["4,5 m", 1]], x - 0.38, 5.85, ROAD, 1.4, 0.44, WEST_, { bg: "#eab63a", fg: "#25272a", lit: false });
     closing(PHO.x1, 1, [["HẾT LỀ ĐI BỘ", 1.1], ["Phía trước là hầm xe chạy", 0.7]]);
   }
@@ -308,7 +308,36 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
     train.position.set(TAU.x, 8.1, 200), (train.visible = false), scene.add(train);
   }
 
+  // Phía tây: cầu xe chạy bắc ngang kênh, chắn cuối tầm mắt. Xa hơn là bờ kè với dãy nhà chỗ con kênh quẹo
+  const CAUXE = { x: -66.4, half: 3.9, top: 4.7, z0: -58, z1: 32 }, traffic = [];
+  function bridge() {
+    const { x, half, top, z0, z1 } = CAUXE, stoneM = dye("plaster", "#ddd0b4", 3), long = z1 - z0, cz = (z0 + z1) / 2, side = x + half;
+    // Mặt cầu có ba nhịp vòm trên mặt nước
+    const face = new THREE.Shape([[z0, -2.6], [z1, -2.6], [z1, top], [z0, top]].map(([p, q]) => new THREE.Vector2(p, q)));
+    for (const mid of [-25.2, -17.3, -9.4]) { const hole = new THREE.Path(); hole.moveTo(mid - 3.3, -2.5), hole.lineTo(mid - 3.3, 0.5); for (let i = 1; i <= 22; i++) hole.lineTo(mid - Math.cos((i / 22) * PI) * 3.3, 0.5 + Math.sin((i / 22) * PI) * 2.7); hole.lineTo(mid + 3.3, -2.5), hole.closePath(), face.holes.push(hole); }
+    const g = new THREE.ExtrudeGeometry(face, { depth: half * 2, bevelEnabled: false, curveSegments: 1 });
+    add(stoneM, g, new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(-1, 0, 0)).setPosition(side, 0, 0));
+    for (const mid of [-25.2, -17.3, -9.4]) for (let i = 0; i < 15; i++) { const a = ((i + 0.5) / 15) * PI; add(TRIM, new THREE.BoxGeometry(0.16, 0.5, 0.66), place(side + 0.04, 0.5 + Math.sin(a) * 2.95, mid - Math.cos(a) * 3.55, a - PI / 2)); }
+    for (const z of [-29.1, -21.25, -13.35, -5.5]) add(TRIM, new THREE.BoxGeometry(0.5, top + 2.6, 0.9), place(side + 0.1, (top - 2.6) / 2, z)), add(M.den1, new THREE.SphereGeometry(0.17, 12, 10), place(side + 0.1, top + 2.9, z)), rod(M.sat, [side + 0.1, top, z], [side + 0.1, top + 2.8, z], 0.045, 7);
+    add(dye("road", "#8f9096", 3), new THREE.BoxGeometry(half * 2, 0.1, long), place(x, top + 0.05, cz));
+    for (const s of [-1, 1]) { const q = x + s * half; add(TRIM, new THREE.BoxGeometry(0.34, 0.2, long), place(q, top + 0.1, cz)), add(TRIM, new THREE.BoxGeometry(0.2, 0.12, long), place(q, top + 1.02, cz)); for (let z = z0; z < z1; z += 1.1) add(TRIM, new THREE.BoxGeometry(0.13, 0.8, 0.13), place(q, top + 0.56, z)); }
+    sign([["CẦU KÊNH LỚN", 1]], side + 0.06, 4.05, -17.3, 5.4, 0.72, EAST_, { bg: "#1f5a5a", fg: "#ffe9b8", lit: false, frame: false });
+    // Chân cầu ở hai bờ: cửa kho dưới gầm
+    for (const [z, k] of [[-34.1, 0], [-1.4, 1], [-38.5, 2]]) { const F = frame(side + 0.02, z, EAST_), b = flat(F); b(DARK, 0, 0, 0.02, 2.9, 2.9, 0.05), b(k ? M.cuaCuon : M.cuaCuonXanh, 0, 0, 0.06, 2.6, 2.7, 0.06), b(TRIM, 0, 2.9, 0.1, 3.2, 0.16, 0.2); }
+    line(-35, -4, -79, EAST_), add(stoneM, new THREE.BoxGeometry(2.6, 2.5, 34), place(-79.4, -1.3, -18)); for (let z = -33; z < -4; z += 2) add(TRIM, new THREE.BoxGeometry(0.16, 1, 0.16), place(-78.3, 0.45, z)); add(TRIM, new THREE.BoxGeometry(0.12, 0.1, 31), place(-78.3, 0.95, -18.5));
+  }
+  function buildTraffic() {
+    const { x, top, z0, z1 } = CAUXE;
+    [["#c2353c", 1], ["#f0b52e", -1, "#2b2d33"], ["#e9e6dc", 1], ["bus", -1], ["#2f6ac0", 1], ["#5f8f7a", -1]].forEach(([color, dir, stripe], i) => {
+      const g = new THREE.Group(), m = makeBatch(g);
+      color === "bus" ? Vehicles.bus(m) : Vehicles.car(m, color, stripe ?? color, false), m.flush(false);
+      g.position.set(x + dir * -1.75, top + 0.1, z0 + ((i * 0.37) % 1) * (z1 - z0)), (g.rotation.y = dir > 0 ? 0 : PI), scene.add(g), traffic.push({ g, dir, pace: dir > 0 ? 8 : 6.6 });
+    });
+  }
+
   hill(), kit.flush(false);
+  bridge(), kit.flush(false);
+  buildTraffic();
   viaduct(), kit.flush(false);
   south(), kit.flush(false);
   east(), kit.flush(false);
@@ -319,6 +348,8 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
   // Tàu chạy hết đoạn ray thì nghỉ một lúc rồi chạy ngược lại
   const line1 = { z: 0, dir: -1, wait: 14, heard: false };
   function update(dt, me) {
+    // Cùng chiều thì cùng tốc độ nên xe không đụng nhau
+    if (!me || me.z < 4) for (const c of traffic) { const p = c.g.position; p.z += c.dir * c.pace * dt; if (c.dir > 0 ? p.z > CAUXE.z1 : p.z < CAUXE.z0) p.z = c.dir > 0 ? CAUXE.z0 : CAUXE.z1; }
     if (line1.wait > 0) {
       if ((line1.wait -= dt) > 0) return;
       line1.z = -line1.dir * 117, (line1.heard = false), (train.visible = true), (train.rotation.y = line1.dir > 0 ? 0 : PI);

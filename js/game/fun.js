@@ -85,6 +85,7 @@ const Fun = (() => {
   function onGag(kind) {
     if (!run) return;
     if (kind === "slip") return count("te"), line(next("slip", HAI.slip));
+    if (kind === "bikeIn") return toast("Xe đạp để ngoài cửa. Xuống xe rồi đi bộ vô.");
     if (kind === "bump") return count("xe"), driver();
     if (kind === "duck") return count("vit"), line(next("duck", HAI.duck));
     if (kind === "rooster") return line(next("rooster", HAI.rooster));

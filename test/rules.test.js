@@ -318,17 +318,13 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   assert.ok(RULES.allowance + RULES.maxShifts * RULES.shiftPay - RULES.monthCost > 4 * RULES.pocket); // tiêu hết tiền vặt vẫn đủ sống
   assert.deepEqual(r.budget(s), { due: 4400000, have: 4600000, spare: 200000 });
   assert.equal(r.clockOf(s), 450);
-  assert.equal(r.buySmall(s, 60000, 80, "Ăn"), "");
-  assert.deepEqual([r.clockOf(s), r.pocketLeft(s), r.freeLeft(s), s.money], [530, 40000, 10, 4540000]);
-  assert.equal(r.buySmall(s, 5000, 15, "Ăn"), "gio");
-  assert.equal(r.pass(s, 15), false);
-  r.work(s); // vào việc chính thì buổi sau có giờ rảnh mới, còn tiền vặt thì chưa
-  assert.deepEqual([r.freeLeft(s), r.pocketLeft(s)], [90, 40000]);
-  assert.equal(r.buySmall(s, 50000, 5, "Ăn"), "vat");
+  assert.equal(r.buySmall(s, 60000, "Ăn"), "");
+  assert.deepEqual([r.clockOf(s), r.pocketLeft(s), r.freeLeft(s), s.money], [450, 40000, 90, 4540000]); // mua đồ không tốn giờ
+  assert.equal(r.buySmall(s, 50000, "Ăn"), "vat");
   r.endWeek(s);
   assert.equal(r.pocketLeft(s), RULES.pocket);
   s.money = 10000;
-  assert.equal(r.buySmall(s, 50000, 5, "Ăn"), "vi");
+  assert.equal(r.buySmall(s, 50000, "Ăn"), "vi");
   // Ván lưu từ bản cũ chưa có tiền mẹ gửi thì nhận bù đúng một lần
   const { spent, ...old } = r.newLongGame(5, templates);
   const filled = r.fillGame(old);
@@ -345,6 +341,29 @@ assert.deepEqual(r.newLongGame(417, templates), r.newLongGame(417, templates)); 
   assert.equal(repaid.length, 1);
   assert.equal(s.money, before + wage + 1000000);
   assert.ok(s.tx.some((t) => t.who === "me" && t.amount === 1000000));
+}
+
+// Đồng hồ chạy lúc đi ngoài đường: gần trễ thì nhắc, trễ thì mất điểm cộng và bị trừ công, hết buổi thì mất buổi
+{
+  const s = r.newLongGame(5, templates), { RULES } = r;
+  assert.equal(r.runClock(s, 70), "");
+  assert.equal(r.runClock(s, 6), "sap");
+  assert.deepEqual([r.runClock(s, 20), r.isLate(s), r.clockOf(s)], ["tre", true, 546]);
+  assert.equal(r.payNow(s), RULES.shiftPay - RULES.lateCut);
+  r.attend(s, true);
+  assert.deepEqual([s.marks, s.minutes, r.isLate(s)], [0, 0, false]);
+  const pay = s.wages;
+  r.runClock(s, 100), r.work(s);
+  assert.equal(s.wages - pay, RULES.shiftPay - RULES.lateCut);
+  const { slots, classes } = s;
+  assert.deepEqual([r.runClock(s, 999), s.slots, s.classes, s.diary.at(-1), s.minutes], ["choi", slots - 1, classes, "choi", 0]);
+  s.slots = 0;
+  const { absent } = s;
+  assert.deepEqual([r.runClock(s, 999), s.slots, s.classes, s.absent], ["cup", 0, classes - 1, absent + 1]);
+  s.classes = 0;
+  assert.deepEqual([r.runClock(s, 999), r.isLate(s)], ["", false]); // khuya rồi thì đồng hồ đứng ở gần 2 giờ sáng
+  const q = r.newQuickGame(1), had = q.slots;
+  assert.deepEqual([r.runClock(q, 999), q.slots, r.isLate(q)], ["", had, false]);
 }
 
 // Ba buổi trong tuần là ba kiểu, tuần chẵn tuần lẻ khác nhau ở buổi cuối. Ném bóng thì so với vạch xanh
@@ -769,4 +788,21 @@ for (const [line, mood] of [["Chuyển lẹ đi em, gấp lắm!", "voi"], ["Ch�
   assert.deepEqual([r.fillGame(old).home, r.fillGame(old).tro.met], ["hem", []]);
 }
 
+// Việc ở Bờ Bắc
+{
+  const s = r.newLongGame(5, templates), cash = s.money, N = r.NORTH;
+  for (let i = 0; i < N.crates; i++) assert.equal(r.doNorth(s, "load"), "");
+  assert.equal(s.money, cash + N.load), assert.equal(r.doNorth(s, "load"), "het");
+  assert.equal(r.doNorth(s, "pawn"), ""), assert.equal(r.doNorth(s, "pawn"), "het");
+  assert.equal(r.doNorth(s, "redeem"), ""), assert.equal(s.money, cash + N.load - N.interest);
+  const due = r.monthDue(s);
+  r.doNorth(s, "parcel"), r.doNorth(s, "food");
+  assert.equal(r.monthDue(s), due - N.parcel - N.foodWorth), assert.equal(r.doNorth(s, "parcel"), "het");
+  const marks = s.marks;
+  r.doNorth(s, "study"), r.doNorth(s, "study"), assert.equal(s.marks, marks + 1);
+  r.doNorth(s, "pawn");
+  for (let i = 0; i <= N.pawnWeeks; i++) r.endWeek(s);
+  assert.ok(s.bac.lost && !s.bac.pawn && !r.northOpen(s, "pawn")), assert.ok(r.northOpen(s, "load") && r.northOpen(s, "parcel"));
+  s.money = 0, assert.equal(r.doNorth(s, "bike"), "tien"), assert.ok(!s.bac.bike);
+}
 console.log("Luật chơi chạy đúng.");

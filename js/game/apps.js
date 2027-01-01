@@ -42,12 +42,12 @@ const WORDMARK = `<svg class="wordmark" viewBox="28 -14 628 418" aria-hidden="tr
   </svg>`;
 
 // Lịch trong tuần: ngày nào làm gì rồi, còn mấy buổi học, mấy buổi trống
-const DID = { hoc: ["portal", "Học"], lam: ["cup", "Làm"], hoi: ["phone", "Hỏi"], bao: ["messages", "Báo"], gap: ["contacts", "Gặp"], trong: ["free", "Trống"] };
+const DID = { hoc: ["portal", "Học"], lam: ["cup", "Làm"], hoi: ["phone", "Hỏi"], bao: ["messages", "Báo"], gap: ["contacts", "Gặp"], choi: ["free", "Dạo"], trong: ["free", "Trống"] };
 function slotsBar(captions = false) {
   const g = run.game, left = [...Array(g.classes).fill("hoc"), ...Array(g.slots).fill("trong")];
   const items = [...g.diary.map((what) => [what, "done"]), ...left.map((what, i) => [what, i ? "" : "now"])].slice(0, 6).map(([what, when], i) => {
     const [ic, name] = DID[what] ?? DID.trong;
-    return `<li class="${what} ${when}">${captions ? `<b>T${i + 2}</b>` : ""}${icon(ic)}${captions ? `<span>${name}</span>` : ""}</li>`;
+    return `<li class="${what} ${when}"${when === "now" ? ` style="--qua:${Math.round(slotPart(g) * 100)}%"` : ""}>${captions ? `<b>T${i + 2}</b>` : ""}${icon(ic)}${captions ? `<span>${name}</span>` : ""}</li>`;
   });
   return `<ul class="slots" aria-label="Còn ${g.classes} buổi học, ${g.slots} buổi trống">${items.join("")}</ul>`;
 }
@@ -62,7 +62,7 @@ function slotsNote() {
 }
 
 const vnd = (n) => n.toLocaleString("vi-VN") + "đ";
-const hhmm = (minutes) => [Math.floor(minutes / 60), minutes % 60].map((n) => String(n).padStart(2, "0")).join(":");
+const hhmm = (minutes) => [Math.floor(minutes / 60) % 24, Math.floor(minutes % 60)].map((n) => String(n).padStart(2, "0")).join(":");
 const now = () => `${hhmm(clockOf(run.game))}, ${Lessons.day()}`;
 // Thanh cho thấy đã có bao nhiêu phần. Không cần chữ bên trong vì câu ngay cạnh đã nói đủ
 const bar = (part, low = false) => `<span class="meter ${low ? "low" : ""}" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, Math.round(part * 100)))}%"></i></span>`;
@@ -323,7 +323,7 @@ function phoneApp(caseId = "") {
      <p class="small">${about ? `Hỏi về chuyện của ${threadName(threadOf(about))}. ` : ""}Mỗi cuộc gọi hỏi chuyện mất một buổi. ${slotsText()}.</p>
      <h2>Người quen</h2><ul class="list">${PEOPLE_IDS.map((p) => row(p, people[p].name, people[p].role)).join("")}</ul>
      <h2>Nơi khác</h2><ul class="list">${Object.entries(places).map(([id, p]) => row(id, p.name, p.role)).join("")}</ul>
-     ${caseId ? "" : `<h2>Ra tận nơi hỏi</h2><p class="small">Không mất buổi nào, chỉ tốn vài phút rảnh.</p>${button("wardGo", "Ra đồn công an phường", "kien")}${button("wardGo", "Ra nhà tổ dân phố", "lien")}`}`,
+     ${caseId ? "" : `<h2>Ra tận nơi hỏi</h2><p class="small">Không mất buổi nào.</p>${button("wardGo", "Ra đồn công an phường", "kien")}${button("wardGo", "Ra nhà tổ dân phố", "lien")}`}`,
     caseId ? { back: "thread", arg: threadOf(about), cls: "dialer" } : { cls: "dialer" }
   );
 }

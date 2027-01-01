@@ -22,10 +22,11 @@ const RULES = {
   weeks: 36,
   climaxWeek: 35,
   goodMoney: 3000000,
+  lateCut: 20000, // tới ca trễ thì bị trừ bấy nhiêu
   tip: 1000, // khách cho thêm khi ly đúng món
   bestTip: 3000, // ly đúng thứ tự và đưa sớm
 };
-// Bốn phòng cho thuê. Ở xa thì rẻ mà đi lại lâu, nên mỗi buổi còn ít phút rảnh hơn. rent: tiền phòng một tháng, free: phút rảnh mỗi buổi
+// Bốn phòng cho thuê. Ở xa thì rẻ mà đi lại lâu, nên phải ra khỏi nhà sớm hơn. rent: tiền phòng một tháng, free: mỗi buổi đi dạo được mấy phút trước khi trễ giờ
 const HOMES = { hem: { rent: 1500000, free: 90 }, kenh: { rent: 1200000, free: 80 }, ktx: { rent: 900000, free: 70 }, chungcu: { rent: 1800000, free: 120 } };
 // Tháng nào cũng phải trả ba khoản này. Tiền phòng ở đây là của phòng 04, thuê phòng khác thì xem billsOf
 const BILLS = [["Tiền phòng", 1500000], ["Ăn uống", 2200000], ["Điện nước, đi lại", 700000]];
@@ -73,9 +74,10 @@ function baseGame(mode, seed) {
     absent: 0, marks: 0, retake: 0, // tháng này đã cúp mấy buổi, được mấy điểm cộng, tiền học lại phải đóng
     story: {}, away: [], // các chuyện riêng đang tới đâu (xem js/content/story.js), và ai đã đi xa
     days: 0, // đã ngủ thêm mấy ngày tự do
-    spent: 0, minutes: 0, // tuần này đã tiêu vặt bao nhiêu, buổi này đã rong chơi mấy phút
+    spent: 0, minutes: 0, // tuần này đã tiêu vặt bao nhiêu, buổi này đã trôi qua mấy phút
     job: mode === "quick" ? "cafe" : "", raise: 0, path: "", quests: [], // nghề làm thêm (js/content/jobs.js), được tăng mấy đồng mỗi ca, nhánh kết, nhiệm vụ phụ đã xong
     nha: {}, // chuyện từng nhà (js/content/places.js): { seen: manh mối đã coi, miss: khuyên sai mấy lần, done: xong tuần nào }
+    bac: {}, // việc ở Bờ Bắc đã làm tới đâu (xem NORTH)
     fairs: {}, // sự kiện ở công viên bờ kênh, theo tháng: { notes, misses, end, paid } (xem js/content/fairs.js)
     diary: [], // tuần này đã làm gì, theo thứ tự: hoc, lam, hoi, bao, gap
     home: "hem", // đang thuê phòng nào (xem HOMES), chuỗi rỗng là còn đang đi tìm
@@ -282,26 +284,33 @@ function missedCheck(s, d) {
 // Ván nhanh không đi học thì mỗi buổi trống tính bằng hai ngày
 const stepOf = (s) => (s.mode === "quick" ? (RULES.slotsPerWeek - s.slots) * 2 : Math.max(0, Math.min(6, RULES.slotsPerWeek + RULES.classesPerWeek - s.slots - s.classes)));
 const timeOf = (s) => (s.slots + s.classes === 0 ? "khuya" : ["sang", "chieu", "toi"][stepOf(s) % 3]);
-// Mấy giờ rồi, tính bằng phút từ nửa đêm. Vào buổi lúc mấy giờ, cộng thêm số phút đã rong chơi
+// Mấy giờ rồi, tính bằng phút từ nửa đêm. Vào buổi lúc mấy giờ, cộng thêm số phút đã trôi qua
 const STARTS = { sang: 450, chieu: 810, toi: 1110, khuya: 1320 };
-const clockOf = (s) => STARTS[timeOf(s)] + s.minutes;
-// Đi chơi, đi ăn thì tốn phút rảnh. Hết phút rảnh thì phải vào việc chính của buổi đó
+const SPAN = { sang: 360, chieu: 300, toi: 210, khuya: 239 }; // mỗi buổi dài bao nhiêu phút
+const clockOf = (s) => STARTS[timeOf(s)] + Math.floor(s.minutes);
+const slotPart = (s) => Math.min(1, s.minutes / SPAN[timeOf(s)]);
+// Còn mấy phút nữa thì trễ. Nhà ở xa thì phải đi sớm hơn. Ván nhanh và lúc khuya thì không có gì để trễ
 const homeOf = (s) => HOMES[s.home] ?? HOMES.hem;
 const freeLeft = (s) => homeOf(s).free - s.minutes;
-function pass(s, minutes) {
-  if (minutes > freeLeft(s)) return false;
-  s.minutes += minutes;
-  return true;
+const isLate = (s) => s.mode !== "quick" && timeOf(s) !== "khuya" && freeLeft(s) < 0;
+// Đồng hồ chạy lúc bạn đi ngoài đường. Trả về "sap" lúc còn 15 phút, "tre" lúc vừa trễ, "choi" hay "cup" lúc cả buổi đã trôi mất
+function runClock(s, minutes) {
+  const before = freeLeft(s), end = SPAN[timeOf(s)];
+  s.minutes = Math.min(end, s.minutes + minutes);
+  if (s.mode === "quick" || timeOf(s) === "khuya") return "";
+  if (s.minutes < end) return before >= 0 && freeLeft(s) < 0 ? "tre" : before > 15 && freeLeft(s) <= 15 ? "sap" : "";
+  // Hết buổi mà chưa làm gì: mất một buổi trống. Không còn buổi trống thì coi như cúp một buổi học
+  const cup = !s.slots && skipClass(s);
+  spend(s, "choi");
+  return cup ? "cup" : "choi";
 }
-// Mua đồ lặt vặt. Trả về "" nếu mua được, không thì nói vướng cái gì: phút rảnh, tiền tiêu vặt, hay ví
+// Mua đồ lặt vặt. Trả về "" nếu mua được, không thì nói vướng cái gì: tiền tiêu vặt hay ví
 const pocketLeft = (s) => RULES.pocket - s.spent;
-function buySmall(s, price, minutes, note) {
-  if (minutes > freeLeft(s)) return "gio";
+function buySmall(s, price, note) {
   if (price > pocketLeft(s)) return "vat";
   if (price > s.money) return "vi";
   s.spent += price;
   move(s, -price, note);
-  pass(s, minutes);
   return "";
 }
 // Tháng này cần bao nhiêu, đã có bao nhiêu (tính cả tiền công đang ghi sổ), còn dư bao nhiêu. Dư âm là đang thiếu
@@ -322,13 +331,13 @@ const classKind = (s) => ["nghe", "may", s.week % 2 ? "bong" : "trinh"][Math.max
 // Ném bóng: trái bóng trên thanh nằm ở at (0 tới 1), vạch xanh có tâm ở mid và rộng wide
 const shotOf = (at, mid, wide) => (Math.abs(at - mid) <= wide / 2 ? "vo" : at < mid ? "ngan" : "dai");
 
-// Đi học một buổi. right: trả lời đúng câu thầy hỏi thì được điểm cộng
+// Đi học một buổi. right: trả lời đúng câu thầy hỏi thì được điểm cộng, vô trễ thì thôi
 function attend(s, right = false) {
   if (!s.classes) return false;
+  if (right && !isLate(s)) s.marks += 1;
   s.classes -= 1;
   s.minutes = 0;
   s.diary.push("hoc");
-  if (right) s.marks += 1;
   return true;
 }
 // Cúp học: buổi học đó thành buổi trống, đổi lại một lần vắng
@@ -540,13 +549,14 @@ const shiftAdvice = (mistakes) => ["fake", "short", "sticker", "hasty", "hurt", 
 // ---------- Hết tuần, hết tháng ----------
 
 const payPerShift = (s) => RULES.shiftPay + s.raise;
+const payNow = (s) => payPerShift(s) - (isLate(s) ? RULES.lateCut : 0); // đi làm ngay bây giờ thì được bao nhiêu
 // Tự làm một ca: mất một buổi. Tiền tip cầm liền, tiền công thì ghi sổ, trừ những ly bị quỵt
 const canWork = (s) => shiftsLeft(s) > 0;
 function work(s, lost = 0, tips = 0) {
   if (!canWork(s)) return false;
+  s.wages += Math.max(0, payNow(s) - lost);
   spend(s, "lam");
   s.worked += 1;
-  s.wages += Math.max(0, payPerShift(s) - lost);
   if (tips) move(s, tips, "Tiền tip của khách");
   return true;
 }
@@ -585,6 +595,7 @@ function endWeek(s) {
   s.classes = RULES.classesPerWeek;
   s.diary = [];
   s.spent = s.minutes = 0;
+  if (s.bac.pawn && s.week > s.bac.pawn + NORTH.pawnWeeks) (s.bac.pawn = 0), (s.bac.lost = s.week); // quá hạn chuộc
   // Lãnh lúc hết tháng. Ngay trước cao trào chị Trúc trả sớm: kẻ lừa rất thích ngày người ta có lương.
   const payday = s.mode === "quick" || (s.week - 1) % 4 === 0 || s.week === RULES.climaxWeek;
   return { shifts, wage: payday ? payWages(s) : 0, repaid };
@@ -652,6 +663,36 @@ function payMonth(s) {
   s.newLoans = [];
   if (s.week <= RULES.weeks) move(s, RULES.allowance, "Mẹ gửi tiền tháng này");
   return true;
+}
+
+// ---------- Việc ở Bờ Bắc ----------
+
+// bike: xe đạp cũ. load: bưng đủ crates thùng một tuần. parcel: đồ mẹ gửi, đỡ tiền ăn. food: trả 150 nghìn, đỡ foodWorth tiền ăn
+// pawn: cầm đồng hồ, lãi 5% một tháng. study: học nhóm mất mấy phút
+const NORTH = { bike: 350000, load: 60000, crates: 5, parcel: 100000, food: 150000, foodWorth: 200000, pawn: 400000, interest: 20000, pawnWeeks: 4, study: 30 };
+const monthNo = (s) => Math.ceil(s.week / 4);
+const loaded = (s) => (s.bac.load?.[0] === s.week ? s.bac.load[1] : 0); // tuần này đã bưng mấy thùng
+function northOpen(s, id) {
+  const b = s.bac;
+  if (id === "bike") return !b.bike;
+  if (id === "load") return loaded(s) < NORTH.crates;
+  if (id === "pawn") return !b.pawn && !b.lost;
+  if (id === "redeem") return !!b.pawn;
+  return b[id] !== (id === "study" ? s.week : monthNo(s)); // parcel, food: mỗi tháng một lần
+}
+// Trả về chuỗi rỗng là xong, "het" là hết lượt, "tien" là thiếu tiền
+function doNorth(s, id) {
+  if (!northOpen(s, id)) return "het";
+  const b = s.bac, price = { bike: NORTH.bike, food: NORTH.food, redeem: NORTH.pawn + NORTH.interest }[id] ?? 0;
+  if (s.money < price) return "tien";
+  if (id === "bike") (b.bike = true), move(s, -price, "Mua xe đạp cũ");
+  if (id === "load") (b.load = [s.week, loaded(s) + 1]), b.load[1] === NORTH.crates && move(s, NORTH.load, "Bưng hàng ở bến ghe");
+  if (id === "parcel") (b.parcel = monthNo(s)), (s.prepaid += NORTH.parcel);
+  if (id === "food") (b.food = monthNo(s)), (s.prepaid += NORTH.foodWorth), move(s, -price, "Mua gạo rau ở bến ghe");
+  if (id === "pawn") (b.pawn = s.week), move(s, NORTH.pawn, "Cầm đồng hồ");
+  if (id === "redeem") (b.pawn = 0), move(s, -price, "Chuộc đồng hồ");
+  if (id === "study") (b.study = s.week), s.marks++, runClock(s, NORTH.study);
+  return "";
 }
 
 // ---------- Chuyện riêng của từng người ----------
@@ -837,7 +878,7 @@ const moodOf = (line) => MOOD_WORDS.find(([, words]) => words.test(line))?.[0] ?
 
 if (typeof module !== "undefined") {
   module.exports = {
-    RULES, BILLS, HOMES, homeOf, billsOf, monthCost, rentRoom, loseDeposit, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
+    RULES, BILLS, HOMES, homeOf, billsOf, monthCost, rentRoom, loseDeposit, clockOf, slotPart, freeLeft, isLate, runClock, payNow, NORTH, loaded, northOpen, doNorth, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
     stepOf, timeOf, classKind, shotOf, attend, skipClass, check, answerOf, hasAsked, canWork, payPerShift, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, freeDay, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
     moodOf, stageOf, noteTask, taskCount, taskDone, mainLeft, bigDue, endBig, TET,

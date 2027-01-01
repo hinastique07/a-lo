@@ -44,7 +44,7 @@ const Jobs = (() => {
     const g = run.game;
     if (!g.job) return !Object.values(list).some((x) => x.boss === who) ? [] : [["jobBoard", "Hỏi xin việc làm thêm"]];
     const boss = who === "na" ? "duyen" : who; // ngồi học là nhìn thấy Na trước, nên Na cũng mở ca được
-    return mine().boss === boss && canWork(g) ? [["askShift", `${mine().ask}, 4 tiếng, ${vnd(payPerShift(g))}`]] : [];
+    return mine().boss === boss && canWork(g) ? [["askShift", `${mine().ask}, 4 tiếng, ${vnd(payNow(g))}`]] : [];
   }
 
   // ---------- Khung chung của một ca ----------
@@ -280,7 +280,7 @@ const Jobs = (() => {
     const side = quests.filter((q) => World.ok || q.id === "cakhia").sort((a, b) => isDone(a) - isDone(b)).map((q) => `<li class="${isDone(q) ? "ok" : ""}"><b>${q.name} <span>${isDone(q) ? "Xong" : `${has(q)}/${q.need}`}</span></b><small>${isDone(q) ? q.done : `${nameOf(q.who)} nhờ. ${q.text} Thưởng ${vnd(q.money)}.`}</small></li>`).join("");
     if (World.ok) openPhone();
     app("Nhiệm vụ", `<h2>Nhiệm vụ chính</h2>${main}${button("lich", "Xem năm chặng của năm nhất")}
-      ${Nha.list()}<h2>Nhiệm vụ phụ, làm cũng được, không làm cũng được</h2><ul class="todo">${side}</ul><p class="small">Kết đã mở qua các ván: ${opened().length} trên 12.</p>`, { cls: "timeline quests" });
+      ${Bac.list()}${Nha.list()}<h2>Nhiệm vụ phụ, làm cũng được, không làm cũng được</h2><ul class="todo">${side}</ul><p class="small">Kết đã mở qua các ván: ${opened().length} trên 12.</p>`, { cls: "timeline quests" });
   }
   // Một dòng trong ô nhiệm vụ ở góc màn hình
   function hud() {
@@ -397,7 +397,8 @@ const Jobs = (() => {
   return {
     actions, board, morning, offer, ask, quit, goal, marks, check, sync, hud, ending, kept, questPage,
     get on() { return !!j; },
-    get clock() { return hhmm(clockOf(run.game)); },
+    // Ca bốn tiếng: giao được mấy gói, xong mấy khách thì giờ trôi tới đó
+    get clock() { return hhmm(clockOf(run.game) + 240 * (j.id === "ship" ? 1 - j.bags.length / (j.all0 ??= Math.max(1, j.bags.length)) : Math.max(0, j.i) / (j.total || 1))); },
     boss: () => mine()?.boss ?? "vy",
     seat: () => mine().seat,
     paid: () => mine()?.paid,

@@ -76,7 +76,7 @@ function play(seed, decide, extra, style) {
     const f = FAIRS.find((x) => x.month === r.fairMonth(s));
     if (f && style !== "từ chối" && !r.fairState(s, f).end) style === "tin" || f.real ? s.money >= f.pay && r.joinFair(s, f) : r.accuseFair(s, f, true);
 
-    r.buySmall(s, 50000, 60, "Tiêu vặt"); // tuần nào cũng ăn hàng một nửa mức cho phép
+    r.buySmall(s, 50000, "Tiêu vặt"); // tuần nào cũng ăn hàng một nửa mức cho phép
     r.meet(s, "me") && (s.slots += 1); // nghe máy lúc 9 giờ không tốn buổi
     const toMeet = r.PEOPLE_IDS.filter((p) => !s.met.includes(p) && !s.gone.includes(p)).sort((a, b) => s.points[a] - s.points[b]);
     const keep = (s.week - 1) % 4 === 3 ? 0 : 2; // chừa hai buổi phòng khi phải xác minh

@@ -186,6 +186,7 @@ function startWeek() {
     if (g.week % 3 === 0) run.feed.unshift(CONTENT.posts[run.postCount++ % CONTENT.posts.length]);
     Fun.weekly();
     Story.weekly();
+    Bac.weekly();
     run.feed.length = Math.min(run.feed.length, 20);
   }
   Fair.weekly();
@@ -244,6 +245,7 @@ function wake(text = `${weekName(run.game)}`) {
   fade(text, () => {
     World.setDoor(true);
     World.goTo("phong");
+    Bac.home();
     closePhone();
     if (run.unread.length) newMessage();
     Fair.morning();
@@ -599,6 +601,7 @@ const actions = {
   ...Stage.actions,
   ...Jobs.actions,
   ...Nha.actions,
+  ...Bac.actions,
   ...Tro.actions,
   title: titleScreen,
   home: () => (Tro.on() ? Tro.app() : homeScreen()),
@@ -955,6 +958,7 @@ const actions = {
     fade("Sáng hôm sau", () => {
       World.setDoor(true);
       World.goTo("phong");
+      Bac.home();
     }, Fun.loading());
   },
 

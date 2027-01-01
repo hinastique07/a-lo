@@ -247,12 +247,12 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     box(M.than, cx, 1.1, back - 0.06, 6.7, 3.14, 0.06), canvasFace("slide", 6.5, 2.94, cx, 2.68, back - 0.1, NORTH);
     const lx = cx + 1.1, lz = 112.5; // bục nói lệch sang một bên cho khỏi che khán giả
     box(M.goToi, lx, 0.06, lz, 0.62, 0.96, 0.42, { solid: true }), box(M.go, lx, 1.02, lz + 0.02, 0.74, 0.05, 0.54, { rx: 0.14 }), rod(M.than, [lx, 1.05, lz - 0.12], [lx, 1.34, lz + 0.1], 0.012), ball(M.than, lx, 1.37, lz + 0.12, 0.035);
-    sign([["A LÔ 1 2 3", 1]], lx, 0.6, lz - 0.215, 0.5, 0.2, NORTH, { bg: "#7a2a22", fg: "#ffe9b0", lit: false, frame: false });
+    sign([["HỘI TRƯỜNG B", 1]], lx, 0.6, lz - 0.215, 0.5, 0.2, NORTH, { bg: "#7a2a22", fg: "#ffe9b0", lit: false, frame: false });
     for (const u of [-5.4, 0, 5.4]) for (const d of [-2.6, -5.8, -9]) light(F, u, high - 0.12, d, 1.8);
     fan(cx - 4, high - 0.1, 108.6), fan(cx + 4, high - 0.1, 108.6);
     H.plantIn(cx - 7.8, 104.9), H.plantIn(cx + 7.8, 104.9);
     sign([["Ngồi hàng đầu", 1.1], ["không bị hỏi bài nhiều hơn đâu", 0.8]], -1.6, 2, 104.27, 1.5, 0.5, SOUTH, { bg: "#fdf6dc", fg: "#24413a", lit: false });
-    thing("Lên sân khấu thuyết trình", [cx, 0.05, 113.4], [1.3, 1.2, 1.2], "trinh", "classInfo"), thing("Cầm micro hát thử", [lx, 1, lz], [0.7, 0.5, 0.6], "hatthu");
+    thing("Lên sân khấu thuyết trình", [lx, 0.05, lz], [0.8, 1, 0.6], "trinh", "classInfo"), thing("Cầm micro hát thử", [lx, 1, lz], [0.7, 0.5, 0.6], "hatthu");
   }
 
   // ---------- Sân bóng rổ ----------
@@ -290,7 +290,7 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     for (const s of [-1, 1]) for (const q of [-1, 1]) rod(M.sat, [kx + s * 0.3, 0, kz + q * 0.45], [kx + s * 0.3, 0.66, kz + q * 0.45], 0.02);
     for (const [p, y, q] of [[-0.13, 0.2, -0.3], [0.13, 0.2, -0.05], [-0.12, 0.2, 0.2], [0.1, 0.4, 0.25], [-0.05, 0.42, -0.12]]) ball(M.cam, kx + p, y, kz + q, 0.12), add(M.than, new THREE.TorusGeometry(0.121, 0.004, 5, 24), place(kx + p, y, kz + q, 0.4, p * 9));
     wall(kx, 0, kz, 0.66, 0.7, 0.96);
-    thing("Ném bóng rổ, 15 phút", [kx, 0.05, kz], [0.9, 0.9, 1.2], "", "throwFree");
+    thing("Ném bóng rổ", [kx, 0.05, kz], [0.9, 0.9, 1.2], "", "throwFree");
   }
 
   // ---------- Góc câu lạc bộ ----------

@@ -160,6 +160,18 @@ const LOOKS = {
     skin: "#b98258", hair: "#b9b3aa", shirt: "#3f6f5a", pants: "#25272a", bg: "#c6d8b8", style: "bun", age: true, lash: true, tall: 0.92, fat: 1.1, belly: 0.02, long: true, top: "baba", glasses: "#c9a24a", scarf: "#a8242c", feet: "dep",
     face: { w: 1.04, h: 0.98, jaw: 0.08, cheek: 0.3, eye: { shape: "ti", s: 0.92, gap: 38, tilt: -0.06 }, brow: { w: 5, long: 16, arch: 4, tilt: 0.1, color: "#9a948a" }, nose: ["khoam", 1.1], mouth: { kind: "lech", w: 17, lip: "#a85448" }, marks: ["trannhan", "nepmui", "chanchim"] },
   },
+  muoi: {
+    skin: "#b07850", hair: "#3a3330", shirt: "#3f8f5a", pants: "#4a4438", bg: "#cfe6b8", style: "short", age: true, tall: 1, fat: 1.08, belly: 0.03, top: "shirt", hat: "nonla", scarf: "#d8d3ca", feet: "dep",
+    face: { w: 1.03, h: 1, jaw: 0.18, cheek: 0.3, eye: { shape: "cuoi", s: 0.92, gap: 39, tilt: -0.04 }, brow: { w: 8, long: 18, arch: 6, tilt: -0.06 }, nose: ["bet", 1.12], mouth: { kind: "rang", w: 23 }, marks: ["riame", "chanchim"] },
+  },
+  nhom1: {
+    skin: "#e6b48c", hair: "#241a18", shirt: "#5f8fd0", pants: "#2b3a52", bg: "#dbe5f0", style: "short", tall: 0.97, fat: 0.98, top: "hoodie", feet: "#f1efe8",
+    face: { w: 1, h: 1, jaw: 0.18, eye: { shape: "tron", s: 0.96, gap: 38, tilt: 0 }, brow: { w: 6, long: 15, arch: 5, tilt: 0 }, nose: ["nut", 0.95], mouth: { kind: "cuoi", w: 17 }, marks: ["tannhang"] },
+  },
+  nhom2: {
+    skin: "#d9a57c", hair: "#1c1719", shirt: "#f0b93a", pants: "#4a5568", bg: "#f7e3b5", style: "duoinon", lash: true, tall: 0.93, fat: 0.95, top: "sweater", long: true, glasses: "#25272a", feet: "#d8453f",
+    face: { w: 0.98, h: 0.98, jaw: 0.24, cheek: 0.5, eye: { shape: "hanh", s: 1, gap: 37, tilt: -0.05 }, brow: { w: 5, long: 14, arch: 6, tilt: 0 }, nose: ["nho", 0.9], mouth: { kind: "mim", w: 13, lip: "#c4605a" }, marks: ["mahong"] },
+  },
   suong: {
     skin: "#c48c62", hair: "#2f2624", shirt: "#59a7b5", pants: "#2b3a52", bg: "#c3e2e8", style: "bun", age: true, lash: true, tall: 0.95, fat: 1.04, top: "baba", cloth: { kind: "floral", a: "#f7f1e3", b: "#e0762f" }, feet: "dep",
     face: { w: 1, h: 1, jaw: 0.14, cheek: 0.6, eye: { shape: "cuoi", s: 0.98, gap: 38, tilt: -0.08 }, brow: { w: 4.5, long: 16, arch: 8, tilt: -0.04 }, nose: ["nho", 1.1], mouth: { kind: "cuoi", w: 22, lip: "#bf5548" }, marks: ["chanchim"] },
