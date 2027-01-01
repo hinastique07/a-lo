@@ -275,7 +275,7 @@ function showWay() {
   const el = goalEl.querySelector(".way");
   if (!el) return;
   const id = World.marked[0], p = World.cast[id]?.g;
-  const to = !run || !canWalk() || Shift.on || Stage.on || run.scene ? null : Tro.on() ? Tro.target() : p?.visible ? [p.position.x, p.position.z, nameIn(id)] : World.me.z < -26 ? [0, 8, "Hẻm 417"] : null; // ở bên Bờ Bắc thì chỉ đường về hẻm, việc phần lớn nằm bên đó
+  const to = !run || !canWalk() || Shift.on || Stage.on || run.scene || (run.intro && !Tro.on()) ? null : Tro.on() ? Tro.target() : p?.visible ? [p.position.x, p.position.z, nameIn(id)] : World.me.z < -26 ? [0, 8, "Hẻm 417"] : null; // ở bên Bờ Bắc thì chỉ đường về hẻm, việc phần lớn nằm bên đó
   const dx = to && to[0] - World.me.x, dz = to && to[1] - World.me.z, far = to ? Math.hypot(dx, dz) : 0;
   if (far < 3) return void (el.textContent = "");
   el.firstChild?.nodeName === "svg" || (el.innerHTML = WAY + "<b></b>");

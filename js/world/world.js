@@ -1456,7 +1456,7 @@ const World = (() => {
       if (!isUp(id)) p.hips.visible = false;
       p.hips.matrixWorldAutoUpdate = p.hips.visible;
       if (p.hips.visible) People.animate(p, t, calm, mode === "walk" ? camera.position : null);
-      if (p.mark?.visible) (p.mark.position.y = (p.sit ? 1.62 : 1.92) + Math.sin(t * 2.4) * 0.04), (p.mark.rotation.y = t * 1.8);
+      if (p.mark?.visible) (p.mark.scale.setScalar(reel ? 0 : 1), (p.mark.scale.y *= 1.5)), (p.mark.position.y = (p.sit ? 1.62 : 1.92) + Math.sin(t * 2.4) * 0.04), (p.mark.rotation.y = t * 1.8);
     }
     gags.update(calm, t, mode === "walk" && free && !me.fixed, Math.hypot(me.vx, me.vz));
     gags.stars(camera, t);

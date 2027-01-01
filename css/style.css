@@ -1199,6 +1199,7 @@ body.on-shift #murmur, body.on-shift:has(#talk:not([hidden])) .toast { top: calc
 .tro .big-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; }
 .tro .lead { margin: 10px 0 4px; line-height: 1.4; }
 .tro .rows span:last-child:not(:first-child) { text-align: right; }
+.tro .rows span:last-child::first-letter { text-transform: uppercase; }
 .tro .tag { display: block; width: max-content; margin-top: 4px; font-style: normal; }
 .tro .tag.good { background: #dcefe3; color: #17613a; }
 .tro .tag.bad { background: #b3261e; color: #fff; }

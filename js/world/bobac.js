@@ -371,12 +371,13 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
     for (const f of [SOUTH, NORTH]) sign([["KÝ TÚC XÁ BỜ BẮC", 1.3], [f ? "nhớ mang chìa khóa" : "khóa cổng lúc mười giờ rưỡi", 0.66]], K.gate, 3.3, yard + Math.cos(f) * 0.07, 4.4, 0.8, f, { bg: "#2f6b52", fg: "#ffffff" });
     for (const s of [-1, 1]) rod(M.sat, [K.gate + s * 2, 2.7, yard], [K.gate + s * 2, 3.7, yard], 0.04, 6);
     box(M.gachDo, K.b, 0, (yard + K.z) / 2, 0.24, 1.9, yard - K.z, { solid: true }), box(M.trangVoi, K.b, 1.9, (yard + K.z) / 2, 0.34, 0.08, yard - K.z), box(M.gachDo, K.a, 0, (yard + K.z) / 2, 0.24, 2.6, yard - K.z, { solid: true }), box(M.trangVoi, K.a, 2.6, (yard + K.z) / 2, 0.34, 0.08, yard - K.z);
+    tuongXanh(K.a, K.z, yard, 2.6, 1, [["ÁO AI NẤY LẤY", 1.3], ["lấy lộn thì mặc luôn cũng được", 0.7]], -65.2), tuongXanh(K.b, K.z, yard, 1.9, -1), tuongXanh(K.b, -99.6, yard, 1.9, 1, [["QUẢNG TRƯỜNG NÀY KHÔNG PHÁT QUÀ", 1.2], ["ai nhắn bạn trúng thưởng ở đây là xạo", 0.75]], -73);
     shop(K.a, -31.9, K.z, 1, 4, pale, { ...same, ground: "nha" });
     shop(-31.9, -26.2, K.z, 1, 4, pale, { ...same, room: room("phongktx", tro(S3("#e4ecdf"), T3("#d9d4c4"))(5.7)) });
     shop(-26.2, -20.5, K.z, 1, 4, pale, { ...same, room: room("quanly", { lining: S3("#eef0e2"), floor: M.gachBong, door: 0, deep: 5.6 }), ...look("PHÒNG QUẢN LÝ", "Gõ cửa, chú đang ngủ trưa", "🗝️", "#2f6b52", "#ffffff", "#eab63a") });
     shop(-20.5, -14, K.z, 1, 4, pale, { ...same, ground: "nha" }), shop(-14, K.b, K.z, 1, 4, pale, { ...same, ground: "nha" });
     // Giàn phơi đồ, nhà để xe, sân đá cầu, bàn đá, cây bàng
-    for (const z of [-64, -66.4]) { for (const x of [-36.4, -30.6]) tube(M.sat, x, 0, z, 0.03, 0.04, 1.9), box(M.sat, x, 1.86, z, 0.06, 0.05, 0.7), wall(x, 0, z, 0.14, 1.9, 0.14); for (const s of [-0.28, 0.28]) rod(M.trang, [-36.4, 1.9, z + s], [-30.6, 1.9, z + s], 0.006, 4); const F = H.frame(-33.5, z, SOUTH); for (let i = 0; i < 9; i++) H.shirt(F, -2.45 + i * 0.6, 1.3, i % 2 ? 0.28 : -0.28, ["#d8453f", "#4f9fd0", "#f3f1ea", "#eab63a", "#48a35b", "#8d5bb0", "#e58fb0"][(i * 3 + Math.round(-z)) % 7], 0.9); }
+    for (const z of [-64, -66.4]) { for (const x of [-36.4, -30.6]) tube(M.sat, x, 0, z, 0.03, 0.04, 1.9), box(M.sat, x, 1.86, z, 0.06, 0.05, 0.7), wall(x, 0, z, 0.14, 1.9, 0.14); for (const s of [-0.28, 0.28]) rod(M.trang, [-36.4, 1.9, z + s], [-30.6, 1.9, z + s], 0.006, 4); const F = H.frame(-33.5, z, SOUTH); for (let i = 0; i < 9; i++) H.shirt(F, -2.45 + i * 0.6, 1.855, i % 2 ? 0.28 : -0.28, ["#d8453f", "#4f9fd0", "#f3f1ea", "#eab63a", "#48a35b", "#8d5bb0", "#e58fb0"][(i * 3 + Math.round(-z)) % 7], 0.9); }
     { const F = H.frame(-34.2, -75.4, EAST_); for (const u of [-3, 0, 3]) for (const d of [-0.9, 0.9]) F.rod(M.sat, [u, 0, d], [u, 2.25 + d * 0.15, d], 0.03, 7); F.box(M.tonXanh, 0, 2.24, 0, 6.8, 0.04, 2.5, { rx: 0.14 }); ["#d8453f", "#2f78c4", "#eab63a", "#48a35b", "#8d5bb0"].forEach((q, i) => bicycle(F, -2.4 + i * 1.2, 0, 0, q, i % 2 === 0, PI / 2 - 0.06)); F.box(M.inox, 0, 0.02, 0.35, 6, 0.05, 0.05), F.wall(0, 0, 0, 6.6, 1, 1.5); F.sign([["XE ĐẠP DÙNG CHUNG", 1.1], ["lấy thì trả, trả thì bơm", 0.7]], 0, 1.95, 1.12, 2.4, 0.42, { bg: "#1f4f96", fg: "#ffffff", lit: false }); motorbike(-33.9, -80.4, "#c2353c", 0.1), motorbike(-32.9, -80.4, "#3a7d5a", 0.05); }
     { const [cx, cz] = [-14, -69.5], g = c("#4f8f7a"), ln = c("#f6f4ea"); box(g, cx, -0.012, cz, 8, 0.02, 5.6); for (const s of [-1, 1]) box(ln, cx, 0.006, cz + s * 2.5, 7.4, 0.006, 0.06), box(ln, cx + s * 3.7, 0.006, cz, 0.06, 0.006, 5), rod(M.sat, [cx, 0, cz + s * 2.7], [cx, 1.6, cz + s * 2.7], 0.03), wall(cx, 0, cz + s * 2.7, 0.12, 1.6, 0.12); for (let i = 0; i <= 26; i++) rod(M.than, [cx, 1, cz - 2.7 + i * 0.2077], [cx, 1.56, cz - 2.7 + i * 0.2077], 0.0035, 3); for (let i = 0; i < 5; i++) rod(M.than, [cx, 1.02 + i * 0.135, cz - 2.7], [cx, 1.02 + i * 0.135, cz + 2.7], 0.0035, 3); box(M.trang, cx, 1.55, cz, 0.02, 0.06, 5.4), wall(cx, 0, cz, 0.1, 1.6, 5.4); thing("Đá cầu", [cx, 0, cz], [0.7, 1.6, 5], "dacau"); }
     shadeTree(-26.4, -67, 4.8, 2.5), shadeTree(-10.2, -77.6, 3.8, 1.8, true), shadeTree(-24.6, -78.4, 3.5, 1.6);
@@ -454,7 +455,7 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
     for (const q of [[7.25, 0.24, -66.6, 13], [20.35, 0.24, -66.6, 13]]) box(M.beTong, q[0], 0, q[2], q[1], 2.2, q[3], { solid: true });
     // Sân trượt ván phía sau: dốc, hộp, thanh trượt, vách phun sơn
     const slab = dye("smooth", "#a9adb3"), conc = dye("concrete", "#d3d1c8", 2), [sx, sz] = [14, -86];
-    box(slab, sx, -0.2, sz, 13.4, 0.2, 24);
+    box(slab, sx, -0.2, -85.4, 13.4, 0.2, 25.2), box(M.beTong, 20.53, 0, -73.05, 0.62, 2.5, 0.34, { solid: true });
     const ramp = (x, z, w, f, h = 1.3, long = 2.4) => { const pts = [[0, 0]]; for (let i = 0; i <= 10; i++) { const a = (i / 10) * 1.1; pts.push([(Math.sin(a) / Math.sin(1.1)) * long, h * (1 - Math.cos(a)) / (1 - Math.cos(1.1))]); } pts.push([long + 0.9, h], [long + 0.9, 0]); const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2); add(conc, g, new THREE.Matrix4().makeRotationY(f).setPosition(x, 0, z)); const k = Math.cos(f), s = -Math.sin(f), at = (d) => [x + k * d, z + s * d]; const [ex, ez] = at(long); rod(M.inox, [ex - Math.abs(s) * w / 2, h, ez - Math.abs(k) * w / 2], [ex + Math.abs(s) * w / 2, h, ez + Math.abs(k) * w / 2], 0.035, 10); for (const [a, b, top] of [[0.3, 1, 0.26], [1, 1.7, 0.6], [1.7, long + 0.9, h]]) { const [mx, mz] = at((a + b) / 2); wall(mx, 0, mz, Math.abs(k) * (b - a) + Math.abs(s) * w, top, Math.abs(s) * (b - a) + Math.abs(k) * w); } };
     ramp(17, -85, 9, 0), ramp(11, -84, 7, PI, 1, 2);
     box(conc, 14, 0, -79, 3.2, 0.42, 1, { solid: true }); for (const s of [-1, 1]) rod(M.inox, [12.4, 0.43, -79 + s * 0.5], [15.6, 0.43, -79 + s * 0.5], 0.022, 7); rod(M.do, [12.6, 0.55, -91.6], [15.8, 0.35, -91.6], 0.035, 9); for (const x of [13, 15.4]) rod(M.sat, [x, 0, -91.6], [x, 0.5, -91.6], 0.025, 7); wall(14.2, 0, -91.6, 3.2, 0.5, 0.16);
@@ -464,16 +465,17 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
     sign([], sx, 1.5, end + 2.56, 11.6, 2.3, SOUTH, { bg: "transparent", lit: false, frame: false, sharp: 110, art: phunSon });
     sign([["SÂN VÁN BỜ BẮC", 1.2], ["té là chuyện thường, đội nón là bắt buộc", 0.64]], 7.14, 1.5, -80.4, 2, 0.5, WEST_, { bg: "#14161f", fg: "#ffd45c", lit: false }), box(M.sat, 7.3, 0.9, -81.3, 0.07, 0.9, 0.07), box(M.sat, 7.3, 0.9, -79.5, 0.07, 0.9, 0.07);
     for (const [x, z, q] of [[13.4, -79.02, "#e0762f"], [16.2, -88.8, "#2f78c4"]]) { const y = z > -80 ? 0.42 : 0; box(gloss(q), x, y + 0.08, z, 0.78, 0.02, 0.21), [-0.26, 0.26].forEach((a) => [-0.08, 0.08].forEach((b) => tube(M.trang, x + a, y + 0.025, z + b, 0.027, 0.027, 0.03, { rx: PI / 2, sides: 12 }))); }
+    tuongXanh(20.7, -98, -73.4, 2.4, -1, [["TÉ THÌ ĐỨNG DẬY", 1.3], ["chuyển khoản lộn thì gọi ngân hàng", 0.7]], -77.4, "#ffd45c"), tuongXanh(20.7, -83.8, -73.3, 2.4, 1), tuongXanh(20.35, -72.8, -61, 2.2, 1, [["VÉ CHỈ BÁN Ở QUẦY", 1.3], ["ai bán ngoài này là bán giấy", 0.7]], -66.4, "#a8432a"), tuongXanh(7.25, -72.8, -61, 2.2, -1);
     thing("Trượt ván thử", [13.4, 0.4, -79], [1.2, 0.4, 1.2], "truotvan"), bench(9, -76.2), bench(18.6, -76.2);
     for (const [x, z] of [[8.2, -75], [19.8, -95.6], [8.2, -95.6]]) tube(M.sat, x, 0, z, 0.045, 0.075, 5, { sides: 10 }), box(M.den1, x, 4.95, z, 0.5, 0.08, 0.3), box(M.sat, x, 5.03, z, 0.56, 0.06, 0.36), wall(x, 0, z, 0.24, 3, 0.24), lampAt.push([x, 4.95, z, 1.5, 9]);
     // Bến xe: sân đậu, mái che, phòng vé, hai chiếc xe đang chờ giờ
     const X = { a: 21, b: x1, z: -84 }, mid = (X.a + X.b) / 2;
-    box(dye("road", "#9a9aa0", 3), mid, -0.2, (yard + X.z) / 2, X.b - X.a + 0.3, 0.2, yard - X.z);
+    box(dye("road", "#9a9aa0", 3), mid - 0.2, -0.2, (yard + X.z) / 2, X.b - X.a + 0.7, 0.2, yard - X.z);
     for (let i = 0; i < 5; i++) box(c("#f3f1ea"), 32.6 + i * 1.9 - 0.2 * i, 0.002, -78, 0.1, 0.004, 9.6);
     shop(21.2, 27.4, X.z, 1, 2, P3("#e0a070"), { depth: 6, k: 65, room: room("benxe", { lining: S3("#f7ead8"), floor: T3("#e4d9c6"), door: 0 }), win: "lam", roof: "bang", awn: "be", trim: M.trang, ...look("PHÒNG VÉ", "Mua ở quầy, khỏi mua qua ai", "🎫", "#b8502c", "#fff6dc", "#ffd45c") });
     row(27.4, x1, X.z, 1);
     const steel = gloss("#d9702c"), [rx, rz] = [27.4, -69.6];
-    for (const x of [rx - 4, rx, rx + 4]) { for (const s of [-1, 1]) tube(M.sat, x, 0, rz + s * 1.5, 0.07, 0.1, 3.1, { sides: 12 }), rod(M.sat, [x, 2.7, rz + s * 1.5], [x, 3.3, rz + s * 2.6], 0.035, 7), wall(x, 0, rz + s * 1.5, 0.24, 3, 0.24); rod(M.sat, [x, 3.2, rz - 2.7], [x, 3.2, rz + 2.7], 0.04, 7); }
+    for (const x of [rx - 4, rx, rx + 4]) { for (const s of [-1, 1]) tube(M.sat, x, 0, rz + s * 1.5, 0.07, 0.1, 3.3, { sides: 12 }), rod(M.sat, [x, 2.3, rz + s * 1.5], [x, 2.84, rz + s * 2.42], 0.035, 7), wall(x, 0, rz + s * 1.5, 0.24, 3, 0.24); rod(M.sat, [x, 2.82, rz - 2.5], [x, 2.82, rz + 2.5], 0.04, 7); }
     add(M.tonDo, new THREE.CylinderGeometry(5.6, 5.6, 10.4, 20, 1, true, PI / 2 - 0.54, 1.08).rotateZ(PI / 2), place(rx, -2.05, rz)), add(M.trangVoi, new THREE.CylinderGeometry(5.56, 5.56, 10.3, 20, 1, true, PI / 2 - 0.54, 1.08).scale(1, 1, 1).rotateZ(PI / 2).scale(-1, 1, 1), place(rx, -2.05, rz));
     for (const f of [SOUTH, NORTH]) sign([["BẾN XE BỜ BẮC", 1.4], ["Đi thì nhớ, về thì vui", 0.62]], rx, 3.02, rz + Math.cos(f) * 2.78, 4.6, 0.66, f, { bg: "#b8502c", fg: "#fff6dc" });
     for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = rx - 2 + i * 4; for (let k = 0; k < 4; k++) box(steel, x - 0.9 + k * 0.6, 0.42, rz + s * 0.34, 0.52, 0.04, 0.44), box(steel, x - 0.9 + k * 0.6, 0.5, rz + s * 0.13, 0.5, 0.42, 0.035); for (const q of [-0.95, 0.95]) box(M.sat, x + q, 0, rz + s * 0.34, 0.05, 0.42, 0.4); wall(x, 0, rz + s * 0.3, 2.4, 0.9, 0.5); }
@@ -515,6 +517,17 @@ function buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T, bench, shade
       // đứa nhỏ kéo dây
       const px = w * (0.3 + i * 0.16), py = h * 0.8; (k.strokeStyle = k.fillStyle = "#3f2230"), (k.lineWidth = h * 0.022), (k.lineCap = "round"), k.beginPath(), k.arc(px + h * 0.03, py - h * 0.01, h * 0.032, 0, 7), k.fill(), k.beginPath(), k.moveTo(px + h * 0.03, py + h * 0.03), k.lineTo(px + h * 0.035, py + h * 0.1), k.lineTo(px + h * 0.07, py + h * 0.16), k.moveTo(px + h * 0.035, py + h * 0.1), k.lineTo(px - h * 0.01, py + h * 0.16), k.moveTo(px + h * 0.03, py + h * 0.045), k.lineTo(px, py), k.stroke();
     });
+  }
+  // Tường dài thì có dây leo phủ từ trên xuống và một câu sơn tay. f: mặt tường ngó về phía nào (1 là đông)
+  function tuongXanh(x, z0, z1, high, f, lines, at, fg = "#fff6dc") {
+    for (let z = z0 + 0.9, i = 0; z < z1 - 0.5; z += 1.3, i++) {
+      const fall = 0.42 + 0.3 * Math.sin(i * 1.9 + x), near = lines && Math.abs(z - at) < 2.5;
+      leaves(M.la, x + f * 0.1, high + 0.02, z, 0.16, 0.16, 0.72, 20, 0.28);
+      if (near) continue; // chỗ có chữ thì dây đừng rủ xuống che
+      leaves(M.la, x + f * 0.13, high - fall * 0.7, z, 0.08, fall * 0.75, 0.4, 22, 0.24), i % 2 && leaves(M.hoaGiay, x + f * 0.17, high - fall * 0.5, z, 0.09, fall * 0.5, 0.4, 12, 0.19);
+      i % 3 || leaves(M.la, x + f * 0.16, 0.14, z + 0.5, 0.12, 0.16, 0.5, 16, 0.22);
+    }
+    if (lines) sign(lines, x + f * 0.135, 0.52 + (high - 0.5) * 0.42, at, 4.4, 1, (f * PI) / 2, { bg: "transparent", fg, lit: false, frame: false });
   }
   // Tranh phun sơn cuối sân ván: chữ À LỐ, con cá trượt ván, sóng
   function phunSon(k, w, h) {

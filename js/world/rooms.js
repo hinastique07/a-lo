@@ -20,10 +20,13 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
     toc: ["gach", "#dba0b6"], khoa: ["son", "#8fae9a"], quan: ["gach", "#c9a07c"], trasua: ["nan", "#f2b3cd"], banh: ["go", "#ffe3bd"], congan: ["son", "#86a891"],
     photo: ["son", "#8fb0d4"], net: ["nan", "#454c70"], kem: ["gach", "#f0aebf"], taphoa: ["gach", "#8fc4ad"], todanpho: ["son", "#7db39c"],
     nhathuoc: ["gach", "#a4d6bd"], suadt: ["nan", "#7f97c2"], buucuc: ["go", "#ffd9a8"], nganhang: ["nan", "#e59ab4"], phongkham: ["gach", "#8fd3c8"], rap: ["nan", "#6b2f3c"], vetau: ["go", "#d9a878"], nhatro: ["go", "#ffe3bd"],
+    sach: ["go", "#e0b98a"], vangma: ["son", "#d98a6a"], diennuoc: ["son", "#8fb0c4"],
+    giatui: ["gach", "#8fc8dc"], dochoi: ["nan", "#f2c14e"], gym: ["son", "#c9655a"], camdo: ["go", "#c99a6a"], cayhoa: ["gach", "#9ccb9a"], xedap: ["son", "#7fa6c9"], thucung: ["gach", "#f0b98a"], benxe: ["son", "#e0a06a"],
+    quanly: ["son", "#8fb59a"], sanhcu: ["nan", "#5f6b80"], phongkenh: ["go", "#dfb98c"], phongktx: ["son", "#8fb59a"], phongchungcu: ["nan", "#d9cbb4"],
   };
-  function dado(F, u0, u1, D, [look, color]) {
+  function dado(F, u0, u1, D, [look, color], high) {
     const PI2 = PI / 2;
-    dadoWall(H.frame(...pt(F, u0 + 0.23, -D / 2), F.facing + PI2), D - 0.44, look, color), dadoWall(H.frame(...pt(F, u1 - 0.23, -D / 2), F.facing - PI2), D - 0.44, look, color), dadoWall(H.frame(...pt(F, (u0 + u1) / 2, -D + 0.23), F.facing), u1 - u0 - 0.46, look, color);
+    dadoWall(H.frame(...pt(F, u0 + 0.23, -D / 2), F.facing + PI2), D - 0.44, look, color, high), dadoWall(H.frame(...pt(F, u1 - 0.23, -D / 2), F.facing - PI2), D - 0.44, look, color, high), dadoWall(H.frame(...pt(F, (u0 + u1) / 2, -D + 0.23), F.facing), u1 - u0 - 0.46, look, color, high);
     ceiling(F, u0, u1, D, G - 0.07, look === "go");
   }
   // Ốp chân một bức vách. Q là mặt vách, long là bề dài. Trường học cũng dùng
@@ -82,7 +85,14 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (const s of [-1, 1]) F.box(trim, door + s * gap / 2, 0, -0.1, 0.06, 2.18, 0.27); F.box(trim, door, 2.14, -0.1, gap + 0.06, 0.06, 0.27);
       const e = door + gap / 2 + 0.035; // cánh cửa mở nép sát vách
       F.box(M.cuaNau, e, 0.02, -0.24 - gap / 2, 0.045, 2.1, gap - 0.06), F.rod(M.inox, [e - 0.03, 1, -0.2 - gap * 0.86], [e - 0.1, 1, -0.2 - gap * 0.86], 0.012, 8), F.rod(M.inox, [e - 0.1, 1, -0.2 - gap * 0.86], [e - 0.1, 1, -0.2 - gap * 0.72], 0.012, 8), F.wall(e, 0, -0.24 - gap / 2, 0.06, 2.1, gap - 0.06);
-      const m = (door - gap / 2 - w / 2) / 2 - 0.1; F.box(H.pane(k), m, 1, 0.005, 1.3, 1.1, 0.02); for (const s of [-1, 1]) F.box(trim, m + s * 0.68, 0.96, 0.02, 0.07, 1.18, 0.07); F.box(trim, m, 2.08, 0.02, 1.43, 0.07, 0.07), F.box(M.beTong, m, 0.9, 0.06, 1.56, 0.07, 0.18); for (let i = 0; i < 8; i++) F.rod(M.trang, [m - 0.56 + i * 0.16, 0.98, 0.045], [m - 0.56 + i * 0.16, 2.08, 0.045], 0.01, 6);
+      const m = (door - gap / 2 - w / 2) / 2 - 0.1; // cửa sổ nằm cao, vì phía trong ngay dưới nó là bếp với kệ gia vị của bạn
+      F.box(H.pane(k), m, 1.7, 0.005, 1.3, 0.62, 0.02); for (const s of [-1, 1]) F.box(trim, m + s * 0.68, 1.66, 0.02, 0.07, 0.7, 0.07); F.box(trim, m, 2.3, 0.02, 1.43, 0.07, 0.07), F.box(M.beTong, m, 1.6, 0.06, 1.56, 0.07, 0.18); for (let i = 0; i < 8; i++) F.rod(M.trang, [m - 0.56 + i * 0.16, 1.67, 0.045], [m - 0.56 + i * 0.16, 2.3, 0.045], 0.01, 6);
+      { // mặt trong: cửa sổ có rèm vén, chân vách ốp cho liền với ba vách kia
+        const end = door - gap / 2 - 0.04, Q = H.frame(...pt(F, m, -0.23), F.facing + PI), hem = cloth(["#e8a266", "#7fa6c9", "#9ccb9a", "#d98aa0"][k % 4]);
+        if (wain) dadoWall(H.frame(...pt(F, (u0 + 0.23 + end) / 2, -0.23), F.facing + PI), end - u0 - 0.23, ...wain, 0.84);
+        Q.box(H.pane(k), 0, 1.7, 0.008, 1.3, 0.62, 0.02); for (const s of [-1, 1]) Q.box(trim, s * 0.68, 1.66, 0.02, 0.07, 0.7, 0.06); Q.box(trim, 0, 2.3, 0.02, 1.43, 0.07, 0.06), Q.box(M.goSang, 0, 1.63, 0.04, 1.5, 0.04, 0.1);
+        Q.rod(M.go, [-0.86, 2.4, 0.1], [0.86, 2.4, 0.1], 0.013, 8); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) Q.box(hem, s * (0.8 - i * 0.055), 1.68, 0.1 + (i % 2) * 0.022, 0.06, 0.72, 0.02);
+      }
       F.box(cloth("#8a5a34"), door, 0.003, 0.42, 0.8, 0.02, 0.5), F.box(skirt, (u0 + door - gap / 2) / 2 + 0.1, 0, -0.235, door - gap / 2 - u0 - 0.2, 0.12, 0.02);
     } else {
       for (const s of [-1, 1]) F.box(mat, s * (w / 2 - 0.16), 0, -0.1, 0.32, 2.42, 0.2), F.wall(s * (w / 2 - 0.16), 0, -0.1, 0.32, 2.4, 0.24), F.box(M.sat, s * (w / 2 - 0.34), 0, -0.06, 0.05, 2.42, 0.1);
@@ -96,7 +106,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
     // Phào sát trần, chạy quanh ba vách
     for (const [u, s] of [[u0, 1], [u1, -1]]) F.box(M.trang, u + s * 0.25, G - 0.155, -D / 2, 0.05, 0.09, D - 0.4), F.box(M.trang, u + s * 0.285, G - 0.105, -D / 2, 0.05, 0.04, D - 0.4);
     F.box(M.trang, mid, G - 0.155, -D + 0.25, inner - 0.44, 0.09, 0.05), F.box(M.trang, mid, G - 0.105, -D + 0.285, inner - 0.44, 0.04, 0.05);
-    if (wain) dado(F, u0, u1, D, wain);
+    if (wain) dado(F, u0, u1, D, wain, front === "nha" ? 0.84 : undefined); // phòng trọ ốp thấp hơn, chừa chỗ cho giấy nhắc trên bàn học
     if (front === "kinh") F.box(lining, 0, 2.46, -0.212, w - 0.44, G - 2.53, 0.025), F.box(trim, 0, 2.43, -0.225, w - 0.44, 0.05, 0.05), F.box(M.trang, 0, G - 0.155, -0.25, w - 0.44, 0.09, 0.05); // mặt trong của đố cửa
     const [lx, , lz] = F.P(mid, 0, -D / 2);
     ROOMS.push({ x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz), lamp: [lx, 2.6, lz] });

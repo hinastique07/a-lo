@@ -191,7 +191,7 @@ const Tro = (() => {
   // Đang cần tới đâu: người cần gặp hoặc chỗ cần coi
   function target() {
     const spot = (who, name) => { const { x, z } = World.cast[who].g.position; return [x, z, name, who]; };
-    if (!at().told) return spot("khang", "Khang");
+    if (!at().told && !at().go) return spot("khang", "Khang");
     if (at().go === "gia") return at().know ? null : spot("bong", "Số 9 Bờ Bắc");
     const r = roomOf(at().go);
     if (!r) return null;
@@ -203,7 +203,7 @@ const Tro = (() => {
   const marks = () => [target()?.[3]].filter(Boolean);
   function goal() {
     const key = isTouch ? "Chạm nút điện thoại" : "Bấm F mở điện thoại", r = roomOf(at().go);
-    if (!at().told) return "Lại nói chuyện với Khang, người đang ngồi giữ vali";
+    if (!at().told && !at().go) return "Lại nói chuyện với Khang, người đang ngồi giữ vali";
     if (at().go === "gia" && !at().know) return "Tới số 9 Bờ Bắc hỏi thử có phòng cho thuê không";
     if (at().know && !at().flagged && !r) return `${key}, báo cáo tin giả, rồi chọn phòng khác`;
     if (!r) return `${key}, chọn một phòng để đi coi`;

@@ -249,6 +249,7 @@ function makeHouses(kit, sign, { plant, glow }) {
   const put = Print.write;
   const title = (c, text, x, y, wide, size, look) => put(c, text, x, y, wide, size, { deep: 0.06, shine: true, ...look }); // tên tiệm: chữ nổi
   const icon = (c, e, x, y, size) => { c.font = `${size}px ${EMOJI}`; c.textAlign = "center", c.textBaseline = "middle", (c.fillStyle = "#000000"), c.fillText(e, x, y + size * 0.05); };
+  const inkOn = (bg) => { const q = new THREE.Color(bg); return q.r * 0.3 + q.g * 0.59 + q.b * 0.11 > 0.36 ? "#2b2118" : "#ffffff"; }; // dải nền sáng thì chữ sẫm, không là đọc không ra
   // Sáu cách trình bày. o: name, sub (bán gì), tel, icon, bg, fg, hot (màu nhấn), list (ba món)
   const LAYOUT = {
     tron(c, w, h, o) {
@@ -258,13 +259,13 @@ function makeHouses(kit, sign, { plant, glow }) {
       const x = h * 1.02, wide = w - x - h * 0.18;
       title(c, o.name, x, h * 0.37, wide, h * 0.46, { color: o.fg, align: "left" });
       c.fillStyle = o.hot, c.beginPath(), c.roundRect(x, h * 0.64, wide, h * 0.22, h * 0.11), c.fill();
-      put(c, [o.sub, o.tel].filter(Boolean).join("   "), x + wide / 2, h * 0.755, wide * 0.92, h * 0.16, { color: "#ffffff", weight: 700 });
+      put(c, [o.sub, o.tel].filter(Boolean).join("   "), x + wide / 2, h * 0.755, wide * 0.92, h * 0.16, { color: inkOn(o.hot), weight: 700 });
     },
     dai(c, w, h, o) {
       c.fillStyle = o.hot, c.fillRect(0, h * 0.7, w, h * 0.3);
       for (const x of [h * 0.42, w - h * 0.42]) icon(c, o.icon, x, h * 0.36, h * 0.44);
       title(c, o.name, w / 2, h * 0.37, w - h * 1.6, h * 0.5, { color: o.fg, edge: "rgb(0 0 0 / 0.28)" });
-      put(c, [o.sub, o.tel].filter(Boolean).join("   "), w / 2, h * 0.855, w * 0.92, h * 0.19, { color: "#ffffff", weight: 700 });
+      put(c, [o.sub, o.tel].filter(Boolean).join("   "), w / 2, h * 0.855, w * 0.92, h * 0.19, { color: inkOn(o.hot), weight: 700 });
     },
     bangke(c, w, h, o) {
       const x = w * 0.62;
