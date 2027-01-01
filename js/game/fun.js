@@ -111,7 +111,7 @@ const Fun = (() => {
   };
   function hangSigns(ready) {
     HAI.signs.forEach(({ lines, look, at: [x, y, z, facing, w, h, paper] }, i) => {
-      World.sign(lines.map((l) => [l, 1]), x, y, z, w, h, FACING[facing], { ...PAPER[paper], lit: false, hand: true, tilt: ((i * 7) % 5 - 2) * 0.022, weight: 800 });
+      World.sign(lines.map((l) => [l, 1]), x, y, z, w, h, FACING[facing], { ...(World.room04(x, z) && { parent: World.homeGroup }), ...PAPER[paper], lit: false, hand: true, tilt: ((i * 7) % 5 - 2) * 0.022, weight: 800 });
       const flat = facing === "E" || facing === "W";
       World.thing("Đọc", [x, y - h / 2, z], flat ? [0.2, h, w] : [w, h, 0.2], "readSign", i, ready);
     });
@@ -122,7 +122,7 @@ const Fun = (() => {
     World.onGag(onGag);
     const ready = () => !!run && !run.intro && !run.scene && !Shift.on;
     hangSigns(ready);
-    World.sign([["T1", 2.4], ["PHÒNG 04 ỦNG HỘ", 0.7, "#ffffff"]], -7.17, 1.95, 19.55, 0.6, 0.8, FACING.E, { bg: "#17181d", fg: "#e0313b", lit: false, frame: false });
+    World.sign([["T1", 2.4], ["PHÒNG NÀY ỦNG HỘ", 0.7, "#ffffff"]], -7.17, 1.95, 19.55, 0.6, 0.8, FACING.E, { parent: World.homeGroup, bg: "#17181d", fg: "#e0313b", lit: false, frame: false });
     // Mật mã của game đời cũ
     const CODE = "ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight".split(" ");
     let typed = 0;
@@ -136,6 +136,7 @@ const Fun = (() => {
       award("ma_cu");
     });
     [["01", 11.2], ["02", 13.4], ["03", 15.6]].forEach(([room, z]) => World.thing(`Gõ cửa phòng ${room}`, [-2.32, 0.5, z], [0.24, 1.5, 0.95], "knockDoor", room, ready));
+    World.thing("Gõ cửa phòng 04", [-2.32, 0.5, 21.8], [0.24, 1.5, 0.95], "knockDoor", "04", () => ready() && World.home !== "hem");
     const stare = (label, at, size, id) => World.thing(label, at, size, "stare", id, ready);
     stare("Mở nồi cơm", [-5.98, 0.7, 22.6], [0.4, 0.35, 0.4], "noicom");
     stare("Mở tủ quần áo", [-6.55, 0.2, 21.55], [1, 1.4, 0.7], "tuquanao");

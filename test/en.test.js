@@ -11,6 +11,7 @@ const JOBS = require("../js/content/jobs.js");
 const { HISTORY, OLD_GROUP, digHistory } = require("../js/content/history.js");
 const { PLACES, PLACE_AREAS, PLACE_WHERE } = require("../js/content/places.js");
 const { FAIRS } = require("../js/content/fairs.js");
+const TRO = require("../js/content/tro.js");
 const r = require("../js/game/rules.js");
 
 const isVi = (s) => /[à-ỹđ]/i.test(s);
@@ -121,15 +122,15 @@ function withoutLong(src) {
 // Một thẻ HTML hiện ra nhiều mẩu chữ rời: tách theo thẻ, và lấy thêm chữ trong aria-label, placeholder, title
 const pieces = (s) => [...s.matchAll(/(?:aria-label|placeholder|title)="([^"]*)"/g)].map((m) => m[1]).concat(s.split(/<[^>]*>/)).map(hole).filter(isVi);
 
-const UI = ["index.html", ...["game", "apps", "story", "play", "guide", "fun", "shift", "fairs", "lessons", "practice", "ward", "rules", "photos", "jobs", "film", "places"].map((f) => `js/game/${f}.js`), ...["toys", "town", "props", "nest", "alley", "world", "campus", "backyard", "rooms", "park", "gamcau", "cho"].map((f) => `js/world/${f}.js`)];
+const UI = ["index.html", ...["game", "apps", "story", "play", "guide", "fun", "shift", "fairs", "lessons", "practice", "ward", "rules", "photos", "jobs", "film", "places", "tro"].map((f) => `js/game/${f}.js`), ...["toys", "town", "props", "nest", "alley", "world", "campus", "backyard", "rooms", "park", "gamcau", "cho", "bobac"].map((f) => `js/world/${f}.js`)];
 // Chữ vẽ lên bảng hiệu 3D thì để nguyên tiếng Việt, nên mấy file dựng cảnh chỉ lấy chữ trên nút bấm
-const SCENE = ["town", "props", "nest", "alley", "world", "campus", "backyard", "rooms", "park", "gamcau", "cho"].map((f) => `js/world/${f}.js`);
+const SCENE = ["town", "props", "nest", "alley", "world", "campus", "backyard", "rooms", "park", "gamcau", "cho", "bobac"].map((f) => `js/world/${f}.js`);
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8").replaceAll("\r\n", "\n");
 function codeStrings(file, captions) {
   let src = read(file).replace(/ " \+ [\w.[\]]+/g, ' {}"'); // "Lấy " + x.name cũng là một chỗ trống
   if (file === "js/game/rules.js") src = src.replace(/const MOOD_WORDS = \[[^]*?\n\];/, ""); // từ khóa để đoán tâm trạng, không hiện ra màn hình
   if (file === "index.html") return pieces(src.replace(/<!--[^]*?-->|<script[^]*?<\/script>|<head>[^]*?<\/head>/g, ""));
-  if (SCENE.includes(file)) return [...src.matchAll(/(?:\bthing\((?:F, )?|\blabel: )(["`][^]*?["`]),/g)].flatMap((m) => literals(m[1])).flatMap(pieces);
+  if (SCENE.includes(file)) return [...src.matchAll(/(?:\b(?:inT|t)hing\((?:F, )?|\blabel: )(["`][^]*?["`]),/g)].flatMap((m) => literals(m[1])).flatMap(pieces);
   // Ảnh trong tin nhắn: chỉ lấy những ảnh mà ván nhanh gửi
   if (file === "js/game/photos.js") src = [...src.matchAll(/^ {4}\[(\/.*?\/i?), (.*)\],$/gm)].filter(([, key]) => captions.some((c) => eval(key).test(c))).map((m) => m[2]).join("\n");
   return literals(withoutLong(src)).flatMap(pieces);
@@ -144,7 +145,7 @@ HAI.look.thu = ["Món mới chưa dịch."];
 Lang.set("en");
 assert.equal(Lang.t("Món mới chưa dịch."), "Món mới chưa dịch.");
 delete HAI.look.thu;
-const data = quickData();
+const data = [...quickData(), ...flat(TRO)];
 const code = UI.flatMap((file) => codeStrings(file, data).map((s) => [file, s]));
 
 // Bản tiếng Việt: không đụng tới chữ nào
@@ -153,7 +154,7 @@ for (const s of data) assert.equal(Lang.t(s), s);
 
 Lang.set("en");
 // Dịch trọn: có trong từ điển, hoặc ghép được từ các mẩu trong từ điển. Tên riêng thì được giữ dấu.
-const NAMES = /Khỏe Re|Thủy|Khôi|Bình|Quỳnh|Tín|Hường|Chín|Nhài|Hoàng Phi Long|Tết|Khánh|Duyên|Hân|L\.V\.TỦN|Kiên|Vân|Liên|Thắm|Lộc|Tài|Diễm|Lợi|Sửu|Lài|Nhàn|Thịnh|Năm|Tuấn|Hà(?!n)|Tám|Trần Quang Hải|Bảy Màu|Phát|Đạt|Út|Hậu|Hải|Hạnh|Bờ Kè|Vay Cái Rẹt|[Cc]afé|Quân|[Tt]hảo|Bảy|Tư(?!ờ)|Sáu|Phúc|Hòa|Lâm|Trúc|Thư(?! viện)|Hưng|Dũng|Bảo|Tín|Tí|Nga|Nam|Ngân|Nhân|Nghĩa|Nước|CÀ PHÊ TRÚC|N\.V\.TÈO|bánh mì|Bánh mì|Minh Tâm|À lố|Ngô Bá Lạ|Ánh Sao|đồng|(?<=\d)đ|\(đ\)|Tiếng Việt|^đ$/g;
+const NAMES = /Từ Tốn|Từ Từ|Tý|[Àà] lố|Trà|Hai Lúa|Sương|Bông|Lụa|Châu|Nghiêm|Diệp|Đợi|Nguyệt|Trần Văn Lẹ|Mr Lẹ|Khỏe Re|Thủy|Khôi|Bình|Quỳnh|Tín|Hường|Chín|Nhài|Hoàng Phi Long|Tết|Khánh|Duyên|Hân|L\.V\.TỦN|Kiên|Vân|Liên|Thắm|Lộc|Tài|Diễm|Lợi|Sửu|Lài|Nhàn|Thịnh|Năm|Tuấn|Hà(?!n)|Tám|Trần Quang Hải|Bảy Màu|Phát|Đạt|Út|Hậu|Hải|Hạnh|Bờ Kè|Vay Cái Rẹt|[Cc]afé|Quân|[Tt]hảo|Bảy|Tư(?!ờ)|Sáu|Phúc|Hòa|Lâm|Trúc|Thư(?! viện)|Hưng|Dũng|Bảo|Tín|Tí|Nga|Nam|Ngân|Nhân|Nghĩa|Nước|CÀ PHÊ TRÚC|N\.V\.TÈO|bánh mì|Bánh mì|Minh Tâm|À lố|Ngô Bá Lạ|Ánh Sao|đồng|(?<=\d)đ|\(đ\)|Tiếng Việt|^đ$/g;
 const isLeft = (s) => isVi(Lang.t(s).replace(NAMES, ""));
 const missing = [...new Set([...data.map((s) => ["dữ liệu", hole(s)]), ...code, ...quickJokes().map((s) => ["hai.js", s])].filter(([, s]) => isLeft(s)).map((x) => x.join(": ")))];
 assert.deepEqual(missing, [], "Còn câu của ván nhanh chưa có tiếng Anh, thêm vào EN trong en.js");

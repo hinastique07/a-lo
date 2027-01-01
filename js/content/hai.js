@@ -58,6 +58,11 @@ const HAI = {
 
   // Gõ cửa phòng trọ. Đọc lần lượt theo số lần gõ, câu cuối là câu chốt và sẽ lặp lại mãi.
   knock: {
+    "04": [
+      "Phòng này mới có người thuê rồi bạn ơi. Người thuê đang ngủ, người nói là cái điện thoại.",
+      "Bạn là người từng qua coi phòng hả? Cảm ơn bạn đã chê, nhờ vậy tui mới có chỗ ở.",
+      "Con gà gáy lúc mấy giờ vậy bạn? Tui hỏi để biết đường mà hối hận.",
+    ],
     "01": [
       "Không có ai ở nhà hết.",
       "Đã nói là không có ai mà. Chính người không có ở nhà nói thì bạn phải tin chứ.",
@@ -332,6 +337,7 @@ const HAI = {
     { id: "ca_dep_3", name: "Người Làm Của Tháng", text: "Ba ca không sai chỗ nào. Phần thưởng là được làm thêm ca.", when: "ca_dep_3" },
     { id: "viec_phu_3", name: "Nhờ Chút Coi", text: "Xong ba nhiệm vụ phụ. Cả xóm biết tên bạn, và biết bạn hay nói dạ.", when: "viec_phu_3" },
     { id: "viec_phu_het", name: "Người Của Cả Xóm", text: "Xong hết nhiệm vụ phụ. Không ai còn gì để nhờ, họ đang nghĩ thêm.", when: "viec_phu_het" },
+    { id: "tro_gia", name: "Chủ Nhà Không Có Nhà", text: "Báo sàn gỡ tin cho thuê phòng ma. Số 9 Bờ Bắc từ nay chỉ còn bị hỏi chuyện giặt đồ.", when: "tro_gia" },
     { id: "nha_1", name: "Khách Quen Của Nhà Người Ta", text: "Giúp xong chuyện của một nhà. Chủ nhà mời ở lại ăn cơm, bạn nói no, bụng thì không đồng ý.", when: "nha_1" },
     { id: "nha_10", name: "Gõ Cửa Khỏi Hỏi Tên", text: "Mười nhà đã hết rầu. Chó Abi đi theo bạn còn được cho xương.", when: "nha_10" },
     { id: "nha_het", name: "Chìa Khóa Của Cả Xóm", text: "Nhà nào cũng từng kể chuyện cho bạn nghe. Ông Sinh tính làm cho bạn một chùm chìa danh dự.", when: "nha_het" },

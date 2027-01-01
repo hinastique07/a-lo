@@ -6,7 +6,6 @@ const RULES = {
   shiftPay: 160000, // một ca bốn tiếng, 40 nghìn một tiếng
   allowance: 3600000, // tiền mẹ gửi đầu mỗi tháng
   pocket: 100000, // tiền tiêu vặt tối đa mỗi tuần
-  freeMinutes: 90, // mỗi buổi có chừng này phút rảnh trước khi vào việc chính
   slotsPerWeek: 3,
   classesPerWeek: 3, // số buổi phải lên lớp mỗi tuần, tính riêng với buổi trống
   maxAbsent: 2, // cả tháng cúp quá số này là phải học lại
@@ -15,6 +14,8 @@ const RULES = {
   scholarship: 300000,
   maxShifts: 8, // số ca làm tối đa mỗi tháng
   monthCost: 4400000, // bằng tổng ba khoản trong BILLS
+  deposit: 500000, // tiền cọc mà tin cho thuê giả đòi
+  haggle: 200000, // coi phòng kỹ rồi mới thuê thì chủ bớt tháng đầu chừng này
   maxLoan: 2000000,
   trust: 60, // từ mức này: cho vay, và gọi cho bạn ở cao trào
   cutOff: 20, // dưới mức này: cắt liên lạc
@@ -24,7 +25,9 @@ const RULES = {
   tip: 1000, // khách cho thêm khi ly đúng món
   bestTip: 3000, // ly đúng thứ tự và đưa sớm
 };
-// Tháng nào cũng phải trả ba khoản này
+// Bốn phòng cho thuê. Ở xa thì rẻ mà đi lại lâu, nên mỗi buổi còn ít phút rảnh hơn. rent: tiền phòng một tháng, free: phút rảnh mỗi buổi
+const HOMES = { hem: { rent: 1500000, free: 90 }, kenh: { rent: 1200000, free: 80 }, ktx: { rent: 900000, free: 70 }, chungcu: { rent: 1800000, free: 120 } };
+// Tháng nào cũng phải trả ba khoản này. Tiền phòng ở đây là của phòng 04, thuê phòng khác thì xem billsOf
 const BILLS = [["Tiền phòng", 1500000], ["Ăn uống", 2200000], ["Điện nước, đi lại", 700000]];
 const PEOPLE_IDS = ["me", "linh", "khang", "vy", "quan", "di"];
 
@@ -75,6 +78,8 @@ function baseGame(mode, seed) {
     nha: {}, // chuyện từng nhà (js/content/places.js): { seen: manh mối đã coi, miss: khuyên sai mấy lần, done: xong tuần nào }
     fairs: {}, // sự kiện ở công viên bờ kênh, theo tháng: { notes, misses, end, paid } (xem js/content/fairs.js)
     diary: [], // tuần này đã làm gì, theo thứ tự: hoc, lam, hoi, bao, gap
+    home: "hem", // đang thuê phòng nào (xem HOMES), chuỗi rỗng là còn đang đi tìm
+    tro: { told: false, go: "", met: [], seen: [], asked: [], know: false, lost: 0, told9: false, flagged: false }, // đi tìm trọ tới đâu (js/game/tro.js)
     did: {}, big: {}, // việc của từng chặng đã làm với ai, và kết quả các sự kiện lớn (xem js/content/stages.js)
   };
 }
@@ -281,7 +286,8 @@ const timeOf = (s) => (s.slots + s.classes === 0 ? "khuya" : ["sang", "chieu", "
 const STARTS = { sang: 450, chieu: 810, toi: 1110, khuya: 1320 };
 const clockOf = (s) => STARTS[timeOf(s)] + s.minutes;
 // Đi chơi, đi ăn thì tốn phút rảnh. Hết phút rảnh thì phải vào việc chính của buổi đó
-const freeLeft = (s) => RULES.freeMinutes - s.minutes;
+const homeOf = (s) => HOMES[s.home] ?? HOMES.hem;
+const freeLeft = (s) => homeOf(s).free - s.minutes;
 function pass(s, minutes) {
   if (minutes > freeLeft(s)) return false;
   s.minutes += minutes;
@@ -608,7 +614,24 @@ function endMonth(s) {
 const total = (loans) => loans.reduce((sum, l) => sum + l.amount, 0);
 const creditDue = (s) => s.credit.reduce((sum, c) => sum + c.each, 0);
 const debts = (s) => total(s.loans) + s.credit.reduce((sum, c) => sum + c.each * c.left, 0); // mọi khoản còn nợ, tính tới hết
-const monthDue = (s) => RULES.monthCost + s.retake - s.prepaid + total(s.loans) + creditDue(s);
+const billsOf = (s) => BILLS.map(([name, cost], i) => [name, i ? cost : homeOf(s).rent]);
+const monthCost = (s) => total(billsOf(s).map(([, amount]) => ({ amount })));
+// Nhận phòng. careful: đã coi đủ chỗ cần coi nên trả giá được
+function rentRoom(s, id, careful) {
+  if (!HOMES[id]) return false;
+  s.home = id;
+  if (careful) s.prepaid += RULES.haggle;
+  return true;
+}
+// Cọc cho người chưa gặp, phòng chưa coi
+function loseDeposit(s) {
+  if (s.tro.lost || s.money < RULES.deposit) return false;
+  s.tro.lost = RULES.deposit;
+  s.tro.know = true;
+  move(s, -RULES.deposit, "Cọc giữ phòng");
+  return true;
+}
+const monthDue = (s) => monthCost(s) + s.retake - s.prepaid + total(s.loans) + creditDue(s);
 const lenders = (s) => PEOPLE_IDS.filter((p) => s.points[p] >= RULES.trust && !s.lent.includes(p) && !s.gone.includes(p));
 
 function borrow(s, person) {
@@ -814,7 +837,7 @@ const moodOf = (line) => MOOD_WORDS.find(([, words]) => words.test(line))?.[0] ?
 
 if (typeof module !== "undefined") {
   module.exports = {
-    RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
+    RULES, BILLS, HOMES, homeOf, billsOf, monthCost, rentRoom, loseDeposit, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
     stepOf, timeOf, classKind, shotOf, attend, skipClass, check, answerOf, hasAsked, canWork, payPerShift, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
     shiftsLeft, payWages, canAdvance, advance, endWeek, freeDay, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
     moodOf, stageOf, noteTask, taskCount, taskDone, mainLeft, bigDue, endBig, TET,

@@ -19,6 +19,11 @@ const Film = (() => {
   const MAT = { cam: [[-0.95, 1.05, O - 1.3], [-0.6, 1.02, O - 1.2]], at: [[0.05, 1.02, O + 0.4], [0.05, 1.05, O + 0.4]], stage: "o", rain: false }; // nhìn thẳng vô chỗ đáng lẽ là khuôn mặt
 
   const SCENES = {
+    timTro: [
+      { cam: [[36.5, 3.4, -62.5], [33.5, 2.5, -64.5]], at: [[28, 1.6, -69.6]], s: 4.6, time: "chieu", rain: false, say: "Tháng 9. Bạn vừa đậu đại học, xuống xe với một cái vali và một cái bụng đói." },
+      { cam: [[0.6, 7.5, -57], [0, 4.6, -43]], at: [[0, 2, -30], [0, 2.4, -8]], s: 4.8, say: "Thành phố này còn bốn phòng trống. Và một phòng chỉ có trên mạng." },
+      { cam: [[26.6, 1.7, -65.4], [26.1, 1.5, -66.4]], at: [[25.7, 1, -69.2]], s: 3, big: "Tìm trọ" },
+    ],
     moDau: [
       { cam: [[0, 17, -20], [0, 12.5, -10], [0, 7, -2]], at: [[0, 3, 18], [0, 1.4, 24]], s: 5.2, time: "chieu", rain: false, say: "Tháng 9. Một thành phố lạ, một con hẻm nhỏ." },
       { cam: [[14.5, 2.5, 49.4], [8.6, 2.3, 49.2]], at: [[0, 2.3, 41], [-6, 2, 43]], s: 4, blur: 0.5, say: "Ở đây ai cũng vội, và ai cũng có lúc cần nhờ một chuyện." },
@@ -72,6 +77,7 @@ const Film = (() => {
     ],
   };
 
+  SCENES.nhanPhong = SCENES.moDau.slice(3).map((shot, i) => (i ? shot : { ...shot, time: "toi", rain: false })); // đã coi cảnh thành phố lúc đi tìm trọ rồi
   function play(name, done) {
     const shots = SCENES[name];
     if (!World.ok || !shots || on) return done();

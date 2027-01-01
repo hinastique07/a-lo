@@ -25,7 +25,7 @@ function buildNest(scene, { kit, sign }) {
     // Bảng nút bần: mỗi tháng tiền đi đâu, mỗi tuần được tiêu vặt bao nhiêu
     const x = -2.5, y = 1.74, z = 20.45;
     box(M.goSang, x, y - 0.35, z, 0.03, 0.7, 0.92), box(c("#c99a62"), x - 0.012, y - 0.32, z, 0.02, 0.64, 0.86);
-    sign([["TIỀN MỖI THÁNG", 1.25, "#b8323a"], ["phòng 1.500K", 1], ["ăn uống 2.200K", 1], ["điện nước, đi lại 700K", 1]], x - 0.026, y + 0.02, z - 0.16, 0.48, 0.46, WEST_, { bg: "#fdfaf0", fg: "#2b3a55", lit: false, frame: false, hand: true, weight: 700, sharp: 900 });
+    sign([["TIỀN MỖI THÁNG", 1.25, "#b8323a"], ["tiền phòng đầu tháng", 1], ["ăn uống 2.200K", 1], ["điện nước, đi lại 700K", 1]], x - 0.026, y + 0.02, z - 0.16, 0.48, 0.46, WEST_, { bg: "#fdfaf0", fg: "#2b3a55", lit: false, frame: false, hand: true, weight: 700, sharp: 900 });
     sign([["TIÊU VẶT", 1], ["100K", 1.8, "#b8323a"], ["một tuần thôi!", 0.9]], x - 0.026, y + 0.1, z + 0.25, 0.27, 0.29, WEST_, { bg: "#ffe98a", fg: "#5a4708", lit: false, frame: false, hand: true, tilt: 0.05, sharp: 1000 });
     sign([["9H GỌI MẸ", 1]], x - 0.026, y - 0.18, z + 0.25, 0.25, 0.13, WEST_, { bg: "#bfe6d2", fg: "#1d4d33", lit: false, frame: false, hand: true, tilt: -0.04, sharp: 1000 });
     for (const [dy, dz, m] of [[0.22, -0.16, M.do], [0.225, 0.25, M.xanhNhua], [-0.13, 0.25, M.vangTuoi]]) ball(m, x - 0.034, y + dy, z + dz, 0.013);

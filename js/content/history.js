@@ -90,8 +90,8 @@ Nửa ngày`,
       },
       {
         at: 8.1, day: "Tháng 8, tìm phòng",
-        chat: `Ê tao tìm được phòng rồi, kế bên hẻm mày luôn
-Ba bước là tới
+        chat: `Ê tao tìm được phòng rồi, trong hẻm 417 nha
+Mày lên kiếm phòng gần tao đi, ba bước là tới
 > Bước của ai
 Của người khổng lồ
 > Vậy tối qua ăn chè nha
@@ -131,13 +131,12 @@ Không. Hình này mà lộ ra là hết tình bạn`,
     core: [
       {
         at: 8.6, day: "Cuối tháng 8, xin ở ghép",
-        chat: `Chào ní, tui thấy tin tìm người ở ghép phòng hẻm 417
-> Phòng còn một chỗ nè, bạn ở không
-Ở chớ. Tui tên Khang, sạch sẽ, vui tính, có ngáy nhẹ kkk
+        chat: `Chào ní, tui thấy tin ní tìm người ở ghép
+> Mình lên tới nơi mới đi kiếm phòng, bạn ghép không
+Ghép chớ. Tui tên Khang, sạch sẽ, vui tính, có ngáy nhẹ kkk
 > Nhẹ cỡ nào
 Hàng xóm cũ nói giống xe máy nổ xa xa
-Tui đưa cọc cho bác chủ rồi nha, có giấy đàng hoàng
-# Ảnh biên nhận | Giấy nhận cọc phòng, có chữ ký bác chủ trọ`,
+Tui để dành tiền cọc rồi nha, đưa phòng nào thì đòi giấy phòng đó`,
         ask: "Hồi xin ở ghép, Khang tự khai mình có tật gì?", right: "Ngáy nhẹ kkk. Giống xe máy nổ xa xa thôi à", wrong: "Mình có tật gì đâu bạn",
       },
       {

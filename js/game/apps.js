@@ -349,7 +349,7 @@ function bankApp() {
   const debt = total(g.loans);
   const bill =
     g.mode === "long"
-      ? `<h2>Phải trả cuối tháng</h2><ul class="rows">${BILLS.map(([name, cost]) => `<li><span>${name}</span><span>${vnd(cost)}</span></li>`).join("")}
+      ? `<h2>Phải trả cuối tháng</h2><ul class="rows">${billsOf(g).map(([name, cost]) => `<li><span>${name}</span><span>${vnd(cost)}</span></li>`).join("")}
           ${g.retake ? `<li><span>Học lại một môn</span><span>${vnd(g.retake)}</span></li>` : ""}
           ${g.prepaid ? `<li><span>Khoản đã đóng trước</span><span>-${vnd(g.prepaid)}</span></li>` : ""}
           ${debt ? `<li><span>Trả nợ ${g.loans.map((l) => people[l.person].name).join(", ")}</span><span>${vnd(debt)}</span></li>` : ""}

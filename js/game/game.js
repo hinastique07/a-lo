@@ -41,6 +41,7 @@ function show(html, time) {
   screenEl.innerHTML = html;
   screenEl.scrollTop = 0;
   // Mở app nào thì đồng hồ cũng phải khớp giờ trong game. Màn gọi điện thì tự đặt giờ của nó
+  if (!time && Tro.on()) time = "16:00";
   if (!time && run?.game && !run.scene && !run.intro && html.includes('class="app')) time = hhmm(clockOf(run.game));
   if (time) clockEl.textContent = time;
   // mode quyết định khung bên ngoài: trang đầu, tờ giấy kể chuyện, hay điện thoại
@@ -123,6 +124,7 @@ function titleScreen() {
     clearTimeout(fade.timer);
     fadeEl.classList.remove("on");
     speakUp(null);
+    World.setHome("hem");
     sendHome("khang");
     World.cast.khang.g.visible = true;
     World.deskPhone.visible = false;
@@ -319,7 +321,7 @@ function monthScreen() {
   const money = `<ul class="rows"><li><span>Trong ví trước ngày lương</span><span>${vnd(g.money - wage - borrowed)}</span></li>
     ${wage ? `<li><span>Lương làm thêm</span><span class="plus">+${vnd(wage)}</span></li>` : ""}
     ${borrowed ? `<li><span>Mới vay ${g.newLoans.map((l) => people[l.person].name).join(", ")}</span><span class="plus">+${vnd(borrowed)}</span></li>` : ""}
-    <li><span>Tiền phòng, ăn, đi lại</span><span>-${vnd(RULES.monthCost)}</span></li>
+    <li><span>Tiền phòng, ăn, đi lại</span><span>-${vnd(monthCost(run.game))}</span></li>
     ${g.retake ? `<li><span>Học lại một môn vì cúp quá nhiều</span><span>-${vnd(g.retake)}</span></li>` : ""}
     ${g.prepaid ? `<li><span>Khoản đã đóng trước</span><span>+${vnd(g.prepaid)}</span></li>` : ""}
     ${debt ? `<li><span>Trả nợ ${g.loans.map((l) => people[l.person].name).join(", ")}</span><span>-${vnd(debt)}</span></li>` : ""}
@@ -597,20 +599,22 @@ const actions = {
   ...Stage.actions,
   ...Jobs.actions,
   ...Nha.actions,
+  ...Tro.actions,
   title: titleScreen,
-  home: homeScreen,
+  home: () => (Tro.on() ? Tro.app() : homeScreen()),
   wake: () => wake(),
   partyTalk: (i) => partyTalk(Number(i)),
   endPage,
   closePhone,
   togglePhone() {
-    if (!phoneIsOn()) return run.intro || Shift.on || Stage.on || isTalking() ? toast(run.intro ? "Điện thoại đang ở trên bàn." : Stage.on ? "Đang bận tay, lát nữa coi điện thoại." : "Đang trong ca, cất điện thoại đã.") : actions.takePhone();
+    if (!phoneIsOn()) return (run.intro && !Tro.on()) || Shift.on || Stage.on || isTalking() ? toast(run.intro && !Tro.on() ? "Điện thoại đang ở trên bàn." : Stage.on ? "Đang bận tay, lát nữa coi điện thoại." : "Đang trong ca, cất điện thoại đã.") : actions.takePhone();
     if (canClose()) {
       closePhone();
       lockMouse();
     }
   },
   takePhone() {
+    if (Tro.on()) return Tro.app();
     run.usedPhone = true;
     homeScreen();
   },
@@ -706,10 +710,13 @@ const actions = {
     const typed = Number(screenEl.querySelector("#seed")?.value);
     run = newRun(newLongGame(typed > 0 ? Math.floor(typed) : 1 + Math.floor(Math.random() * 999999), TEMPLATES));
     momMoney();
-    actions.dayOne();
+    run.game.home = ""; // chưa có chỗ ở, đi tìm trước đã
+    Tro.begin(true);
   },
   resume() {
     run = loadRun(store.get(SAVE));
+    if (World.ok) World.setHome(run.game.home);
+    if (!run.started && !run.game.home) return Tro.begin();
     if (!run.started) return actions.dayOne(); // thoát giữa phần mở đầu thì nghe mẹ gọi lại từ đầu
     if (run.back) return Story.overScreen();
     if (!World.ok || run.billDue) return homeScreen();
@@ -722,7 +729,7 @@ const actions = {
     run.intro = true;
     document.body.classList.remove("dark");
     if (!World.ok) return actions.dayOneCall();
-    Film.play("moDau", () => fade("Tháng 9, ngày đầu tiên ở trọ, 9 giờ tối", () => {
+    Film.play(run.game.mode === "long" ? "nhanPhong" : "moDau", () => fade("Tháng 9, ngày đầu tiên ở trọ, 9 giờ tối", () => {
       World.goTo("giuong");
       closePhone();
       ring();
@@ -1060,9 +1067,10 @@ const actions = {
       World.setTime("khuya"); // đèn sáng lại
       World.setDoor(true);
       khang.doing = "stand";
-      khang.g.position.set(-1.6, 0, 21.8);
+      const [x, z] = World.homeAt();
+      khang.g.position.set(...(run.game.home === "hem" ? [-1.6, 0, 21.8] : [x - 3.05, 0, z + 24.1]));
       khang.g.visible = true;
-      World.walkTo("khang", -3.6, 21).then(() => run?.scene && World.face("khang"));
+      World.walkTo("khang", x - 3.6, z + 21).then(() => run?.scene && World.face("khang"));
     }
     const { note, ask, truth, lie } = scene.door;
     callScreen("khang", note, `<p class="say">${ask}</p><div class="acts">${button("doorTruth", truth, "", "main")}${button("lie", lie)}</div>`);
@@ -1198,7 +1206,7 @@ async function boot() {
   World.start(canWalk, setAim, (now) => {
     place = now;
     if (!run?.scene) setMood();
-    if (run) goalEl.textContent = goalText();
+    if (run) drawGoal();
   });
 }
 document.body.classList.toggle("touch", isTouch);

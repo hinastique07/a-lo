@@ -507,6 +507,14 @@ const World = (() => {
     ["duy", 4.98, 56.65, Math.PI, { doing: "folder", prop: note("#2f78c4") }], ["tai", 11.5, 56.58, Math.PI, { doing: "stir", prop: hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01)) }], ["vinh", 23.62, 57.1, Math.PI, {}], ["sen", 29, 56.45, Math.PI, { doing: "wipe" }],
     ["sinh", -17.6, 35.4, 0, {}], ["nhai", -4.4, 38.1, 0, {}], ["tamdn", 5.2, 38.1, 0, {}],
   ]) within(18, person(id, x, z, turn, options));
+  // Khu Bờ Bắc
+  const ladle = () => hold(1, (m) => m.rod(M.inox, [0, 0, 0], [0, -0.22, 0.06], 0.01));
+  for (const [id, x, z, turn, options] of [
+    ["totu", -7.35, -41.5, 0, { doing: "stir", prop: ladle() }], ["ty", 7.55, -41.85, 0, { doing: "wipe" }], ["tra", -8.3, -43.2, Math.PI, {}], ["hailua", 7.35, -44.3, Math.PI, { doing: "folder", prop: note("#8a3f35") }],
+    ["suong", -34.3, -34.9, 0.2, { doing: "fan", prop: hold(1, (m) => (m.rod(M.goSang, [0, 0, 0], [0, -0.1, 0.03], 0.008), m.add(dye("cloth", "#59a7b5"), new THREE.CircleGeometry(0.13, 18), m.place(0.02, -0.21, 0.03, 0.25, 0.7)))) }],
+    ["bong", -28.75, -41.3, 0, { doing: "wipe" }], ["lua", -18.6, -41.6, 0, {}], ["chau", -23.2, -43.6, Math.PI, { doing: "wipe" }], ["nghiem", -23.35, -88.6, 0, { doing: "folder", prop: note("#2f6b52") }],
+    ["diep", 18.8, -41.5, 0, {}], ["doi", 13.42, -63.9, WEST, { sit: true }], ["nguyet", 23.55, -89.1, 0, { doing: "folder", prop: note("#b8502c") }],
+  ]) within(id === "suong" ? 34 : 18, person(id, x, z, turn, options));
   // Khu gầm cầu: anh Lộc coi kho, chị Duyên với bé Na ngoài hiên
   within(26, person("loc", 38.7, 65.6, WEST, { doing: "folder", prop: hold(0, (m) => (m.box(M.goSang, 0.03, -0.14, 0.03, 0.2, 0.28, 0.015), m.box(M.trang, 0.03, -0.13, 0.041, 0.17, 0.24, 0.005))) }));
   within(26, person("na", 18.9, 79.86, Math.PI, { sit: true })), within(26, person("duyen", 20.5, 79.5, Math.PI - 0.2, { doing: "folder" }));
@@ -568,7 +576,9 @@ const World = (() => {
 
   // Dấu lơ lửng trên đầu: vàng là người đang cần gặp, xanh là chủ nhà có chuyện chưa kể
   const markMat = new THREE.MeshBasicMaterial({ color: "#ffc93c" }), newsMat = new THREE.MeshBasicMaterial({ color: "#5cc8f2" });
+  let marked = [];
   function mark(ids, news = []) {
+    marked = ids;
     for (const [id, p] of Object.entries(cast)) {
       const want = ids.includes(id), on = want || news.includes(id);
       if (on && !p.mark) {
@@ -580,7 +590,7 @@ const World = (() => {
     }
   }
   // Khuya thì mấy sạp nghỉ. Còn Habibo trực đêm
-  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "coha", "phat", "nam", "bao", "tam", "van", "lien", "ti", "miu", "nga", "ongsach", "ba", "loc", "na", "duyen", "thuy", "khoi", "binh", "quynh", "an", "tin", "huong", "lan", "chin", "duy", "tai", "vinh", "sen", "sinh", "nhai", "tamdn"].includes(id);
+  const isUp = (id) => now !== "khuya" || !["mai", "sau", "tu", "hung", "chay", "thay", "hs1", "hs2", "hs3", "coha", "phat", "nam", "bao", "tam", "van", "lien", "ti", "miu", "nga", "ongsach", "ba", "loc", "na", "duyen", "thuy", "khoi", "binh", "quynh", "an", "tin", "huong", "lan", "chin", "duy", "tai", "vinh", "sen", "sinh", "nhai", "tamdn", "totu", "ty", "tra", "hailua", "suong", "bong", "lua", "chau", "nghiem", "diep", "nguyet"].includes(id); // chú Đợi trực đêm
   // Mỗi tuần mọi người thay bộ khác, lệch nhau cho khỏi đổi đồng loạt
   function wardrobe(week) {
     Object.keys(cast).forEach((id, i) => LOOKS[id].outfits && !FAIR_FOLKS.includes(id) && People.dress(cast[id], Math.floor((week + i) / 2) % (LOOKS[id].outfits.length + 1)));
@@ -831,8 +841,8 @@ const World = (() => {
     for (const s of alley.home.solids) shift(s, dx, up, dz);
     for (const t of things) if (t.home) shift(t.area, dx, 0, dz);
     const k = cast.khang;
-    k.g.position.set(-6.2 + x, 0, 20.9 + z), (k.home = { x: -6.2 + x, z: 20.9 + z }), (k.near = 24);
-    setDoor(id === "hem");
+    k.g.position.set(-6.2 + x, 0, 20.9 + z), Object.assign(k.home, { x: -6.2 + x, z: 20.9 + z }), (k.near = 24);
+    setDoor(true);
     floor = null, flowKey = "", stale = true;
     if (floorReady) makeFloor();
   }
@@ -956,6 +966,7 @@ const World = (() => {
   const input = { keys: new Set(), stick: [0, 0] };
   const door = { open: true, angle: 1.75, leaf: new THREE.Box3(new THREE.Vector3(-HEDGE - 0.98, 0, 22.24), new THREE.Vector3(-HEDGE, 2.15, 22.44)), wall: new THREE.Box3(new THREE.Vector3(-HEDGE - 0.1, 0, 21.3), new THREE.Vector3(-HEDGE + 0.1, 2.15, 22.3)) };
   function setDoor(open) {
+    if (home.id && home.id !== "hem") open = false; // bạn ở chỗ khác thì phòng 04 có người thuê rồi, cửa đóng
     if (door.open !== open) Sound.play("door");
     door.open = open;
   }
@@ -1085,6 +1096,9 @@ const World = (() => {
     quay: [6.7, 11.4, EAST, -0.13],
     quan: [3.0, 11.5, WEST, -0.03],
     hem: [-1.2, 21.8, WEST, 0],
+    benxe: [25.9, -66.7, 0.06, -0.06], // vừa xuống xe, trước ghế chờ
+    xebac: [24.3, -58.6, EAST * -1 + Math.PI, 0], // trạm xe buýt bên bờ bắc
+    xenam: [9, 48.9, 0, 0], // trạm 417 trước cổng trường
     lop: [0.18, 81.3, EAST, 0.02, 1.16],
     congvien: [-9.2, -1.6, 1.95, 0], // dưới cổng chào, nhìn vô sân
     tanhoc: [-1, 77, 0.3, 0], // hành lang trước phòng A1, nhìn ra sân
@@ -1120,7 +1134,7 @@ const World = (() => {
     mode = "walk";
     // Sang cảnh khác mà Abi còn kẹt trong nhà người ta thì cho nó về chỗ nằm
     if (mine) dog.g.position.set(home.x - 3.05, 0, home.z + 24.1); // ở phòng khác thì nó nằm trước cửa phòng đó
-    else if (Math.abs(dog.g.position.x) > HEDGE - 0.3 || dog.g.position.z < -4) dog.g.position.set(-0.6, 0, 24.8);
+    else if (Math.abs(dog.g.position.x) > HEDGE - 0.3 || name === "benxe" || dog.g.position.z < -4) dog.g.position.set(-0.6, 0, 24.8);
     Object.assign(dog, { task: null, trick: "", left: 0, follow: 0 });
   }
   const face = (id) => (watching = id === "abi" ? dog : cast[id]?.g.visible ? cast[id] : null);
@@ -1450,7 +1464,7 @@ const World = (() => {
     moveDog(calm, t), onBridge(dog.g);
     passers.update(calm, t, { on: (mode === "walk" || mode === "film") && camera.position.z < 125 && !stageOn, walking: mode === "walk" && free, time: now, rain, indoors: me.fixed && mode === "walk" });
     alley.street.update(calm, t, mode === "walk" ? [[me.x, me.z, true], [dog.g.position.x, dog.g.position.z, false], ...passers.onRoad()] : passers.onRoad());
-    const far = mode === "walk" && ((me.z > 38 && me.z < 52 && (me.x < PHO.x0 + 0.7 || me.x > PHO.x1 - 0.7)) || (((me.z < 2 && me.z > -6) || inPark(me.x, me.z)) && (me.x < KENH.x0 + 0.6 || me.x > KENH.x1 - 0.6)));
+    const far = mode === "walk" && ((me.z > 38 && me.z < 52 && (me.x < PHO.x0 + 0.7 || me.x > PHO.x1 - 0.7)) || (((me.z < 2 && me.z > -6) || (inPark(me.x, me.z) && me.z > -27)) && (me.x < KENH.x0 + 0.6 || me.x > KENH.x1 - 0.6)));
     if (far && !atEdge) onGag("edge");
     atEdge = far;
 
@@ -1538,8 +1552,9 @@ const World = (() => {
     get time() { return now; },
     get rain() { return rain; },
     get door() { return door.open; },
-    setHome, inHome, homeAt: () => [home.x, home.z],
+    setHome, inHome, room04, homeGroup: alley.home.group, homes: alley.street.homes, homeAt: () => [home.x, home.z],
     get home() { return home.id; },
+    get marked() { return marked; },
     get staged() { return stageOn; },
     startTour() {
       leaveFeast();

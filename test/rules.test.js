@@ -746,4 +746,27 @@ for (const [line, mood] of [["Chuyển lẹ đi em, gấp lắm!", "voi"], ["Ch�
   }
 }
 
+// Chọn phòng trọ: mỗi phòng một giá, một số phút rảnh, và phòng nào thì đi làm đều cũng kham nổi
+{
+  const { RULES, HOMES } = r;
+  for (const [id, { rent, free }] of Object.entries(HOMES)) {
+    const s = r.newLongGame(5, templates);
+    s.home = "";
+    assert(r.rentRoom(s, id));
+    assert.deepEqual([r.billsOf(s)[0][1], r.monthCost(s), r.freeLeft(s)], [rent, RULES.monthCost - HOMES.hem.rent + rent, free], id);
+    assert.equal(r.budget(s).due, r.monthCost(s), id);
+    assert(RULES.allowance + RULES.maxShifts * RULES.shiftPay - r.monthCost(s) > RULES.pocket, id);
+  }
+  const s = r.newLongGame(5, templates), before = s.money;
+  assert.equal(r.rentRoom(s, "gia", true), false); // tin giả thì không có phòng nào để thuê
+  assert(r.loseDeposit(s));
+  assert.equal(r.loseDeposit(s), false); // mất một lần thôi
+  assert.equal(s.money, before - RULES.deposit);
+  r.rentRoom(s, "ktx", true);
+  assert.equal(s.prepaid, RULES.haggle);
+  const old = JSON.parse(JSON.stringify(s)); // ván lưu từ hồi chưa có đoạn tìm trọ thì vẫn ở phòng 04
+  delete old.home, delete old.tro;
+  assert.deepEqual([r.fillGame(old).home, r.fillGame(old).tro.met], ["hem", []]);
+}
+
 console.log("Luật chơi chạy đúng.");

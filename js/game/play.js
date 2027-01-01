@@ -236,7 +236,7 @@ const shiftOver = (then) => fade("Bốn tiếng sau", then, Fun.loading());
 const TIME_NAME = { khuya: "Khuya", toi: "Tối", chieu: "Chiều", sang: "Sáng" };
 
 // Đêm đầu tiên: điện thoại trên bàn cứ reo cho tới khi có người nghe
-setInterval(() => World.ok && run?.intro && canWalk() && Sound.play("ring"), 4200);
+setInterval(() => World.ok && run?.intro && !Tro.on() && canWalk() && Sound.play("ring"), 4200);
 
 // Luôn chỉ một việc hợp lý kế tiếp, gọi tên người và chỗ
 function goalText() {
@@ -244,6 +244,7 @@ function goalText() {
   if (Shift.on) return Shift.goal;
   if (Stage.on) return Stage.goal();
   if (place === "kenh" && Fair.goal()) return Fair.goal();
+  if (Tro.on()) return Tro.goal();
   if (run.intro) return `Điện thoại trên bàn đang reo. Lại gần ${isTouch ? "rồi chạm vào nó" : "nó rồi bấm E"}`;
   const { where } = CONTENT.xom;
   const how = run.usedPhone ? "" : isTouch ? " (nút tròn góc phải)" : " (phím F)";
@@ -267,6 +268,21 @@ function goalText() {
   if (g.slots === 0) return "Hết buổi rồi. Về phòng, tới giường ngủ qua tuần";
   return canWork(g) ? "Ra quán cà phê của chị Trúc đứng quầy một ca (mất một buổi), hoặc về giường ngủ qua tuần" : "Tháng này làm đủ ca rồi. Về giường ngủ qua tuần";
 }
+const drawGoal = () => (goalEl.innerHTML = `${goalText()}<span class="way"></span>`);
+// Mũi tên chỉ đường dưới dòng việc cần làm: người đang cần gặp ở hướng nào, còn bao nhiêu mét
+const WAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l7.500 17.500L12 16.200 4.500 20z"/></svg>';
+function showWay() {
+  const el = goalEl.querySelector(".way");
+  if (!el) return;
+  const id = World.marked[0], p = World.cast[id]?.g;
+  const to = !run || !canWalk() || Shift.on || Stage.on || run.scene ? null : Tro.on() ? Tro.target() : p?.visible ? [p.position.x, p.position.z, nameIn(id)] : null;
+  const dx = to && to[0] - World.me.x, dz = to && to[1] - World.me.z, far = to ? Math.hypot(dx, dz) : 0;
+  if (far < 3) return void (el.textContent = "");
+  el.firstChild?.nodeName === "svg" || (el.innerHTML = WAY + "<b></b>");
+  el.firstChild.style.transform = `rotate(${Math.atan2(-dx, -dz) * -1 + World.me.yaw}rad)`;
+  el.lastChild.textContent = `${to[2]}, ${Math.round(far)} m`;
+}
+if (World.ok) setInterval(showWay, 100);
 const nameIn = (who) => people[who]?.name ?? CONTENT.xom.names[who].toLowerCase();
 
 // Âm thanh nền ngày thường, theo giờ, mưa và chỗ đứng. Chạy cả khi chơi không có 3D.
@@ -300,11 +316,11 @@ function syncWorld() {
   if (!run) return void (shownMoney = null);
   const g = run.game;
   if (!run.scene) {
-    const time = run.intro ? "khuya" : timeOf(g);
+    const hunt = Tro.on(), time = hunt ? "chieu" : run.intro ? "khuya" : timeOf(g);
     if (World.time !== time) World.setTime(time);
     const away = run.seen.filter((d) => d.face && !g.cases[d.id].outcome).map((d) => d.face.who);
     for (const p of ["khang", "vy", "quan", "linh"]) World.cast[p].g.visible = !g.gone.includes(p) && !(p === "linh" && away.includes("linh"));
-    World.deskPhone.visible = !!run.intro;
+    World.deskPhone.visible = !!run.intro && !hunt;
     World.setRain(isRainy(g));
     World.nest.showTime(clockOf(g));
     World.odd(Shift.on ? (Shift.sticker ? "qr" : null) : oddNow(g) ?? (oddIsReal(g) && timeOf(g) !== "khuya" ? "quayqua" : null)); // bàn thật thì ghé xong vẫn còn đó
@@ -315,16 +331,17 @@ function syncWorld() {
     Stage.sync();
     Jobs.sync();
     Nha.sync();
-    World.mark(Jobs.on ? Jobs.marks() : Shift.on || run.intro ? [] : [...helpers(), ...inFair, ...Nha.marks()], Jobs.on || Shift.on || run.intro ? [] : Nha.news());
+    Tro.sync();
+    World.mark(hunt ? Tro.marks() : Jobs.on ? Jobs.marks() : Shift.on || run.intro ? [] : [...helpers(), ...inFair, ...Nha.marks()], Jobs.on || Shift.on || run.intro ? [] : Nha.news());
   }
   const unread = run.unread.length + (run.momReady ? 1 : 0);
-  document.getElementById("take").hidden = run.intro; // đêm đầu điện thoại còn nằm trên bàn
-  statusEl.innerHTML = `<p class="cash"><b>${vnd(g.money)}</b></p><p class="when"><span>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</span> <span>${run.intro ? "9 giờ tối" : Stage.on ? Stage.clock : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></p>${slotsBar()}${run.intro || !g.spent ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}${Stage.hud()}`;
+  document.getElementById("take").hidden = run.intro && !Tro.on(); // đêm đầu điện thoại còn nằm trên bàn
+  statusEl.innerHTML = `<p class="cash"><b>${vnd(g.money)}</b></p><p class="when"><span>${g.mode === "long" ? weekName(g) : "Một tuần dồn dập"}</span> <span>${Tro.on() ? "4 giờ chiều" : run.intro ? "9 giờ tối" : Stage.on ? Stage.clock : Shift.on ? `${Shift.clock}, đang trong ca` : now()}</span></p>${Tro.on() ? "" : slotsBar()}${run.intro || !g.spent ? "" : `<p class="pocket ${pocketLeft(g) < 20000 ? "low" : ""}">Tiêu vặt tuần này còn ${vnd(pocketLeft(g))}</p>`}${Tro.on() ? "" : Stage.hud()}`;
   if (!phoneIsOn()) {
     countMoney(shownMoney, g.money);
     shownMoney = g.money;
   }
-  goalEl.textContent = goalText();
+  drawGoal();
   const banners = run.intro || Shift.on || Stage.on ? "" : notices().slice(0, 1).map(noticeRow).join("");
   if (banners !== syncWorld.banners) bannersEl.innerHTML = syncWorld.banners = banners; // vẽ lại khi có tin mới thôi, để thông báo không rơi xuống hoài
   document.getElementById("take").dataset.count = unread || "";
@@ -345,7 +362,7 @@ function use(thing = aimed) {
 if (World.ok) {
   const idle = () => !run.intro && !Shift.on && !run.scene;
   const here = (p) => () => idle() && World.cast[p].g.visible;
-  World.thing("Nghe điện thoại", [-4.42, 0.7, 17.68], [0.7, 0.5, 0.7], "dayOneCall", "", () => !!run.intro);
+  World.thing("Nghe điện thoại", [-4.42, 0.7, 17.68], [0.7, 0.5, 0.7], "dayOneCall", "", () => !!run.intro && !Tro.on());
   World.thing("Nói chuyện với Khang", [-6.2, 0, 20.9], [0.7, 1.4, 0.8], "talkTo", "khang", here("khang"));
   World.thing("Nói chuyện với chị Trúc", [7.2, 0, 13.2], [0.8, 1.8, 0.8], "talkTo", "vy", here("vy"));
   World.thing("Nói chuyện với Quân", [-12.1, 0, 50.5], [0.7, 1.8, 0.7], "talkTo", "quan", here("quan"));
@@ -357,8 +374,8 @@ if (World.ok) {
   World.thing("Xem hóa đơn trên tủ lạnh", [-6.85, 0, 22.55], [0.6, 1.3, 0.6], "lookAt", "tuLanh", idle);
   World.thing("Xem lịch", [-5.6, 1.4, 17.1], [0.5, 0.7, 0.1], "lookAt", "lich", idle);
   World.thing("Đọc bảng thông báo", [-13.6, 0.9, 51.35], [1.7, 1.2, 0.3], "board", "", idle);
-  World.thing(() => (World.door ? "Đóng cửa" : "Mở cửa"), [-2.9, 0.6, 22.15], [1, 1.1, 0.3], "door", "", () => idle() && World.door);
-  World.thing(() => (World.door ? "Đóng cửa" : "Mở cửa"), [-2.4, 0, 21.8], [0.25, 2.1, 1], "door", "", () => idle() && !World.door);
+  World.thing(() => (World.door ? "Đóng cửa" : "Mở cửa"), [-2.9, 0.6, 22.15], [1, 1.1, 0.3], "door", "", () => idle() && run.game.home === "hem" && World.door);
+  World.thing(() => (World.door ? "Đóng cửa" : "Mở cửa"), [-2.4, 0, 21.8], [0.25, 2.1, 1], "door", "", () => idle() && run.game.home === "hem" && !World.door);
   for (const [kind, o] of Object.entries(World.ODDS)) World.thing(o.label, o.at, o.size, "lookOdd", kind, () => idle() && oddNow(run.game) === kind);
   for (const [p, o] of Object.entries(World.KEEPSAKES)) World.thing(o.label, o.at, o.size, "lookKeep", p, () => idle() && (p === "me" || run.game.keeps.includes(p)));
   Shift.things();
