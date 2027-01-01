@@ -69,6 +69,7 @@ function baseGame(mode, seed) {
     classes: RULES.classesPerWeek, // tuần này còn mấy buổi học chưa đi
     absent: 0, marks: 0, retake: 0, // tháng này đã cúp mấy buổi, được mấy điểm cộng, tiền học lại phải đóng
     story: {}, away: [], // các chuyện riêng đang tới đâu (xem js/content/story.js), và ai đã đi xa
+    days: 0, // đã ngủ thêm mấy ngày tự do
     spent: 0, minutes: 0, // tuần này đã tiêu vặt bao nhiêu, buổi này đã rong chơi mấy phút
     job: mode === "quick" ? "cafe" : "", raise: 0, path: "", quests: [], // nghề làm thêm (js/content/jobs.js), được tăng mấy đồng mỗi ca, nhánh kết, nhiệm vụ phụ đã xong
     nha: {}, // chuyện từng nhà (js/content/places.js): { seen: manh mối đã coi, miss: khuyên sai mấy lần, done: xong tuần nào }
@@ -583,6 +584,15 @@ function endWeek(s) {
   return { shifts, wage: payday ? payWages(s) : 0, repaid };
 }
 
+// Ngủ tới mai: truyện đứng yên ở tuần này, bạn có thêm một ngày. Tiền tiêu vặt và số ca trong tháng vẫn tính chung cả tuần, cả tháng.
+// Sáng ra có lịch học mới nếu tuần này còn buổi học, hoặc truyện chính đang cần điểm trên lớp.
+function freeDay(s, needClass = false) {
+  s.slots = RULES.slotsPerWeek;
+  s.classes = s.classes || needClass ? RULES.classesPerWeek : 0;
+  s.minutes = 0;
+  s.days += 1;
+}
+
 // Ai cả tháng không gặp thì xa dần. Cúp học nhiều thì đóng tiền học lại, chăm thì có học bổng.
 function endMonth(s) {
   const drifted = PEOPLE_IDS.filter((p) => !s.gone.includes(p) && !s.met.includes(p));
@@ -746,6 +756,14 @@ function noteTask(s, id, key, stages) {
 const visited = (s, month) => !!s.fairs[month] && (s.fairs[month].notes.length > 0 || !["", "lo"].includes(s.fairs[month].end));
 const taskCount = (s, t) => (t.fair ? Number(t.fair.some((month) => visited(s, month))) : s.did[t.id]?.length ?? 0);
 const taskDone = (s, t) => taskCount(s, t) >= (t.need ?? 1);
+// Việc chính của chặng còn thiếu, tới tuần diễn ra sự kiện lớn mới hỏi tới. Ghé công viên thì không bắt buộc.
+// Việc cần người quen mà người ta đã nghỉ chơi, hay cần tiền mà hết cả tiền lẫn ca làm, thì bỏ qua để khỏi kẹt.
+function mainLeft(s, stages) {
+  const x = stages.find((y) => y.at === s.week && y.win && !s.big[y.id]);
+  if (s.mode !== "long" || !x) return [];
+  const price = { ve: TET.ticket, qua: TET.gift };
+  return x.tasks.filter((t) => t.go && !taskDone(s, t) && !(t.need > 1 && t.id !== "hoc" && taskCount(s, t) >= t.need - s.gone.length) && !(price[t.id] > s.money && s.worked >= RULES.maxShifts));
+}
 // Cuối tuần này có sự kiện lớn nào chưa chơi không
 const bigDue = (s, stages) => s.mode === "long" && stages.find((x) => x.at === s.week && x.win && !s.big[x.id]);
 
@@ -798,7 +816,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     RULES, BILLS, clockOf, freeLeft, pass, pocketLeft, buySmall, budget, PEOPLE_IDS, ODD_RULES, makeRandom, shuffle, newQuickGame, newLongGame, fillGame, buildCase, arrivals, openCase, isWaiting, help, refuse, asksLeft, missedCheck, newArcs, surprise, hush, canReport, creditDue, debts, openArc, openArcs, arcChoices, arcEnd, payOf, canPick, pickArc, endArc, lateArcs, REFUSALS, greet,
     stepOf, timeOf, classKind, shotOf, attend, skipClass, check, answerOf, hasAsked, canWork, payPerShift, work, takeTip, meet, nextToMeet, learn, isRainy, oddOf, oddNow, oddRound, oddIsReal, handleOdd, peelSticker, fairMonth, fairOpens, fairState, noteFair, joinFair, accuseFair, lateFairs, unmasked, planShift, moneyIn, judgeCup, tipFor, shiftAdvice,
-    shiftsLeft, payWages, canAdvance, advance, endWeek, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
-    moodOf, stageOf, noteTask, taskCount, taskDone, bigDue, endBig, TET,
+    shiftsLeft, payWages, canAdvance, advance, endWeek, freeDay, endMonth, monthDue, lenders, borrow, payMonth, whoCalls, lostPeople, ending, total,
+    moodOf, stageOf, noteTask, taskCount, taskDone, mainLeft, bigDue, endBig, TET,
   };
 }

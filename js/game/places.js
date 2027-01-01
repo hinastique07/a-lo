@@ -8,7 +8,7 @@ const Nha = (() => {
   const doneCount = () => PLACES.filter((p) => at(p.id)?.done).length;
   // Người đã dọn đi thì thôi khỏi hỏi người đó
   const left = (p) => p.clues.flatMap(([from], i) => (at(p.id).seen.includes(i) || run.game.gone.includes(from) ? [] : [i]));
-  const nameOf = (who) => nameIn(who).replace(/^./, (c) => c.toLowerCase()).replace("habibo", "Habibo");
+  const nameOf = (who) => people[who]?.name ?? CONTENT.xom.names[who].replace(/^(?!Habibo)./, (c) => c.toLowerCase());
   const whereIs = (who) => PLACES.find((p) => p.who === who)?.house ?? PLACE_WHERE[who];
   // Việc kế tiếp của một chuyện, nói một câu
   function step(p) {
@@ -69,6 +69,7 @@ const Nha = (() => {
       move(run.game, pay, `Giúp ${p.house}`);
       Sound.play("win");
       const n = doneCount();
+      thankAll(run.game); // tiếng lành đồn xa: bạn bè quý thêm một chút, tối cuối cùng dễ có người gọi tới hơn
       talk(p.who, reply, [["endTalk", "Vậy là yên tâm rồi"]]);
       toast(`Xong chuyện: ${p.name}, +${vnd(pay)}. Đã giúp ${n} trên ${PLACES.length} nhà.`);
       if (n === 1) Fun.award("nha_1");

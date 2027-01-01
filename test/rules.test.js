@@ -711,4 +711,39 @@ for (const [who, lines] of Object.entries(content.xom.chat)) {
 // Nghe câu nói đoán tâm trạng, để nhân vật diễn theo
 for (const [line, mood] of [["Chuyển lẹ đi em, gấp lắm!", "voi"], ["Chị lo quá", "lo"], ["Haha, vui ghê", "vui"], ["Bữa đó tao giận mày thiệt.", "gian"], ["Ủa, ai vậy?", "nghi"], ["Ở trọ thì nhớ khóa cửa nghen con.", ""]]) assert.equal(r.moodOf(line), mood, line);
 
+// Ngày tự do: truyện đứng yên, buổi trống đầy lại, tiền tiêu vặt và số ca trong tháng thì không
+{
+  const s = r.newLongGame(5, templates);
+  s.slots = s.classes = 0, s.minutes = 80, s.spent = 50000, s.worked = 3;
+  r.freeDay(s);
+  assert.deepEqual([s.week, s.slots, s.classes, s.minutes, s.spent, s.worked, s.days, r.timeOf(s)], [1, 3, 0, 0, 50000, 3, 1, "sang"]);
+  r.freeDay(s, true);
+  assert.equal(s.classes, r.RULES.classesPerWeek);
+  // Tới tuần có sự kiện lớn mà việc chính còn thiếu thì truyện đứng chờ
+  const { STAGES } = require("../js/content/stages.js"), ids = () => r.mainLeft(s, STAGES).map((t) => t.id);
+  assert.deepEqual(ids(), []);
+  s.week = 8;
+  assert.deepEqual(ids(), ["chao", "quay"]);
+  s.did = { chao: ["khang", "linh", "vy"], quay: ["x"] };
+  assert.deepEqual(ids(), ["chao"]);
+  s.gone = ["quan", "khang"]; // người quen nghỉ chơi rồi thì không bắt tìm họ nữa
+  assert.deepEqual(ids(), []);
+  s.week = 20, s.money = 0, s.worked = r.RULES.maxShifts; // hết tiền, hết ca: không được kẹt ở việc mua vé
+  assert.deepEqual(ids(), ["abi"]);
+}
+
+// Chuyện từng nhà: đủ hai manh mối, ba câu khuyên, không trùng mã, không trùng chủ, khu chia đủ
+{
+  const { PLACES, PLACE_AREAS, PLACE_WHERE } = require("../js/content/places.js"), { names } = content.xom;
+  const owners = PLACES.map((p) => p.who), friends = Object.keys(content.people);
+  assert.equal(new Set(PLACES.map((p) => p.id)).size, PLACES.length);
+  assert.equal(new Set(owners).size, PLACES.length);
+  assert.equal(PLACE_AREAS.reduce((n, [, k]) => n + k, 0), PLACES.length);
+  for (const p of PLACES) {
+    assert(names[p.who] || friends.includes(p.who), p.id);
+    assert.deepEqual([p.clues.length, p.picks.length, p.picks.every((x) => x.length === 2)], [2, 3, true], p.id);
+    for (const [from] of p.clues) assert(Array.isArray(from) ? from.length === 3 : from !== p.who && (owners.includes(from) || PLACE_WHERE[from]), p.id);
+  }
+}
+
 console.log("Luật chơi chạy đúng.");

@@ -86,11 +86,16 @@ const Stage = (() => {
     if (t) return `${t.id === "quay" ? Jobs.go() : t.go}${t.need > 1 ? ` (${taskCount(g, t)}/${t.need})` : ""}${t.id === "hoc" ? `. ${Lessons.goal()}` : ""}`;
     return "";
   }
+  // Truyện chính đang chờ việc gì thì chưa qua tuần được. Chơi không có 3D thì khỏi chờ
+  const main = () => (World.ok && long() ? mainLeft(run.game, STAGES) : []);
+  const holds = () => main().map((t) => t.text);
+  const needsClass = () => main().some((t) => t.id === "hoc");
   // Hết việc của chặng: gợi ý chung, khỏi nhắc hoài chuyện đi học đi làm
   function rest() {
     const x = here(), g = run.game, free = [g.classes && "đi học", canWork(g) && "đi làm", g.slots && "rủ bạn đi chơi"].filter(Boolean);
     const wait = !g.big[x.id] && weeksLeft(x) >= 0 ? (weeksLeft(x) ? `Còn ${weeksLeft(x)} tuần tới ${x.big}. ` : `${x.big} là cuối tuần này. `) : "";
-    return `${wait}${free.length ? `Rảnh thì ${free.join(", ")}, hoặc về giường ngủ qua tuần` : "Về phòng, tới giường ngủ qua tuần"}`;
+    const house = World.ok && Nha.count() < PLACES.length && "giúp nhà nào có dấu xanh";
+    return `${wait}${free.length || house ? `Rảnh thì ${[...free, house].filter(Boolean).join(", ")}, hoặc về giường ngủ` : "Về phòng, tới giường ngủ"}`;
   }
 
   // ---------- Việc phải làm ----------
@@ -484,7 +489,7 @@ const Stage = (() => {
   }
 
   return {
-    actions, did, wants, goal, rest, hud, chapter, opens, due, ring, quit,
+    actions, did, wants, goal, rest, holds, needsClass, hud, chapter, opens, due, ring, quit,
     // Cảnh nào phải bày sẵn khi đi loanh quanh: máy bán vé Tết trong chặng 3
     sync: () => World.stage(long() && here().id === "tet" && !run.game.big.tet ? "ve" : null),
     get on() { return !!e; },

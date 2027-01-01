@@ -353,7 +353,7 @@ if (World.ok) {
   World.thing("Nói chuyện với bác chủ trọ", [-1.75, 0, 25.8], [0.7, 1.4, 0.7], "talkTo", "bac", idle);
   World.thing("Hỏi phòng đào tạo", [-5.05, 0.9, 51.4], [1.4, 1.3, 0.7], "talkTo", "school", idle);
   World.thing(`Đứng quầy một ca, 4 tiếng, ${vnd(RULES.shiftPay)}`, [5.6, 0, 10.9], [0.8, 1.35, 3.4], "askShift", "", () => idle() && run.game.job === "cafe" && canWork(run.game));
-  World.thing("Ngủ, hết tuần", [-6.55, 0.3, 18.2], [1.1, 0.6, 2.1], "sleep", "", idle);
+  World.thing("Ngủ", [-6.55, 0.3, 18.2], [1.1, 0.6, 2.1], "sleep", "", idle);
   World.thing("Xem hóa đơn trên tủ lạnh", [-6.85, 0, 22.55], [0.6, 1.3, 0.6], "lookAt", "tuLanh", idle);
   World.thing("Xem lịch", [-5.6, 1.4, 17.1], [0.5, 0.7, 0.1], "lookAt", "lich", idle);
   World.thing("Đọc bảng thông báo", [-13.6, 0.9, 51.35], [1.7, 1.2, 0.3], "board", "", idle);

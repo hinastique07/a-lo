@@ -529,7 +529,7 @@ function endPage(kind) {
     `<section class="page end">${own ? `<h1 tabindex="-1">${own.title}</h1><p class="small">${own.tag}</p><p class="lead">${own.text}</p><h2>${heading}</h2><p>${text}</p>` : `<h1 tabindex="-1">${heading}</h1><p class="lead">${text}</p>`}
       ${g.warned.length >= 3 ? `<p class="lesson">${endings.warner}</p>` : ""}
       <ul class="rows"><li><span>Tiền còn lại sau khi trừ nợ</span><span>${vnd(g.money - debts(g))}</span></li>
-      <li><span>Người còn liên lạc</span><span>${6 - g.gone.length} trên 6</span></li>${Fair.recap()}</ul>
+      <li><span>Người còn liên lạc</span><span>${6 - g.gone.length} trên 6</span></li>${Nha.count() ? `<li><span>Nhà đã giúp trong xóm</span><span>${Nha.count()} trên ${PLACES.length}</span></li>` : ""}${Fair.recap()}</ul>
       ${Fun.summary()}
       ${crowd(g.gone)}${g.gone.includes("me") ? button("file", "Xem hồ sơ hắn viết về bạn", "", "main") : button("momEnd", "Còn một chuyện của mẹ", "", "main")}</section>`
   );
@@ -937,7 +937,18 @@ const actions = {
     if (wait) return toast(`Còn ${wait} người chờ bạn trả lời. Mở điện thoại đọc tin đã.`);
     const left = shiftsLeft(run.game), { classes } = run.game;
     const plan = [classes && `đi học nốt ${classes} buổi (không có điểm cộng)`, left && `đi làm ${left} ca, mỗi ca bốn tiếng`].filter(Boolean);
-    talk("", plan.length ? `Tua tới cuối tuần, bạn sẽ ${plan.join(", rồi ")}.` : "Tuần này đã dùng hết buổi.", [["endWeek", plan.length ? "Tua luôn" : "Ngủ thôi"], ["endTalk", "Khoan đã"]], "Giường của bạn");
+    const main = run.game.mode === "long" ? [["freeDay", "Ngủ tới sáng mai, chơi tự do"]] : [], todo = Stage.holds();
+    const text = todo.length ? `Truyện chính đang chờ bạn:<br>${todo.map((x) => `<b>${x}</b><br>`).join("")}Cứ rong chơi thêm bao nhiêu ngày cũng được, xong việc thì truyện đi tiếp.`
+      : `${main.length ? "Ngủ tới sáng mai thì truyện đứng yên, bạn có thêm một ngày. " : ""}${plan.length ? `${main.length ? "Qua tuần mới" : "Tua tới cuối tuần"} thì bạn sẽ ${plan.join(", rồi ")}.` : main.length ? "Qua tuần mới thì truyện đi tiếp." : "Tuần này đã dùng hết buổi."}`;
+    talk("", text, [...main, ...(todo.length ? [] : [["endWeek", main.length ? "Qua tuần mới" : plan.length ? "Tua luôn" : "Ngủ thôi"]]), ["endTalk", "Khoan đã"]], "Giường của bạn");
+  },
+  freeDay() {
+    endTalk();
+    freeDay(run.game, Stage.needsClass());
+    fade("Sáng hôm sau", () => {
+      World.setDoor(true);
+      World.goTo("phong");
+    }, Fun.loading());
   },
 
   // Ca làm ở quán
@@ -985,6 +996,8 @@ const actions = {
     const g = run.game;
     talkEl.hidden = true;
     if (g.mode === "quick") return actions.quickSummary();
+    const todo = Stage.holds();
+    if (todo.length) return closePhone(), toast(`Truyện chính đang chờ bạn làm xong ${todo.length} việc. Muốn chơi thêm thì về giường, ngủ tới sáng mai.`);
     if (g.week === RULES.climaxWeek && !run.ending) return ringClimax();
     if (Story.policeDue()) return Story.policeRing();
     if (Stage.due()) return Stage.ring();

@@ -130,7 +130,7 @@ const PLACES = [
   { id: "vangma", who: "nhai", house: "Vàng mã cô Nhài", name: "Thầy giải hạn online", money: 30000,
     open: "Có thầy nhắn cô, phán năm nay cô có hạn nặng, gửi 3 triệu thầy giải cho. Thầy nói trúng lắm con: cô hay mệt, hay lo, mà lâu lâu nhức lưng.",
     clues: [["ongsach", "Ông ơi, sao thầy bói nói câu nào cũng trúng?", "Cháu hay mệt, hay lo, lâu lâu nhức lưng, đúng không? Ông nói với cái ghế này nó cũng gật. Câu nào đúng với mọi người thì có đoán gì đâu."],
-      [[-3.5, 0.955, 37.6], "Tin nhắn của thầy trên kệ", "Thầy gửi cùng một tin cho cả danh sách. Cuối tin còn sót dòng: chào {tên}, hạn của {tên} rất nặng.", "may"]],
+      [[-3.5, 0.955, 37.6], "Tin nhắn của thầy trên kệ", "Thầy gửi cùng một tin cho cả danh sách. Cuối tin còn sót dòng: chào [tên], hạn của [tên] rất nặng.", "may"]],
     ask: "Cô không tin lắm, mà lỡ có thiệt thì sao con?",
     picks: [["Cô ngủ sớm, xoa dầu cái lưng, chặn thầy. Hạn nào cũng không đi trả góp", "Cô ngủ một giấc, sáng dậy hết nhức lưng. Cô nói thầy này hay thiệt, chặn một cái là linh liền."],
       ["Gửi 3 triệu cho yên tâm", "Yên tâm được một bữa, hôm sau thầy phán thêm cái hạn mới thì sao con?"], ["Gửi thầy 3 triệu tiền vàng mã", "Ý này cô khoái nha! Mà thôi, tốn tiền gửi. Con nói lại câu cho đàng hoàng đi."]],
