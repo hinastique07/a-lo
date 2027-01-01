@@ -478,6 +478,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     town.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
     props.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 40 });
     campus.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
+    if (you && you[0] > 10 && you[1] > 50) gam.update(dt, t);
     for (const g of spin) g.rotation.y += dt * 5;
     life.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
     skyline.update(dt, you ? { x: you[0], z: you[1] } : null);
@@ -501,7 +502,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const park = buildPark(scene, { kit, sign, H, shop, room, bench, shadeTree, lampAt, flags: props.flags, planter: props.planter, mural: props.mural });
   buildCho(scene, { kit, sign, H, shop, room, FIT, T: tools, bench, shadeTree, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   kit.flush();
-  buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, motorbike, cat: props.cat, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
+  const gam = (town.out.moving.gam = buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, motorbike, cat: props.cat, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) }));
   kit.flush(false);
   town.out.things.push(...things, ...park.things); // gom sau cùng: nhà tổ dân phố nằm trong công viên cũng góp đồ vô things
   row(HAM.tay, -25.4, 38.7, 1), row(HAM.tay, -27, 51.6, -1), row(31, GAM.lane[0] - 0.24, 51.6, -1), row(GAM.lane[1] + 0.24, HAM.dong, 51.6, -1);

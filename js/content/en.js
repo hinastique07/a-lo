@@ -4,6 +4,18 @@
 // Chạy node test/en.test.js để biết còn sót câu nào của ván nhanh.
 const EN = {
   // Khu Chợ Ga và chuyện từng nhà
+  "Tuột vòi con voi": "Slide down the elephant",
+  "Đu xích đu": "Go on the swing",
+  "Vẽ phấn lên tường": "Draw on the wall",
+  "Tuột một cái, kẹt ngang hông. Con voi không nói gì, nó lịch sự.": "You slide and get stuck at the hips. The elephant says nothing. It's polite.",
+  "Xuống tới nơi, cát đầy giày. Leo lên tuột lại lần nữa cho chắc.": "You land with shoes full of sand. Better go again, just to be sure.",
+  "Có em bé đứng sau đếm: một, hai, ba, tới lượt con chưa. Dạ tới.": "A kid behind you counts: one, two, three, is it my turn yet? Yes, it is.",
+  "Đu tới chỗ thấy được nóc kho Giao Lẹ. Trên đó có ba trái cầu với một chiếc dép.": "You swing high enough to see the warehouse roof. There are three shuttlecocks and a flip-flop up there.",
+  "Chân chạm cát kéo một đường dài. Mười chín tuổi, đầu óc bảy tuổi.": "Your feet draw a long line in the sand. Nineteen years old, seven at heart.",
+  "Gió mát quá. Quên mất là nãy giờ tính đi học.": "The breeze is so nice you forget you were on your way to class.",
+  "Vẽ con Abi. Bé Na coi rồi hỏi con bò này tên gì.": "You draw Abi. Na has a look and asks what the cow is called.",
+  "Viết: link lạ thì đừng bấm. Bên dưới có ai viết thêm: dạ.": "You write: don't click strange links. Underneath, someone has added: okay.",
+  "Vẽ ngôi nhà của mẹ, có cái cửa sổ luôn mở đèn.": "You draw Mum's house, with the window where the light is always on.",
   "Nhà Thuốc Khỏe Re": "Khỏe Re Pharmacy",
   "Viên uống trẻ lại": "The youth pill",
   "Bà Nhàn mới khoe chị hộp thuốc mua qua điện thoại: uống một viên hết đau khớp, hai viên hết bạc tóc. Ba triệu một liệu trình. Chị nghe mà bạc thêm mấy sợi.": "Mrs Nhàn just showed me some pills she bought over the phone: one cures your joints, two turn grey hair black. Three million for a full course. I grew a few grey hairs just listening.",

@@ -15,11 +15,11 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     // Rộng hơn sân một chút để luồn dưới chân nhà, không hở khe
     box(dye("smooth", "#9cc47f", 5), (x0 + x1 + 9) / 2, -0.12, (z0 + z1 + 9) / 2, x1 - x0 + 9, 0.125, z1 - z0 + 9);
     const lay = (m, a, b, d, e, y = 0.012) => box(m, (a + b) / 2, y - 0.1, (d + e) / 2, b - a, 0.1, e - d);
-    lay(path, x0, 33.4, gate[0] - 0.1, gate[1] + 0.1), lay(brick, 33.4, x1, z0, 73.6), lay(path, lane[0], lane[1], 51.4, z0 + 0.02), lay(brick, 15.4, 23.4, 75.4, z1 + 0.6), lay(path, 18.2, 20.4, gate[1] + 0.1, 75.4);
+    lay(path, x0, 33.4, gate[0] - 0.1, gate[1] + 0.1), lay(brick, 33.4, x1, z0, 73.6), lay(path, lane[0], lane[1], 51.4, z0 + 0.02), lay(brick, x0, lane[0], 57.5, 58.1, 0.014), lay(brick, 15.4, 23.4, 75.4, z1 + 0.6), lay(path, 18.2, 20.4, gate[1] + 0.1, 75.4);
     // Cỏ mọc thành bụi, chừa lối đi
     for (let i = 0; i < 190; i++) {
       const x = R(33, 14.6), z = R(80, 58.6);
-      if ((z > 66.4 && z < 70) || (x < 23.8 && z > 75) || (x > 17.8 && x < 20.8 && z > 69) || (x > 27.4 && x < 31.4 && z > 72)) continue;
+      if ((z > 66.4 && z < 70) || (x < 23.8 && z > 75) || (x > 17.8 && x < 20.8 && z > 69) || (x > 27.4 && x < 31.4 && z > 72) || Math.hypot((x - 17.5) / 2.8, (z - 62.3) / 2.1) < 1 || Math.hypot((x - 26.7) / 3.3, (z - 61.5) / 1.8) < 1) continue;
       for (let k = 0; k < 6; k++) kit.blade(dye("blade", k % 2 ? "#5c9a45" : "#86b556"), [x + Math.cos(k * 2.4) * 0.08, 0, z + Math.sin(k * 2.4) * 0.08], [Math.cos(k * 1.7) * 0.5, 1, Math.sin(k * 1.7) * 0.5], 0.13 + (i % 4) * 0.035, 0.018, 0.2);
     }
     // Vô hình: lưng dãy tiệm, chân cầu, mặt nhà phía nam
@@ -183,5 +183,109 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     for (let i = 0; i < 5; i++) leaves(M.la, x0 + 0.2 + i * 0.34, 2.45 + (i % 2) * 0.2, at + 0.15, 0.32, 0.28, 0.3, 26, 0.24);
   }
 
-  ground(), schoolGate(), laneOut(), depot(), house(), yard(), corners();
+  // ---------- Sân chơi: voi tuột, xích đu, tường vẽ phấn ----------
+
+  const swings = [];
+  function playground() {
+    const sand = c("#e6d2a4"), edge = dye("clay", "#c4694a", 0.9), grey = dye("smooth", "#a9cfe4"), dark = dye("smooth", "#93bdd6"), cream = c("#f4ead2");
+    const pit = (x, z, a, b) => { // hố cát tròn, viền gạch
+      add(sand, new THREE.CircleGeometry(1, 48).scale(a, b, 1), place(x, 0.016, z, -PI / 2));
+      for (let i = 0, n = Math.round((a + b) * 11); i < n; i++) { const q = (i / n) * PI * 2; box(i % 2 ? edge : cream, x + Math.cos(q) * a, 0, z + Math.sin(q) * b, 0.2, 0.09, 0.12, { ry: -Math.atan2(Math.cos(q) * b, -Math.sin(q) * a) }); }
+    };
+    pit(17.5, 62.3, 2.5, 1.75), pit(26.7, 61.5, 3, 1.5);
+
+    // Voi tuột: leo thang sau lưng, tuột xuống theo cái vòi
+    const ex = 27.2, ez = 61.5, orb = (m, x, y, z, a, b, d, rz = 0, ry = 0) => add(m, new THREE.SphereGeometry(1, 34, 24).scale(a, b, d), place(ex + x, y, ez + z, 0, ry, rz));
+    orb(grey, 0.1, 1.12, 0, 0.98, 0.56, 0.62), orb(grey, -0.92, 1.3, 0, 0.5, 0.52, 0.5);
+    for (const x of [-0.5, 0.7]) for (const s of [-1, 1]) { tube(grey, ex + x, 0, ez + s * 0.36, 0.19, 0.22, 1, { sides: 22 }); for (let i = -1; i < 2; i++) orb(cream, x - 0.19, 0.07, s * 0.36 + i * 0.1, 0.035, 0.05, 0.045); }
+    for (const s of [-1, 1]) {
+      orb(dark, -0.72, 1.36, s * 0.56, 0.34, 0.42, 0.07, 0, s * 0.45), orb(c("#eab8b0"), -0.74, 1.35, s * 0.6, 0.23, 0.3, 0.055, 0, s * 0.45);
+      orb(M.trang, -1.3, 1.46, s * 0.27, 0.07, 0.1, 0.07), orb(M.than, -1.355, 1.45, s * 0.285, 0.032, 0.05, 0.035), orb(M.trang, -1.38, 1.475, s * 0.28, 0.012, 0.014, 0.012);
+      orb(c("#e58f8a"), -1.27, 1.24, s * 0.36, 0.05, 0.05, 0.05);
+    }
+    add(dark, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.02, 1.2, 0], [1.16, 1.02, 0.02], [1.14, 0.8, 0.06]].map(([x, y, z]) => new THREE.Vector3(ex + x, y, ez + z))), 12, 0.022, 8), new THREE.Matrix4()), ball(M.than, ex + 1.14, 0.78, ez + 0.06, 0.045);
+    // Máng tuột: lòng bóng, hai gờ hai bên
+    const path3 = new THREE.CatmullRomCurve3([[0.35, 1.72], [-0.5, 1.7], [-1.15, 1.42], [-1.85, 0.78], [-2.4, 0.36], [-2.95, 0.22]].map(([x, y]) => new THREE.Vector3(ex + x, y, ez)));
+    const slab = (m, half, y0, y1, off) => { const s = new THREE.Shape([[-half, y0], [half, y0], [half, y1], [-half, y1]].map(([a, b]) => new THREE.Vector2(b, a + off))); add(m, new THREE.ExtrudeGeometry(s, { steps: 40, bevelEnabled: false, extrudePath: path3 }), new THREE.Matrix4()); };
+    slab(gloss("#eab63a"), 0.27, -0.05, 0.02, 0), slab(grey, 0.05, -0.1, 0.17, 0.31), slab(grey, 0.05, -0.1, 0.17, -0.31);
+    for (const [x, h] of [[-2, 0.55], [-2.75, 0.16]]) box(grey, ex + x, 0, ez, 0.16, h, 0.5);
+    // Yên đỏ viền vàng trên lưng, bậc thang và tay vịn phía sau
+    add(c("#c2353c"), new THREE.SphereGeometry(1, 30, 10, 0, PI * 2, 0, PI / 2.6).scale(1.005, 0.58, 0.645), place(ex + 0.1, 1.12, ez)), box(c("#c2353c"), ex + 0.5, 1.58, ez, 0.56, 0.1, 0.62);
+    for (let i = 0; i < 6; i++) box(i % 2 ? M.beTong : cream, ex + 1.98 - i * 0.22, 0, ez, 0.23, 0.26 + i * 0.26, 0.62);
+    for (const s of [-1, 1]) { rod(gloss("#d8453f"), [ex + 1.98, 0.9, ez + s * 0.34], [ex + 0.6, 2.24, ez + s * 0.34], 0.022, 10); for (const k of [0, 0.5, 1]) rod(gloss("#d8453f"), [ex + 1.98 - k * 1.38, 0.2 + k * 1.3, ez + s * 0.34], [ex + 1.98 - k * 1.38, 0.9 + k * 1.34, ez + s * 0.34], 0.02, 8); ball(gloss("#d8453f"), ex + 0.6, 2.24, ez + s * 0.34, 0.03), ball(gloss("#d8453f"), ex + 1.98, 0.9, ez + s * 0.34, 0.03); }
+    wall(ex - 0.35, 0, ez, 5.2, 1.6, 0.8);
+    thing("Tuột vòi con voi", [ex - 0.5, 0.2, ez], [4.6, 1.7, 1], "voituot");
+
+    // Xích đu: khung sắt hai màu, một ghế gỗ, một vỏ xe
+    const sx = 17.5, sz = 62.3, bar = 2.35, red = gloss("#d8453f"), blue = gloss("#2f78c4");
+    rod(blue, [sx - 1.85, bar, sz], [sx + 1.85, bar, sz], 0.045, 14);
+    for (const s of [-1, 1]) {
+      for (const q of [-1, 1]) rod(red, [sx + s * 1.95, 0, sz + q * 0.85], [sx + s * 1.8, bar + 0.02, sz], 0.042, 12), tube(M.beTong, sx + s * 1.95, 0, sz + q * 0.85, 0.11, 0.13, 0.06), wall(sx + s * 1.95, 0, sz + q * 0.85, 0.14, 2, 0.14);
+      rod(red, [sx + s * 1.89, 0.9, sz - 0.53], [sx + s * 1.89, 0.9, sz + 0.53], 0.026, 10), ball(red, sx + s * 1.85, bar, sz, 0.065);
+    }
+    const hang = (x, build) => { const g = new THREE.Group(), m = Scenery.makeBatch(g); g.position.set(x, bar, sz), build(m), m.flush(), scene.add(g), swings.push({ g, push: 0.05, at: x }); };
+    hang(sx - 0.85, (m) => { for (const s of [-1, 1]) m.rod(M.inox, [s * 0.24, 0, 0], [s * 0.24, -1.85, 0], 0.011, 6), m.add(M.inox, new THREE.TorusGeometry(0.05, 0.012, 6, 16), place(s * 0.24, 0, 0, 0, PI / 2)); m.box(M.goSang, 0, -1.9, 0, 0.62, 0.05, 0.24); for (const s of [-1, 1]) m.box(M.goToi, s * 0.24, -1.915, 0, 0.05, 0.015, 0.2); });
+    hang(sx + 0.85, (m) => { for (const s of [-1, 1]) m.rod(M.inox, [0, 0, 0], [s * 0.3, -1.3, 0], 0.011, 6); m.add(M.than, new THREE.TorusGeometry(0.34, 0.1, 14, 36), place(0, -1.5, 0)); for (let i = 0; i < 18; i++) { const a = (i / 18) * PI * 2; m.box(M.than, Math.cos(a) * 0.44, -1.5 + Math.sin(a) * 0.44 - 0.01, 0, 0.03, 0.02, 0.16, { rz: a }); } m.add(gloss("#ffd45c"), new THREE.TorusGeometry(0.34, 0.012, 6, 36), place(0, -1.5, 0.1)); });
+    thing("Đu xích đu", [sx, 0.3, sz], [2.8, 1.7, 0.7], "xichdu");
+    sign([["SÂN CHƠI GẦM CẦU", 1.15], ["Trên 12 tuổi nhớ xin lượt", 0.75]], 24.2, 1.35, 65.9, 1.7, 0.5, SOUTH, { bg: "#ffd45c", fg: "#5a2a14", lit: false });
+    for (const s of [-1, 1]) rod(M.goToi, [24.2 + s * 0.7, 0, 65.86], [24.2 + s * 0.7, 1.64, 65.86], 0.035, 8);
+    wall(24.2, 0, 65.86, 1.6, 1.6, 0.14);
+    // Vỏ xe cũ sơn màu làm bồn hoa
+    [[20.2, 59.1, "#d8453f"], [30.6, 59.2, "#4f9fd0"], [31.5, 59, "#ffd45c"], [14.9, 65.6, "#48a35b"], [33.9, 74.6, "#d8453f"], [34.3, 75.7, "#4f9fd0"]].forEach(([x, z, color], i) => {
+      add(gloss(color), new THREE.TorusGeometry(0.34, 0.13, 14, 34), place(x, 0.13, z, PI / 2)), i % 2 && add(gloss(color), new THREE.TorusGeometry(0.34, 0.13, 14, 34), place(x + 0.03, 0.37, z, PI / 2));
+      const top = i % 2 ? 0.44 : 0.2;
+      add(c("#6f4a30"), new THREE.CircleGeometry(0.33, 24), place(x, top - 0.05, z, -PI / 2)), leaves(M.la, x, top + 0.12, z, 0.26, 0.14, 0.26, 34, 0.2);
+      for (let k = 0; k < 9; k++) { const a = k * 2.4, r = 0.05 + (k % 4) * 0.06; ball(c(["#f6f2e6", "#e8566f", "#f5c542"][(k + i) % 3]), x + Math.cos(a) * r, top + 0.24 + (k % 3) * 0.04, z + Math.sin(a) * r, 0.045, 0.7); }
+      wall(x, 0, z, 0.85, 0.5, 0.85);
+    });
+  }
+
+  // Lưng dãy nhà phố: chân tường ốp gạch, cửa sau, mái che cửa sổ, hộp điện, tường cho con nít vẽ phấn
+  function backWalls() {
+    const F = H.frame(24.5, 57.6, SOUTH), u = (x) => x - 24.5, doors = [[17.4, "#2f6b52"], [23.3, "#8a4a2c"], [28.5, "#2f5fa8"], [33.3, "#a8343a"]], windows = [18.95, 21.9, 24.7, 27.3, 29.8, 32];
+    const cuts = [14.3, ...doors.flatMap(([x]) => [x - 0.56, x + 0.56]), 35.2];
+    for (let i = 0; i < cuts.length; i += 2) { const a = cuts[i], b = cuts[i + 1]; F.box([M.gachDo, M.gachOp, M.beTong][(i / 2) % 3], u((a + b) / 2), 0, 0.05, b - a, 0.56, 0.1), F.box(white, u((a + b) / 2), 0.56, 0.06, b - a, 0.05, 0.14); }
+    doors.forEach(([x, color], i) => {
+      const at = u(x), paintOn = gloss(color);
+      F.box(white, at, 0, 0.05, 1.08, 2.16, 0.12), F.box(M.than, at, 0.03, 0.1, 0.9, 2.04, 0.04), F.box(paintOn, at, 0.04, 0.125, 0.86, 2, 0.04);
+      for (const [y, h] of [[0.16, 0.72], [1.02, 0.86]]) for (const s of [-1, 1]) F.box(paintOn, at + s * 0.2, y, 0.15, 0.3, h, 0.02), F.box(M.than, at + s * 0.2, y - 0.008, 0.143, 0.316, h + 0.016, 0.01);
+      F.ball(M.dong, at + 0.35, 0.98, 0.18, 0.032), F.box(M.beTong, at, 0, 0.34, 1.3, 0.1, 0.5), F.box(dye("cloth", ["#7a5a3c", "#4a6a5a"][i % 2]), at, 0.1, 0.36, 0.66, 0.015, 0.36);
+      if (i) F.box([tin, M.tonXanh][i % 2], at, 2.3, 0.42, 1.1, 0.03, 0.84, { rx: 0.2 }), [-1, 1].forEach((s) => F.rod(M.sat, [at + s * 0.46, 2.08, 0.06], [at + s * 0.46, 2.24, 0.72], 0.014, 6)); // cửa đầu có cục nóng che rồi
+      F.sign([[["417/2 CỬA SAU", "GIAO HÀNG GÕ NHẸ", "ĐANG NGỦ TRƯA", "COI CHỪNG MÈO"][i], 1]], at, 1.74, 0.175, 0.5, 0.17, { bg: "#fff6dc", fg: "#25272a", lit: false, frame: false });
+      for (const s of [-1, 1]) F.box(c(["#d8453f", "#4f9fd0", "#eab63a", "#48a35b"][i]), at + 0.42 + s * 0.065, 0.1, 0.44, 0.09, 0.03, 0.22, { ry: s * 0.08 });
+    });
+    windows.forEach((x, i) => {
+      const at = u(x), stripe = ["#c2353c", "#2f8071", "#eab63a"][i % 3];
+      if (i % 2) for (let k = 0; k < 7; k++) F.box(dye("cloth", k % 2 ? "#f6f1e2" : stripe), at - 0.54 + k * 0.18, 2.38, 0.3, 0.18, 0.02, 0.58, { rx: 0.5 }), F.box(dye("cloth", k % 2 ? "#f6f1e2" : stripe), at - 0.54 + k * 0.18, 2.14, 0.555, 0.18, 0.13, 0.012);
+      else { F.box(M.goToi, at, 1.1, 0.2, 1.1, 0.16, 0.22); leaves(M.la, ...F.P(at, 1.33, 0.2), 0.52, 0.1, 0.1, 60, 0.16); for (let k = 0; k < 13; k++) F.ball(c(["#e8566f", "#f5c542", "#ffffff"][(k + i) % 3]), at - 0.48 + k * 0.08, 1.34 + (k % 3) * 0.045, 0.24 + (k % 2) * 0.05, 0.036); }
+    });
+    // Hộp điện và ống đi dây, ăng ten chảo
+    for (const x of [15.4, 31.1]) { F.box(M.trang, u(x), 1.3, 0.09, 0.42, 0.56, 0.16), F.box(M.kinh, u(x), 1.56, 0.175, 0.26, 0.2, 0.01), F.disc(M.than, u(x), 1.44, 0.175, 0.05, 0.01), F.rod(M.beTong, [u(x), 1.86, 0.06], [u(x), 3.1, 0.06], 0.02, 8), F.rod(M.beTong, [u(x) + 0.1, 0.6, 0.06], [u(x) + 0.1, 1.3, 0.06], 0.02, 8); }
+    for (const x of [20.5, 26]) { const dish = new THREE.SphereGeometry(0.34, 26, 12, 0, PI * 2, 0, PI / 3); F.add(M.trang, dish, u(x), 2.74, 0.3, PI / 2 - 0.5), F.add(M.trang, dish.clone().scale(-1, 1, 1), u(x), 2.738, 0.302, PI / 2 - 0.5), F.rod(M.sat, [u(x), 2.84, 0], [u(x), 2.84, 0.34], 0.02, 8), F.rod(M.sat, [u(x), 2.78, 0.5], [u(x), 3.1, 0.72], 0.01, 6), F.ball(M.than, u(x), 3.1, 0.72, 0.035); }
+    // Mảng tường sơn đen cho con nít vẽ
+    F.sign([], u(25.92), 0.6, 0.15, 3.7, 1.02, { bg: "#2b4a40", lit: false, art: (k, w, h) => {
+      k.lineCap = k.lineJoin = "round", k.lineWidth = h * 0.022;
+      const line = (color, ...pts) => { k.strokeStyle = color, k.beginPath(), pts.forEach(([x, y], i) => (i ? k.lineTo(x * w, y * h) : k.moveTo(x * w, y * h))), k.stroke(); };
+      const ringAt = (color, x, y, r, a = 0, b = 7) => { k.strokeStyle = color, k.beginPath(), k.arc(x * w, y * h, r * h, a, b), k.stroke(); };
+      ringAt("#ffe08a", 0.07, 0.24, 0.1); for (let i = 0; i < 9; i++) { const a = i * 0.7; line("#ffe08a", [0.07 + Math.cos(a) * 0.036, 0.24 + Math.sin(a) * 0.14], [0.07 + Math.cos(a) * 0.05, 0.24 + Math.sin(a) * 0.19]); }
+      line("#f3f1ea", [0.14, 0.86], [0.14, 0.5], [0.19, 0.28], [0.24, 0.5], [0.24, 0.86], [0.14, 0.86]), line("#f3f1ea", [0.14, 0.5], [0.24, 0.5]), line("#ff9a8a", [0.175, 0.86], [0.175, 0.66], [0.205, 0.66], [0.205, 0.86]);
+      for (const [x, color, s] of [[0.3, "#9fd0f5", 1], [0.345, "#ffb3c6", 0.85], [0.385, "#b9e6a8", 0.6]]) ringAt(color, x, 0.82 - s * 0.42, s * 0.085), line(color, [x, 0.82 - s * 0.33], [x, 0.82 - s * 0.12]), line(color, [x - 0.018, 0.86], [x, 0.82 - s * 0.12], [x + 0.018, 0.86]), line(color, [x - 0.02, 0.82 - s * 0.2], [x + 0.02, 0.82 - s * 0.26]);
+      for (let i = 0; i < 4; i++) ringAt(["#ff9a8a", "#ffe08a", "#b9e6a8", "#9fd0f5"][i], 0.53, 0.84, 0.56 - i * 0.07, Math.PI, 0);
+      ringAt("#f3f1ea", 0.74, 0.52, 0.17, 0.35, 5.95), line("#f3f1ea", [0.785, 0.46], [0.83, 0.38], [0.83, 0.66], [0.785, 0.58]), ringAt("#f3f1ea", 0.715, 0.47, 0.02);
+      for (let i = 0; i < 3; i++) ringAt("#9fd0f5", 0.67 - i * 0.008, 0.36 - i * 0.1, 0.02 + i * 0.008);
+      Print.write(k, "Na + Abi", w * 0.91, h * 0.3, w * 0.15, h * 0.2, { color: "#ffb3c6" }), Print.write(k, "cấm xóa", w * 0.91, h * 0.58, w * 0.13, h * 0.14, { color: "#f3f1ea" }), line("#ffb3c6", [0.87, 0.76], [0.95, 0.74]);
+    } });
+    F.box(M.goSang, u(25.92), 0.04, 0.19, 3.7, 0.03, 0.14);
+    for (let i = 0; i < 7; i++) F.rod(c(["#ffffff", "#ffb3c6", "#9fd0f5", "#ffe08a"][i % 4]), [u(24.5) + i * 0.4, 0.082, 0.2], [u(24.57) + i * 0.4, 0.082, 0.21], 0.011, 8);
+    thing("Vẽ phấn lên tường", [25.92, 0.1, 57.75], [3.7, 1.1, 0.3], "vephan");
+    for (const [x, s, kind] of [[16.2, 1, "dai"], [18.5, 0.85, "hoa"], [19.3, 0.8, "la"], [22.2, 0.95, "hoa"], [29.6, 0.9, "la"], [30.1, 0.75, "hoa"], [34.6, 1, "dai"]]) plant(x, 58.05, s, kind);
+  }
+
+  ground(), schoolGate(), laneOut(), depot(), house(), yard(), corners(), playground(), backWalls();
+  return {
+    swings,
+    update(dt, t) {
+      for (const s of swings) (s.push = Math.max(0.05, s.push * (1 - dt * 0.28))), (s.g.rotation.x = Math.sin(t * 2.1 + s.at) * s.push);
+    },
+  };
 }

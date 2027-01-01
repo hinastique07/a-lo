@@ -311,7 +311,7 @@ const Jobs = (() => {
   // ---------- Đồ trong xóm: tờ rơi, chiếc dép ----------
 
   // x, y, z, hướng quay mặt
-  const FLYERS = [[13.86, 1.45, 74.9, -Math.PI / 2], [35.42, 1.5, 54.6, Math.PI / 2], [41.59, 1.6, 71.9, -Math.PI / 2], [2.38, 1.7, 28.78, -Math.PI / 2], [-2.29, 1.5, 31.4, Math.PI / 2], [14.14, 1.45, 72.4, Math.PI / 2]];
+  const FLYERS = [[13.86, 1.45, 74.9, -Math.PI / 2], [35.42, 1.5, 54.6, Math.PI / 2], [41.59, 1.6, 71.9, -Math.PI / 2], [2.38, 1.32, 29.78, -Math.PI / 2], [-2.29, 1.5, 31.4, Math.PI / 2], [14.14, 1.45, 72.4, Math.PI / 2]];
   const SANDAL = [39.9, 0, 79.4];
   const free = () => long() && !run.intro && !run.scene && !Shift.on;
   const torn = (i) => (run.fun.roi ?? []).includes(i);

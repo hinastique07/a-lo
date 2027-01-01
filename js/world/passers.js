@@ -89,7 +89,9 @@ function makePassers({ person, hold, camera, me, dog, cast, cars, clear, free, f
     // Hẻm qua khu gầm cầu
     [36.9, 54], [36.9, 59.4], [31.4, 62], [25, 63.8], [29.8, 69.4], [22.6, 68.6], [35, 71.4], [25.8, 76.4], [31.4, 78.4],
     // Bờ kênh
-    [-17.4, -3.4, { coi: N }], [-12.6, -1.4], [-8.4, -1.4], [-3, -1.6], [1.4, -1.4], [6.2, -1.5], [9.2, -3], [13.4, -3.2, { coi: N }], [-16.4, 2.4], [-13.6, 5.6],
+    [-17.4, -3.4, { coi: N }], [-12.6, -1.4], [-8.4, -1.4], [-3, -1.6], [1.4, -1.4], [6.2, -1.5], [9.2, -3], [13.4, -3.2, { coi: N }], [-16.4, 2.4], [-13.6, 5.6], [18.4, -1.4], [22.4, -1.4], [26.4, -2.6, { coi: N }],
+    // Khu Chợ Ga
+    [22.4, 5], [22.4, 11.5], [22.6, 15.9], [11.2, 16, { coi: N }], [17.4, 16, { coi: N }], [27, 15.9, { coi: N }], [32.6, 16.1, { mai: N, coi: S }], [38.6, 16, { coi: N }], [39.7, 20.4], [38.8, 24.9, { coi: S }], [34.6, 24.8], [28.6, 24.8, { coi: S }], [24.4, 24.6], [18.2, 24], [12.6, 20.4],
   ].map(([x, z, more], i) => ({ i, x, z, ...more, next: [] }));
   const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   const road = (a, b) => (a.z < 44) !== (b.z < 44) && a.z > 20 && b.z > 20;
@@ -110,7 +112,7 @@ function makePassers({ person, hold, camera, me, dog, cast, cars, clear, free, f
 
   // ---------- Đặt người vào phố ----------
 
-  const zone = (x, z) => (z < 20 ? "kenh" : z < 52.5 ? "pho" : x > 14 ? "gam" : z < 78 ? "truong" : "sau");
+  const zone = (x, z) => (x > 8.5 && z > 7 && z < 33 ? "cho" : z < 20 ? "kenh" : z < 52.5 ? "pho" : x > 14 ? "gam" : z < 78 ? "truong" : "sau");
   const frustum = new THREE.Frustum(), view = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), 1.1);
   const seen = (x, z) => (ball.center.set(x, 1, z), frustum.intersectsSphere(ball));
   const any = (list) => list[Math.floor(Math.random() * list.length)];

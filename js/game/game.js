@@ -938,7 +938,7 @@ const actions = {
     const left = shiftsLeft(run.game), { classes } = run.game;
     const plan = [classes && `đi học nốt ${classes} buổi (không có điểm cộng)`, left && `đi làm ${left} ca, mỗi ca bốn tiếng`].filter(Boolean);
     const main = run.game.mode === "long" ? [["freeDay", "Ngủ tới sáng mai, chơi tự do"]] : [], todo = Stage.holds();
-    const text = todo.length ? `Truyện chính đang chờ bạn:<br>${todo.map((x) => `<b>${x}</b><br>`).join("")}Cứ rong chơi thêm bao nhiêu ngày cũng được, xong việc thì truyện đi tiếp.`
+    const text = todo.length ? `Truyện chính đang chờ bạn:<br>${todo.map((x) => `<b>${x}</b>`).join("<br>")}<br>Cứ rong chơi thêm bao nhiêu ngày cũng được, xong việc thì truyện đi tiếp.`
       : `${main.length ? "Ngủ tới sáng mai thì truyện đứng yên, bạn có thêm một ngày. " : ""}${plan.length ? `${main.length ? "Qua tuần mới" : "Tua tới cuối tuần"} thì bạn sẽ ${plan.join(", rồi ")}.` : main.length ? "Qua tuần mới thì truyện đi tiếp." : "Tuần này đã dùng hết buổi."}`;
     talk("", text, [...main, ...(todo.length ? [] : [["endWeek", main.length ? "Qua tuần mới" : plan.length ? "Tua luôn" : "Ngủ thôi"]]), ["endTalk", "Khoan đã"]], "Giường của bạn");
   },

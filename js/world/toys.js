@@ -21,7 +21,7 @@ const Toys = (() => {
     mi: [9000, "Mì ly", ["Đổ nước sôi, đợi ba phút. Phút thứ hai là mở nắp rồi.", "Mì ly ăn ở quầy nhìn ra đường. Coi như đi nhà hàng."]],
   };
   // Mỗi thứ tốn mấy phút rảnh. Không có tên trong đây thì không tốn
-  const MINUTES = { bapnuoc: 10, traicay: 10, banhnha: 10, xethu: 5, cannang: 5, docao: 5, domat: 5, toroi: 5, mohinh: 10, caulong: 20, vietthu: 10, kem: 10, lon: 5, daxay: 10, che: 15, banhtrang: 15, hoa: 10, banhbao: 10, nuoc: 5, hutieuto: 20, comtam: 20, trasua: 15, banhsu: 10, photo: 10, muasach: 10, kemchuoi: 10, keodua: 5, denlong: 10, bongden: 5, mitrung: 20,
+  const MINUTES = { bapnuoc: 10, traicay: 10, banhnha: 10, xethu: 5, cannang: 5, docao: 5, domat: 5, toroi: 5, mohinh: 10, caulong: 20, voituot: 5, xichdu: 10, vephan: 10, vietthu: 10, kem: 10, lon: 5, daxay: 10, che: 15, banhtrang: 15, hoa: 10, banhbao: 10, nuoc: 5, hutieuto: 20, comtam: 20, trasua: 15, banhsu: 10, photo: 10, muasach: 10, kemchuoi: 10, keodua: 5, denlong: 10, bongden: 5, mitrung: 20,
     gapthu: 5, maynuoc: 5, banbi: 5, vong: 20, sachcu: 10, sach: 10, thuvien: 20, choinet: 30, bongban: 20, khan: 10, nonla: 10, kinh: 10, loco: 5, coituong: 10, xoayvai: 5, dan: 10, hosen: 10, choi: 15, maytinh: 20, hatthu: 10, clbco: 20, vuonrau: 15, danttrong: 10 };
   const LATE = "Hết giờ rảnh rồi. Vô việc chính của buổi này trước: đi học, đi làm, đi gặp ai đó. Không thì về giường ngủ tới sáng mai.";
   const STUCK = { gio: LATE, vat: "Tuần này hết tiền tiêu vặt rồi. Thứ Hai tới lại có.", vi: "Trong ví không đủ tiền. Để bữa khác." };
@@ -136,6 +136,9 @@ const Toys = (() => {
     mohinh: ["Khu nhà thu nhỏ, cây bằng bông, không ai nợ tiền phòng.", "Tìm phòng của mình trong mô hình. Nó nhỏ thiệt. Mà ngoài đời cũng vậy."],
     thungca: ["Con cá lóc nhìn mình. Mình nhìn con cá lóc. Nó chớp mắt trước, mà cá đâu có chớp mắt.", "Nước văng lên mặt. Cá chào kiểu vậy đó."],
     gieng: ["Ngó xuống thấy một người đang ngó lên. Trông cũng quen.", "Thả một tiếng a lô. Cái giếng a lô lại, lịch sự hơn nhiều người."],
+    voituot: ["Tuột một cái, kẹt ngang hông. Con voi không nói gì, nó lịch sự.", "Xuống tới nơi, cát đầy giày. Leo lên tuột lại lần nữa cho chắc.", "Có em bé đứng sau đếm: một, hai, ba, tới lượt con chưa. Dạ tới."],
+    xichdu: ["Đu tới chỗ thấy được nóc kho Giao Lẹ. Trên đó có ba trái cầu với một chiếc dép.", "Chân chạm cát kéo một đường dài. Mười chín tuổi, đầu óc bảy tuổi.", "Gió mát quá. Quên mất là nãy giờ tính đi học."],
+    vephan: ["Vẽ con Abi. Bé Na coi rồi hỏi con bò này tên gì.", "Viết: link lạ thì đừng bấm. Bên dưới có ai viết thêm: dạ.", "Vẽ ngôi nhà của mẹ, có cái cửa sổ luôn mở đèn."],
     caulong: ["Đánh qua, gió thổi về. Một mình chơi được hai phe.", "Cầu mắc trên lưới. Nhảy lên lấy, lưới cũng nhảy theo."],
     hosen: ["Cả bầy cá chép bơi lại đầu cầu. Con cam mập nhất chen lên trước.", "Rắc một nắm. Nước sôi lên như có deadline.", "Con cá trắng ăn xong quay đi liền, không một lời cảm ơn."],
     choi: ["Gió thổi qua mặt hồ, mát rượi. Mở tập ra, đọc được đúng một dòng.", "Trong chòi có người khắc: \"Ôn bài ở đây rớt cũng thấy đẹp trời\".", "Ngồi nghe ếch kêu. Nó học thuộc bài hơn mình."],
@@ -186,10 +189,11 @@ const Toys = (() => {
     bongban: ["Đánh qua. Không ai đánh lại. Mình thắng, tỉ số một không.", "Giao bóng xoáy. Trái bóng xoáy thiệt, xoáy ra tới sân banh."],
     batquat: [["Bật quạt. Mát.", "Quạt quay lại rồi. Giấy tờ trên bàn bay lên chào."], ["Tắt quạt. Im ru.", "Quạt dừng. Nghe được cả tiếng thạch sùng."]],
   };
-  const SOUNDS = { cannang: "squeak", tuthuoc: "paper", tudt: "click", oplung: "click", buukien: "paper", vietthu: "paper", domat: "paper", bandotau: "paper", toroi: "paper", thungca: "pour", gieng: "pour", caulong: "clack", bocso: "belling", nhanmat: "paper", tangvat: "paper", nuocloc: "pour", trongto: "trong", bangtin: "paper", hosen: "pour", maytinh: "click", hatthu: "boing", clbco: "clack", vuonrau: "pour", bangclb: "paper", banbi: "clack", danttrong: "badum", thutro: "paper", loco: "jump", coituong: "clack", xoayvai: "squeak", cachep: "pour", dan: "dan", heodat: "coin", tuoicay: "pour", binhnuoc: "pour", dongho: "click", chuongxe: "belling", chiakhoa: "belling", okhoa: "clack", sachcu: "paper", noiquy: "paper", thuvien: "paper", choinet: "slip", bongban: "bonk", choca: "pour", tumat: "whoosh", trong: "trong", thungrac: "clack", hopthu: "clack", trada: "pour", sach: "paper", bao: "paper", meo: "meo", bocau: "flap", mi: "clack" };
+  const SOUNDS = { cannang: "squeak", tuthuoc: "paper", tudt: "click", oplung: "click", buukien: "paper", vietthu: "paper", domat: "paper", bandotau: "paper", toroi: "paper", thungca: "pour", gieng: "pour", caulong: "clack", voituot: "slip", xichdu: "squeak", vephan: "paper", bocso: "belling", nhanmat: "paper", tangvat: "paper", nuocloc: "pour", trongto: "trong", bangtin: "paper", hosen: "pour", maytinh: "click", hatthu: "boing", clbco: "clack", vuonrau: "pour", bangclb: "paper", banbi: "clack", danttrong: "badum", thutro: "paper", loco: "jump", coituong: "clack", xoayvai: "squeak", cachep: "pour", dan: "dan", heodat: "coin", tuoicay: "pour", binhnuoc: "pour", dongho: "click", chuongxe: "belling", chiakhoa: "belling", okhoa: "clack", sachcu: "paper", noiquy: "paper", thuvien: "paper", choinet: "slip", bongban: "bonk", choca: "pour", tumat: "whoosh", trong: "trong", thungrac: "clack", hopthu: "clack", trada: "pour", sach: "paper", bao: "paper", meo: "meo", bocau: "flap", mi: "clack" };
   const DOES = {
     hosen: () => (World.street.campus.yard.fed = 9),
     choca: () => (town.fed = 7),
+    xichdu: () => town.moving.gam.swings.forEach((s, i) => (s.push = 0.62 - i * 0.14)),
     xoayvai: () => town.moving.wheels.forEach((w) => (w.spin = 7)),
     bocau: () => (town.scare = true),
   };
