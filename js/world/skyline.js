@@ -122,11 +122,13 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
     flats(32, 98, NORTH, 17, 11, 9, "#d9e0dc", "#3f8f82", 4), site(60, 104, NORTH, 15, 11, 9), flats(72, 100, NORTH, 16, 11, 11, "#ecd2c0", "#c2643f", 5), flats(94, 106, NORTH, 15, 11, 8, "#cfd9e4", "#4a6fa5", 6);
   }
   function east() {
-    flats(72, 78, WEST_, 17, 11, 9, "#efe0b8", "#c28a2e", 3), glassy(78, 58, WEST_, 15, 12, 14, "#7b8a94", 2, "KHÁCH SẠN NGỦ NGON"), flats(71, 30, WEST_, 18, 11, 10, "#dfe6e2", "#4f8f7a", 8), old(66, 8, WEST_, 20, 5, "#d9b98f", 1), flats(74, -44, WEST_, 15, 11, 9, "#e8cdbd", "#a8554a", 2);
+    flats(72, 78, WEST_, 17, 11, 9, "#efe0b8", "#c28a2e", 3), glassy(78, 58, WEST_, 15, 12, 14, "#7b8a94", 2, "KHÁCH SẠN NGỦ NGON"), flats(71, 30, WEST_, 18, 11, 10, "#dfe6e2", "#4f8f7a", 8), old(66, 8, WEST_, 20, 5, "#d9b98f", 1), flats(68, -44, WEST_, 15, 11, 9, "#e8cdbd", "#a8554a", 2), glassy(70, -72, WEST_, 15, 12, 13, "#6f8894", 3), flats(68, -98, WEST_, 16, 11, 10, "#e6dcc0", "#3f7f9a", 4);
   }
   function north() {
-    [[-62, 10, "#e6d3a8", "#b5633f"], [-22, 8, "#cfdcd8", "#3d8a86"], [22, 11, "#ead0c2", "#bf5f48"], [62, 9, "#d6dfe8", "#5273a8"]].forEach(([x, f, a, b], i) => flats(x, -56 - (i % 2) * 6, SOUTH, 16, 11, f, a, b, i + 2));
-    glassy(-42, -64, SOUTH, 14, 12, 14, "#8b979e", 1), old(1, -52, SOUTH, 22, 6, "#e2c78e", 3), glassy(32, -70, SOUTH, 13, 12, 16, "#5f7f8e", 4), site(84, -66, SOUTH, 14, 11, 8);
+    // Sau lưng khu Bờ Bắc: nhà phố che chân, rồi mới tới nhà cao tầng
+    line(-103, -59, -45, EAST_);
+    [[-34, 10, "#e6d3a8", "#b5633f"], [-12, 8, "#cfdcd8", "#3d8a86"], [16, 11, "#ead0c2", "#bf5f48"], [38, 9, "#d6dfe8", "#5273a8"]].forEach(([x, f, a, b], i) => flats(x, -118 - (i % 2) * 6, SOUTH, 16, 11, f, a, b, i + 2));
+    flats(-66, -52, EAST_, 16, 11, 9, "#e9d8b0", "#b8643f", 2), glassy(-64, -76, EAST_, 14, 12, 12, "#8b979e", 1), old(-62, -98, EAST_, 18, 6, "#e2c78e", 3), site(62, -126, SOUTH, 14, 11, 8);
   }
   function west() {
     flats(-92, 22, EAST_, 17, 11, 11, "#e9d8b0", "#b8643f", 2), glassy(-98, 46, EAST_, 14, 12, 14, "#72899a", 5), flats(-92, 72, EAST_, 17, 11, 9, "#d5e0dc", "#3f8a80", 7), old(-78, 2, EAST_, 18, 5, "#dcc08c", 2);
@@ -266,15 +268,15 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
         if (z > 0) F.sign([["VÒM " + (1 + Math.floor((z - 3) / 5.6)), 1.3], [["kho gạo", "sửa xe đạp", "kho ghế đám cưới", "chỗ cất trống lân"][i % 4], 0.7]], 0, 1.72, 0.14, 0.9, 0.4, { bg: ["#2f6b52", "#fff1c9", "#7a2a22"][i % 3], fg: i % 3 === 1 ? "#7a2a22" : "#ffffff", lit: false }), F.box(M.than, w * 0.3, 2.3, 0.14, 0.08, 0.16, 0.2), F.ball(M.den1, w * 0.3, 2.26, 0.22, 0.07);
       }
     };
-    bays(52.1, 118), bays(3, 36.9), bays(-74, -28);
+    bays(52.1, 118), bays(3, 36.9), bays(-118, -28);
     // Gờ, lan can, đường ray
-    for (const [a, b] of [[-74, -28], [3, 118]]) {
+    for (const [a, b] of [[-118, -28], [3, 118]]) {
       kit.box(M.trangVoi, mid, top, (a + b) / 2, thick + 0.7, 0.28, b - a);
       for (const q of [x + 0.12, x + thick - 0.12]) kit.box(brick, q, top + 0.28, (a + b) / 2, 0.24, 0.72, b - a), kit.box(M.trangVoi, q, top + 1, (a + b) / 2, 0.34, 0.1, b - a);
     }
-    for (const q of [-0.6, 0.6]) add(M.sat, new THREE.BoxGeometry(0.09, 0.14, 192), place(TAU.x + q, top + 0.42, 22));
-    for (let z = -73; z < 118; z += 1.3) add(M.goToi, new THREE.BoxGeometry(2.1, 0.1, 0.24), place(TAU.x, top + 0.33, z));
-    for (let z = -70; z < 118; z += 14) { rod(M.sat, [x + 0.5, top, z], [x + 0.5, top + 4.6, z], 0.07, 6), rod(M.sat, [x + 0.5, top + 4.4, z], [TAU.x, top + 4.4, z], 0.04, 5); }
+    for (const q of [-0.6, 0.6]) add(M.sat, new THREE.BoxGeometry(0.09, 0.14, 236), place(TAU.x + q, top + 0.42, 0));
+    for (let z = -117.5; z < 118; z += 1.3) add(M.goToi, new THREE.BoxGeometry(2.1, 0.1, 0.24), place(TAU.x, top + 0.33, z));
+    for (let z = -112; z < 118; z += 14) { rod(M.sat, [x + 0.5, top, z], [x + 0.5, top + 4.6, z], 0.07, 6), rod(M.sat, [x + 0.5, top + 4.4, z], [TAU.x, top + 4.4, z], 0.04, 5); }
     // Cầu sắt qua kênh: hai dàn chữ V, trụ bê tông đứng dưới nước
     const steel = dye("metal", "#c2563f"), span = [-28, 3], long = span[1] - span[0], cz = (span[0] + span[1]) / 2;
     kit.box(steel, mid, top - 0.7, cz, thick * 0.72, 0.9, long);
@@ -319,12 +321,12 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
   function update(dt, me) {
     if (line1.wait > 0) {
       if ((line1.wait -= dt) > 0) return;
-      line1.z = -line1.dir * 95 + 22, (line1.heard = false), (train.visible = true), (train.rotation.y = line1.dir > 0 ? 0 : PI);
+      line1.z = -line1.dir * 117, (line1.heard = false), (train.visible = true), (train.rotation.y = line1.dir > 0 ? 0 : PI);
     }
     line1.z += line1.dir * 13 * dt;
     train.position.z = line1.z, (train.position.y = 8.1 + Math.sin(line1.z * 0.9) * 0.012);
     if (!line1.heard && me && Math.abs(line1.z - me.z) < 30 && TAU.x - me.x < 45) (line1.heard = true), Sound.play("train");
-    if ((line1.z - 22) * line1.dir > 95) (train.visible = false), (line1.wait = 38), (line1.dir *= -1);
+    if (line1.z * line1.dir > 117) (train.visible = false), (line1.wait = 38), (line1.dir *= -1);
   }
   return { update, train, line: line1 };
 }

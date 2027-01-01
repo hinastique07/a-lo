@@ -394,7 +394,7 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
       for (let i = 0; i < 9; i++) { const z = -4.8 + i * 0.86, d = facing > 0 ? 1 : -1; leaves(M.la, x - d * 0.12, 2.25, z, 0.32, 0.26, 0.5, 34, 0.3), leaves(M.hoaGiay, x - d * 0.05, 2.34, z, 0.34, 0.24, 0.5, 26, 0.24), i % 3 || leaves(M.la, x + d * 0.04, 1.9, z, 0.08, 0.32, 0.24, 12, 0.24); }
     }
     // Bàn cờ tướng đang đánh dở, hai ghế đá tròn
-    const [bx, bz] = [5.2, -4.15];
+    const [bx, bz] = [11.45, -4.15];
     tube(M.beTong, bx, 0, bz, 0.16, 0.24, 0.62, { sides: 26 }), tube(M.beTong, bx, 0.62, bz, 0.46, 0.44, 0.07, { sides: 38 }), wall(bx, 0, bz, 0.8, 0.7, 0.8);
     box(M.goSang, bx, 0.69, bz, 0.52, 0.018, 0.56);
     for (let i = 0; i < 9; i++) for (const s of [-1, 1]) box(M.goToi, bx - 0.216 + i * 0.054, 0.7085, bz + s * 0.135, 0.0035, 0.001, 0.216);
@@ -404,18 +404,18 @@ function buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench,
     tube(M.kinh, bx + 0.34, 0.69, bz + 0.16, 0.034, 0.028, 0.1, { sides: 16 }), tube(c("#b9793a"), bx + 0.34, 0.694, bz + 0.16, 0.029, 0.026, 0.06, { sides: 16 });
     thing("Coi thế cờ", [bx, 0.6, bz], [0.9, 0.3, 0.9], "coituong");
     // Góc tập thể dục: bánh xoay vai và máy đi bộ trên không
-    const blue = gloss("#2f78c4"), yellow = gloss("#eab63a"), tx = -1.95, tz = -4.3;
+    const blue = gloss("#2f78c4"), yellow = gloss("#eab63a"), tx = -10.7, tz = -4.3;
     tube(blue, tx, 0, tz, 0.05, 0.06, 1.75, { sides: 18 }), tube(M.beTong, tx, 0, tz, 0.2, 0.22, 0.05, { sides: 24 }), ball(yellow, tx, 1.76, tz, 0.055), wall(tx, 0, tz, 0.35, 1.7, 0.5);
     town.out.moving.wheels = [-1, 1].map((s) => moving(tx, 1.35, tz + s * 0.12, (m) => { m.add(yellow, new THREE.TorusGeometry(0.31, 0.018, 10, 40)); for (let i = 0; i < 3; i++) { const a = (i * PI * 2) / 3; m.rod(M.inox, [0, 0, 0], [Math.cos(a) * 0.31, Math.sin(a) * 0.31, 0], 0.011, 8); } m.add(M.than, new THREE.CylinderGeometry(0.05, 0.05, 0.05, 20), m.place(0, 0, 0, PI / 2)), m.add(M.do, new THREE.CapsuleGeometry(0.02, 0.09, 4, 12), m.place(0.24, 0, s * 0.075, PI / 2)); }));
-    const wx = -0.75; for (const s of [-1, 1]) tube(blue, wx + s * 0.55, 0, tz, 0.045, 0.05, 1.25, { sides: 16 }), ball(yellow, wx + s * 0.55, 1.26, tz, 0.05), tube(M.beTong, wx + s * 0.55, 0, tz, 0.16, 0.18, 0.05, { sides: 22 }), rod(M.inox, [wx + s * 0.55, 1.15, tz], [wx + s * 0.4, 1.2, tz + 0.28], 0.018, 10), rod(M.inox, [wx + s * 0.4, 1.2, tz + 0.28], [wx + s * 0.15, 1.2, tz + 0.28], 0.018, 10);
+    const wx = -9.5; for (const s of [-1, 1]) tube(blue, wx + s * 0.55, 0, tz, 0.045, 0.05, 1.25, { sides: 16 }), ball(yellow, wx + s * 0.55, 1.26, tz, 0.05), tube(M.beTong, wx + s * 0.55, 0, tz, 0.16, 0.18, 0.05, { sides: 22 }), rod(M.inox, [wx + s * 0.55, 1.15, tz], [wx + s * 0.4, 1.2, tz + 0.28], 0.018, 10), rod(M.inox, [wx + s * 0.4, 1.2, tz + 0.28], [wx + s * 0.15, 1.2, tz + 0.28], 0.018, 10);
     rod(M.inox, [wx - 0.55, 1.05, tz], [wx + 0.55, 1.05, tz], 0.025, 12), wall(wx, 0, tz, 1.3, 1.3, 0.6);
     for (const [s, a] of [[-1, 0.32], [1, -0.26]]) { const y = 1.05 - Math.cos(a) * 0.82, z = tz + Math.sin(a) * 0.82; rod(blue, [wx + s * 0.2, 1.05, tz], [wx + s * 0.2, y, z], 0.022, 10), box(M.than, wx + s * 0.2, y - 0.02, z, 0.17, 0.035, 0.36), box(yellow, wx + s * 0.2, y + 0.015, z, 0.14, 0.008, 0.32); }
     thing("Quay bánh xoay vai", [tx, 1, tz], [0.72, 0.75, 0.9], "xoayvai");
     // Đồ của chú câu cá: thùng xốp, vợt lưới, ly cà phê
-    box(M.trang, 0.85, 0, -4.35, 0.48, 0.3, 0.32), box(M.trang, 0.85, 0.3, -4.35, 0.51, 0.05, 0.35), box(M.xanhNhua, 0.85, 0.2, -4.188, 0.14, 0.03, 0.006), wall(0.85, 0, -4.35, 0.48, 0.4, 0.34);
-    rod(M.goSang, [0.4, 0.02, -4.2], [0.18, 1.35, -4.66], 0.013, 8), add(M.inox, new THREE.TorusGeometry(0.17, 0.008, 7, 30), place(0.155, 1.51, -4.715, -0.32)), (() => {
+    box(M.trang, 3.15, 0, -4.35, 0.48, 0.3, 0.32), box(M.trang, 3.15, 0.3, -4.35, 0.51, 0.05, 0.35), box(M.xanhNhua, 3.15, 0.2, -4.188, 0.14, 0.03, 0.006), wall(3.15, 0, -4.35, 0.48, 0.4, 0.34);
+    rod(M.goSang, [2.8, 0.02, -4.2], [2.72, 1.35, -4.66], 0.013, 8), add(M.inox, new THREE.TorusGeometry(0.17, 0.008, 7, 30), place(2.7, 1.51, -4.715, -0.32)), (() => {
       // Lưới vợt: nan dọc chụm về đáy, nan ngang là ba vòng nhỏ dần
-      const at = place(0.155, 1.51, -4.715, -0.32), p = (a, r, v) => new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, -v).applyMatrix4(at).toArray(), rings = [[0.168, 0], [0.15, 0.09], [0.1, 0.18], [0.02, 0.23]];
+      const at = place(2.7, 1.51, -4.715, -0.32), p = (a, r, v) => new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, -v).applyMatrix4(at).toArray(), rings = [[0.168, 0], [0.15, 0.09], [0.1, 0.18], [0.02, 0.23]];
       for (let i = 0; i < 16; i++) for (let k = 0; k < 3; k++) { const a = (i * PI) / 8; rod(M.trang, p(a, ...rings[k]), p(a, ...rings[k + 1]), 0.0018, 4), k && rod(M.trang, p(a, ...rings[k]), p(a + PI / 8, ...rings[k]), 0.0018, 4); }
     })();
     planter(-9.3, 1.75, 1.7, false, 2), planter(1.45, 1.8, 1, false, 1);

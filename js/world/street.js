@@ -231,7 +231,8 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   function kenh() {
     const rail = KENH.rail, level = -1.35, tile = dye("paving", "#c9b7a4", 0.6);
     box(tile, 10, -0.204, (rail + 2.3) / 2, 150, 0.2, 2.3 - rail);
-    box(M.beTong, 10, -2.4, rail - 0.15, 150, 2.46, 0.5);
+    for (const [a, b] of [[-65, -CAU.half - 0.3], [CAU.half + 0.3, 85]]) box(M.beTong, (a + b) / 2, -2.4, rail - 0.15, b - a, 2.46, 0.5);
+    box(M.beTong, 0, -2.4, rail - 0.15, CAU.half * 2 + 0.6, 2.395, 0.5);
     // Nhà quay mặt ra kênh
     const S = H.STUFF;
     shop(-8.6, -2.45, 2.2, -1, 3, M.hong, { depth: 0.8, k: 21, ground: "go", win: "khung", roof: "bang", awn: "ngoi", name: { name: "ĐỒ CÂU CHÚ NĂM", sub: "Cần, lưỡi, mồi, phao", icon: "🎣", bg: "#1f5a4c", fg: "#ffffff", hot: "#e0a02c", look: "tron" } });
@@ -240,9 +241,10 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     shop(14.4, 20.6, 2.2, -1, 2, M.hong, { k: 26, ground: "nha", win: "vom", roof: "dauhoi", awn: "khong" });
     // Lan can kéo dài qua khỏi hai bức tường, đứng trong nhìn ra khỏi thấy cụt
     const { x0, x1 } = KENH, mid = (x0 + x1) / 2, long = x1 - x0 + 40;
-    for (let x = mid - long / 2; x <= mid + long / 2; x += 2) box(M.trangVoi, x, 0, rail, 0.2, 1.05, 0.2), ball(M.trangVoi, x, 1.12, rail, 0.1);
-    for (const y of [0.3, 0.62, 0.94]) rod(M.xanhNhua, [mid - long / 2, y, rail], [mid + long / 2, y, rail], 0.03);
-    wall(mid, 0, rail, x1 - x0 + 0.2, 1.2, 0.24);
+    // Chừa một khúc đầu hẻm cho cây cầu đi bộ, xem bobac.js
+    for (let x = mid - long / 2; x <= mid + long / 2; x += 2) Math.abs(x) < CAU.half + 0.5 || (box(M.trangVoi, x, 0, rail, 0.2, 1.05, 0.2), ball(M.trangVoi, x, 1.12, rail, 0.1));
+    for (const [a, b] of [[mid - long / 2, -CAU.half - 0.3], [CAU.half + 0.3, mid + long / 2]]) for (const y of [0.3, 0.62, 0.94]) rod(M.xanhNhua, [a, y, rail], [b, y, rail], 0.03);
+    for (const [a, b] of [[x0 - 0.1, -CAU.half], [CAU.half, x1 + 0.1]]) wall((a + b) / 2, 0, rail, b - a, 1.2, 0.24);
     for (const [x, s] of [[x0, -1], [x1, 1]]) {
       wall(x + s, 0, rail, 2, 1.2, 0.24);
       box(M.kem, x + s * 0.3, 0, -1.4, 0.24, 2.2, 7.4, { solid: true });
@@ -263,15 +265,15 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     shadeTree(25.5, -2.4, 3.6, 1.8, true);
     palm(-11.6, -3.4, 6.2, -0.1);
     wall(-11.6, 0, -3.4, 0.4, 3, 0.4);
-    palm(3.6, -3.7, 5.4, 0.12);
-    wall(3.6, 0, -3.7, 0.4, 3, 0.4);
+    palm(5.1, -3.7, 5.4, 0.12);
+    wall(5.1, 0, -3.7, 0.4, 3, 0.4);
 
     pole(3, 0.6);
-    stool(1.6, -4.15, M.xanhNhua); // chỗ chú câu cá ngồi, cần gác qua lan can
-    rod(M.goSang, [1.62, 0.62, -4.5], [1.9, 1.9, -7.6], 0.012, 6);
-    rod(M.trang, [1.9, 1.9, -7.6], [1.95, level, -7.9], 0.003, 4);
-    ball(M.do, 1.95, level + 0.03, -7.9, 0.05);
-    tube(M.xanhNhua, 2.15, 0, -4.2, 0.16, 0.13, 0.28, { sides: 18 });
+    stool(3.7, -4.15, M.xanhNhua); // chỗ chú câu cá ngồi, cần gác qua lan can
+    rod(M.goSang, [3.72, 0.62, -4.5], [4, 1.9, -7.6], 0.012, 6);
+    rod(M.trang, [4, 1.9, -7.6], [4.05, level, -7.9], 0.003, 4);
+    ball(M.do, 4.05, level + 0.03, -7.9, 0.05);
+    tube(M.xanhNhua, 4.2, 0, -4.25, 0.16, 0.13, 0.28, { sides: 18 });
 
     // Nước
     const map = waveMap();
@@ -481,6 +483,9 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   function screen(you) {
     const [x, z] = you ?? [];
     show("cho", choLot, !you || z < 3.5 || (x > 2.4 && z < 38) || (z > 26 && z < 60 && x < 2.6 && x > 2.5 - Math.max(5, (z - 35.5) / 0.55)));
+    // Bờ Bắc: ra tới bờ kênh là thấy. Trong hẻm thì chỉ lọt khúc giữa, ngay cây cầu
+    const north = !you || z < 3.5, slit = Math.abs(x) < 2.6 && z < 52;
+    show("bacGiua", bac.lots.giua, north || slit), show("bacTay", bac.lots.tay, north), show("bacDong", bac.lots.dong, north);
     show("gam", gam.yard, !you || z > 51 || Math.abs(x - 36.9) < 2.2 + Math.max(0, 51.4 - z) * 0.5);
   }
 
@@ -493,6 +498,7 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     campus.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
     if (you && you[0] > 10 && you[1] > 50) gam.update(dt, t);
     for (const g of spin) g.rotation.y += dt * 5;
+    if (!you || you[1] < 4) bac.update(dt, campus.hour ?? 7.25);
     life.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
     skyline.update(dt, you ? { x: you[0], z: you[1] } : null);
     water.material.normalMap.offset.set(t * 0.006, t * 0.022);
@@ -517,15 +523,13 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const choLot = buildCho(scene, { kit, sign, H, shop, room, FIT, T: tools, bench, shadeTree, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   const gam = (town.out.moving.gam = buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, motorbike, cat: props.cat, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) }));
   kit.flush(false);
+  const bac = buildBoBac(scene, { kit, sign, H, shop, row, room, FIT, T: tools, bench, shadeTree, streetLamp, palm, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   town.out.things.push(...things, ...park.things); // gom sau cùng: nhà tổ dân phố nằm trong công viên cũng góp đồ vô things
   row(HAM.tay, -25.4, 38.7, 1), row(HAM.tay, -27, 51.6, -1), row(31, GAM.lane[0] - 0.24, 51.6, -1), row(GAM.lane[1] + 0.24, HAM.dong, 51.6, -1);
   kit.flush(false);
   row(-59.6, -20.6, 2.2, -1);
   row(CHO.lane[1], HAM.dong, 2.2, -1);
-  box(M.beTong, 14, -2.4, KENH.rail - 24.4, 190, 2.6, 0.5);
-  box(dye("matte", "#7d9a58"), 14, -0.1, KENH.rail - 28, 190, 0.2, 7);
-  row(-65, HAM.dong, KENH.rail - 27.5, 1), row(HAM.dong + 7, 90, KENH.rail - 27.5, 1);
-  for (let i = 0; i < 12; i++) palm(-44 + i * 11 + R(2, -2), KENH.rail - 25.4, R(7, 5), R(0.12, -0.12));
+  box(M.beTong, 14, -2.4, KENH.rail - 24.4, 190, 2.39, 0.5); // bờ kè bên kia
   kit.flush(false);
   const skyline = buildSkyline(scene, { kit, sign, H, lampAt });
   xeCo();
@@ -534,5 +538,5 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const HOUR = { sang: 7.25, chieu: 15, toi: 19.2, khuya: 23.2, tat: 23.2 };
   // Đổi buổi hay đổ mưa: đồng hồ trường quay theo, bướm về ngủ, đom đóm ra
   api.mood = (time, rain) => ((campus.hour = HOUR[time] ?? 7.25), Object.assign(life.day, { time, rain }));
-  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs, lots: { cho: choLot, gam: gam.yard, store: town.out.store } });
+  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs, homes: bac.homes, lots: { ...bac.lots, cho: choLot, gam: gam.yard, store: town.out.store } });
 }

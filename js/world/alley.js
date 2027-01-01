@@ -78,10 +78,10 @@ function buildAlley(scene) {
 
   // ---------- Đồ đạc dùng nhiều lần ----------
 
-  function stool(x, z, mat = M.xanhNhua) {
-    box(mat, x, 0.4, z, 0.31, 0.035, 0.31);
-    box(mat, x, 0.35, z, 0.27, 0.05, 0.27);
-    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(mat, x + a * 0.13, 0, z + b * 0.13, 0.045, 0.37, 0.045, { rz: a * 0.09, rx: -b * 0.09 });
+  function stool(x, z, mat = M.xanhNhua, into = kit) {
+    into.box(mat, x, 0.4, z, 0.31, 0.035, 0.31);
+    into.box(mat, x, 0.35, z, 0.27, 0.05, 0.27);
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) into.box(mat, x + a * 0.13, 0, z + b * 0.13, 0.045, 0.37, 0.045, { rz: a * 0.09, rx: -b * 0.09 });
   }
   function table(x, z, w = 0.7, h = 0.6, top = M.inox) {
     box(top, x, h, z, w, 0.035, w);
@@ -663,7 +663,18 @@ function buildAlley(scene) {
     for (const [a, s] of [[17.95, 1], [19.65, -1]]) for (let i = 0; i < 5; i++) box(dye("cloth", i % 2 ? "#d9874e" : "#e8a266"), x1 - 0.14 + (i % 2) * 0.025, 1.0, a + s * i * 0.055, 0.02, 1.25, 0.06);
     sign([["04", 1]], x1 + 0.11, 2.36, 21.8, 0.36, 0.24, EAST, { bg: "#f4f0e4", fg: "#1f5a50", lit: false });
     box(M.tonXanh, x1 + 0.45, 2.64, 21.8, 0.95, 0.028, 1.5, { rz: -0.17 });
-
+    kit.shade = 1;
+    // Đồ của bạn gom riêng một nhóm: thuê phòng nào thì cả nhóm dọn qua phòng đó, xem setHome trong world.js
+    const g = new THREE.Group(), mine = makeBatch(g);
+    scene.add(g);
+    belongings(g, mine, (lines, x, y, z, w, h, facing, look = {}) => sign(lines, x, y, z, w, h, facing, { parent: g, ...look }));
+    mine.flush();
+    solids.push(...mine.solids);
+    out.home = { group: g, solids: mine.solids };
+  }
+  function belongings(scene, kit, sign) {
+    const { box, tube, ball, rod, add, wall } = kit, x0 = -7.2;
+    kit.shade = 0.93;
     // Giường tầng
     const bx = x0 + 0.65;
     for (const y of [0.35, 1.55]) {
@@ -702,7 +713,7 @@ function buildAlley(scene) {
     tube(M.kinh, -4.12, 0.745, 17.3, 0.06, 0.06, 0.15, { sides: 18 });
     tube(M.banhMi, -4.12, 0.75, 17.3, 0.052, 0.052, 0.1, { sides: 16 });
     tube(M.do, -4.12, 0.895, 17.3, 0.064, 0.064, 0.03, { sides: 18 });
-    stool(-4.6, 18.3, M.xanhNhua);
+    stool(-4.6, 18.3, M.xanhNhua, kit);
 
     // Kệ kỷ vật phía trên bàn
     box(M.goSang, -4.55, 1.42, 17.2, 1.6, 0.03, 0.22);
@@ -796,7 +807,7 @@ function buildAlley(scene) {
     // Chiếu cói chỗ Khang ngồi, quạt đứng
     box(dye("cloth", "#dcb765"), -6.15, 0.022, 20.45, 1.35, 0.01, 1.5);
     for (let i = 0; i < 5; i++) box(dye("cloth", "#b8483f"), -6.6 + i * 0.225, 0.028, 20.45, 0.05, 0.008, 1.4);
-    stool(-6.2, 20.9, M.do);
+    stool(-6.2, 20.9, M.do, kit);
     wall(-6.2, 0, 20.9, 0.28, 0.4, 0.28);
     tube(M.den, -3, 0.02, 20.3, 0.19, 0.2, 0.04, { sides: 24 });
     rod(M.trang, [-3, 0.05, 20.3], [-3, 1, 20.3], 0.016);
@@ -820,7 +831,6 @@ function buildAlley(scene) {
     box(M.trang, -4.8, 2.62, 22.9, 1.3, 0.05, 0.05);
     box(M.den1, -4.8, 2.585, 22.88, 1.2, 0.035, 0.035);
     out.nest = buildNest(scene, { kit, sign });
-    kit.shade = 1;
   }
 
   // ---------- Vật lạ: mỗi tuần nhiều nhất một món hiện ra ----------

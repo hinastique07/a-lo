@@ -76,6 +76,14 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
       for (const t of [0.04, 0.84]) F.box(trim, e + gap * t, 0.03, -0.2, 0.06, 2.3, 0.05);
       F.rod(M.inox, [e + 0.12, 0.85, -0.15], [e + 0.12, 1.45, -0.15], 0.016);
       F.box(cloth(["#a8433c", "#2f6b52", "#3a5f8f", "#8a5a34"][k % 4]), door, 0.003, 0.5, gap * 0.8, 0.02, 0.6);
+    } else if (front === "nha") { // phòng trọ: tường kín, một cửa gỗ mở vô trong, một cửa sổ có song
+      for (const [a, b] of [[-w / 2, door - gap / 2], [door + gap / 2, w / 2]]) F.box(mat, (a + b) / 2, 0, -0.1, b - a, 2.42, 0.2), F.wall((a + b) / 2, 0, -0.11, b - a, 2.4, 0.24), F.box(lining, (Math.max(a, u0 + 0.2) + Math.min(b, u1 - 0.2)) / 2, 0, -0.215, Math.max(0.02, Math.min(b, u1 - 0.2) - Math.max(a, u0 + 0.2)), G - 0.1, 0.03);
+      F.box(mat, door, 2.16, -0.1, gap, 0.27, 0.2), F.box(lining, door, 2.16, -0.215, gap, G - 2.26, 0.03);
+      for (const s of [-1, 1]) F.box(trim, door + s * gap / 2, 0, -0.1, 0.06, 2.18, 0.27); F.box(trim, door, 2.14, -0.1, gap + 0.06, 0.06, 0.27);
+      const e = door + gap / 2 + 0.035; // cánh cửa mở nép sát vách
+      F.box(M.cuaNau, e, 0.02, -0.24 - gap / 2, 0.045, 2.1, gap - 0.06), F.rod(M.inox, [e - 0.03, 1, -0.2 - gap * 0.86], [e - 0.1, 1, -0.2 - gap * 0.86], 0.012, 8), F.rod(M.inox, [e - 0.1, 1, -0.2 - gap * 0.86], [e - 0.1, 1, -0.2 - gap * 0.72], 0.012, 8), F.wall(e, 0, -0.24 - gap / 2, 0.06, 2.1, gap - 0.06);
+      const m = (door - gap / 2 - w / 2) / 2 - 0.1; F.box(H.pane(k), m, 1, 0.005, 1.3, 1.1, 0.02); for (const s of [-1, 1]) F.box(trim, m + s * 0.68, 0.96, 0.02, 0.07, 1.18, 0.07); F.box(trim, m, 2.08, 0.02, 1.43, 0.07, 0.07), F.box(M.beTong, m, 0.9, 0.06, 1.56, 0.07, 0.18); for (let i = 0; i < 8; i++) F.rod(M.trang, [m - 0.56 + i * 0.16, 0.98, 0.045], [m - 0.56 + i * 0.16, 2.08, 0.045], 0.01, 6);
+      F.box(cloth("#8a5a34"), door, 0.003, 0.42, 0.8, 0.02, 0.5), F.box(skirt, (u0 + door - gap / 2) / 2 + 0.1, 0, -0.235, door - gap / 2 - u0 - 0.2, 0.12, 0.02);
     } else {
       for (const s of [-1, 1]) F.box(mat, s * (w / 2 - 0.16), 0, -0.1, 0.32, 2.42, 0.2), F.wall(s * (w / 2 - 0.16), 0, -0.1, 0.32, 2.4, 0.24), F.box(M.sat, s * (w / 2 - 0.34), 0, -0.06, 0.05, 2.42, 0.1);
       F.add(k % 2 ? M.cuaCuonXanh : M.cuaCuon, new THREE.CylinderGeometry(0.2, 0.2, w - 0.66, 18), 0, 2.56, -0.3, 0, 0, PI / 2), F.box(M.sat, 0, 2.32, -0.08, w - 0.66, 0.07, 0.05);
@@ -591,6 +599,7 @@ function makeRooms(kit, sign, H, { scene, plant, stool, things }) {
 
   // look: vỏ phòng (sàn, vách, kiểu cửa). more: dữ liệu riêng cho hàm bày đồ
   const room = (kind, look = {}, more = {}) => (F, w, depth, k, mat, trim) => {
+    if (look.deep) F.box(mat, 0, 0, -(look.deep + depth) / 2, w, G, depth - look.deep, { solid: true }), (depth = look.deep); // nhà sâu mà phòng chỉ lấy khúc ngoài
     shell(F, w, depth, mat, k, { trim: trim ?? M.trang, wain: WAIN[kind], ...look });
     kit.shade = kind === "net" ? 1 : 1.3, FIT[kind](F, w, depth, { ...look, ...more }), kit.shade = 1;
   };

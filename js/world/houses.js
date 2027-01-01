@@ -116,7 +116,7 @@ function makeHouses(kit, sign, { plant, glow }) {
       for (let a = X[0]; a <= X[1] + 0.01; a += (X[1] - X[0]) / 9) F.rod(M.sat, [a, y - 0.12, 0.42], [a, y + 1.42, 0.42], 0.008, 5);
       F.box(M.tonXanh, u, y + 1.48, 0.3, w + 0.4, 0.025, 0.66, { rx: 0.18 });
       F.box(M.go, u, y - 0.14, 0.24, w + 0.16, 0.025, 0.4);
-      F.plant(u - w * 0.28, 0.22, 0.5, "hoa", y - 0.12), F.plant(u + w * 0.28, 0.22, 0.46, "la", y - 0.12);
+      if (y < 5 || k % 3 === 0) F.plant(u - w * 0.28, 0.22, 0.5, "hoa", y - 0.12), F.plant(u + w * 0.28, 0.22, 0.46, "la", y - 0.12);
     },
     // Lam bê tông đứng che nắng, cửa sổ nằm phía sau
     lam(F, u, y, k, room) {
@@ -473,7 +473,7 @@ function makeHouses(kit, sign, { plant, glow }) {
       }
       b(M.beTong, u + s * 0.03, 0.2, -depth * 0.86, 0.1, top - 0.3, 0.1), b(stain, u - s * 0.006, top - 1.5, -depth * 0.5, 0.03, 1.5, depth * 0.5);
     }
-    for (let f = 0; f < floors; f++) for (const s of [-0.26, 0.26]) b(M.trang, s * w, f * 3.1 + 1, -depth - 0.02, 1.06, 1.12, 0.06), b(pane(f + k + (s > 0 ? 1 : 0)), s * w, f * 3.1 + 1.06, -depth - 0.04, 0.94, 1, 0.06), s > 0 && !((f + k) % 3) && cooler(0, f * 3.1 + 2.2, -depth - 0.18, 0, -1); // trên đầu cửa sổ, không đè lên khung
+    for (let f = 0; f < floors; f++) for (const s of [-0.26, 0.26]) b(M.trang, s * w, f * 3.1 + 1, -depth - 0.02, 1.06, 1.12, 0.06), b(pane(f + k + (s > 0 ? 1 : 0)), s * w, f * 3.1 + 1.06, -depth - 0.04, 0.94, 1, 0.06), f && s > 0 && !((f + k) % 3) && cooler(0, f * 3.1 + 2.2, -depth - 0.18, 0, -1); // trên đầu cửa sổ, không đè lên khung
     b(M.beTong, w * 0.47, 0.2, -depth - 0.05, 0.1, top - 0.3, 0.1);
   }
   // Bảng hiệu nhà xa: mười hai tấm vẽ chung một tờ, mỗi nhà cắt lấy một ô, nên bao nhiêu nhà cũng chỉ tốn một lần vẽ
