@@ -472,9 +472,22 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
     }
   }
 
+  // Hai khu nằm khuất sau lưng nhà. Chỉ vẽ khi đứng ở chỗ nhìn lọt vô được: trong khu đó, hoặc nhìn thẳng qua cổng, qua hẻm
+  const lot = {};
+  function show(name, list, on) {
+    if (lot[name] !== on) for (const o of list) o.visible = on;
+    lot[name] = on;
+  }
+  function screen(you) {
+    const [x, z] = you ?? [];
+    show("cho", choLot, !you || z < 3.5 || (x > 2.4 && z < 38) || (z > 26 && z < 60 && x < 2.6 && x > 2.5 - Math.max(5, (z - 35.5) / 0.55)));
+    show("gam", gam.yard, !you || z > 51 || Math.abs(x - 36.9) < 2.2 + Math.max(0, 51.4 - z) * 0.5);
+  }
+
   function update(dt, t, people) {
     drive(dt, people);
     const you = people.find((q) => q[2]);
+    screen(you);
     town.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
     props.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 40 });
     campus.update(dt, t, you ? { x: you[0], z: you[1] } : { x: 0, z: 30 });
@@ -500,8 +513,8 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const town = buildTown(scene, { kit, sign, stool, motorbike, H, lampAt });
   const props = buildProps(scene, { kit, sign, plant, stool, H, boat, shadeTree, bench, bobbing, town, lampAt });
   const park = buildPark(scene, { kit, sign, H, shop, room, bench, shadeTree, lampAt, flags: props.flags, planter: props.planter, mural: props.mural });
-  buildCho(scene, { kit, sign, H, shop, room, FIT, T: tools, bench, shadeTree, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   kit.flush();
+  const choLot = buildCho(scene, { kit, sign, H, shop, room, FIT, T: tools, bench, shadeTree, stool, plant, motorbike, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) });
   const gam = (town.out.moving.gam = buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, motorbike, cat: props.cat, lampAt, thing: (label, at, size, arg, act) => things.push({ label, at, size, arg, act }) }));
   kit.flush(false);
   town.out.things.push(...things, ...park.things); // gom sau cùng: nhà tổ dân phố nằm trong công viên cũng góp đồ vô things
@@ -521,5 +534,5 @@ function buildStreet(scene, { kit, sign, tree, stool, motorbike, plant, H }) {
   const HOUR = { sang: 7.25, chieu: 15, toi: 19.2, khuya: 23.2, tat: 23.2 };
   // Đổi buổi hay đổ mưa: đồng hồ trường quay theo, bướm về ngủ, đom đóm ra
   api.mood = (time, rain) => ((campus.hour = HOUR[time] ?? 7.25), Object.assign(life.day, { time, rain }));
-  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs });
+  return Object.assign(api, { update, town, skyline, campus, life, fairs: park.fairs, lots: { cho: choLot, gam: gam.yard, store: town.out.store } });
 }

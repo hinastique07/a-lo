@@ -15,7 +15,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     // Rộng hơn sân một chút để luồn dưới chân nhà, không hở khe
     box(dye("smooth", "#9cc47f", 5), (x0 + x1 + 9) / 2, -0.12, (z0 + z1 + 9) / 2, x1 - x0 + 9, 0.125, z1 - z0 + 9);
     const lay = (m, a, b, d, e, y = 0.012) => box(m, (a + b) / 2, y - 0.1, (d + e) / 2, b - a, 0.1, e - d);
-    lay(path, x0, 33.4, gate[0] - 0.1, gate[1] + 0.1), lay(brick, 33.4, x1, z0, 73.6), lay(path, lane[0], lane[1], 51.4, z0 + 0.02), lay(brick, x0, lane[0], 57.5, 58.1, 0.014), lay(brick, 15.4, 23.4, 75.4, z1 + 0.6), lay(path, 18.2, 20.4, gate[1] + 0.1, 75.4);
+    lay(path, x0, 33.4, gate[0] - 0.1, gate[1] + 0.1), lay(brick, 33.4, x1, z0, 73.6), lay(brick, x0, lane[0], 57.5, 58.1, 0.014), lay(brick, 15.4, 23.4, 75.4, z1 + 0.6), lay(path, 18.2, 20.4, gate[1] + 0.1, 75.4);
     // Cỏ mọc thành bụi, chừa lối đi
     for (let i = 0; i < 190; i++) {
       const x = R(33, 14.6), z = R(80, 58.6);
@@ -45,6 +45,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
   // Hẻm thông ra phố: hai vách nhà, chậu cây, dây cờ
   function laneOut() {
     const [a, b] = lane;
+    box(path, (a + b) / 2, -0.088, (51.4 + z0) / 2, b - a, 0.1, z0 - 51.38);
     for (const x of [a - 0.12, b + 0.12]) box(x < 36 ? M.kem : M.xanh, x, 0, 54.7, 0.24, 3.4, 6.3, { solid: true }), box(M.gachDo, x, 0, 54.7, 0.3, 0.55, 6.32), box(white, x, 3.4, 54.7, 0.34, 0.08, 6.36);
     for (const x of [a, b]) box(M.goToi, x, 0, 51.35, 0.16, 3.6, 0.16);
     box(M.goToi, (a + b) / 2, 3.5, 51.35, b - a + 0.5, 0.14, 0.18);
@@ -281,8 +282,11 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     for (const [x, s, kind] of [[16.2, 1, "dai"], [18.5, 0.85, "hoa"], [19.3, 0.8, "la"], [22.2, 0.95, "hoa"], [29.6, 0.9, "la"], [30.1, 0.75, "hoa"], [34.6, 1, "dai"]]) plant(x, 58.05, s, kind);
   }
 
-  ground(), schoolGate(), laneOut(), depot(), house(), yard(), corners(), playground(), backWalls();
+  schoolGate(), laneOut(), kit.flush(false); // hai cái cổng thấy được từ phố và từ trường, để riêng
+  const from = scene.children.length;
+  ground(), depot(), house(), yard(), corners(), playground(), backWalls(), kit.flush(false);
   return {
+    yard: scene.children.slice(from),
     swings,
     update(dt, t) {
       for (const s of swings) (s.push = Math.max(0.05, s.push * (1 - dt * 0.28))), (s.g.rotation.x = Math.sin(t * 2.1 + s.at) * s.push);

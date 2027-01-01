@@ -1403,7 +1403,8 @@ const World = (() => {
       if (p.patrol && !p.goal && !(p.chat > t)) { const [x, z] = p.patrol[(p.leg = ((p.leg ?? 0) + 1) % p.patrol.length)]; p.goal = { x, z, done() {} }; }
       if (p.goal) stride(p, dt);
       // Người ở khu khác thì khỏi vẽ, khỏi cử động
-      p.hips.visible = Math.hypot(p.g.position.x - camera.position.x, p.g.position.z - camera.position.z) < (mode === "walk" && me.z > 3 && me.z < 36 && Math.abs(p.g.position.x) > 8 ? 9 : p.near ?? 48);
+      const { x: px, z: pz } = p.g.position, market = inCho(px, pz);
+      p.hips.visible = Math.hypot(px - camera.position.x, pz - camera.position.z) < (mode !== "walk" ? (p.near ?? 48) : market !== inCho(me.x, me.z) ? 16 : !market && me.z > 3 && me.z < 36 && Math.abs(px) > 8 ? 9 : (p.near ?? 48));
       if (!isUp(id)) p.hips.visible = false;
       p.hips.matrixWorldAutoUpdate = p.hips.visible;
       if (p.hips.visible) People.animate(p, t, calm, mode === "walk" ? camera.position : null);

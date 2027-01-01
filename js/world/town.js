@@ -214,7 +214,7 @@ function buildTown(scene, { kit, sign, stool, motorbike, H, lampAt }) {
   // near: có ai đứng gần cửa không
   function update(dt, t, me) {
     // Đứng trong hẻm hay ngoài kênh thì không nhìn thấy tiệm, khỏi vẽ
-    const seen = me.z > 36 || (me.x > TIEM.x0 && me.z > TIEM.z0);
+    const seen = (me.z > 36 && !(me.z > 53 && me.x > 14)) || (me.x > TIEM.x0 && me.z > TIEM.z0);
     if (seen !== out.seen) for (const o of out.store) o.visible = seen;
     out.seen = seen;
     const mv = out.moving, want = Math.hypot(me.x - TIEM.door, me.z - TIEM.z1) < 2.3 ? 1 : 0;

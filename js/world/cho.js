@@ -378,7 +378,7 @@ function buildCho(scene, { kit, sign, H, shop, room, FIT, T, bench, shadeTree, s
     const path = dye("paving", "#b9a58a", 0.5);
     // Vườn: lối lát gạch đi vòng dưới gốc cây, qua cổng vòm dưới căn nhà
     box(path, 4.9, 0, 35.5, 4.9, 0.014, 1.5), box(path, 7.05, 0, 32.9, 1.1, 0.014, 3.9), box(path, 9.1, 0, 30.7, 4, 0.014, 2.3);
-    box(M.kem, 9.2, 0, 28.25, 3, 6.4, 2.5, { solid: true }), box(M.kem, 9.2, 0, 34.5, 3, 6.4, 5, { solid: true }), box(M.kem, 9.2, 2.9, 30.75, 3, 3.5, 2.6);
+    box(M.kem, 9.2, 0, 28.25, 3, 6.4, 2.5, { solid: true }), box(M.kem, 9.2, 0, 32.35, 3, 6.4, 0.62, { solid: true }), box(M.kem, 8.08, 0, 34.83, 0.76, 6.4, 4.34, { solid: true }) /* chừa quán trà sữa bên trong */, box(M.kem, 9.2, 2.9, 30.75, 3, 3.5, 2.6);
     for (const [x, f] of [[7.69, WEST_], [10.71, EAST_]]) { const F = H.frame(x, 30.75, f); F.box(M.trangVoi, 0, 2.82, 0.03, 2.9, 0.16, 0.14), [-1, 1].forEach((s) => F.box(M.gachDo, s * 1.36, 0, 0.04, 0.2, 2.84, 0.14)), F.sign([[f > 0 ? "RA HẺM 417" : "VÔ CHỢ GA", 1.3], [f > 0 ? "đi ngang vườn, đừng đạp rau" : "đi thẳng là tới", 0.66]], 0, 3.34, 0.06, 2.2, 0.52, { bg: f > 0 ? "#2f6b52" : "#a8242c", fg: "#ffe08a", lit: true }), [-1, 1].forEach((s) => H.WIN.chop(F, s * 2.9, 4, 1, 1, M.xanh, M.kem)); }
     lampHangAt(9.2, 2.6, 30.75);
     // Vách nhà nhìn xuống vườn: cửa sổ, chậu hoa, giàn leo, ống nước, chân tường ốp gạch
@@ -414,5 +414,8 @@ function buildCho(scene, { kit, sign, H, shop, room, FIT, T, bench, shadeTree, s
   }
   const lampHangAt = (x, y, z) => (rod(M.than, [x, 2.9, z], [x, y + 0.14, z], 0.007, 4), add(M.tonXanh, new THREE.CylinderGeometry(0.05, 0.19, 0.17, 20, 1, true), place(x, y + 0.07, z)), ball(M.den1, x, y + 0.02, z, 0.06), lampAt.push([x, y, z, 1, 4]));
 
-  ground(), nha(), longCho(), sanTay(), lungTiem(), loiVao();
+  lungTiem(), kit.flush(); // nhìn qua cửa kính tiệm 11/7 là thấy, nên luôn phải vẽ
+  const from = scene.children.length;
+  ground(), nha(), longCho(), sanTay(), loiVao(), kit.flush();
+  return scene.children.slice(from);
 }
