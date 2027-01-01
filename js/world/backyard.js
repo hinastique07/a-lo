@@ -68,13 +68,7 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     box(dye("ground", "#8fc08a", 4.8), mx, -0.12, (z0 + z1) / 2, x1 - x0, 0.12, z1 - z0);
     const lay = (m, a, b, d, e, y = 0.008) => box(m, (a + b) / 2, y - 0.1, (d + e) / 2, b - a, 0.1, e - d);
     lay(brick, x0, x1, z0, 88.2), lay(path, -10.4, -7.6, 88.2, 91.2), lay(path, -14.9, -13.4, 88.2, 104), lay(path, -4.6, -3.1, 88.2, 104), lay(path, -13.4, -4.6, 99.8, 104), lay(path, -3.1, 2.6, 102.4, 104), lay(brick, 1.4, x1, 103.6, z1);
-    const side = (a, b, d, e) => {
-      const w = Math.abs(b - a) || 0.24, t = Math.abs(e - d) || 0.24, x = (a + b) / 2, z = (d + e) / 2;
-      box(ocher, x, 0, z, w, 2.4, t, { solid: true }), box(M.gachDo, x, 0, z, w + 0.05, 0.5, t + 0.05), box(white, x, 2.4, z, w + 0.12, 0.08, t + 0.12);
-      const n = Math.round(Math.max(w, t) / 4);
-      for (let i = 1; i < n; i++) box(ocher, a + ((b - a) * i) / n, 0, d + ((e - d) * i) / n, 0.36, 2.42, 0.36);
-    };
-    side(x0, x0, z0, z1), side(x1, x1, z0, z1), side(x0, x1, z1, z1);
+    H.schoolWall(x0, z0, x0, z1, [1]), H.schoolWall(x1, z0, x1, z1, [-1]), H.schoolWall(x0, z1, x1, z1, [-1]);
     // Mặt sau dãy lớp: cửa sổ ba tầng, cục nóng máy lạnh, ống nước, dây leo
     const B = H.frame(0, z0, SOUTH);
     for (let i = 0; i < 11; i++) for (let f = 0; f < 3; f++) {
@@ -167,6 +161,9 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     F.box(white, 0, high, -D / 2, w + 0.7, 0.2, D + 0.7), F.box(M.gachDo, -2.9, 0, 0.03, 4.2, 0.5, 0.08), F.box(M.gachDo, 2.9, 0, 0.03, 4.2, 0.5, 0.08), F.box(blue, 0, 2.62, 0.5, 2.2, 0.06, 1.1);
     F.sign([["PHÒNG MÁY", 1.3], ["Lưu bài trước khi khóc", 0.7]], 0, high + 0.66, 0.36, 3.6, 0.86, { bg: "#1f4f96", fg: "#ffffff" });
     for (const u of [-3, 3]) F.box(M.trang, u, high + 0.2, -1.6, 1, 0.7, 0.5), F.tube(M.than, u + 0.12, high + 0.55, -1.33, 0.26, 0.26, 0.03, round(F, 22));
+    for (const s of [-1, 1]) { const Q = H.frame(F.P(s * (w / 2 - 0.23), 0, -D / 2)[0], F.P(s * (w / 2 - 0.23), 0, -D / 2)[2], F.facing - s * (PI / 2)); H.dado(Q, D - 0.44, "son", "#8fb0d4"), Q.box(M.than, 0, 0, 0.012, D - 0.44, 0.1, 0.02), Goods.hang(Q, [["o", -1.6, 0.4], ["o", 0.4, 0.4], [s > 0 ? "chua" : "lich", 1.9, s > 0 ? 1.1 : 1.5]]); }
+    const Z = H.frame(F.P(0, 0, -D + 0.23)[0], F.P(0, 0, -D + 0.23)[2], F.facing);
+    H.dado(Z, w - 0.46, "son", "#8fb0d4"), Z.box(M.than, 0, 0, 0.012, w - 0.46, 0.1, 0.02), H.ceiling(F, -w / 2, w / 2, D, high - 0.07), Goods.hang(Z, [["lanh", -1.95 + 0.1, 2.72], ["dongho", 1.95, 2.6, "#1f4f96"]]);
     // Hai dãy bàn, mỗi máy một màn hình, bàn phím, cục CPU. Máy của bạn là máy để trống ở dãy trước
     const row = [-3.9, -2.6, -1.3, 1.3, 2.6, 3.9];
     for (const [r, d] of [-2.08, -3.7].entries()) for (const [i, u] of row.entries()) {
@@ -215,6 +212,20 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     F.sign([["GIẢNG ĐƯỜNG LỚN", 1]], 0, 5.1, 1.63, 6.4, 0.5, { bg: "#7a2a22", fg: "#ffe9b0", frame: false });
     F.sign([["Tuần này", 0.9], ["SINH VIÊN THUYẾT TRÌNH", 1.2], ["vỗ tay miễn phí", 0.8]], -2.2, 1.9, 0.03, 1.3, 1, { bg: "#fdf6dc", fg: "#7a2a22", lit: false });
     for (const s of [-1, 1]) F.box(M.goToi, s * 1.95, 0.02, 0.06, 1.2, 2.8, 0.07);
+    // Hai vách bên: chân ốp gỗ, mảng nan gỗ tiêu âm xen đèn tường. Trần có đà gỗ, sào đèn sân khấu
+    for (const s of [-1, 1]) {
+      const [qx, , qz] = F.P(s * (w / 2 - 0.23), 0, -D / 2), Q = H.frame(qx, qz, F.facing - s * (PI / 2)), long = D - 0.44;
+      H.dado(Q, long, "go", "#ffe3bd", 1.2), Q.box(M.goToi, 0, 0, 0.014, long, 0.14, 0.024), Q.box(M.goToi, 0, high - 0.2, 0.03, long, 0.12, 0.06);
+      for (let i = 0; i < 5; i++) {
+        const u = (i - 2) * 2.15;
+        Q.box(M.goToi, u, 1.55, 0.012, 1.5, 2.9, 0.022);
+        for (let k = 0; k < 14; k++) Q.box(M.goSang, u - 0.68 + k * 0.105, 1.58, 0.035, 0.062, 2.84, 0.04);
+        if (i < 4) { const e = u + 1.075; Q.box(M.dong, e, 2.45, 0.02, 0.1, 0.3, 0.03), Q.rod(M.dong, [e, 2.55, 0.03], [e, 2.55, 0.13], 0.012, 8), Q.add(M.den1, new THREE.CylinderGeometry(0.12, 0.07, 0.2, 18, 1, true), e, 2.66, 0.14), Q.ball(H.LIGHT, e, 2.66, 0.14, 0.045); }
+      }
+    }
+    for (const d of [-1.3, -4.2, -7.4, -10.4]) F.box(M.goToi, 0, high - 0.27, d, w - 0.46, 0.2, 0.24);
+    F.rod(M.than, [-5, 4.62, -7.9], [5, 4.62, -7.9], 0.03, 8);
+    for (let i = 0; i < 7; i++) { const u = -4.5 + i * 1.5; F.rod(M.than, [u, high - 0.1, -7.9], [u, 4.4, -7.9], 0.01, 5), F.add(M.than, new THREE.CylinderGeometry(0.11, 0.09, 0.28, 16), u, 4.36, -7.96, 0.9), F.add(H.LIGHT, new THREE.CylinderGeometry(0.085, 0.085, 0.012, 16), u, 4.27, -8.075, 0.9); }
     // Bốn hàng ghế nỉ đỏ, chừa lối giữa
     for (const [i, z] of [106.4, 107.7, 109, 110.3].entries()) for (const s of [-1, 1]) {
       for (let k = 0; k < 7; k++) {

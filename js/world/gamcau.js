@@ -13,14 +13,15 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
 
   function ground() {
     // Rộng hơn sân một chút để luồn dưới chân nhà, không hở khe
-    box(dye("smooth", "#9cc47f", 5), (x0 + x1 + 9) / 2, -0.12, (z0 + z1 + 9) / 2, x1 - x0 + 9, 0.125, z1 - z0 + 9);
+    box(dye("smooth", "#86b069", 5), (x0 + x1 + 9) / 2, -0.12, (z0 + z1 + 9) / 2, x1 - x0 + 9, 0.125, z1 - z0 + 9);
     const lay = (m, a, b, d, e, y = 0.012) => box(m, (a + b) / 2, y - 0.1, (d + e) / 2, b - a, 0.1, e - d);
     lay(path, x0, 33.4, gate[0] - 0.1, gate[1] + 0.1), lay(brick, 33.4, x1, z0, 73.6), lay(brick, x0, lane[0], 57.5, 58.1, 0.014), lay(brick, 15.4, 23.4, 75.4, z1 + 0.6), lay(path, 18.2, 20.4, gate[1] + 0.1, 75.4);
     // Cỏ mọc thành bụi, chừa lối đi
-    for (let i = 0; i < 190; i++) {
+    for (let i = 0; i < 430; i++) {
       const x = R(33, 14.6), z = R(80, 58.6);
       if ((z > 66.4 && z < 70) || (x < 23.8 && z > 75) || (x > 17.8 && x < 20.8 && z > 69) || (x > 27.4 && x < 31.4 && z > 72) || Math.hypot((x - 17.5) / 2.8, (z - 62.3) / 2.1) < 1 || Math.hypot((x - 26.7) / 3.3, (z - 61.5) / 1.8) < 1) continue;
       for (let k = 0; k < 6; k++) kit.blade(dye("blade", k % 2 ? "#5c9a45" : "#86b556"), [x + Math.cos(k * 2.4) * 0.08, 0, z + Math.sin(k * 2.4) * 0.08], [Math.cos(k * 1.7) * 0.5, 1, Math.sin(k * 1.7) * 0.5], 0.13 + (i % 4) * 0.035, 0.018, 0.2);
+      if (i % 4 === 0) for (let k = 0; k < 4; k++) { const a = k * 2.1 + i, fx = x + Math.cos(a) * 0.2, fz = z + Math.sin(a) * 0.2; rod(dye("matte", "#5c8a3f"), [fx, 0, fz], [fx, 0.13, fz], 0.005, 4), ball(c(["#fffdf4", "#f5c542", "#f2a7bd"][(i / 4) % 3]), fx, 0.14, fz, 0.026, 0.6); } // bông dại
     }
     // Vô hình: lưng dãy tiệm, chân cầu, mặt nhà phía nam
     wall((x0 + lane[0]) / 2, 0, z0 - 0.3, lane[0] - x0, 3, 0.4), wall((lane[1] + x1) / 2, 0, z0 - 0.3, x1 - lane[1], 3, 0.4), wall(x1 + 0.1, 0, (z0 + z1) / 2, 0.5, 3, z1 - z0 + 1), wall((x0 + x1) / 2, 0, z1 + 0.35, x1 - x0, 3, 0.4);
@@ -147,7 +148,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     thing("Bắn bi", [29.4, 0, 75.2], [1.7, 0.25, 1.7], "banbi");
     sign([["TÀU QUA GẦM TRỜI", 1.1], ["Rung nhà một phút, khỏi mua ghế mát xa", 0.7]], 33.6, 1.5, 72.6, 1.7, 0.56, WEST_, { bg: "#eab63a", fg: "#25272a", lit: false });
     for (const q of [-0.7, 0.7]) rod(M.sat, [33.64, 0, 72.6 + q], [33.64, 1.8, 72.6 + q], 0.03);
-    wall(33.64, 0, 72.6, 0.14, 1.8, 1.6);
+    sign([["NHÌN LÊN", 1.2], ["tàu tới là biết liền", 0.7]], 33.69, 1.5, 72.6, 1.7, 0.56, EAST_, { bg: "#2f6b52", fg: "#ffffff", lit: false }), wall(33.64, 0, 72.6, 0.14, 1.8, 1.6);
     // Bảng việc làm ngay ngã ba, ai vô cũng thấy
     box(dye("cloth", "#2f6b52"), 31.2, 0.85, 66.2, 1.9, 1.2, 0.07);
     for (const s of [-1, 1]) box(M.goToi, 31.2 + s * 0.97, 0, 66.2, 0.07, 2.2, 0.1);
@@ -155,6 +156,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     box(M.tonDo, 31.2, 2.24, 66.3, 2.1, 0.03, 0.6, { rx: -0.2 }), wall(31.2, 0, 66.2, 2, 2.2, 0.2);
     sign([["VIỆC LÀM THÊM", 1.3], ["Lương cuối tháng, không cọc", 0.8]], 31.2, 1.83, 66.245, 1.7, 0.36, SOUTH, { bg: "#fff1c9", fg: "#8a1f22", lit: false });
     [["CÀ PHÊ", "#ffd98a"], ["GIAO HÀNG", "#f6b7a8"], ["TIỆM 11/7", "#bfe0c8"], ["DẠY KÈM", "#cfdcf4"]].forEach(([t, bg], i) => sign([[t, 1], ["Cần 1 bạn", 0.7]], 30.52 + i * 0.45, 1.25 + (i % 2) * 0.06, 66.245, 0.4, 0.5, SOUTH, { bg, fg: "#25272a", lit: false, tilt: (i % 3 - 1) * 0.05 }));
+    H.boardBack(H.frame(31.2, 66.165, NORTH), 1.84, 0.88, 1.14, [["HẾT CHỖ DÁN", 1.3], ["việc làm ở mặt kia", 0.8]]);
     thing("Xem bảng việc làm", [31.2, 0.4, 66.3], [2, 1.9, 0.5], "", "jobBoard");
     // Đống gạch, ống cống: chỗ Khang hay làm rớt đồ
     // Ống nào cũng có vỏ ngoài, lòng trong, hai mặt vành. Một đầu loe ra để nối ống
@@ -230,7 +232,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     thing("Đu xích đu", [sx, 0.3, sz], [2.8, 1.7, 0.7], "xichdu");
     sign([["SÂN CHƠI GẦM CẦU", 1.15], ["Trên 12 tuổi nhớ xin lượt", 0.75]], 24.2, 1.35, 65.9, 1.7, 0.5, SOUTH, { bg: "#ffd45c", fg: "#5a2a14", lit: false });
     for (const s of [-1, 1]) rod(M.goToi, [24.2 + s * 0.7, 0, 65.86], [24.2 + s * 0.7, 1.64, 65.86], 0.035, 8);
-    wall(24.2, 0, 65.86, 1.6, 1.6, 0.14);
+    sign([["CHƠI XONG RỬA TAY", 1.15], ["vòi nước ngay cổng trường", 0.75]], 24.2, 1.35, 65.81, 1.7, 0.5, NORTH, { bg: "#2f78c4", fg: "#ffffff", lit: false }), wall(24.2, 0, 65.86, 1.6, 1.6, 0.14);
     // Vỏ xe cũ sơn màu làm bồn hoa
     [[20.2, 59.1, "#d8453f"], [30.6, 59.2, "#4f9fd0"], [31.5, 59, "#ffd45c"], [14.9, 65.6, "#48a35b"], [33.9, 74.6, "#d8453f"], [34.3, 75.7, "#4f9fd0"]].forEach(([x, z, color], i) => {
       add(gloss(color), new THREE.TorusGeometry(0.34, 0.13, 14, 34), place(x, 0.13, z, PI / 2)), i % 2 && add(gloss(color), new THREE.TorusGeometry(0.34, 0.13, 14, 34), place(x + 0.03, 0.37, z, PI / 2));

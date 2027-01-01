@@ -410,7 +410,43 @@ function buildCho(scene, { kit, sign, H, shop, room, FIT, T, bench, shadeTree, s
     const Q = H.frame(lane[1] + 0.02, 8.6, WEST_);
     Q.box(M.goToi, 0, 1, 0.02, 2.2, 1.24, 0.04), ["phim", "bong", "nhac"].forEach((name, i) => Q.sign([], (i - 1) * 0.68, 1.62, 0.055, 0.58, 0.82, { bg: "#f5efe0", lit: false, kind: "anh", tilt: (i - 1) * 0.02, sharp: 620, art: Print.sheet(name) })), Q.box(M.tonXanh, 0, 2.34, 0.24, 2.5, 0.03, 0.5, { rx: 0.2 });
     lampAt.push([mid, 3.4, 8.6, 1, 5]);
+    // Bốn khúc vách của ngõ: chân ốp gạch, cửa sổ, tranh tường, thùng thư, đồng hồ nước, giàn lá
+    const vach = (x, way, z0, z1, base) => { const F = H.frame(x, (z0 + z1) / 2, way), up = way > 0 ? -1 : 1, at = (z) => up * (z - (z0 + z1) / 2); F.box(base, 0, 0, 0.03, z1 - z0, 0.78, 0.06), F.box(M.trangVoi, 0, 0.78, 0.04, z1 - z0, 0.06, 0.1); return [F, at]; };
+    const vine = (x, z, high, wide) => { for (let i = 0; i < 8; i++) leaves(M.la, x, 0.25 + (i * high) / 8, z + Math.sin(i * 1.3) * 0.14, 0.08, 0.24, wide * (1 - i * 0.06), 30, 0.22), i % 2 && leaves(M.hoaGiay, x, 0.3 + (i * high) / 8, z, 0.11, 0.18, wide * 0.8, 9, 0.16); };
+    const [A, az] = vach(20.6, EAST_, 2.5, 8.2, M.gachOp);
+    A.sign([], az(5.5), 1.08, 0.02, 4.3, 1.66, { bg: "transparent", lit: false, frame: false, sharp: 1500, art: tranhKenh }), A.box(M.goToi, az(7.9), 0, 0.05, 0.09, 3.4, 0.09);
+    const [B2, bz] = vach(20.5, EAST_, 8.9, 14.5, M.beTong);
+    H.WIN.khung(B2, bz(10.4), 1.25, 3, 1.5, M.trang, M.trang), H.WIN.khung(B2, bz(13.2), 1.25, 5, 1.5, M.trang, M.trang);
+    B2.box(M.trang, bz(11.8), 1.35, 0.09, 0.4, 0.52, 0.16), B2.box(M.kinh, bz(11.8), 1.6, 0.175, 0.24, 0.18, 0.01), B2.rod(M.beTong, [bz(11.8), 1.87, 0.06], [bz(11.8), 3.1, 0.06], 0.02, 8), B2.rod(M.beTong, [bz(11.68), 0.84, 0.06], [bz(11.68), 1.35, 0.06], 0.02, 8);
+    const [C2, cz] = vach(24.2, WEST_, 2.5, 7.3, M.gachDo);
+    H.WIN.khung(C2, cz(4), 1.25, 2, 1.5, M.sach, M.trangVoi), vine(24.1, 5.7, 3, 0.42);
+    C2.sign([["CƠM NHÀ LÀM", 1.2], ["cửa chính quẹo ra kênh", 0.7]], cz(6.75), 1.75, 0.04, 0.95, 0.42, { bg: "#7a4a8a", fg: "#ffffff", lit: false });
+    const [D2, dz] = vach(24.3, WEST_, 9.9, 14.5, M.gachDo);
+    H.WIN.khung(D2, dz(11), 1.25, 4, 1.5, M.sach, M.trangVoi), vine(24.2, 14, 3.3, 0.36);
+    D2.box(M.goToi, dz(12.75), 1.06, 0.03, 1.34, 0.92, 0.04), D2.box(M.tonDo, dz(12.75), 2.02, 0.16, 1.5, 0.03, 0.36, { rx: 0.25 });
+    for (let i = 0; i < 6; i++) { const u = dz(12.75) + ((i % 3) - 1) * 0.42, y = i < 3 ? 1.54 : 1.1; D2.box(gloss(["#2f6ac0", "#c2353c", "#48a35b", "#eab63a", "#8d5bb0", "#2f8071"][i]), u, y, 0.12, 0.36, 0.38, 0.16), D2.box(M.than, u, y + 0.28, 0.202, 0.24, 0.022, 0.006), D2.sign([[["417/1", "417/3", "417/5", "417/7", "417/9", "Abi"][i], 1]], u, y + 0.12, 0.204, 0.2, 0.09, { bg: "#fff6dc", fg: "#25272a", lit: false, frame: false }), i % 2 || D2.box(M.trang, u + 0.03, y + 0.27, 0.215, 0.15, 0.08, 0.004, { rx: 0.3, rz: 0.1 }); }
     box(M.kem, 8.65, 0, 11.6, 0.5, 9, 6), box(M.kem, 41.4, 0, 11.6, 0.5, 6.4, 6); // bịt hai khe cuối dãy
+  }
+  // Tranh tường ngoài ngõ: dưới nước có cá chép, sen, trên nước có ghe trái cây. Vẽ thẳng lên vách nên chừa nền trong
+  function tranhKenh(k, w, h) {
+    const wave = (y, color, amp, n) => { (k.fillStyle = color), k.beginPath(), k.moveTo(0, h); for (let i = 0; i <= 60; i++) k.lineTo((i / 60) * w, h * y + Math.sin((i / 60) * n * 6.28) * h * amp); k.lineTo(w, h), k.fill(); };
+    const egg = (x, y, a, b, color, turn = 0) => { (k.fillStyle = color), k.beginPath(), k.ellipse(x * w, y * h, a * h, b * h, turn, 0, 7), k.fill(); };
+    k.beginPath(), k.roundRect(w * 0.005, h * 0.02, w * 0.99, h * 0.96, h * 0.08), k.clip();
+    (k.fillStyle = "#ffe2b0"), k.fillRect(0, 0, w, h), egg(0.84, 0.3, 0.15, 0.15, "#ff9a5a");
+    for (const [x, y, s] of [[0.1, 0.14, 1], [0.44, 0.1, 0.8], [0.68, 0.17, 0.9]]) egg(x, y, 0.1 * s, 0.035 * s, "#fffaf0"), egg(x + 0.02, y - 0.03 * s, 0.06 * s, 0.04 * s, "#fffaf0");
+    for (let i = 0; i < 9; i++) { const x = 0.02 + i * 0.115, b = 0.16 + ((i * 7) % 4) * 0.03; (k.fillStyle = ["#e98b6a", "#f2c05a", "#8fc0a0", "#d9788a"][i % 4]), k.fillRect(x * w, h * (0.47 - b), w * 0.1, h * b), (k.fillStyle = "#fff3d6"); for (let j = 0; j < 3; j++) k.fillRect((x + 0.014 + j * 0.028) * w, h * (0.5 - b), w * 0.016, h * 0.045); }
+    wave(0.47, "#69b7c0", 0.008, 9), wave(0.58, "#3f98ab", 0.012, 7), wave(0.74, "#2b7590", 0.012, 5);
+    (k.fillStyle = "#7a3f22"), k.beginPath(), k.moveTo(w * 0.3, h * 0.43), k.quadraticCurveTo(w * 0.42, h * 0.66, w * 0.56, h * 0.43), k.quadraticCurveTo(w * 0.43, h * 0.5, w * 0.3, h * 0.43), k.fill();
+    for (let i = 0; i < 11; i++) egg(0.355 + i * 0.014, 0.425 - (i % 3) * 0.035, 0.03, 0.03, ["#e0852f", "#6fa84a", "#c2353c", "#f5c542"][i % 4]);
+    egg(0.525, 0.33, 0.032, 0.036, "#e8b48c"), (k.fillStyle = "#8a5aa8"), k.fillRect(w * 0.516, h * 0.36, w * 0.018, h * 0.1), (k.fillStyle = "#f0d28a"), k.beginPath(), k.moveTo(w * 0.502, h * 0.32), k.lineTo(w * 0.525, h * 0.24), k.lineTo(w * 0.548, h * 0.32), k.fill();
+    for (const [x, y, s, q, way] of [[0.14, 0.72, 1, "#f2683c", 1], [0.33, 0.85, 0.85, "#fff6e6", -1], [0.62, 0.76, 1.1, "#ffb03a", -1], [0.84, 0.87, 0.8, "#f2683c", 1]]) {
+      k.save(), k.translate(x * w, y * h), k.scale(way * s * h, s * h), (k.fillStyle = q), k.beginPath(), k.ellipse(0, 0, 0.13, 0.055, 0, 0, 7), k.fill(), k.beginPath(), k.moveTo(-0.1, 0), k.quadraticCurveTo(-0.2, -0.1, -0.22, -0.07), k.quadraticCurveTo(-0.17, 0, -0.22, 0.08), k.quadraticCurveTo(-0.19, 0.08, -0.1, 0), k.fill();
+      (k.fillStyle = q === "#fff6e6" ? "#f2683c" : "#fff6e6"), k.beginPath(), k.ellipse(-0.01, -0.02, 0.035, 0.03, 0.3, 0, 7), k.fill(), k.beginPath(), k.ellipse(0.06, -0.03, 0.025, 0.018, 0, 0, 7), k.fill(), (k.fillStyle = "#25272a"), k.beginPath(), k.arc(0.095, -0.012, 0.008, 0, 7), k.fill(), k.restore();
+    }
+    for (const [x, y] of [[0.05, 0.6], [0.24, 0.62], [0.74, 0.6], [0.94, 0.63]]) { egg(x, y, 0.09, 0.028, "#4f9a5a"), egg(x + 0.03, y + 0.02, 0.06, 0.02, "#6fb56a"); for (let i = -2; i <= 2; i++) egg(x + i * 0.007, y - 0.06 + Math.abs(i) * 0.012, 0.018, 0.05, i % 2 ? "#f7a8c0" : "#ee7f9f", i * 0.35); }
+    (k.strokeStyle = "rgba(255,255,255,.55)"), (k.lineWidth = h * 0.008), (k.lineCap = "round");
+    for (let i = 0; i < 16; i++) { const x = ((i * 0.37) % 1) * w, y = h * (0.52 + ((i * 0.23) % 0.42)); k.beginPath(), k.moveTo(x, y), k.quadraticCurveTo(x + h * 0.05, y - h * 0.02, x + h * 0.1, y), k.stroke(); }
+    Print.write(k, "KÊNH SẠCH, CÁ VUI", w * 0.5, h * 0.945, w * 0.36, h * 0.07, { color: "#fff6dc" });
   }
   const lampHangAt = (x, y, z) => (rod(M.than, [x, 2.9, z], [x, y + 0.14, z], 0.007, 4), add(M.tonXanh, new THREE.CylinderGeometry(0.05, 0.19, 0.17, 20, 1, true), place(x, y + 0.07, z)), ball(M.den1, x, y + 0.02, z, 0.06), lampAt.push([x, y, z, 1, 4]));
 

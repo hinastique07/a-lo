@@ -32,6 +32,7 @@ const Goods = (() => {
     don: cell(384, 256, (_, w, h) => { fill("#e9efe9", 0, 0, w, h), fill("#1f5a3a", 0, 0, w, 36), write(c, "TIẾP NHẬN TIN BÁO", 14, 19, 300, 17, { align: "left" }); ["Họ tên", "Số lạ gọi tới", "Giả làm ai", "Đòi bao nhiêu"].forEach((t, i) => (write(c, t, 16, 58 + i * 40, 120, 13, { align: "left", color: "#2b3a30", weight: 700 }), fill("#ffffff", 140, 46 + i * 40, 226, 25, 4), bars(148, 56 + i * 40, 150, 1, "#8a9a90"))), fill("#c2353c", 236, 212, 130, 30, 6), write(c, "LƯU HỒ SƠ", 301, 228, 110, 14); }),
     phim: cell(384, 256, (_, w, h) => { fill("#0d0f16", 0, 0, w, h); const g = c.createRadialGradient(w / 2, 100, 10, w / 2, 100, 170); g.addColorStop(0, "#f2c179"), g.addColorStop(1, "#27314a"), (c.fillStyle = g), c.fillRect(0, 16, w, 190); icon("🌅", w / 2, 100, 110), write(c, "Tập 417: Ai cũng khóc", w / 2, 190, 300, 16, { weight: 700, edge: "#000000" }), fill("#3a4152", 20, 222, w - 40, 6, 3), fill("#d8453f", 20, 222, 190, 6, 3), fill("#ffffff", 204, 218, 14, 14, 7); }),
     in: cell(384, 256, (_, w, h) => { fill("#aab4c2", 0, 0, w, h), fill("#2b3242", 0, 0, w, 30), write(c, "Luận văn bản cuối (9).pdf", 12, 16, 300, 14, { align: "left", weight: 700 }); for (const x of [70, 204]) fill("#ffffff", x, 44, 114, 158, 2), fill("#2b3242", x + 20, 58, 74, 7, 2), bars(x + 12, 76, 90, 10, "#b8c0cc"); fill("#2f78c4", 128, 212, 128, 32, 7), write(c, "IN 2 MẶT", 192, 229, 110, 15); }),
+    so: cell(256, 212, (_, w, h) => { fill("#eef4fb", 0, 0, w, h), fill("#1f4f96", 0, 0, w, 46), write(c, "MỜI BẤM SỐ", w / 2, 25, w * 0.86, 27), write(c, "417", w / 2, 104, w * 0.8, 78, { color: "#c2242c" }), write(c, "trước bạn: 0 người", w / 2, 160, w * 0.84, 20, { color: "#3a4a5a", weight: 700 }), fill("#48a35b", 24, 178, w - 48, 24, 12); }),
     khoa: cell(384, 256, (_, w, h) => { fill("#1b2233", 0, 0, w, h); for (let i = 0; i < 9; i++) (c.fillStyle = `hsl(${205 + i * 6} 55% ${24 + i * 3}%)`), c.beginPath(), c.arc(w * 0.7, h * 1.1, 250 - i * 26, 0, 7), c.fill(); write(c, "10:10", w / 2, h * 0.36, 200, 58, { weight: 300 }), write(c, "Bấm phím bất kỳ", w / 2, h * 0.62, 200, 16, { weight: 600 }); }),
   };
 
@@ -247,6 +248,97 @@ const Goods = (() => {
   const HANG = { dongho: clock, lich: calendar, khen: award, o: socket, lanh: cooler, chua: extinguisher };
   const hang = (Q, list) => list.forEach(([what, u, y, more]) => put(Q, HANG[what](more), u, y, what === "chua" ? 0.075 : 0.002));
 
+  // ---------- Máy móc to ----------
+
+  // Máy photo đứng: ba khay giấy, khe nhả giấy, nắp nạp tự động, bảng bấm nghiêng, khay bên hông
+  function copier() {
+    const W = g("#eceeed"), G = g("#c3cace"), D = g("#37414a"), out = [[D, soft(0.84, 0.05, 0.6, 0, 0.04, 0)]];
+    for (const x of [-0.34, 0.34]) for (const z of [-0.23, 0.23]) out.push([INK, cyl(0.03, 0.03, 0.045, x, 0, z, 12)]);
+    for (let i = 0; i < 3; i++) {
+      const y = 0.09 + i * 0.155;
+      out.push([W, soft(0.84, 0.15, 0.6, 0, y, 0)], [G, soft(0.79, 0.126, 0.024, 0, y + 0.012, 0.3)], [INK, soft(0.27, 0.032, 0.012, 0, y + 0.084, 0.3085)], [W, box(0.055, 0.04, 0.002, -0.33, y + 0.05, 0.3125)], [INK, box(0.034, 0.005, 0.002, -0.33, y + 0.072, 0.3135)], [dye(LIT.base, i ? "#7fff9a" : "#ffb04a"), stick(new THREE.PlaneGeometry(0.012, 0.012), SCREENS.in).translate(0.34, y + 0.1, 0.3125)]);
+    }
+    out.push([INK, box(0.76, 0.23, 0.03, 0, 0.55, -0.26)], [W, soft(0.16, 0.24, 0.6, 0.34, 0.55, 0)], [W, soft(0.05, 0.24, 0.6, -0.395, 0.55, 0)], [D, box(0.64, 0.01, 0.54, -0.06, 0.556, 0)], [G, box(0.5, 0.012, 0.44, 0, 0, 0).rotateZ(0.1).translate(-0.08, 0.6, 0.03)], [M.giay, box(0.34, 0.022, 0.26).rotateZ(0.1).translate(-0.09, 0.613, 0.06)]);
+    out.push([W, soft(0.88, 0.1, 0.64, 0, 0.785, 0)], [D, soft(0.885, 0.024, 0.645, 0, 0.878, 0)], [W, soft(0.84, 0.055, 0.58, 0, 0.9, -0.015)], [W, soft(0.34, 0.1, 0.5, -0.24, 0.94, -0.03)], [D, box(0.014, 0.022, 0.42, -0.066, 0.965, -0.03)], [G, soft(0.17, 0.014, 0.4, -0.24, 1.036, -0.03)]);
+    out.push([G, soft(0.42, 0.014, 0.4).rotateZ(0.24).translate(0.15, 0.99, -0.03)], [M.giay, box(0.34, 0.012, 0.25).rotateZ(0.24).translate(0.12, 1.006, -0.03)], ...[-1, 1].map((s) => [D, box(0.16, 0.02, 0.008).rotateZ(0.24).translate(0.14, 1.01, -0.03 + s * 0.14)]));
+    const tilt = (q) => q.rotateX(0.5).translate(0.22, 0.83, 0.375);
+    out.push([D, tilt(soft(0.4, 0.026, 0.19))], [LIT, tilt(plane(SCREENS.in, 0.19, 0.12).rotateX(-PI / 2).translate(-0.085, 0.0275, 0))], [g("#48a35b"), tilt(cyl(0.021, 0.021, 0.012, 0.15, 0.024, 0.04, 16))], [g("#c2353c"), tilt(cyl(0.014, 0.014, 0.012, 0.1, 0.024, 0.045, 14))]);
+    for (let i = 0; i < 9; i++) out.push([G, tilt(box(0.018, 0.008, 0.014, 0.085 + (i % 3) * 0.027, 0.024, -0.05 + Math.floor(i / 3) * 0.022))]);
+    out.push([G, soft(0.34, 0.016, 0.42).rotateZ(0.2).translate(0.58, 0.655, 0)], [M.giay, box(0.28, 0.02, 0.27).rotateZ(0.2).translate(0.585, 0.672, 0)], [D, box(0.02, 0.05, 0.4, 0.42, 0.6, 0)], [g("#2f6ac0"), box(0.16, 0.022, 0.002, -0.28, 0.826, 0.3215)], [INK, pipe([[-0.4, 0.2, -0.3], [-0.46, 0.05, -0.34], [-0.5, 0.008, -0.38]], 0.008, 6)]);
+    return out;
+  }
+  // Máy bấm số: chân trụ, đầu nghiêng có màn hình, khe giấy thò một tờ
+  function ticketer() {
+    const W = g("#f1f3f2"), B = g("#1f4f96"), tilt = (q) => q.rotateX(-0.22).translate(0, 0.84, 0.02);
+    return [[INK, soft(0.38, 0.03, 0.36)], [CHROME, cyl(0.022, 0.022, 0.03, 0.14, 0.02, 0.12)], [B, soft(0.17, 0.86, 0.11, 0, 0.03, -0.02)], [W, soft(0.03, 0.8, 0.005, 0, 0.05, 0.037)], [W, tilt(soft(0.36, 0.5, 0.12))], [INK, tilt(soft(0.31, 0.26, 0.01, 0, 0.19, 0.06))],
+      [LIT, tilt(plane(SCREENS.so, 0.29, 0.24).translate(0, 0.32, 0.0665))], [INK, tilt(box(0.17, 0.02, 0.012, 0, 0.125, 0.057))], [M.giay, tilt(box(0.11, 0.09, 0.002, 0, 0.05, 0.07))], [INK, tilt(box(0.06, 0.006, 0.001, 0, 0.1, 0.072))], [INK, tilt(box(0.08, 0.004, 0.001, 0, 0.085, 0.072))], [g("#48a35b"), tilt(new THREE.CylinderGeometry(0.022, 0.022, 0.014, 18).rotateX(PI / 2).translate(0.12, 0.13, 0.064))], [B, tilt(soft(0.37, 0.035, 0.13, 0, 0.485, 0))]];
+  }
+  // Cây nước: bình úp có gân, hai vòi, khay hứng, chồng ly giấy bên hông
+  function fountain() {
+    const W = g("#f4f5f3"), blue = g("#9fd0e6"), tap = (x, q) => [[g(q), soft(0.035, 0.03, 0.05, x, 0.755, 0.15)], [INK, cyl(0.009, 0.012, 0.03, x, 0.73, 0.15, 10)]];
+    return [[INK, soft(0.32, 0.03, 0.32)], [W, soft(0.34, 0.93, 0.33, 0, 0.025, 0)], [g("#d5dbdc"), soft(0.27, 0.32, 0.01, 0, 0.53, 0.163)], [INK, soft(0.24, 0.19, 0.01, 0, 0.55, 0.166)], ...tap(-0.055, "#c2353c"), ...tap(0.055, "#2f6ac0"), [CHROME, soft(0.2, 0.014, 0.08, 0, 0.55, 0.19)], ...[0, 1, 2, 3, 4].map((i) => [INK, box(0.17, 0.002, 0.006, 0, 0.5645, 0.16 + i * 0.014)]),
+      [g("#d5dbdc"), soft(0.27, 0.38, 0.008, 0, 0.08, 0.164)], [INK, soft(0.05, 0.014, 0.01, 0.08, 0.4, 0.168)], ...["#ff6a4a", "#7fff9a"].map((q, i) => [dye(LIT.base, q), stick(new THREE.PlaneGeometry(0.01, 0.01), SCREENS.in).translate(-0.02 + i * 0.04, 0.89, 0.166)]),
+      [W, cyl(0.1, 0.12, 0.03, 0, 0.95, 0, 22)], [blue, lathe([[0.04, 0.965], [0.05, 0.98], [0.13, 1.02], [0.135, 1.06], [0.128, 1.075], [0.135, 1.09], [0.135, 1.15], [0.128, 1.165], [0.135, 1.18], [0.135, 1.24], [0.128, 1.255], [0.135, 1.27], [0.13, 1.33], [0.1, 1.35], [0, 1.352]], 26)],
+      [CHROME, cyl(0.037, 0.037, 0.3, 0.205, 0.56, 0.04, 16, true)], ...[0, 1, 2].map((i) => [M.trang, cyl(0.03, 0.022, 0.05, 0.205, 0.525 - i * 0.012, 0.04, 14)]), [CHROME, box(0.04, 0.02, 0.03, 0.18, 0.7, 0.04)]];
+  }
+  // Két sắt: cánh cửa nổi, tay quay ba chấu, núm số, bản lề
+  function safe(color = "#4a5a63", h = 0.5) {
+    const C = g(color), y = h / 2 + 0.03, turn = (q) => q.rotateX(PI / 2), out = [[C, soft(0.48, h, 0.46, 0, 0.03, 0)], [INK, soft(0.41, h - 0.07, 0.012, 0, 0.065, 0.228)], [C, soft(0.385, h - 0.095, 0.03, 0, 0.0775, 0.235)], [M.dong, box(0.33, 0.006, 0.002, 0, 0.11, 0.2512)], [M.dong, box(0.33, 0.006, 0.002, 0, h - 0.055, 0.2512)]];
+    for (const x of [-0.19, 0.19]) for (const z of [-0.17, 0.17]) out.push([INK, cyl(0.025, 0.03, 0.035, x, 0, z, 12)]);
+    for (const s of [-1, 1]) out.push([CHROME, cyl(0.013, 0.013, 0.08, -0.2, y - 0.04 + s * h * 0.28, 0.245, 10)]);
+    out.push([CHROME, turn(cyl(0.05, 0.055, 0.018, 0, 0, 0, 24)).translate(0.08, y, 0.25)], [INK, turn(cyl(0.032, 0.032, 0.022, 0, 0, 0, 20)).translate(0.08, y, 0.252)], [CHROME, turn(cyl(0.022, 0.022, 0.03, 0, 0, 0, 16)).translate(-0.07, y, 0.25)]);
+    for (let i = 0; i < 3; i++) { const a = (i * PI * 2) / 3 + 0.5; out.push([CHROME, cyl(0.008, 0.008, 0.085, 0, 0, 0, 8).rotateZ(a).translate(-0.07, y, 0.272)], [M.do, new THREE.SphereGeometry(0.014, 10, 8).translate(-0.07 - Math.sin(a) * 0.088, y + Math.cos(a) * 0.088, 0.272)]); }
+    return out;
+  }
+  const padlock = (k = 1, color = "#d0a24a") => [[dye("metal", color), soft(0.075 * k, 0.065 * k, 0.03 * k)], [CHROME, ring(0.024 * k, 0.006 * k, PI, 16).translate(0, 0.085 * k, 0)], ...[-1, 1].map((s) => [CHROME, cyl(0.006 * k, 0.006 * k, 0.026 * k, s * 0.024 * k, 0.062 * k, 0, 8)]), [INK, new THREE.CircleGeometry(0.009 * k, 14).translate(0, 0.036 * k, 0.0155 * k)], [INK, box(0.006 * k, 0.02 * k, 0.001, 0, 0.014 * k, 0.0152 * k)]];
+  // Ghế nằm gội đầu: nệm gãy khúc theo lưng, chỗ kê cổ, gác chân, khung sắt. Đầu nằm ở phía -z
+  function washbed(color = "#2b2230") {
+    const C = f(color), cut = (w, h, d, y, z, rx) => soft(w, h, d).rotateX(rx).translate(0, y, z), out = [[C, cut(0.5, 0.11, 0.48, 0.36, 0.12, 0)], [C, cut(0.5, 0.1, 0.52, 0.5, -0.33, 0.55)], [C, cut(0.46, 0.09, 0.46, 0.29, 0.56, 0.28)], [g("#e2607f"), cut(0.3, 0.07, 0.12, 0.72, -0.52, 0.5)]];
+    for (const z of [-0.1, -0.02, 0.24]) out.push([INK, box(0.48, 0.004, 0.006, 0, 0.469, z)]);
+    for (const s of [-1, 1]) out.push([CHROME, pipe([[s * 0.27, 0.01, -0.34], [s * 0.27, 0.3, -0.24], [s * 0.27, 0.34, 0.1], [s * 0.27, 0.3, 0.34], [s * 0.27, 0.01, 0.4]], 0.016, 8)], [C, soft(0.07, 0.05, 0.36, s * 0.285, 0.56, 0.06)], [CHROME, cyl(0.012, 0.012, 0.24, s * 0.285, 0.33, 0.18, 8)], [CHROME, cyl(0.012, 0.012, 0.24, s * 0.285, 0.33, -0.06, 8)]);
+    return out;
+  }
+  // Vỉ trứng ba mươi quả, lõm từng ô
+  function eggs(layers = 3) {
+    const out = [];
+    for (let j = 0; j < layers; j++) out.push([m("#a9a497"), soft(0.3, 0.03, 0.3, 0, j * 0.045, 0)]);
+    for (let i = 0; i < 36; i++) out.push([m(i % 7 === 3 ? "#f2e6d2" : "#e0b48a"), new THREE.SphereGeometry(0.02, 9, 7).scale(1, 1.28, 1).translate(-0.12 + (i % 6) * 0.048, layers * 0.045 + 0.002, -0.12 + Math.floor(i / 6) * 0.048)]);
+    return out;
+  }
+  // Cúp: đế gỗ có bảng tên, thân tiện, hai quai, ngôi sao trên nắp hoặc miệng hở
+  function trophy(metal, k = 1, star = false) {
+    const out = [[M.goToi, soft(0.13 * k, 0.05 * k, 0.13 * k)], [M.goToi, soft(0.1 * k, 0.03 * k, 0.1 * k, 0, 0.05 * k, 0)], [M.dong, box(0.07 * k, 0.02 * k, 0.002, 0, 0.016 * k, 0.0655 * k)],
+      [metal, lathe([[0.036, 0.08], [0.034, 0.088], [0.012, 0.105], [0.01, 0.135], [0.018, 0.145], [0.011, 0.155], [0.03, 0.172], [0.062, 0.205], [0.074, 0.25], [0.076, 0.3], [0.081, 0.304], [0.073, 0.303], [0.07, 0.25], [0.02, 0.19], [0, 0.188]].map(([r, y]) => [r * k, y * k]), 26)]];
+    for (const s of [-1, 1]) out.push([metal, pipe([[s * 0.066 * k, 0.285 * k, 0], [s * 0.108 * k, 0.285 * k, 0], [s * 0.112 * k, 0.245 * k, 0], [s * 0.07 * k, 0.212 * k, 0]], 0.0065 * k, 8)]);
+    if (star) { const q = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = (i * PI) / 5 + PI / 2, r = (i % 2 ? 0.02 : 0.046) * k; i ? q.lineTo(Math.cos(a) * r, Math.sin(a) * r) : q.moveTo(Math.cos(a) * r, Math.sin(a) * r); } out.push([metal, cyl(0.07 * k, 0.074 * k, 0.012 * k, 0, 0.302 * k, 0, 24)], [metal, new THREE.ExtrudeGeometry(q, { depth: 0.014 * k, bevelEnabled: false }).translate(0, 0.352 * k, -0.007 * k)]); }
+    return out;
+  }
+  // Bảng tin nỉ: khung gỗ, giấy đủ màu ghim lệch lệch. Gốc ở giữa bảng, lưng áp vách
+  function corkboard(w = 1.8, h = 0.95, seed = 1) {
+    const out = [[M.goToi, soft(w, h, 0.03, 0, -h / 2, 0.015)], [f("#c89a62"), box(w - 0.08, h - 0.08, 0.004, 0, -h / 2 + 0.04, 0.031)]], n = Math.round((w - 0.1) / 0.27);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) {
+      const k = i * 7 + r * 5 + seed * 3, big = k % 3, pw = 0.17 + (k % 4) * 0.012, ph = big ? 0.25 : 0.16, x = -((n - 1) * 0.27) / 2 + i * 0.27, y = (r ? -0.25 : 0.24) * h, a = (((k * 5) % 7) - 3) * 0.03, at = (q) => q.rotateZ(a).translate(x, y, 0);
+      out.push([m(["#fffdf4", "#ffe9a8", "#cfe6f5", "#f9d2dc", "#d6efcf"][k % 5]), at(box(pw, ph, 0.002, 0, -ph / 2, 0.035))], [g(["#c2353c", "#2f6ac0", "#48a35b"][k % 3]), at(new THREE.SphereGeometry(0.011, 10, 8).translate(0, ph / 2 - 0.018, 0.042))], [m(["#2f6ac0", "#c2353c", "#2f6b52"][(k >> 1) % 3]), at(box(pw * 0.7, 0.016, 0.001, 0, ph / 2 - 0.055, 0.0365))]);
+      if (k % 4 === 1) out.push([PAPER, at(plane(ART.giay, pw * 0.8, ph * 0.5).translate(0, -ph * 0.1, 0.0368))]);
+      else if (k % 4 === 2) out.push([PAPER, at(plane(ART.lich, pw * 0.72, ph * 0.5).translate(0, -ph * 0.12, 0.0368))]);
+      else for (let j = 0; j < (big ? 6 : 3); j++) out.push([m("#8b93a0"), at(box(pw * (0.45 + ((j * 3 + k) % 4) * 0.09), 0.006, 0.001, -pw * 0.05, ph / 2 - 0.09 - j * 0.022, 0.0365))]);
+    }
+    return out;
+  }
+  // Bảng treo đồ nghề: lưng gỗ, kìm, búa, tua vít, cờ lê, cưa, cuộn băng keo. Gốc ở giữa bảng, lưng áp vách
+  function toolboard(w = 1.5, h = 0.8) {
+    const out = [[M.goSang, soft(w, h, 0.025, 0, -h / 2, 0.012)], ...[-1, 1].map((s) => [M.goToi, box(0.03, h, 0.035, s * (w / 2), -h / 2, 0.016)]), ...[0, 1].map((s) => [M.goToi, box(w, 0.03, 0.035, 0, (s ? 0.5 : -0.5) * h - 0.015, 0.016)])];
+    const add = (x, y, turn, parts) => parts.forEach(([q, k]) => out.push([q, k.rotateZ(turn).translate(x, y, 0.045)])), hook = (x, y) => out.push([CHROME, new THREE.CylinderGeometry(0.005, 0.005, 0.05, 8).rotateX(PI / 2).translate(x, y, 0.045)]);
+    ["#c2353c", "#eab63a", "#2f6ac0", "#48a35b", "#e07b35"].forEach((q, i) => { const x = -w * 0.44 + i * 0.07; hook(x, h * 0.36), add(x, h * 0.33 - 0.09, 0, [[g(q), cyl(0.013, 0.011, 0.09, 0, 0, 0, 10)], [CHROME, cyl(0.004, 0.004, 0.09 + (i % 3) * 0.02, 0, -0.09 - (i % 3) * 0.02, 0, 8)]]); });
+    for (let i = 0; i < 3; i++) { const x = -w * 0.14 + i * 0.13; hook(x, h * 0.34), add(x, h * 0.28, 0, [[CHROME, soft(0.036, 0.06, 0.016, 0, -0.005, 0)], ...[-1, 1].map((s) => [g(["#c2353c", "#2f6ac0", "#25282f"][i]), pipe([[s * 0.01, 0, 0], [s * 0.032, -0.06, 0], [s * 0.022, -0.14, 0]], 0.009, 8)])]); }
+    add(w * 0.3, h * 0.2, 0, [[M.go, cyl(0.013, 0.016, 0.28, 0, -0.2, 0, 10)], [g("#4a5258"), soft(0.13, 0.036, 0.034, 0.01, 0.075, 0)], [g("#4a5258"), box(0.03, 0.05, 0.03, 0.06, 0.068, 0)]]);
+    add(w * 0.41, h * 0.2, 0, [[M.do, cyl(0.012, 0.014, 0.26, 0, -0.2, 0, 10)], [CHROME, soft(0.11, 0.04, 0.032, 0, 0.058, 0)]]);
+    for (let i = 0; i < 6; i++) { const k = 0.7 + i * 0.1, x = -w * 0.44 + i * 0.075; add(x, -h * 0.16, 0, [[CHROME, box(0.014 * k, 0.15 * k, 0.006, 0, -0.17 * k, 0)], [CHROME, ring(0.013 * k, 0.005 * k, PI * 1.6, 12).rotateZ(-0.3).translate(0, 0, 0)], [CHROME, ring(0.012 * k, 0.005 * k).translate(0, -0.18 * k, 0)]]); }
+    add(w * 0.14, -h * 0.2, 0, [[CHROME, box(0.34, 0.07, 0.003, -0.02, -0.04, 0)], [M.go, soft(0.1, 0.11, 0.02, 0.19, -0.06, 0)], [INK, soft(0.04, 0.05, 0.022, 0.19, -0.03, 0)]]);
+    for (const [x, q] of [[0.34, "#eab63a"], [0.42, "#2f6ac0"]]) add(w * x, -h * 0.24, 0, [[g(q), new THREE.TorusGeometry(0.038, 0.014, 10, 22)]]), hook(w * x, -h * 0.24 + 0.022);
+    return out;
+  }
+
   // ---------- Vàng mã ----------
 
   // Xấp giấy cột dây: mặt trên in hình, hông thấy từng lớp giấy, mấy tệp so le nhau
@@ -328,5 +420,5 @@ const Goods = (() => {
     return kinds[kind](id, label);
   }
 
-  return { clue, ITEMS, ART, SCREENS, PAPER, SLICK, LIT, item, only, put, rack, books, desk, monitor, keyboard, mouse, tower, headset, pens, mug, pad, till, binder, ream, sack, hang, bin, clock, calendar, award, socket, cooler, extinguisher, wad, incense, incenseBox, candle, ingot, pack, house, lantern, plane, stick, kit: { box, soft, cyl, lathe, pipe, ring } };
+  return { clue, ITEMS, ART, SCREENS, PAPER, SLICK, LIT, item, only, put, rack, books, desk, monitor, keyboard, mouse, tower, headset, pens, mug, pad, till, binder, ream, sack, hang, bin, clock, calendar, award, socket, cooler, extinguisher, wad, incense, incenseBox, candle, ingot, pack, house, lantern, plane, stick, copier, ticketer, fountain, safe, padlock, washbed, eggs, toolboard, corkboard, trophy, kit: { box, soft, cyl, lathe, pipe, ring } };
 })();

@@ -262,7 +262,8 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
         b(brickDark, 0, 0, 0.03, w * 0.62, 3.1, 0.06), F.add(brickDark, new THREE.CylinderGeometry(w * 0.31, w * 0.31, 0.06, 26, 1, false, PI / 2, PI), 0, 3.1, 0.03, PI / 2, 0, 0);
         F.add(M.trangVoi, new THREE.TorusGeometry(w * 0.33, 0.13, 6, 24, PI), 0, 3.1, 0.06);
         b([M.cuaCuon, M.go, M.cuaCuonXanh][i % 3], 0, 0, 0.1, w * 0.5, 2.7, 0.06), b(pane(i), 0, 3, 0.1, w * 0.4, 1.1, 0.05), b(CLOTH[i % 6], 0, 2.8, 0.55, w * 0.56, 0.06, 1, 0.2);
-        for (const s of [-1, 1]) F.box(brick, s * w * 0.46, 0, 0.14, w * 0.1, top, 0.3);
+        for (const s of [-1, 1]) F.box(brick, s * w * 0.46, 0, 0.14, w * 0.1, top, 0.3), F.box(M.trangVoi, s * w * 0.46, 1, 0.15, w * 0.115, 0.1, 0.34);
+        if (z > 0) F.sign([["VÒM " + (1 + Math.floor((z - 3) / 5.6)), 1.3], [["kho gạo", "sửa xe đạp", "kho ghế đám cưới", "chỗ cất trống lân"][i % 4], 0.7]], 0, 1.72, 0.14, 0.9, 0.4, { bg: ["#2f6b52", "#fff1c9", "#7a2a22"][i % 3], fg: i % 3 === 1 ? "#7a2a22" : "#ffffff", lit: false }), F.box(M.than, w * 0.3, 2.3, 0.14, 0.08, 0.16, 0.2), F.ball(M.den1, w * 0.3, 2.26, 0.22, 0.07);
       }
     };
     bays(52.1, 118), bays(3, 36.9), bays(-74, -28);
