@@ -200,7 +200,7 @@ function dailyMessage() {
 // Báo trên màn hình khóa: mẹ gọi, tin mới, chuyện xảy ra tuần trước
 function notices() {
   const list = [...run.unread.map((k) => ["messages", threadName(k), run.chats[k].at(-1).text ?? "Đã gửi một ảnh", "thread", k]), ...run.news];
-  if (run.momReady) list.unshift(["phone", "Mẹ", "Gọi lúc 9 giờ tối", "phone", ""]);
+  if (run.momReady) list.unshift(["phone", "Mẹ", "Rảnh thì gọi mẹ nha con", "phone", ""]);
   return list;
 }
 const noticeRow = ([ic, title, text, act, arg]) =>

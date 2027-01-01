@@ -37,19 +37,22 @@ const Nha = (() => {
     return p.done;
   }
 
+  // Lời nhắc nằm ngay trong hộp thoại, khỏi hiện thêm một khung khác đè lên
+  const hint = (text) => talkEl.querySelector(".line").insertAdjacentHTML("afterend", `<p class="hint">${text}</p>`);
+
   const actions = {
     nhaOpen(id) {
       const p = PLACES.find((x) => x.id === id), fresh = !at(id);
       if (fresh) run.game.nha[id] = { seen: [], miss: 0 }, Sound.play("paper");
       talk(p.who, p.open, [["endTalk", fresh ? "Để mình đi coi thử" : "Mình nhớ rồi"]]);
-      if (fresh) toast(`Chuyện mới: ${p.name}. Cần ${left(p).length} manh mối. ${step(p)}.`);
+      if (left(p).length) hint(`Cần ${left(p).length} manh mối. ${step(p)}.`);
       syncWorld();
     },
     nhaClue(arg) {
       const [id, i] = arg.split(":"), p = PLACES.find((x) => x.id === id), [from, label, text] = p.clues[i], s = at(id);
       if (!s.seen.includes(+i)) s.seen.push(+i), Sound.play("tingshort");
       talk(typeof from === "string" ? from : "", text, [["endTalk", "Ghi lại rồi"]], typeof from === "string" ? undefined : label);
-      toast(left(p).length ? `Manh mối ${s.seen.length} trên ${s.seen.length + left(p).length}. ${step(p)}.` : `Đủ manh mối rồi. ${step(p)}.`);
+      hint(left(p).length ? `Manh mối ${s.seen.length} trên ${s.seen.length + left(p).length}. ${step(p)}.` : `Đủ manh mối rồi. ${step(p)}.`);
       syncWorld();
     },
     nhaAsk(id) {
@@ -83,32 +86,18 @@ const Nha = (() => {
 
   const props = [];
   function build() {
-    const c = document.createElement("canvas").getContext("2d");
-    Object.assign(c.canvas, { width: 128, height: 176 });
-    (c.fillStyle = "#fffdf4"), c.fillRect(0, 0, 128, 176), (c.fillStyle = "#c9242e"), c.fillRect(12, 12, 70, 12);
-    c.fillStyle = "#6a6f78";
-    for (let i = 0; i < 9; i++) c.fillRect(12, 38 + i * 14, 60 + ((i * 37) % 45), 4);
-    const map = new THREE.CanvasTexture(c.canvas);
-    map.colorSpace = THREE.SRGBColorSpace;
-    const mat = (color, more) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, ...more });
-    const white = mat("#fffdf4"), sheet = [white, white, mat("#ffffff", { map, roughness: 0.9 }), white, white, white], black = mat("#15171c", { roughness: 0.25 });
-    const KINDS = {
-      giay: () => new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.004, 0.21), sheet),
-      hop: () => new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.08, 0.07), mat("#c9862a")),
-      may: () => new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.01, 0.155), [black, black, mat("#9fd8ff", { emissive: "#5cb4ee", emissiveIntensity: 0.7 }), black, black, black]),
-    };
     const gem = new THREE.OctahedronGeometry(0.06), gold = new THREE.MeshBasicMaterial({ color: "#ffc93c" });
     for (const p of PLACES) p.clues.forEach(([from, label, , kind = "giay"], i) => {
       if (typeof from === "string") return;
       const g = new THREE.Group(), sign = new THREE.Mesh(gem, gold);
       if (kind) {
-        const m = KINDS[kind]();
+        const m = Goods.clue(kind, p.id, label);
         (m.position.y = m.geometry.parameters.height / 2), (m.rotation.y = 0.35), g.add(m);
       }
       sign.scale.y = 1.5, (sign.position.y = 0.3), g.add(sign), g.position.set(...from), (g.visible = false), World.scene.add(g);
       const here = () => long() && !run.scene && !Shift.on && !!at(p.id) && !at(p.id).done && !at(p.id).seen.includes(i);
       props.push([g, here]);
-      World.thing(`Coi: ${label}`, [from[0], from[1] - 0.05, from[2]], [0.45, 0.45, 0.45], "nhaClue", `${p.id}:${i}`, here);
+      World.thing(`Coi: ${label}`, [from[0], from[1] - 0.2, from[2]], [0.6, 0.6, 0.6], "nhaClue", `${p.id}:${i}`, here);
     });
   }
   if (World.ok) build();

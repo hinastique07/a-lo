@@ -319,7 +319,7 @@ function phoneApp(caseId = "") {
       <span class="grow"><b>${name}</b><span class="cut">${run.game.gone.includes(id) ? goneText(id) : role}</span></span><span class="round">${icon("phone")}</span></button></li>`;
   app(
     "Điện thoại",
-    `${run.momReady ? `<div class="card call-card">${avatar("me")}<span class="grow"><b>Mẹ</b><br>Gọi lúc 9 giờ tối</span>${button("mom", "Nghe máy", "", "main")}</div>` : ""}
+    `${run.momReady ? `<div class="card call-card">${avatar("me")}<span class="grow"><b>Mẹ</b><br>Rảnh thì gọi mẹ nha con</span>${button("mom", "Gọi mẹ", "", "main")}</div>` : ""}
      <p class="small">${about ? `Hỏi về chuyện của ${threadName(threadOf(about))}. ` : ""}Mỗi cuộc gọi hỏi chuyện mất một buổi. ${slotsText()}.</p>
      <h2>Người quen</h2><ul class="list">${PEOPLE_IDS.map((p) => row(p, people[p].name, people[p].role)).join("")}</ul>
      <h2>Nơi khác</h2><ul class="list">${Object.entries(places).map(([id, p]) => row(id, p.name, p.role)).join("")}</ul>

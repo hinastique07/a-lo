@@ -831,13 +831,14 @@ const World = (() => {
   function pick(point = middle) {
     if (me.ride) return null; // đang ngồi đu hay nằm võng thì khỏi bấm gì khác
     ray.setFromCamera(point, camera);
-    let best = null, near = 3.1;
+    let best = null, near = 3.1, rank = 3.1;
     for (const t of things) {
       if (!t.when()) continue;
       if (t.follow) t.area.setFromCenterAndSize(hitPoint.copy(t.follow.position).setY(t.high / 2), new THREE.Vector3(t.wide, t.high, t.wide)); // đồ vật biết đi
       if (!ray.ray.intersectBox(t.area, hitPoint)) continue;
       const d = t.area.containsPoint(camera.position) ? 0.1 : hitPoint.distanceTo(camera.position);
-      if (d < near) [best, near] = [t, d];
+      const score = t.act === "nhaClue" ? d - 2 : d; // manh mối đang cần tìm thì hơn cái tủ, cái bàn nằm cạnh nó
+      if (d < 3.1 && score < rank) [best, near, rank] = [t, d, score];
     }
     if (!best) return null;
     for (const s of solids) {

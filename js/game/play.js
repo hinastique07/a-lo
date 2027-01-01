@@ -260,7 +260,7 @@ function goalText() {
     return g.slots ? `Chuyện của ${name}: mở điện thoại, gọi hỏi ai đó rồi trả lời` : `Hết buổi để đi hỏi rồi. Mở điện thoại trả lời ${name}, rồi về giường ngủ`;
   }
   if (Story.goal()) return Story.goal() + how;
-  if (run.momReady) return `Mẹ gọi. Mở điện thoại nghe máy${how}`;
+  if (run.momReady && g.week > 1) return `Đầu tháng rồi. Mở điện thoại gọi mẹ${how}`; // tuần đầu vừa nói chuyện với mẹ tối qua
   if (Fair.goal()) return Fair.goal();
   if (g.mode === "long") return Stage.goal() || Stage.rest();
   if (g.classes) return `Tuần này còn ${g.classes} buổi học. ${Lessons.goal()}. Muốn lẹ thì mở điện thoại, vào Cổng trường`;

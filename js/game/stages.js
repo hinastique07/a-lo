@@ -447,7 +447,7 @@ const Stage = (() => {
     stageGo(id) {
       const t = here().tasks.find((x) => x.id === id);
       if (t.fair) return t.fair.includes(fairMonth(run.game)) ? Fair.actions.goFair() : toast(`Sự kiện này mở ở công viên bờ kênh, tháng ${t.fair.map(calendarMonth).join(" và tháng ")}. Tới lúc đó game sẽ báo.`);
-      if (id === "goime") return run.momReady ? phoneApp() : toast("Mẹ gọi vào tối đầu tháng. Thấy cuộc gọi thì nghe máy nha.");
+      if (id === "goime") return run.momReady ? phoneApp() : toast("Đầu tháng mẹ mới rảnh. Thấy mẹ nhắn thì gọi nha.");
       if (id === "quay" && !run.game.job) return Jobs.board();
       if (World.ok) return fade(id === "quay" ? "Tới chỗ làm" : t.go.split(",")[0], () => (closePhone(), World.goTo(id === "hoc" ? Lessons.spot() : id === "quay" ? Jobs.seat() : SPOT[id])));
       const flat = { chao: messagesApp, ban: contactsApp, hoc: portalApp, ve: () => act("ticket"), qua: () => act("giftMom"), abi: () => act("leaveAbi"), dan: () => act("poster"), hen: () => ask("", "Hẹn với ai?", [...Object.keys(PACT).filter((p) => !run.game.gone.includes(p) && !run.game.did.hen?.includes(p)).map((p) => ["pact", people[p].name, p]), ["stageLeave", "Để sau"]], "Câu hỏi bí mật") };

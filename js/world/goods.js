@@ -288,5 +288,45 @@ const Goods = (() => {
     return out;
   }
 
-  return { ITEMS, ART, SCREENS, PAPER, SLICK, LIT, item, only, put, rack, books, desk, monitor, keyboard, mouse, tower, headset, pens, mug, pad, till, binder, ream, sack, hang, bin, clock, calendar, award, socket, cooler, extinguisher, wad, incense, incenseBox, candle, ingot, pack, house, lantern, plane, stick, kit: { box, soft, cyl, lathe, pipe, ring } };
+  // Mỗi tờ giấy in đúng tựa của nó, mỗi màn hình hiện đúng thứ đang nói tới
+  function clue(kind, id, label) {
+    const art = (w, h, draw) => {
+      const c = document.createElement("canvas").getContext("2d");
+      Object.assign(c.canvas, { width: w, height: h }), draw(c, w, h);
+      const map = new THREE.CanvasTexture(c.canvas);
+      return (map.colorSpace = THREE.SRGBColorSpace), (map.anisotropy = 8), map;
+    };
+    const put = (c, text, x, y, wide, size, color) => Print.write(c, text, x, y, wide, size, { color });
+    const paper = (label) => art(256, 352, (c, w, h) => {
+      (c.fillStyle = "#fffdf4"), c.fillRect(0, 0, w, h), (c.fillStyle = "#c9242e"), c.fillRect(0, 0, w, 12);
+      const words = label.toUpperCase().split(" "), cut = Math.ceil(words.length / 2);
+      put(c, words.slice(0, cut).join(" "), w / 2, 48, w * 0.86, 32, "#25272a"), put(c, words.slice(cut).join(" "), w / 2, 84, w * 0.86, 32, "#25272a");
+      c.fillStyle = "#8a8f98";
+      for (let i = 0; i < 12; i++) c.fillRect(26, 120 + i * 16, 110 + ((i * 37) % 94), 5);
+      (c.strokeStyle = "#c9242e"), (c.lineWidth = 5), c.beginPath(), c.arc(w * 0.76, h * 0.9 - 6, 24, 0, 7), c.stroke();
+    });
+    const APPS = { suadt: ["NHẬN QUÀ", "24 GIỜ", "cho phép hết", "#c9242e"], nganhang: ["CÁN BỘ MINH", "47:12", "đừng tắt máy", "#2f8f55"], trasua: ["MÈO KIM CƯƠNG", "99 người", "đã rút tiền", "#7a4fb0"], vangma: ["THẦY", "hạn nặng lắm", "3 triệu thôi", "#b5742a"] };
+    const phone = ([name, big, small, color]) => art(192, 400, (c, w, h) => {
+      (c.fillStyle = "#f4f6fa"), c.fillRect(0, 0, w, h), (c.fillStyle = color), c.fillRect(0, 0, w, 92), put(c, name, w / 2, 56, w * 0.88, 30, "#ffffff");
+      (c.fillStyle = color), c.beginPath(), c.arc(w / 2, 158, 40, 0, 7), c.fill(), put(c, name[0], w / 2, 160, 60, 48, "#ffffff"), put(c, big, w / 2, 244, w * 0.88, 40, "#25272a"), put(c, small, w / 2, 288, w * 0.84, 26, "#5b616b");
+      (c.fillStyle = color), c.beginPath(), c.roundRect(24, 322, w - 48, 46, 23), c.fill();
+    });
+    const ginseng = () => art(320, 220, (c, w, h) => {
+      (c.fillStyle = "#a8201a"), c.fillRect(0, 0, w, h), (c.strokeStyle = "#f0c95c"), (c.lineWidth = 7), c.strokeRect(9, 9, w - 18, h - 18);
+      (c.strokeStyle = "#e9c48a"), (c.lineCap = "round");
+      for (const [q, x, y, x2, y2] of [[34, 76, 96, 78, 140], [13, 66, 138, 44, 186], [13, 88, 138, 112, 188], [9, 60, 108, 36, 124], [9, 94, 108, 120, 120], [7, 76, 150, 78, 192]]) (c.lineWidth = q), c.beginPath(), c.moveTo(x, y), c.lineTo(x2, y2), c.stroke();
+      (c.fillStyle = "#ffd34d"), c.beginPath(), [[48, 76], [44, 36], [62, 54], [76, 28], [90, 54], [108, 36], [104, 76]].forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))), c.fill();
+      put(c, "SÂM VƯƠNG", 214, 66, 178, 40, "#ffe08a"), put(c, "TRẺ LẠI", 214, 112, 170, 36, "#ffffff"), put(c, "20 TUỔI", 214, 150, 170, 36, "#ffffff"), put(c, "hạn dùng: còn lâu", 214, 190, 170, 20, "#ffd9a8");
+    });
+    const mat = (color, more) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, ...more });
+    const white = mat("#fffdf4"), black = mat("#15171c", { roughness: 0.25 }), red = mat("#a8201a");
+    const kinds = {
+      giay: (id, label) => new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.004, 0.21), [white, white, mat("#ffffff", { map: paper(label), roughness: 0.9 }), white, white, white]),
+      hop: () => { const face = mat("#ffffff", { map: ginseng() }); return new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.13, 0.07), [red, red, red, red, face, face]); },
+      may: (id) => { const map = phone(APPS[id] ?? APPS.suadt); return new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.011, 0.175), [black, black, mat("#ffffff", { map, emissive: "#ffffff", emissiveMap: map, emissiveIntensity: 0.45 }), black, black, black]); },
+    };
+    return kinds[kind](id, label);
+  }
+
+  return { clue, ITEMS, ART, SCREENS, PAPER, SLICK, LIT, item, only, put, rack, books, desk, monitor, keyboard, mouse, tower, headset, pens, mug, pad, till, binder, ream, sack, hang, bin, clock, calendar, award, socket, cooler, extinguisher, wad, incense, incenseBox, candle, ingot, pack, house, lantern, plane, stick, kit: { box, soft, cyl, lathe, pipe, ring } };
 })();
