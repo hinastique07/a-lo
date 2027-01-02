@@ -252,7 +252,8 @@ if (World.ok) (() => {
   const racket = (q) => (m) => { m.add(gloss(q), new THREE.TorusGeometry(0.11, 0.008, 10, 36).scale(0.88, 1.15, 1), place(0, 0.38, 0)), m.add(M.inox, new THREE.CylinderGeometry(0.005, 0.005, 0.22, 10), place(0, 0.15, 0)), m.add(M.than, new THREE.CylinderGeometry(0.013, 0.014, 0.16, 12), place(0, -0.03, 0)); for (let i = -4; i < 5; i++) m.rod(M.trang, [i * 0.02, 0.38 - Math.sqrt(1 - (i / 5) ** 2) * 0.12, 0], [i * 0.02, 0.38 + Math.sqrt(1 - (i / 5) ** 2) * 0.12, 0], 0.0012, 4), m.rod(M.trang, [-Math.sqrt(1 - (i / 5) ** 2) * 0.095, 0.38 + i * 0.025, 0], [Math.sqrt(1 - (i / 5) ** 2) * 0.095, 0.38 + i * 0.025, 0], 0.0012, 4); };
   const shuttle = (m) => { m.ball(M.trang, 0, 0, 0, 0.026); for (let i = 0; i < 10; i++) { const a = (i / 10) * PI * 2; m.add(M.trang, new THREE.BoxGeometry(0.018, 0.075, 0.002), place(Math.sin(a) * 0.028, 0.05, Math.cos(a) * 0.028, 0.3 * Math.cos(a), a, -0.3 * Math.sin(a))); } };
   const feather = (m) => { m.add(M.than, new THREE.CylinderGeometry(0.026, 0.026, 0.014, 20), place(0, 0, 0)), m.add(M.do, new THREE.CylinderGeometry(0.02, 0.024, 0.01, 20), place(0, 0.012, 0)); for (let i = 0; i < 4; i++) { const a = i * 1.57; m.add(cloth(i % 2 ? "#ff8ab0" : "#ffffff"), new THREE.BoxGeometry(0.03, 0.12, 0.003), place(Math.sin(a) * 0.02, 0.08, Math.cos(a) * 0.02, 0.22 * Math.cos(a), a, -0.22 * Math.sin(a))); } };
-  const shoe = (m) => (m.add(cloth("#3f5f8f"), new THREE.CapsuleGeometry(0.062, 0.34, 6, 16), place(0, 0.24, 0)), m.add(matte("#f3f1ea"), new THREE.SphereGeometry(0.07, 20, 14).scale(0.85, 0.62, 1.9), place(0, 0, -0.06)), m.add(matte("#d8453f"), new THREE.SphereGeometry(0.07, 20, 8).scale(0.88, 0.28, 1.94), place(0, -0.03, -0.06)));
+  const sole = (m) => (m.add(matte("#f3f1ea"), new THREE.SphereGeometry(0.07, 20, 14).scale(0.85, 0.62, 1.9), place(0, 0, -0.06)), m.add(matte("#d8453f"), new THREE.SphereGeometry(0.07, 20, 8).scale(0.88, 0.28, 1.94), place(0, -0.03, -0.06)));
+  const shoe = (m) => (m.add(cloth("#3f5f8f"), new THREE.CapsuleGeometry(0.062, 0.34, 6, 16), place(0, 0.24, 0)), sole(m));
   // Vợt với banh để sẵn trên hai cái bàn, có người chơi thì cầm lên
   const sets = [[8.4, 0.784, 71.2, 0], [-29.2, 0.768, -74.2, PI / 2]].map(([x, y, z, turn]) => { const g = group((m) => { for (const [a, b, q] of [[-0.9, 0.3, "#c9303a"], [0.95, -0.35, "#25272a"]]) m.add(gloss(q), new THREE.CylinderGeometry(0.08, 0.08, 0.012, 28), place(a, 0.006, b)), m.box(M.goSang, a + 0.11, 0, b, 0.1, 0.016, 0.028); m.ball(gloss("#ff8a2e"), 0.4, 0.02, 0.2, 0.02); }, x, y, z, 24); return (g.rotation.y = turn), g; });
   const lay = (on) => sets.forEach((g) => ((g.userData.gone = !on), (g.visible = on)));
@@ -392,12 +393,14 @@ if (World.ok) (() => {
 
   const LANE = -84.5, deck = group((m) => { m.add(gloss("#e0762f"), new THREE.BoxGeometry(0.62, 0.02, 0.21), place(0, 0.08, 0)); for (const q of [-1, 1]) m.add(gloss("#e0762f"), new THREE.CylinderGeometry(0.105, 0.105, 0.02, 24, 1, false, q > 0 ? 0 : PI, PI), place(q * 0.31, 0.08, 0)), m.box(M.than, q * 0.02, 0.0905, 0, 0.6, 0.002, 0.19); for (const a of [-0.24, 0.24]) { m.box(M.inox, a, 0.05, 0, 0.05, 0.02, 0.14); for (const b of [-0.085, 0.085]) m.add(M.trang, new THREE.CylinderGeometry(0.028, 0.028, 0.03, 16).rotateX(PI / 2), place(a, 0.028, b)); } }, 13.4, 0.42, -79.02);
   // Đôi giày đứng trên ván, chỉ hiện lúc đang chơi
-  const feet = [-0.19, 0.17].map((x) => { const g = group(shoe, x, 0.145, 0.03, 0); return deck.add(g), (g.visible = false), g; });
+  const feet = [-0.19, 0.17].map((x) => { const g = group(sole, x, 0.145, 0.03, 0); return deck.add(g), (g.visible = false), g; });
+  // Ống quần: một đầu dính giày, đầu kia chạy về phía mình, khuất dưới mép màn hình
+  const legs = feet.map(() => { const g = group((m) => m.add(cloth("#3f5f8f"), new THREE.CylinderGeometry(0.095, 0.062, 1, 20, 1, true), place(0, 0.5, 0)), 0, -9, 0, 0); return (g.visible = false), g; }), ankle = new THREE.Vector3(), hip = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const DOC = { 1: { x: 17, long: 2.4, h: 1.3 }, [-1]: { x: 11, long: 2, h: 1 } }, curve = (x) => { const side = x > 14 ? 1 : -1, q = DOC[side], u = (x - q.x) * side; if (u <= 0) return [0, 0]; const a = Math.asin(Math.min(1, (u / q.long) * Math.sin(1.1))), c = 1 - Math.cos(1.1); return [(q.h * (1 - Math.cos(a))) / c, side * Math.atan((q.h * Math.sin(1.1) * Math.tan(a)) / (c * q.long))]; };
   MINI_GAMES.truotvan = {
     name: "Trượt ván", button: "Đẩy, xoay",
     how: [[[["Space", "␣"]], "dưới đất thì bấm để đẩy chân", "Dưới đất: bấm để đẩy chân"], [[["Space", "␣"]], "trên không thì giữ để xoay, thả khi ván nằm ngang", "Trên không: giữ để xoay"]],
-    start(s) { Object.assign(s, { x: 12, v: 1.6, air: null, turn: 0, base: 0, pts: 0, left: 45, falls: 0, push: 9, lean: 0, look: 0 }), feet.forEach((g) => (g.visible = true)), this.hud(s); },
+    start(s) { Object.assign(s, { x: 12, v: 1.6, air: null, turn: 0, base: 0, pts: 0, left: 45, falls: 0, push: 9, lean: 0, look: 0 }), [...feet, ...legs].forEach((g) => (g.visible = true)), this.hud(s); },
     hud(s) { score(`${s.pts} điểm, còn ${Math.ceil(Math.max(0, s.left))} giây`); },
     press(s) { if (!s.air && !s.down && s.push > 0.42 && curve(s.x)[0] < 0.12) (s.push = 0), (s.v = clamp(s.v + Math.sign(s.v || 1) * 1.05, -6.6, 6.6)), play("step"), spray(s.x, 0.05, LANE + 0.2, "bui"); },
     step(s, dt, I) {
@@ -435,9 +438,15 @@ if (World.ok) (() => {
       // Đứng ngang trên ván, mặt nhìn vô bức tường vẽ, đầu xoay theo hướng chạy
       s.look = mix(s.look, s.down ? 0 : clamp(s.v * 0.16, -0.75, 0.75), 1 - Math.exp(-dt * 3.2)), (s.lean = mix(s.lean, slope, 1 - Math.exp(-dt * 7)));
       const tall = 1.25 - swing(s.push / 0.4) * 0.12 - fell * 0.95, ex = s.x - Math.sin(s.lean) * tall * 0.55, ey = y + Math.cos(s.lean * 0.55) * tall + 0.06, turn = (s.air ? s.turn : 0) + s.look;
+      deck.updateWorldMatrix(true, true);
+      legs.forEach((g, i) => {
+        const w = i ? 0.1 : -0.1;
+        hip.set(ex - Math.sin(turn) * 0.62 + Math.cos(turn) * w, ey - 0.62, LANE + 0.05 + Math.cos(turn) * 0.62 + Math.sin(turn) * w).sub(feet[i].getWorldPosition(ankle));
+        g.position.copy(ankle), (g.scale.y = hip.length()), g.quaternion.setFromUnitVectors(UP, hip.normalize());
+      });
       return { eye: [ex - Math.sin(turn) * 0.75, ey, LANE + 0.05 + Math.cos(turn) * 0.75], at: [ex + Math.sin(turn) * 3, ey - 1.75 + fell * 1.5, LANE - Math.cos(turn) * 3], roll: -s.lean * 0.4 + fell * 0.5, zoom: 1.08 };
     },
-    end(s) { feet.forEach((g) => (g.visible = false)), deck.rotation.set(0, 0, 0), deck.position.set(13.4, 0.42, -79.02), (s.exit = [clamp(s.x, 11.4, 16.6), LANE, 0]); },
+    end(s) { [...feet, ...legs].forEach((g) => (g.visible = false)), deck.rotation.set(0, 0, 0), deck.position.set(13.4, 0.42, -79.02), (s.exit = [clamp(s.x, 11.4, 16.6), LANE, 0]); },
   };
 
   // ---------- Gắp thú ----------

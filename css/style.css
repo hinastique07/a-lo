@@ -1214,7 +1214,7 @@ body.on-shift #murmur, body.on-shift:has(#talk:not([hidden])) .toast { top: calc
 .tro > .btn { width: 100%; margin-top: 8px; }
 
 /* ---------- Trò chơi nhỏ (bắn bi, xích đu, đánh đàn...) ---------- */
-.on-mini :is(#aim, #use, #keys, #goal, #stick, #jump, #sit, #call, #take, #guide, .quest) { visibility: hidden !important; }
+.on-mini :is(#aim, #use, #keys, #goal, #stick, #jump, #sit, #call, #take, #guide, #banners, .quest) { visibility: hidden !important; }
 #mini { position: fixed; inset: 0; z-index: 6; color: #fff; text-align: center; text-shadow: 0 1px 3px rgb(0 0 0 / 0.75); pointer-events: none; }
 #mini > * { position: absolute; left: 50%; transform: translateX(-50%); }
 #mini button { pointer-events: auto; }
@@ -1249,3 +1249,9 @@ body.on-shift #murmur, body.on-shift:has(#talk:not([hidden])) .toast { top: calc
 #mini .thumbs button { width: 92px; height: 92px; padding: 6px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.92); color: var(--muc); font-weight: 600; line-height: 1.2; touch-action: none; user-select: none; }
 #mini .thumbs .main { background: var(--den); }
 .touch #mini .quit { left: 18px; right: auto; padding: 4px 18px; }
+@media (max-width: 600px) { /* cầm dọc: bảng điểm xuống dưới số tiền, lời chỉ dẫn né nút Nghỉ */
+  #mini header { top: calc(100px + env(safe-area-inset-top)); width: 88vw; }
+  .touch #mini footer { left: 100px; right: 12px; width: auto; transform: none; }
+  .touch #mini .k { white-space: normal; }
+  .touch #mini .thumbs { bottom: calc(132px + env(safe-area-inset-bottom)); }
+}

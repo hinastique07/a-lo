@@ -352,7 +352,7 @@ if (World.ok) (() => {
     step(s, dt, I) {
       s.x = clamp(s.x + I.x * 0.75, 0.06, 0.94), (s.hurt = Math.max(0, s.hurt - dt));
       const fast = 0.3 + s.t * 0.011;
-      if (!s.over && (s.next -= dt) < 0) (s.next = Math.max(0.26, 0.8 - s.t * 0.014)), s.list.push({ x: rand(0.06, 0.94), y: -0.1, bad: Math.random() < 0.45, v: rand(0.85, 1.25), w: rand(0, 6), word: ["BẤM NHẬN QUÀ", "KHÓA TÀI KHOẢN", "GỬI MÃ OTP", "TRÚNG XE", "VAY NÓNG"][Math.floor(Math.random() * 5)] });
+      if (!s.over && (s.next -= dt) < 0) (s.next = Math.max(0.26, 0.8 - s.t * 0.014)), s.list.push({ x: rand(0.11, 0.89), y: -0.1, bad: Math.random() < 0.45, v: rand(0.85, 1.25), w: rand(0, 6), word: ["BẤM NHẬN QUÀ", "KHÓA TÀI KHOẢN", "GỬI MÃ OTP", "TRÚNG XE", "VAY NÓNG"][Math.floor(Math.random() * 5)] });
       for (const q of s.list) {
         q.y += q.v * fast * dt;
         if (q.done || q.y < 0.83 || q.y > 0.95 || Math.abs(q.x - s.x) > 0.095) continue;
@@ -369,11 +369,11 @@ if (World.ok) (() => {
         if (q.bad) (c.fillStyle = "#fff"), (c.font = "700 17px system-ui"), c.fillText(Lang.t?.(q.word) ?? q.word, x, y); else (c.strokeStyle = "#2f78c4"), (c.lineWidth = 3), c.beginPath(), c.moveTo(x - 24, y - 13), c.lineTo(x, y + 4), c.lineTo(x + 24, y - 13), c.stroke();
       }
       (c.fillStyle = "#ffb400"), c.beginPath(), c.roundRect(s.x * W - 48, H * 0.9, 96, 26, 8), c.fill(), (c.fillStyle = INK), c.fillRect(s.x * W - 38, H * 0.9 + 6, 76, 5), (skin.needsUpdate = true);
-      return { eye: [x + 0.56, y + 0.07, s.z], at: [x, y - 0.01, s.z], zoom: 0.95 };
+      return { eye: [x + Math.max(0.44, 0.34 / World.camera.aspect), y + 0.05, s.z], at: [x, y - 0.01, s.z], zoom: 0.95 };
     },
   });
   MINI_GAMES.maytinh = inbox(-17.368, 1.099, [94.26, 95.56, 96.86]);
-  MINI_GAMES.choinet = inbox(20.63, 1.089, [52.9, 53.9, 54.9, 55.9]);
+  MINI_GAMES.choinet = inbox(20.822, 1.089, [52.9, 53.9, 54.9, 55.9]);
 
   // ---------- Ngồi chòi: ngồi thật, ngó quanh, rải đồ ăn cho cá ----------
 
