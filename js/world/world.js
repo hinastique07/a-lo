@@ -691,6 +691,11 @@ const World = (() => {
     if (mode === "film" && pos.z > 25) pos.z = 12, pos.x = 0.35; // đang quay phim thì cô đứng xa ra, kẻo che mất Abi
     if (pos.z > (mode === "tour" ? 25 : mode === "film" ? 20 : 30.5)) p.way = -1;
     if (pos.z < 7.5) p.way = 1;
+    // Có người đang nhảy lò cò giữa hẻm thì cô né ra hai đầu
+    if (driver && Math.hypot(me.x, me.z - 24) < 3) {
+      if (pos.z > 18 && pos.z < 27) pos.z = 12, pos.x = 0.35;
+      if (pos.z > 27 && pos.z < 27.6) p.way = 1; else if (pos.z > 16 && pos.z <= 18) p.way = -1;
+    }
     const reach = (x, z) => { const a = p.g.rotation.y, dx = x - pos.x, dz = z - pos.z; return Math.hypot(dx - Math.sin(a) * 0.95, dz - Math.cos(a) * 0.95); }; // xa đầu xe bao nhiêu
     // Dừng khi khách lại gần, và phải ra xa hơn hẳn mới đi tiếp. Hai mốc khác nhau thì không bị đi dừng đi dừng
     const far = mode === "walk" ? Math.hypot(me.x - pos.x, me.z - pos.z) : 9;
@@ -1096,6 +1101,21 @@ const World = (() => {
   }
   const GET_OFF = { label: "Xuống xe", act: "bikeOff", arg: "", when: () => true, area: new THREE.Box3() };
 
+  // ---------- Nhường máy quay cho trò chơi nhỏ ----------
+
+  let driver = null, driveZoom = 1;
+  const drive = (fn) => ((driver = fn), (me.vx = me.vz = 0));
+  // Đặt người chơi xuống chỗ trống gần nhất
+  function put(x, z, yaw = me.yaw, pitch = me.pitch) {
+    Object.assign(me, { y: 0, vy: 0, lift: 0, vx: 0, vz: 0 });
+    const spots = [[x, z]];
+    for (const r of [0.25, 0.5, 0.8, 1.2, 1.7]) for (let a = 0; a < 6.2; a += 0.785) spots.push([x + Math.cos(a) * r, z + Math.sin(a) * r]);
+    const [a, b] = spots.find(([p, q]) => !blocked(p, q)) ?? [me.x, me.z];
+    Object.assign(me, { x: a, z: b, yaw, pitch });
+  }
+  // Chỗ con mắt khi đứng thường, để máy quay trả về cho êm
+  const stand = (o) => (o.position.set(me.x, me.eye + me.lift - crouch + incline(me.x, me.z), me.z), (o.rotation.order = "YXZ"), o.rotation.set(me.pitch, me.yaw, 0), o);
+
   // ---------- Nằm võng ----------
   const TOWN = alley.street.town.out;
   function ride(kind, seat = 0) {
@@ -1491,7 +1511,7 @@ const World = (() => {
     const line = (points) => (typeof points === "function" ? { getPoint: (k, out) => out.set(...points(k)) } : new THREE.CatmullRomCurve3((points.length < 2 ? [points[0], points[0]] : points).map((p) => new THREE.Vector3(...p))));
     return new Promise((done) => {
       const mine = (points, s) => (Array.isArray(points) && Array.isArray(s.cam) && room04(s.cam[0][0], s.cam[0][2]) ? points.map(([x, y, z]) => [x + home.x, y, z + home.z]) : points); // cảnh trong phòng thì quay đúng phòng đang ở
-      reel = { shots: shots.map((s) => ({ ...s, cam: line(mine(s.cam, s)), at: line(mine(s.at, s)) })), i: -1, left: 0, onShot, done, back: mode };
+      reel = { shots: shots.map((s) => ({ ...s, cam: line(mine(s.cam, s)), at: line(mine(s.at, s)) })), i: -1, left: 0, onShot, done, back: reel?.back ?? mode };
       watching = null;
       mode = "film";
     });
@@ -1542,6 +1562,8 @@ const World = (() => {
       const a = Math.sin(t * 0.13) * 0.55;
       camera.position.set(Math.sin(a) * 1.75, 1.66 + Math.sin(t * 0.19) * 0.12, 28.9 + Math.cos(a) * 3.1);
       camera.lookAt(0, 0.92, 28.9);
+    } else if (driver) {
+      driveZoom = driver(calm) ?? 1;
     } else {
       if (me.ride) rideOn(free ? calm : 0);
       else if (me.knock) fly(calm);
@@ -1564,6 +1586,7 @@ const World = (() => {
       camera.position.set(me.x, me.eye + me.lift - crouch + Math.sin(me.bob) ** 2 * 0.014, me.z); // sin² lên xuống tròn, không nảy cục như |sin|
       camera.position.y += (me.air ?? 0) + incline(me.x, me.z);
       camera.rotation.set(me.pitch + (me.sway ?? 0), me.yaw, (me.air ?? 0) * 0.4 + (me.lean ?? 0));
+      camera.rotation.x -= moves.nod; // với tay thì cái đầu cũng chúi theo một chút
       if (me.shift) {
         // Đang đu, đang tuột, đang nhún: người dời khỏi chỗ đứng một lúc rồi trả về
         const [x, y, z, lean, roll] = me.shift;
@@ -1580,7 +1603,7 @@ const World = (() => {
         camera.rotation.z += Math.sin(k * 2.6) * 0.3 + k * 0.22;
       }
     }
-    if (mode !== "film") zoom += ((watching ? 0.8 : mode === "tour" ? 0.72 : 1) - zoom) * Math.min(1, calm * 5);
+    if (mode !== "film") zoom += ((watching ? 0.8 : mode === "tour" ? 0.72 : driver ? driveZoom : 1) - zoom) * Math.min(1, calm * 5);
     const fov = (camera.aspect < 1 ? 80 : 66) * zoom;
     if (Math.abs(fov - camera.fov) > 0.02) (camera.fov = fov), camera.updateProjectionMatrix();
     if (mode !== "film") soft += (((watching && !watching.shock) || document.body.classList.contains("phone-on") ? 0.9 : 0) - soft) * Math.min(1, calm * 6);
@@ -1644,7 +1667,7 @@ const World = (() => {
     if (here !== place) onPlace((place = here));
     // Tính bóng theo giây chứ không theo khung hình, để màn 144 Hz không phải làm gấp đôi màn 60 Hz
     if (t - lastShadow > shadowGap && sun.intensity > 0.6) (lastShadow = t), (renderer.shadowMap.needsUpdate = true);
-    const next = free && mode === "walk" ? pick() : null;
+    const next = free && mode === "walk" && !driver ? pick() : null;
     if (next !== aimed) onAim((aimed = next));
   }
 
@@ -1759,7 +1782,7 @@ const World = (() => {
       if (hit) Object.assign(dog, { petZone: hit.zone, petSide: hit.side ?? dog.petSide, stroke: 1.5 });
       return hit?.zone ?? null;
     },
-    ride, wardrobe, isUp, passers,
+    ride, drive, put, stand, wardrobe, isUp, passers,
     // Người đi đường đứng lại nói với bạn mấy giây
     stopFor(id, seconds) { cast[id].chat = clock + seconds; },
     dogWear(kind) { dog.wear(kind); },

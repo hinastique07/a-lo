@@ -24,7 +24,8 @@ function sendHome(id) {
 
 const phoneIsOn = () => document.body.classList.contains("phone-on");
 const isTalking = () => !talkEl.hidden;
-const canWalk = () => !!run && !Film.on && !isPaused() && !phoneIsOn() && !isTalking() && !Fair.showing && !fadeEl.classList.contains("on");
+// mini: đang chơi trò nhỏ thì không đi được, nhưng vẫn khóa chuột và tạm dừng được
+const canWalk = (mini) => !!run && !Film.on && (mini === true || !Mini.on) && !isPaused() && !phoneIsOn() && !isTalking() && !Fair.showing && !fadeEl.classList.contains("on");
 
 function openPhone() {
   if (!phoneIsOn()) Fun.hush(); // mở máy lên thì cất câu đang nói dở, khỏi che màn hình
@@ -42,7 +43,7 @@ function closePhone() {
 }
 // Xin chuột thô (unadjustedMovement) để Windows khỏi tăng tốc chuột làm camera giật. Máy không có thì xin kiểu thường.
 function lockMouse(again = true) {
-  if (isTouch || !canWalk() || document.pointerLockElement) return;
+  if (isTouch || !canWalk(true) || document.pointerLockElement) return;
   worldEl.requestPointerLock?.({ unadjustedMovement: true })?.catch?.((e) => {
     if (e.name === "NotSupportedError") worldEl.requestPointerLock()?.catch?.(() => {});
     else if (again) setTimeout(lockMouse, 1300, false); // vừa bấm Esc xong thì Chrome bắt chờ hơn một giây
@@ -84,9 +85,9 @@ pauseEl.addEventListener("close", () => {
 document.addEventListener("pointerlockchange", () => {
   document.body.classList.remove("freed");
   if (document.pointerLockElement) return void (freed = false);
-  if (!canWalk()) return; // game tự thả chuột để mở điện thoại hay nói chuyện
+  if (!canWalk(true)) return; // game tự thả chuột để mở điện thoại hay nói chuyện
   setTimeout(() => {
-    if (document.pointerLockElement || !canWalk()) return;
+    if (document.pointerLockElement || !canWalk(true)) return;
     if (!freed && document.hasFocus()) return pause();
     freed = true;
     document.body.classList.add("freed");
@@ -97,7 +98,7 @@ let freed = false;
 addEventListener("mousedown", (e) => {
   if (e.button !== 1 || !run) return;
   e.preventDefault(); // không thì trình duyệt bật kiểu cuộn trang bằng chuột giữa
-  if (!canWalk() || isPaused()) return;
+  if (!canWalk(true) || isPaused()) return;
   if (!document.pointerLockElement) return lockMouse();
   freed = true;
   document.exitPointerLock();
@@ -390,12 +391,15 @@ function setAim(thing) {
   aimed = thing;
   useEl.hidden = !thing;
   useEl.classList.toggle("low", thing?.act === "bikeOff"); // đang đạp xe thì nút nằm dưới, khỏi che đường
-  if (thing) useEl.innerHTML = `${isTouch ? "" : "<kbd>E</kbd>"}${typeof thing.label === "function" ? thing.label() : thing.label}`;
+  if (thing) useEl.innerHTML = `${isTouch ? "" : "<kbd>E</kbd>"}${World.moves.closing(thing) || (typeof thing.label === "function" ? thing.label() : thing.label)}`;
 }
 function use(thing = aimed) {
   if (!thing || !canWalk()) return;
+  if (Mini.has(thing)) return Mini.start(thing);
+  const shut = World.moves.closing(thing);
   World.moves.play(thing);
-  act(thing.act, thing.arg);
+  if (!shut) act(thing.act, thing.arg);
+  if (aimed === thing) setAim(thing); // mở rồi thì nút đổi thành đóng
 }
 
 if (World.ok) {

@@ -149,8 +149,7 @@ function buildDoDac({ kit, sign, H, bench, stool, plant, motorbike, thing }) {
     for (const a of [-1, 1]) for (const b of [-1, 1]) T.box(M.goToi, a * 0.56, 0, b * 0.28, 0.09, 0.72, 0.09);
     T.box(field, 0, 0.72, 0, 1.2, 0.03, 0.66), T.box(M.trang, 0, 0.751, 0, 0.012, 0.002, 0.64), T.add(M.trang, new THREE.TorusGeometry(0.1, 0.006, 4, 28), 0, 0.752, 0, PI / 2);
     for (const s of [-1, 1]) T.box(M.goSang, 0, 0.68, s * 0.345, 1.3, 0.22, 0.04), T.box(M.goSang, s * 0.63, 0.68, 0, 0.04, 0.22, 0.7), T.box(M.than, s * 0.609, 0.752, 0, 0.004, 0.09, 0.22), T.box(M.trang, s * 0.63, 0.9, 0, 0.05, 0.01, 0.3);
-    for (let i = 0; i < 6; i++) { const u = -0.5 + i * 0.2, way = i % 2 ? 1 : -1, n = [1, 3, 3, 3, 3, 1][i], m = gloss(i % 2 ? "#2f78c4" : "#d8453f"); T.rod(M.inox, [u, 0.87, -0.5], [u, 0.87, 0.5], 0.008, 8), T.rod(M.than, [u, 0.87, way * 0.5], [u, 0.87, way * 0.6], 0.018, 10); for (let k = 0; k < n; k++) { const d = (k - (n - 1) / 2) * 0.19; T.box(m, u, 0.775, d, 0.03, 0.12, 0.045), T.ball(cloth("#e8b48a"), u, 0.92, d, 0.024); } }
-    T.ball(M.trang, 0.08, 0.77, 0.06, 0.018), T.wall(0, 0, 0, 1.3, 0.9, 0.8);
+    T.wall(0, 0, 0, 1.3, 0.9, 0.8);
     thing("Xoay bi lắc", [20.1, 0.72, 65.6], [1.2, 0.26, 1.2], "bilac");
 
     // Lưng dãy tiệm: kệ cây con, phuy nước, đống củi, sọt trái cây
@@ -171,7 +170,7 @@ function buildDoDac({ kit, sign, H, bench, stool, plant, motorbike, thing }) {
     const T = H.frame(-29.2, -74.2, EAST_), top = gloss("#1f6a8a");
     T.box(top, 0, 0.73, 0, 2.5, 0.035, 1.35); for (const s of [-1, 1]) T.box(M.trang, 0, 0.766, s * 0.665, 2.5, 0.002, 0.02), T.box(M.trang, s * 1.24, 0.766, 0, 0.02, 0.002, 1.35), T.box(M.sat, s * 0.85, 0.02, 0, 0.05, 0.7, 0.05), T.box(M.sat, s * 0.85, 0, 0, 0.07, 0.04, 1.1), T.box(M.sat, s * 0.85, 0.66, 0, 0.05, 0.06, 1.1), T.rod(M.sat, [0, 0.76, s * 0.74], [0, 0.93, s * 0.74], 0.01, 6);
     T.box(M.trang, 0, 0.766, 0, 2.5, 0.002, 0.01), T.box(M.trang, 0, 0.91, 0, 0.012, 0.02, 1.48); for (let i = 0; i < 30; i++) T.rod(M.than, [0, 0.77, -0.72 + i * 0.0497], [0, 0.915, -0.72 + i * 0.0497], 0.0025, 4); for (let y = 0.79; y < 0.91; y += 0.03) T.rod(M.than, [0, y, -0.73], [0, y, 0.73], 0.0025, 4);
-    for (const [u, d, q] of [[-0.95, 0.35, "#c2353c"], [0.9, -0.3, "#25272a"]]) T.add(gloss(q), cyl(0.078, 0.078, 0.012, 0, 0, 0, 24), u, 0.768, d), T.box(M.goSang, u + 0.11, 0.768, d, 0.1, 0.018, 0.026); T.ball(c("#f59a3a"), 0.7, 0.787, 0.2, 0.02), T.wall(0, 0, 0, 2.5, 0.8, 1.35);
+    T.wall(0, 0, 0, 2.5, 0.8, 1.35);
     thing("Đánh bóng bàn", [-29.2, 0.7, -74.2], [1.4, 0.3, 2.5], "bongban");
 
     // Ngày dọn trọ: ba gác chở nệm, quạt, nồi cơm, thùng đồ

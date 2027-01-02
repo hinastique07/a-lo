@@ -306,12 +306,10 @@ function buildCho(scene, { kit, sign, H, shop, room, FIT, T, bench, shadeTree, s
     for (const s of [-1, 1]) box(M.goToi, gx + s * 0.6, 0.7, gz, 0.08, 1.35, 0.08), add(M.ngoi ?? M.tonDo, new THREE.BoxGeometry(1.7, 0.05, 0.72), place(gx, 2.16, gz + s * 0.28, s * 0.62));
     rod(M.goToi, [gx - 0.6, 1.72, gz], [gx + 0.6, 1.72, gz], 0.045, 10), rod(M.giay, [gx, 1.7, gz], [gx, 1.06, gz], 0.009, 5), tube(M.go, gx, 0.86, gz, 0.13, 0.1, 0.2, { sides: 16 }), add(M.sat, new THREE.TorusGeometry(0.12, 0.007, 5, 18, PI), place(gx, 1.04, gz)), wall(gx, 0, gz, 1.3, 1.9, 1.3);
     thing("Ngó xuống giếng", [gx, 0.3, gz], [1.4, 1.1, 1.4], "gieng");
-    // Xe thú nhún hình con gà, máy bỏ xu
+    // Xe thú nhún hình con gà, máy bỏ xu. Con gà biết nhún nằm ở js/game/games.js
     const [kx, kz] = [16.6, 16.4];
-    box(gloss("#c2353c"), kx, 0, kz, 1.1, 0.24, 0.6), box(gloss("#eab63a"), kx, 0.24, kz, 1.0, 0.03, 0.5), tube(M.sat, kx, 0.27, kz, 0.07, 0.1, 0.16), add(gloss("#f3f1ea"), new THREE.SphereGeometry(0.32, 26, 18).scale(1.3, 0.9, 0.85), place(kx, 0.72, kz)), add(gloss("#f3f1ea"), new THREE.SphereGeometry(0.17, 22, 16).scale(1, 1.25, 1), place(kx + 0.4, 1.06, kz)), add(gloss("#eab63a"), new THREE.ConeGeometry(0.06, 0.16, 12), place(kx + 0.61, 1.05, kz, 0, 0, -PI / 2));
-    for (let i = 0; i < 3; i++) ball(gloss("#d8352b"), kx + 0.33 + i * 0.08, 1.28 - Math.abs(i - 1) * 0.03, kz, 0.055), add(gloss(["#2f78c4", "#48a35b", "#d8352b"][i]), new THREE.SphereGeometry(0.1, 14, 10).scale(1.8, 0.7, 0.4), place(kx - 0.46, 0.84 + i * 0.07, kz + (i - 1) * 0.08, 0, 0, -0.7));
-    for (const s of [-1, 1]) ball(M.than, kx + 0.51, 1.12, kz + s * 0.12, 0.028), add(gloss("#eab63a"), new THREE.SphereGeometry(0.2, 16, 12).scale(1.1, 0.7, 0.3), place(kx - 0.05, 0.76, kz + s * 0.27)), rod(M.inox, [kx + 0.28, 0.98, kz], [kx + 0.28, 0.98, kz + s * 0.25], 0.016, 8);
-    box(gloss("#a8242c"), kx, 0.98, kz, 0.3, 0.05, 0.24), box(gloss("#2f78c4"), kx - 0.85, 0, kz, 0.24, 0.92, 0.24), sign([["2K", 1]], kx - 0.85, 0.7, kz + 0.125, 0.2, 0.16, SOUTH, { bg: "#ffe36a", fg: "#a8242c", lit: false, frame: false }), wall(kx - 0.1, 0, kz, 1.7, 1.2, 0.62);
+    box(gloss("#c2353c"), kx, 0, kz, 1.1, 0.24, 0.6), box(gloss("#eab63a"), kx, 0.24, kz, 1.0, 0.03, 0.5), tube(M.sat, kx, 0.27, kz, 0.07, 0.1, 0.16);
+    box(gloss("#2f78c4"), kx - 0.85, 0, kz, 0.24, 0.92, 0.24), sign([["2K", 1]], kx - 0.85, 0.7, kz + 0.125, 0.2, 0.16, SOUTH, { bg: "#ffe36a", fg: "#a8242c", lit: false, frame: false }), wall(kx - 0.1, 0, kz, 1.7, 1.2, 0.62);
     thing("Cưỡi gà nhún 2K", [kx, 0.2, kz], [1.5, 1.1, 0.7], "xethu");
     // Sân cầu lông kẻ vạch, lưới thật
     const [cx, cz, w, d] = [17.6, 27.6, 11.4, 4.6], green = dye("matte", "#3f8f6f"), ln = c("#f6f4ea");

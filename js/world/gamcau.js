@@ -192,7 +192,6 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     // Chỗ bắn bi: vòng phấn, mấy viên bi, một viên lăn ra ngoài
     box(brick, 29.4, -0.09, 75.3, 3.4, 0.1, 4.4);
     for (const r of [0.75, 0.32]) add(c("#ffffff"), new THREE.TorusGeometry(r, 0.014, 5, 48), place(29.4, 0.012, 75.2, PI / 2).scale(new THREE.Vector3(1, 1, 0.3)));
-    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? 0.1 + i * 0.09 : 0; ball(gloss(["#2f78c4", "#d8453f", "#48a35b", "#ffd45c", "#8d5bb0"][i % 5]), 29.4 + Math.cos(a) * r, 0.036, 75.2 + Math.sin(a) * r, 0.028); }
     thing("Bắn bi", [29.4, 0, 75.2], [1.7, 0.25, 1.7], "banbi");
     sign([["TÀU QUA GẦM TRỜI", 1.1], ["Rung nhà một phút, khỏi mua ghế mát xa", 0.7]], 33.6, 1.5, 72.6, 1.7, 0.56, WEST_, { bg: "#eab63a", fg: "#25272a", lit: false });
     for (const q of [-0.7, 0.7]) rod(M.sat, [33.64, 0, 72.6 + q], [33.64, 1.8, 72.6 + q], 0.03);
@@ -227,6 +226,9 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     box(M.sat, 40.95, 0.02, at - 0.17, 1.02, 2.12, 0.05), box(M.xanhNhua, 40.95, 0.05, at - 0.2, 0.9, 2.02, 0.05), ball(M.inox, 40.6, 1.05, at - 0.25, 0.035);
     box(H.pane(3), 40.95, 3.6, at - 0.16, 1, 1.1, 0.04), box(white, 40.95, 3.5, at - 0.2, 1.2, 0.08, 0.2);
     sign([["KHO ĐỒ CỦA CẦU", 1.1], ["Có gì đâu mà ngó", 0.8]], 40.95, 2.38, at - 0.2, 1.1, 0.3, NORTH, { bg: "#eab63a", fg: "#25272a", lit: false });
+    // Bức nối nhà kho với tường vàng: đứng góc nào cũng không nhìn lọt ra sau
+    box(M.kem, 39.3, 0, at + 0.06, 1.7, 7.2, 0.22), box(M.gachDo, 39.3, 0, at + 0.04, 1.7, 0.55, 0.26), box(white, 39.3, 7.2, at + 0.04, 1.7, 0.14, 0.42);
+    box(M.kem, 14.3, 0, 57.85, 0.3, 2.5, 0.6); // kẽ giữa hông nhà 417/2 với tường vàng
     // Cạnh tường trường: hàng rào gỗ, giàn lá
     const fx = (x0 + 15.62) / 2;
     for (let i = 0; i < 8; i++) box(i % 3 ? M.go : M.goSang, x0 + 0.22 + i * 0.2, 0, at - 0.1, 0.205, 2.25 + (i % 2) * 0.08, 0.05);
@@ -344,7 +346,7 @@ function buildGamCau(scene, { kit, sign, H, shadeTree, bench, stool, plant, moto
     yard: scene.children.slice(from),
     swings, ears,
     update(dt, t) {
-      for (const s of swings) (s.push = Math.max(0.05, s.push * (1 - dt * 0.28))), (s.g.rotation.x = Math.sin(t * 2.1 + s.at) * s.push);
+      for (const s of swings) if (!s.held) (s.push = Math.max(0.05, s.push * (1 - dt * 0.28))), (s.g.rotation.x = Math.sin(t * 2.1 + s.at) * s.push);
       ears.wild = Math.max(0, ears.wild - dt);
       for (const { g, s } of ears) g.rotation.y = -s * (Math.max(0, Math.sin(t * 0.9)) * 0.08 + Math.min(1, ears.wild) * (0.3 + Math.sin(t * 15) * 0.3));
     },

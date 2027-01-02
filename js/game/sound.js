@@ -646,6 +646,29 @@ const Sound = (() => {
   // Tám phím đàn piano: Đô tới Đô
   [60, 62, 64, 65, 67, 69, 71, 72].forEach((midi, i) => (EFFECTS["phim" + i] = (at) => [1, 2, 3, 4].forEach((k) => tone(bus.bell, { at, hz: hzOf(midi) * k, type: "triangle", vol: 0.3 / k ** 1.8, attack: 0.004, decay: 1.6 / k ** 0.6 }))));
 
+  // Bốn món của dàn trống, bốn dây ghi ta
+  Object.assign(EFFECTS, {
+    trongcai: (at) => (tone(bus.effects, { at, hz: 130, to: 46, vol: 0.95, decay: 0.3 }), hiss(bus.effects, { at, hz: 900, vol: 0.2, decay: 0.02 })),
+    tronglung: (at) => (tone(bus.effects, { at, hz: 210, to: 150, type: "triangle", vol: 0.35, decay: 0.12 }), hiss(bus.effects, { at, hz: 2600, q: 0.5, vol: 0.5, decay: 0.17 })),
+    chumnho: (at) => hiss(bus.effects, { at, hz: 8200, type: "highpass", vol: 0.28, decay: 0.07 }),
+    chumto: (at) => hiss(bus.effects, { at, hz: 5200, type: "highpass", vol: 0.38, decay: 0.9 }),
+  });
+  [164.8, 220, 293.7, 392].forEach((hz, i) => (EFFECTS["day" + i] = (at) => [1, 2, 3, 4].forEach((k) => tone(bus.bell, { at, hz: hz * k, type: "triangle", vol: 0.26 / k ** 1.5, attack: 0.003, decay: 1.2 / k }))));
+
+  // Giọng ngân dài cho trò hát thử. hz bằng 0 là thôi hát
+  let singing = null;
+  function hum(hz, loud = 1) {
+    if (!hz || ctx?.state !== "running" || !setting("sound")) {
+      if (singing) singing.level.gain.setTargetAtTime(0, ctx.currentTime, 0.05), singing.source.stop(ctx.currentTime + 0.4), (singing = null);
+      return;
+    }
+    if (!singing) {
+      const source = new OscillatorNode(ctx, { type: "sawtooth", frequency: hz }), level = new GainNode(ctx, { gain: 0 });
+      chain(source, filter("bandpass", 900, 1.1), filter("lowpass", 2400), level, bus.effects), source.start(), (singing = { source, level });
+    }
+    singing.source.frequency.setTargetAtTime(hz, ctx.currentTime, 0.04), singing.level.gain.setTargetAtTime(0.16 * loud, ctx.currentTime, 0.06);
+  }
+
   function play(name) {
     // Đang chưa mở được loa thì bỏ qua, để lúc mở không bị mấy tiếng cũ kêu dồn một lượt.
     if (ctx?.state !== "running" || !setting("sound")) return;
@@ -1084,6 +1107,7 @@ const Sound = (() => {
     hush,
     stopRing,
     setRing,
+    hum,
     hasOwnRing: () => !!ownRing,
     scene(change) {
       if (Object.keys(change).every((key) => scene[key] === change[key])) return;

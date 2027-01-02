@@ -311,7 +311,6 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     const B = stall(8, 114.4, NORTH, "CLB CỜ", "đi rồi miễn lấy lại", "#1f5a4c"), [bx, , bz] = B.P(0, 0, -0.2);
     box(M.goSang, bx, 0.62, bz, 0.8, 0.05, 0.8), tube(M.goToi, bx, 0, bz, 0.06, 0.16, 0.62), wall(bx, 0, bz, 0.8, 0.7, 0.8);
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) (i + j) % 2 && box(M.goToi, bx - 0.28 + i * 0.08, 0.671, bz - 0.28 + j * 0.08, 0.079, 0.002, 0.079);
-    for (const [i, j, m] of [[0, 1, 0], [2, 1, 0], [3, 0, 0], [5, 2, 0], [6, 1, 0], [1, 6, 1], [3, 5, 1], [4, 7, 1], [6, 6, 1], [7, 5, 1]]) tube(m ? M.than : M.trang, bx - 0.28 + i * 0.08, 0.672, bz - 0.28 + j * 0.08, 0.012, 0.026, 0.09, { sides: 10 }), ball(m ? M.than : M.trang, bx - 0.28 + i * 0.08, 0.775, bz - 0.28 + j * 0.08, 0.018);
     stool(bx - 0.75, bz, M.xanhNhua), stool(bx + 0.75, bz, M.xanhNhua), thing("Đánh cờ với câu lạc bộ", [bx, 0.6, bz], [0.8, 0.4, 0.8], "clbco");
     // Vườn rau: ba luống, giàn bầu, hàng rào tre
     for (const [i, z] of [106.2, 108.1, 110].entries()) {
@@ -354,12 +353,7 @@ function buildBackyard(scene, { kit, sign, H, shadeTree, bench, stool, lampAt, t
     // Đàn piano đứng: tám phím to, phím nào bấm cũng kêu
     F.box(M.goToi, 1.8, 0, 0.36, 1.7, 1.24, 0.42), F.box(M.goToi, 1.8, 0.62, 0.72, 1.7, 0.1, 0.42), F.box(M.go, 1.8, 1.24, 0.38, 1.8, 0.05, 0.5), F.wall(1.8, 0, 0.5, 1.7, 1.2, 0.8);
     for (const s of [-1, 1]) F.box(M.goToi, 1.8 + s * 0.8, 0, 0.84, 0.09, 0.64, 0.09), F.box(M.goToi, 1.8 + s * 0.8, 0.7, 0.72, 0.1, 0.12, 0.42);
-    for (let i = 0; i < 8; i++) {
-      const u = 1.8 + 0.63 - i * 0.18; // ngồi đàn thì nốt trầm nằm bên trái
-      F.box(M.trang, u, 0.72, 0.75, 0.17, 0.035, 0.34), [0, 1, 3, 4, 5].includes(i) && F.box(M.than, u - 0.09, 0.755, 0.67, 0.085, 0.03, 0.2);
-      const [x, , z] = F.P(u, 0, 0.8);
-      thing("Bấm phím đàn", [x, 0.66, z], [0.18, 0.18, 0.4], String(i), "pianoKey");
-    }
+    thing("Ngồi đánh đàn", [7.2, 0.62, 83.6], [1.6, 0.35, 0.5], "piano"); // tám phím đàn nằm ở js/game/games2.js
     F.box(M.giay, 1.8, 0.92, 0.6, 0.5, 0.3, 0.015, { rx: -0.2 }), F.box(M.goToi, 1.8, 0.4, 1.45, 0.8, 0.07, 0.34), [-1, 1].forEach((s) => F.box(M.goToi, 1.8 + s * 0.34, 0, 1.45, 0.06, 0.4, 0.3));
     // Dàn trống
     const [dx, , dz] = F.P(-2.4, 0, 1.5), red = gloss("#b8242c");

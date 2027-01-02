@@ -39,6 +39,7 @@ Từ chối hết cũng không xong, vì có người đang cần giúp thật.
 - **Đời sinh viên:** lên lớp, làm ca pha nước, tiền trọ cuối tháng, tiêu vặt có giới hạn.
 - **Khu phố đi lại được:** hẻm trọ, phố có xe chạy, trường đại học, bờ kênh, hơn 30 người, và một con chó tên Abi hay tha dép.
 - **Cuối ván:** đọc hồ sơ hắn viết về bạn, xem lại từng vụ và biết đáng lẽ nên hỏi ai.
+- **26 trò chơi nhỏ:** bắn bi, bóng bàn, lò cò, trượt ván, đàn piano và nhiều trò nữa, trò nào cũng tự tay chơi và có kỷ lục riêng.
 - **Mang về nhà:** tấm thẻ câu hỏi riêng của gia đình, và bài đo trước sau. Điểm chỉ lưu trên máy bạn.
 
 Game có hai cuộc gọi giả danh công an, một cuộc ép cài ứng dụng, một cuộc ép chuyển tiền. Cả hai đều có nút bỏ qua.
@@ -107,6 +108,7 @@ test/                   kiểm tra luật và độ cân bằng
 | | `apps.js`, `photos.js` | Tám app trong điện thoại, ảnh trong tin nhắn |
 | | `story.js` | Vẽ và chạy những phần đó |
 | | `play.js` | Nối thế giới 3D với điện thoại: đi lại, nói chuyện, dòng chữ trên màn hình |
+| | `minigames.js`, `games.js`, `games2.js` | Khung trò chơi nhỏ, và các trò nằm trong đó |
 | | `lessons.js`, `shift.js` | Buổi học ở trường, ca đứng quầy |
 | | `jobs.js` | Chọn nghề, ca giao hàng, ca tính tiền, buổi dạy kèm, trang Nhiệm vụ |
 | | `ward.js` | Đồn công an, nhà tổ dân phố: hỏi trực tiếp, trình báo, ba việc phụ |

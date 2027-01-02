@@ -148,7 +148,6 @@ const Toys = (() => {
     tukhoa: ["Ngăn mở sẵn, trong có một thùng nhỏ. Không phải của bạn, khép lại cho người ta.", "Màn hình nhắc: chỉ bấm mã vào đây. Ai gọi điện xin mã thì cúp máy."],
     choga: ["Thóc rơi xuống, cả chuồng chạy lại. Con trắng giả bộ không quan tâm, rồi ăn nhiều nhất.", "Gà con mổ trúng chân gà mẹ. Gà mẹ nhìn bạn."],
     bunhin: ["Bắt tay xong rơi ra ba cọng rơm. Bù nhìn vẫn cười, rất chuyên nghiệp.", "Chim sẻ đậu trên vai nó từ sáng. Hai bên đã có thỏa thuận."],
-    bilac: ["Xoay một vòng, thủng lưới. Lưới nhà mình.", "Trúng cột! Cả đội đứng im, tại tụi nó dính vô cái cây sắt."],
     thanhly: ["Cuốn giáo trình năm ngoái, bên trong ghi sẵn đáp án. Sai hết.", "Cái nồi cơm còn tốt, chỉ thiếu cái nắp, cái ruột và dây điện. À không, đủ mà, mình nhìn lộn."],
     vali: ["Kéo ra được nửa mét thì nhớ ra: vali này của người ta. Đẩy lại chỗ cũ.", "Bánh xe kêu lộc cộc. Nghe là muốn về quê liền."],
     banglan: ["Kiện trôi lên một đoạn rồi tuột về. Anh Lộc nói lên được kệ là phải đẩy có tâm.", "Con lăn kêu rào rào. Bưu Phẩm mở một mắt rồi nhắm lại."],
@@ -163,18 +162,9 @@ const Toys = (() => {
     mohinh: ["Khu nhà thu nhỏ, cây bằng bông, không ai nợ tiền phòng.", "Tìm phòng của mình trong mô hình. Nó nhỏ thiệt. Mà ngoài đời cũng vậy."],
     thungca: ["Con cá lóc nhìn mình. Mình nhìn con cá lóc. Nó chớp mắt trước, mà cá đâu có chớp mắt.", "Nước văng lên mặt. Cá chào kiểu vậy đó."],
     gieng: ["Ngó xuống thấy một người đang ngó lên. Trông cũng quen.", "Thả một tiếng a lô. Cái giếng a lô lại, lịch sự hơn nhiều người."],
-    voituot: ["Tuột một cái, kẹt ngang hông. Con voi không nói gì, nó lịch sự.", "Xuống tới nơi, cát đầy giày. Leo lên tuột lại lần nữa cho chắc.", "Có em bé đứng sau đếm: một, hai, ba, tới lượt con chưa. Dạ tới."],
-    xichdu: ["Đu tới chỗ thấy được nóc kho Giao Lẹ. Trên đó có ba trái cầu với một chiếc dép.", "Chân chạm cát kéo một đường dài. Mười chín tuổi, đầu óc bảy tuổi.", "Gió mát quá. Quên mất là nãy giờ tính đi học."],
-    vephan: ["Vẽ con Abi. Bé Na coi rồi hỏi con bò này tên gì.", "Viết: link lạ thì đừng bấm. Bên dưới có ai viết thêm: dạ.", "Vẽ ngôi nhà của mẹ, có cái cửa sổ luôn mở đèn."],
-    caulong: ["Đánh qua, gió thổi về. Một mình chơi được hai phe.", "Cầu mắc trên lưới. Nhảy lên lấy, lưới cũng nhảy theo."],
     hosen: ["Cả bầy cá chép bơi lại đầu cầu. Con cam mập nhất chen lên trước.", "Rắc một nắm. Nước sôi lên như có deadline.", "Con cá trắng ăn xong quay đi liền, không một lời cảm ơn."],
-    choi: ["Gió thổi qua mặt hồ, mát rượi. Mở tập ra, đọc được đúng một dòng.", "Trong chòi có người khắc: \"Ôn bài ở đây rớt cũng thấy đẹp trời\".", "Ngồi nghe ếch kêu. Nó học thuộc bài hơn mình."],
-    maytinh: ["Máy đang cập nhật, còn 3 phút. Mười phút sau vẫn còn 3 phút.", "Có người quên thoát tài khoản. Mình bấm đăng xuất giùm rồi để lại tờ giấy nhắc.", "Hình nền là con mèo của cô Hà. Cả phòng máy đều là con mèo của cô Hà."],
-    hatthu: ["A lô, một hai ba. Cái loa hú lên trước, mình hú theo sau.", "Hát được nửa bài thì có tiếng vỗ tay. Là cô lao công đập bụi ghế.", "Giọng mình trong giảng đường nghe vang ghê. Vang chứ không phải hay."],
-    clbco: ["Đi con mã. Bảo nhìn con mã, nhìn mình, rồi thở dài giùm.", "Hòa! Hai bên cùng quên tới lượt ai.", "Thua sau mười hai nước. Lần trước mười nước, vậy là có tiến bộ."],
     vuonrau: ["Tưới đủ ba luống. Cây cà chua gật đầu, chắc tại gió.", "Bác Tám khen tưới đều tay. Lời khen hiếm nhất học kỳ này.", "Tưới nhầm vô giày. Giày cũng cần lớn lên."],
     bangclb: ["\"Tìm dép trái, màu xanh, size 41.\" Khang dán tới tận đây luôn.", "\"Đêm nhạc thứ Sáu, vô cửa tự do.\" Bên dưới có người ghi thêm: tự do vô, ra thì năn nỉ.", "Tờ nào thu phí giữ chỗ đều bị gạch đỏ, ghi chữ: hỏi câu lạc bộ trước đã."],
-    danttrong: ["Bùm, chát, bùm bùm, chát. Tầng trên giậm chân. Chắc là hưởng ứng.", "Gõ được nhịp bốn bốn. Tới nhịp thứ năm thì rớt dùi.", "Cái chũm chọe kêu vang tới sân cờ. Bác bảo vệ ngó vô, bác lắc lư theo."],
     bocso: ["Số 0417. Trước mình không có ai, mà vẫn phải đợi máy đọc tên.", "Máy in ra tờ giấy ghi: còn 0 người. Nhanh nhất thành phố."],
     nhanmat: ["Bốn người bốn cái nón, mà cái miệng cười y chang. Bảy Màu chứ ai.", "Dưới bảng ghi: thấy ai quen quen mà xưng tên lạ thì khoan đưa tiền."],
     tangvat: ["Con dấu khắc bằng củ khoai, để lâu nên mọc mầm. Bằng chứng còn tươi.", "Ba cái mã QR dán đè, ba cái điện thoại, một con gấu bông hứa tặng mà chưa ai nhận được.", "Tấm giấy ghi: hàng thật của người bị gạt đã trả lại hết, trong đây chỉ còn đồ giả."],
@@ -182,13 +172,8 @@ const Toys = (() => {
     trongto: ["Tùng! Bác Liên nhìn. Mình giả bộ coi cái mặt trống có bụi không.", "Tùng tùng! Có người ngoài kênh nói vọng vô: họp hả?"],
     bangtin: ["\"Chủ nhật quét hẻm.\" Bên dưới có mười hai chữ ký, mười hai cái cớ.", "\"Góp quỹ thì tới đây ký sổ.\" Dòng này được tô đỏ hai lần."],
     cachep: ["Con cá chép nhảy hoài chưa qua cổng. Năm nhất nhìn nó thấy hơi đồng cảm.", "Dưới hồ có mười hai đồng xu và một tờ đơn xin qua môn.", "Bảng ghi: xin đừng cho cá ăn mì gói. Chắc là có người cho rồi."],
-    dan: ["Tưng... Dây số ba lạc giọng. Khang nói nghe vậy mới có hồn.", "Đánh được đúng một bài, mà bài đó cả dãy trọ thuộc giùm.", "Hợp âm Đô. Ngón tay kêu cứu, cây đàn thì không."],
     thutro: ["Hộp số 04 có đúng một tờ rơi: thông cống. Hộp nào cũng vậy.", "Thư gửi bác chủ trọ, đóng dấu tay, ghi tên người gửi đàng hoàng. Đỡ hồi hộp hơn tin nhắn."],
     chim: ["Chim của bác chủ trọ. Nó hót theo tiếng chuông điện thoại, làm cả xóm móc túi ra coi.", "Con chim nghiêng đầu nhìn lại. Hình như nó mới là người đi coi mình."],
-    banbi: ["Bi mình văng khỏi vòng. Bi của Na đứng yên cười.", "Trúng rồi! Bốn viên bi văng bốn hướng, Abi chạy theo cả bốn.", "Bắn trượt. Na nói tại gió. Na tốt bụng ghê."],
-    loco: ["Nhảy một chân tới ô số 5 thì chạm vạch. Bé Na nói tính lại từ đầu.", "Tới được ô TRỜI. Nhìn quanh coi có ai thấy không.", "Lò cò xong chân mỏi, mà đầu thì tỉnh."],
-    coituong: ["Bên đỏ còn hai nước là thua. Người đánh bên đỏ đi mua nước, đi hơi lâu.", "Bàn cờ để đó từ sáng. Không ai chịu nói tới lượt ai."],
-    xoayvai: ["Xoay vai mười vòng. Nghe rắc một tiếng, hy vọng là của cái máy.", "Ngồi bấm điện thoại cả buổi, giờ cái vai mới được đi chơi."],
     heodat: ["Lắc nghe leng keng. Mười hai đồng tiền lẻ, giàu theo kiểu ồn ào.", "Con heo nhìn mình. Mình nhìn con heo. Cuối tháng tính tiếp.", "Có tờ giấy dán dưới bụng: chỉ đập khi thật sự cần, trà sữa không tính."],
     tuoicay: ["Tưới một chút thôi. Lần trước tưới nhiều quá, nó bơi.", "Có một lá mới mọc. Cả phòng họp lại coi.", "Cây xương rồng nhà người ta bảy năm không chết. Cây này cần động viên."],
     binhnuoc: ["Nước mát. Bình này hai đứa thay phiên vác, tháng này tới lượt Khang.", "Uống nước đi. Cà phê không tính là nước."],
@@ -210,10 +195,8 @@ const Toys = (() => {
     chiakhoa: ["Bấm chuông. Có tiếng vọng ra: thợ đi mở khóa giùm người ta, tự khóa mình ở ngoài.", "Tấm giấy trên quầy: chìa làm mười phút, chờ thợ thì tùy duyên."],
     okhoa: ["Kéo thử. Không nhúc nhích. Đúng là ổ khóa.", "Dò số 1-2-3-4. Không phải. Ít ra cũng có người đặt mật khẩu đàng hoàng."],
     sachcu: ["Lật ra một cuốn dạy nấu ăn, có dính nước mắm ở trang cá kho. Hàng thật.", "Trong sách kẹp cái vé xe năm nào. Chuyến đó chắc vui."],
-    choinet: ["Ván đầu thua. Ván hai thua. Máy hỏi: chơi tiếp không? Mình hỏi lại: để làm gì.", "Màn hình hiện: bạn là người thứ một triệu, bấm nhận quà. Mình bấm tắt. Quà là sự bình yên."],
     noiquy: ["\"Ngủ thì đừng ngáy.\" Nội quy viết bằng kinh nghiệm thật."],
     thuvien: ["Ngồi đọc mười phút. Đọc được hai trang, chép được một câu hay.", "Bàn này có khắc chữ: \"Ngồi đây là đậu\". Bên dưới có người ghi: \"đậu phộng\"."],
-    bongban: ["Đánh qua. Không ai đánh lại. Mình thắng, tỉ số một không.", "Giao bóng xoáy. Trái bóng xoáy thiệt, xoáy ra tới sân banh."],
     maygiat: ["Đồ quay vòng vòng. Nhìn một hồi thấy đời mình cũng được xả thêm lần nữa.", "Trong lồng có một chiếc vớ đỏ giữa đám áo trắng. Ai đó sắp có nguyên tủ đồ hồng."],
     tuido: ["Túi ghi: \"Đồ của Khang, nhẹ tay, có kỷ niệm\". Kỷ niệm mùi hơi nặng.", "Túi bên cạnh ghi: \"Không phải của Khang\". Chữ viết y chang."],
     xuongrong: ["Chạm một ngón. Nó nhắc nhẹ: đừng.", "Bảng ghi: đẹp mà khó gần, nước ít, nắng nhiều. Nghe giống một người quen."],
@@ -223,18 +206,12 @@ const Toys = (() => {
     chuotchay: ["Con chuột chạy được hai cây số rồi mà vẫn ở chỗ cũ. Giống mình tuần thi.", "Nó dừng lại thở, nhìn mình như huấn luyện viên."],
     bancotest: ["Tung xúc xắc ra một. Tung lại ra một. Cục xúc xắc này chung thủy.", "Đi trúng ô \"lùi về vạch đầu\". Trò này làm theo chuyện có thật."],
     conquay: ["Con quay đứng được mười hai giây. Mình nín thở mười ba giây.", "Quay một cái, nó chạy tuốt xuống gầm kệ. Anh Tý nói dưới đó có cả một dân tộc."],
-    baocat: ["Bụp! Bao cát không sao. Tay thì có ý kiến.", "Đấm cái nữa cho đủ bộ. Chị Trà gật đầu, chắc là gật cho lịch sự."],
-    nangta: ["Nâng được rồi! Hạ xuống mới là phần hay.", "Ba cái, nghỉ. Trong gương có người đỏ như trái cà."],
-    maychay: ["Chạy một phút, đi được không mét. Hiệu suất giống hôm ngồi ôn bài.", "Máy báo đốt được bốn calo. Bằng một hột đậu phộng."],
     docam: ["Một cái đồng hồ, một cây đàn, một chiếc nhẫn. Món nào cũng ghi: chờ chủ quay lại.", "Có cái nồi cơm đáy cháy đen, ghi \"chưa định giá được\"."],
     bomxe: ["Xì, xì, xì. Bánh căng lên, tay mỏi xuống.", "Bơm giùm chiếc xe của ai đó. Lâu lâu làm người tốt ẩn danh."],
     bandap: ["Bàn đạp quay vù vù, bánh xe thì đang treo. Đi đâu cũng tới đây.", "Xích chạy êm ru. Ông Châu nghe tiếng là gật gù."],
     giochay: ["Quê Ngoại 7 giờ, Biển Xa 9 giờ, Ngủ Nướng thì không có chuyến.", "Chuyến cuối ghi: 17 giờ, trễ thì mai. Ngắn gọn mà thấm."],
-    dacau: ["Tâng được bốn cái. Cái thứ năm trái cầu đi thăm mái nhà.", "Đá qua, không ai đá lại. Trái cầu nằm đó, hai bên nhìn nhau."],
-    coco: ["Hai ông cụ nhìn bàn cờ mười phút. Một ông ngủ rồi, chưa biết ông nào.", "\"Chiếu!\" Ông kia nói: \"Trải đi.\" Ván cờ dừng lại để cãi chuyện chiếu nào."],
 
     thapdongho: ["Đồng hồ chạy đúng giờ. Cả khu này chỉ có nó là chưa từng trễ.", "Con chim đậu lên kim phút. Năm phút vừa rồi dài hơn bình thường."],
-    truotvan: ["Trượt được hai mét! Một mét là trượt, mét kia là té.", "Đứng lên ván, ván đi trước, mình đi sau. Hai đứa chưa thống nhất."],
     thangmay: ["Bấm nút. Đèn sáng. Thang máy số hai trả lời: Kẹt.", "Thang từ từ xuống tầng 3, suy nghĩ, rồi lên lại tầng 5."],
     batquat: [["Bật quạt. Mát.", "Quạt quay lại rồi. Giấy tờ trên bàn bay lên chào."], ["Tắt quạt. Im ru.", "Quạt dừng. Nghe được cả tiếng thạch sùng."]],
   };
@@ -242,11 +219,8 @@ const Toys = (() => {
   const DOES = {
     hosen: () => (World.street.campus.yard.fed = 9),
     choca: () => (town.fed = 7),
-    xichdu: () => town.moving.gam.swings.forEach((s, i) => (s.push = 0.62 - i * 0.14)),
-    xoayvai: () => town.moving.wheels.forEach((w) => (w.spin = 7)),
     bocau: () => (town.scare = true),
   };
-  let gripping = false, played = "";
 
   const actions = {
     toy(kind) {
@@ -256,32 +230,9 @@ const Toys = (() => {
       }
       if (GOODS[kind] && kind !== "mi") { const text = buy(kind); return text && say(text); }
       if (kind === "maynuoc") { const text = buy("lon"); return text && (setTimeout(() => Sound.play("clack"), 350), say(text)); }
-      if (kind === "gapthu") return actions.claw();
       DOES[kind]?.();
       if (SOUNDS[kind]) Sound.play(SOUNDS[kind]);
       say(next(kind, LINES[kind]));
-    },
-    // Máy gắp thú: cái kẹp chạy qua, hạ xuống, rồi mới biết trúng hay trật
-    claw() {
-      if (gripping) return;
-      if (!pay(5000, "Gắp thú")) return say(stuck);
-      gripping = true;
-      town.claw = 3;
-      say("Cái kẹp chạy ra... hạ xuống...");
-      setTimeout(() => {
-        gripping = false;
-        if (!run) return;
-        if (Math.random() > 0.36) return Sound.play("slip"), say(next("truot", ["Kẹp trúng cái tai, kéo lên được nửa đường thì con gấu đổi ý.", "Hụt. Cái kẹp giơ lên như đang xin lỗi.", "Gần được! Con gấu nhích qua một phân, coi như có tiến bộ."]));
-        Sound.play("win");
-        Fun.count("gau");
-        say(next("trung", ["Trúng rồi! Một con gấu bông cam, mập ú.", "Trúng nữa! Con thỏ tím này để dành tặng bé Na."]));
-      }, 3100);
-    },
-    // Đàn piano phòng nhạc: tám phím từ Đô tới Đô, bấm phím nào kêu phím đó
-    pianoKey(i) {
-      Sound.play("phim" + i);
-      played = (played + i).slice(-8);
-      if (played === "01234567") Fun.count("dan"), say("Đô rê mi fa sol la si đô! Đủ một vòng, xin mời khán giả vỗ tay."), Sound.play("votay");
     },
     batQuat() {
       Sound.play("click");
@@ -334,5 +285,7 @@ const Toys = (() => {
       World.movingThing(`Nói chuyện với ${name[0].toLowerCase() + name.slice(1)}`.replace("habibo", "Habibo"), p.g, 0.75, high, "chatWith", who, () => ready() && World.isUp(who));
     }
   }
-  return { actions, FOLKS };
+  // Trò nào phải trả tiền thì hỏi ví trước, thiếu tiền thì nói vì sao
+  const fee = (price, name) => pay(price, name) || (say(stuck), false);
+  return { actions, FOLKS, fee };
 })();

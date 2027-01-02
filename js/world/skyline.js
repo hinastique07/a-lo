@@ -269,6 +269,8 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
       }
     };
     bays(52.1, 118), bays(3, 36.9), bays(-118, -28);
+    for (const [a, b] of [[-118, -28], [3, 36.9], [52.1, 118]]) kit.box(dye("road", "#8f9096", 3), x + 0.1, -0.14, (a + b) / 2, 1.9, 0.13, b - a); // nền lót tới sát chân tường
+    add(dye("road", "#8f9096", 3), new THREE.BoxGeometry(150, 0.1, 92), place(-25, -0.2, -76)); // đất nền dưới cả bờ bắc, kẽ nhà nào cũng có đất
     // Gờ, lan can, đường ray
     for (const [a, b] of [[-118, -28], [3, 118]]) {
       kit.box(M.trangVoi, mid, top, (a + b) / 2, thick + 0.7, 0.28, b - a);
@@ -288,6 +290,16 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
     sign([["CẦU ĐƯỜNG TÀU 417", 1.2], ["Xe cao quá 4,5 m không qua được", 0.7]], x - 0.12, 6.75, ROAD, 5.6, 1.1, WEST_, { bg: "#7a2a22", fg: "#ffe9b8" });
     sign([["4,5 m", 1]], x - 0.38, 5.85, ROAD, 1.4, 0.44, WEST_, { bg: "#eab63a", fg: "#25272a", lit: false });
     closing(PHO.x1, 1, [["HẾT LỀ ĐI BỘ", 1.1], ["Phía trước là hầm xe chạy", 0.7]]);
+  }
+
+  // Qua khỏi cầu đường tàu thì con kênh quẹo: bờ kè chắn ngang, trên kè là dãy nhà
+  function bend() {
+    const x = HAM.dong + 27, stone = dye("plaster", "#ddd0b4", 3);
+    line(-40, 12, x, WEST_), add(stone, new THREE.BoxGeometry(3, 2.9, 56), place(x - 0.6, -1.5, -14));
+    add(TRIM, new THREE.BoxGeometry(0.3, 0.16, 56), place(x - 2.1, 0, -14)), add(TRIM, new THREE.BoxGeometry(0.12, 0.1, 54), place(x - 1.9, 0.98, -14));
+    for (let z = -40; z < 13; z += 2) add(TRIM, new THREE.BoxGeometry(0.16, 1, 0.16), place(x - 1.9, 0.48, z));
+    // Bậc đá xuống bến
+    for (let i = 0; i < 6; i++) add(stone, new THREE.BoxGeometry(0.5, 0.4, 5), place(x - 2.3 - i * 0.42, -0.4 - i * 0.36, -16));
   }
 
   // Tàu chợ: một đầu máy, ba toa, lâu lâu chạy ngang một lần
@@ -338,7 +350,7 @@ function buildSkyline(scene, { kit, sign, H, lampAt }) {
   hill(), kit.flush(false);
   bridge(), kit.flush(false);
   buildTraffic();
-  viaduct(), kit.flush(false);
+  viaduct(), bend(), kit.flush(false);
   south(), kit.flush(false);
   east(), kit.flush(false);
   north(), kit.flush(false);

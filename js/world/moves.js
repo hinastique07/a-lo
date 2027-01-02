@@ -108,7 +108,7 @@ function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
     // Món bên cạnh đã mượn mất (tờ giấy dán sát cái kệ): lập khối nhỏ ngay trong khối của món đó, hai bên cùng dùng
     if (!found.length) {
       const taken = [];
-      for (const whole of pieces) for (const o of whole.parent ? whole.children : []) if (o.isMesh && t.area.containsPoint(item.setFromObject(o).getCenter(c))) taken.push([whole, o]);
+      for (const whole of pieces) for (const o of whole.parent && Math.abs(whole.matrixWorld.determinant()) > 1e-9 ? whole.children : []) if (o.isMesh && t.area.containsPoint(item.setFromObject(o).getCenter(c))) taken.push([whole, o]);
       if (!taken.length) return null;
       const whole = taken[0][0], mates = taken.filter(([w]) => w === whole).map(([, o]) => o);
       for (const o of mates) within.union(item.setFromObject(o));
@@ -295,6 +295,9 @@ function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
     nhat: (k, H) => { const u = smooth((k - 0.1) / 0.35); H.at.set(0.1, -0.36 + u * 0.2, -0.5), (H.curl = u * 0.8), H.rot.set(-0.3, 0, 1.1 * (1 - u * 0.7)), (H.item.visible = k > 0.16); },
     // Tay lái xe đạp: giữ hoài tới lúc xuống xe
     lai: (k, H) => { both(H, 0.24, -0.27, -0.42), (H.curl = H.curl2 = 0.95), (H.free = V(0, -0.27, -0.43)), H.rot.set(0.1, 0, 1.4); },
+    // Búng bi: bàn tay đặt sau viên bi, co ngón lấy đà rồi bật ra. Bấm phím đàn: bàn tay dời theo phím
+    bunbi: (k, H) => { const go = smooth((k - 0.5) / 0.08) * smooth((0.8 - k) / 0.3); H.at.set(0.035, -0.3 - smooth((k - 0.62) / 0.3) * 0.4, -0.36 + Math.min(k, 0.5) * 0.07 - go * 0.07), (H.curl = 0.55 + Math.min(k, 0.5) * 0.7 - go * 0.6), H.rot.set(-0.35, 0.1, 1.15); },
+    phimdan: (k, H) => (H.to && H.at.copy(H.to), (H.at.y -= bell(k) * 0.025), (H.curl = 0.25), (H.point = true), H.rot.set(-0.75, 0.1, 0.25)),
     bung: (k, H) => { both(H, 0.17, -0.25, -0.38), (H.curl = H.curl2 = 0.3), (H.free = V(0, -0.27, -0.5)), H.rot.set(0, 0.15, 0.1); },
   };
 
@@ -438,7 +441,7 @@ function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
     bocso: { o: ["nhun", 0.5], h: ["nhat", "ve"], s: 1.4 }, nhanmat: { o: ["lac", 0.3], h: ["chi"], s: 1.4 }, tangvat: { o: ["rung", 0.2], h: ["cham"], s: 1.4, c: "cui" }, nuocloc: drink("#d6f0fa", ["rung", 0.4]), hotline: { o: ["rung", 0.8], h: ["nghe", "dienthoai", "#48a35b"], s: 1.5 }, trongto: { o: ["dap", 1.5], h: ["trong", "dui"], b: "song", s: 1.6 }, bangtin: { o: ["lac", 0.4], h: ["chi"], s: 1.4 }, loudspeak: { o: ["rung", 0.5], h: ["hat", "micro"], b: "song", s: 1.6 }, sortMail: { o: ["nhun", 0.4], h: ["cuonto", "giay"], b: "giay", s: 1.7 },
     // Trường
     classInfo: { o: ["truot", 0.16], h: ["ghe"], s: 1.2 }, noiquy: { o: ["lac", 0.5], h: ["chi"], s: 1.4 }, thuvien: { o: ["rung", 0.15], h: ["doc", "sach", "#3a5fb0"], s: 2.2 }, bongban: { o: ["nhun", 0.1], h: ["danh", "votban"], t: "bongnho", s: 2.6 }, hosen: { h: ["rai", "hat"], b: "vun", t: "ca", s: 2.2 }, choi: { o: ["nhun", 0.2], h: ["ghe"], c: "ngoi", b: "la", s: 3 }, maytinh: { o: ["lac", 0.06], h: ["bam"], b: "sao", s: 2 },
-    hatthu: { o: ["lac", 0.5], h: ["hat", "micro"], b: "not", s: 2.4 }, throwFree: { h: ["nem", "bongtron"], s: 1.1 }, clbco: { o: ["nhun", 0.3], h: ["nhac"], s: 1.6, b: "bui" }, vuonrau: { o: ["nhun", 0.5], h: ["tuoi", "binh"], b: "nuoc", s: 2.4 }, bangclb: { o: ["lac", 0.4], h: ["chi"], s: 1.4 }, pianoKey: { o: ["an", -0.3, { grow: 0.01 }], h: ["phim"], b: "not", s: 0.5 }, danttrong: { o: ["nhun", 0.5], h: ["trong", "dui"], b: "song", s: 1.8 }, trong: { o: ["dap", 1.5], h: ["trong", "dui"], b: "song", s: 1.6 },
+    hatthu: { o: ["lac", 0.5], h: ["hat", "micro"], b: "not", s: 2.4 }, throwFree: { h: ["nem", "bongtron"], s: 1.1 }, clbco: { o: ["nhun", 0.3], h: ["nhac"], s: 1.6, b: "bui" }, vuonrau: { o: ["nhun", 0.5], h: ["tuoi", "binh"], b: "nuoc", s: 2.4 }, bangclb: { o: ["lac", 0.4], h: ["chi"], s: 1.4 }, piano: { h: ["phim"], b: "not", s: 0.5 }, danttrong: { o: ["nhun", 0.5], h: ["trong", "dui"], b: "song", s: 1.8 }, trong: { o: ["dap", 1.5], h: ["trong", "dui"], b: "song", s: 1.6 },
     // Chợ Ga
     cannang: { o: ["nhun", 0.35], c: "nhun", s: 1.2 }, tuthuoc: { o: ["rung", 0.2], h: ["chi"], s: 1.4 }, tudt: { o: ["rung", 0.15], h: ["cham"], s: 1.4, c: "cui" }, oplung: { o: ["rung", 0.5], h: ["vuot"], s: 1.6 }, gaubong: { o: ["nhun", 1], h: ["ghe"], b: "tim", s: 1.8 }, tukhoa: { o: ["truot", 0.12], h: ["bam"], c: "nhun", s: 1.6 }, choga: { o: ["nay", 0.05], h: ["rai", "hat"], b: "vun", s: 2.4 }, bunhin: { o: ["lac", 0.9], h: ["nhac"], b: "la", s: 1.7 }, bilac: { o: ["rung", 0.5], h: ["quay"], b: "sao", s: 2.2 }, thanhly: { o: ["nay", 0.1], h: ["nhat", "sach"], b: "bui", s: 1.8 }, vali: { o: ["truot", 0.45], h: ["keo"], s: 1.8 }, banglan: { o: ["bang", 0.95], h: ["ghe"], s: 2.4 }, buukien: { o: ["rung", 0.25], h: ["go"], b: "bui", s: 1.4 }, vietthu: { o: ["nhun", 0.15], h: ["viet", "but"], s: 2.2 }, docao: { o: ["truot", 0.05], h: ["vuot"], c: "ruon", s: 1.5 }, domat: { o: ["lac", 0.4], h: ["che"], s: 1.6 }, apphich: { o: ["lac", 0.25], h: ["chi"], s: 1.5 },
     bapnuoc: eat("banh", "#ffe9a8", ["nay", 0.08], "vun"), bandotau: { o: ["lac", 0.25], h: ["chi"], s: 1.5 }, bangphong: { o: ["lac", 0.25], h: ["chi"], s: 1.5 }, mohinh: { o: ["xoay", 1], h: ["cham"], s: 2.6 }, thungca: { h: ["rai", "hat"], t: "ca", b: "nuoc", s: 1.9 }, traicay: eat("xien", undefined, ["nhun", 0.6], "nuoc"), banhnha: eat("banh", "#d99a4e"), gieng: { o: ["rung", 0.05], h: ["ghe"], c: "ruon", b: "song", s: 1.7 }, xethu: { o: ["lac", 1.4], h: ["ghe"], c: "nhun", b: "not", s: 3 }, caulong: { h: ["danh", "vot"], t: "quacau", s: 3 },
@@ -460,23 +463,44 @@ function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
 
   const playing = [], side = V(), mid = V();
   let hand = null, carry = null;
+  // Cánh tủ, nắp nồi: mở ra thì để đó, bấm thêm lần nữa mới đóng
+  const SHUT = { tumat: "Đóng tủ mát", tuLanh: "Đóng tủ lạnh", tuquanao: "Đóng tủ quần áo", noicom: "Đậy nắp nồi cơm", hopthu: "Đóng thùng thư" }, opened = new Map();
+  const closing = (t) => (opened.get(t)?.want ? SHUT[kindOf(t)] : "");
+  function swingDoor(t, m, kind) {
+    const q = opened.get(t) ?? { k: 0, v: 0, want: 0 };
+    if (!q.want && !q.k) q.g = m.d ? openDoor(t, m.d) : grab(t, m.o[2]), (q.side = side.clone());
+    (q.want = q.want ? 0 : 1), (q.m = m), opened.set(t, q);
+    Sound.play(q.want ? "squeak" : "whoosh");
+  }
+  function swingAll(dt) {
+    for (const [t, q] of opened) {
+      // Lò xo mềm: mở hơi quá tay một chút rồi về, đóng thì dập vô khung
+      (q.v += ((q.want - q.k) * 70 - q.v * 11) * dt), (q.k += q.v * dt);
+      if (!q.want && q.k <= 0.004) { q.m.d ? (q.g.visible = false) : q.g && settle({ g: q.g }), opened.delete(t), Sound.play("clack"); continue; }
+      if (q.m.d) q.g.userData.leaf.rotation.y = -1.75 * Math.max(0, q.k);
+      else if (q.g) settle({ g: q.g }), OBJECT[q.m.o[0]](q.g, Math.max(0, Math.min(1, q.k)) * 0.22, q.m.o[1], q.side);
+    }
+  }
+  let nod = 0;
   function play(t) {
-    const kind = kindOf(t), m = MOVES[kind];
+    const kind = kindOf(t), shutting = !!closing(t), m = shutting ? { ...MOVES[kind], h: ["keo"], s: 1 } : MOVES[kind]; // đóng lại thì chỉ đẩy tay một cái
     if (!m) return ownMove.has(kind);
+    nod = 1;
     t.area.getCenter(mid);
     side.set(camera.position.x - mid.x, 0, camera.position.z - mid.z).normalize();
     if (!side.lengthSq()) side.set(0, 0, 1);
     const one = { m, kind, t: 0, s: m.s, side: side.clone(), mid: mid.clone(), top: ["conquay", "xucxac"].includes(m.t) ? t.area.min.y + 0.02 : t.area.max.y };
+    const stays = !!SHUT[kind];
+    if (stays) swingDoor(t, m, kind);
     const again = playing.findIndex((x) => x.thing === t);
     if (again >= 0) settle(playing[again]), playing.splice(again, 1);
     one.thing = t, wake[kind]?.();
-    if (m.o && !t.follow && (one.g = grab(t, m.o[2]))) one.o = enough(one.g, m.o, one.side);
-    if (m.d) one.door = openDoor(t, m.d);
+    if (m.o && !stays && !t.follow && (one.g = grab(t, m.o[2]))) one.o = enough(one.g, m.o, one.side);
     if (m.t) {
       if (!toyBox.has(m.t)) { const g = new THREE.Group(); TOYS[m.t][0](g), g.traverse((o) => movers.add(o)), scene.add(g), toyBox.set(m.t, g); }
       one.toy = toyBox.get(m.t), (one.toy.visible = true);
     }
-    if (m.b && BITS[m.b]) {
+    if (m.b && BITS[m.b] && !shutting) {
       const at = mid.clone(); at.y = Math.min(t.area.max.y, 1.5) - 0.05;
       // Món to thì bắn ra ở phần gần bạn nhất, đừng bắn tít đầu bên kia
       at.x = Math.max(t.area.min.x, Math.min(t.area.max.x, camera.position.x - Math.sin(me.yaw) * 1.1)), at.z = Math.max(t.area.min.z, Math.min(t.area.max.z, camera.position.z - Math.cos(me.yaw) * 1.1));
@@ -490,16 +514,20 @@ function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
   function settle(one) {
     if (one.g) one.g.position.copy(one.g.userData.rest), one.g.quaternion.identity(), one.g.scale.set(1, 1, 1);
     if (one.toy) one.toy.visible = false;
-    if (one.door) one.door.visible = false;
     if (one.body) (me.busy = false), (me.shift = null);
   }
+  let step = 0.016;
+  const aimAt = V(), turnTo = new THREE.Quaternion();
   const H = { at: V(), rot: new THREE.Euler(), hang: V(), item: null };
   function drawHand(k, gesture, item, strength) {
     Object.assign(H, { curl: 0.5, curl2: 0.5, point: false, two: null, rot2: null, free: null, face: 0, item }), H.rot.set(0, 0, 0), H.hang.set(-0.036, 0.012, -0.045);
     if (item) item.visible = true, item.scale.setScalar(1), item.rotation.set(0, 0, 0);
+    H.to = carry?.to;
     GESTURES[gesture](k, H);
+    // Tay đi theo chỗ cần tới chứ không dính cứng vô đó, nhìn có đà hơn
+    const soft = arms.visible && !H.free ? 1 - Math.exp(-step * 34) : 1;
     arms.visible = true;
-    right.g.position.copy(REST).lerp(H.at, strength), right.g.rotation.copy(H.rot), right.pose(H.curl, H.point);
+    right.g.position.lerp(aimAt.copy(REST).lerp(H.at, strength), soft), right.g.quaternion.slerp(turnTo.setFromEuler(H.rot), soft), right.pose(H.curl, H.point);
     left.g.visible = !!H.two;
     if (H.two) left.g.position.set(-REST.x, REST.y, REST.z).lerp(H.two, strength), left.g.rotation.set(...(H.rot2 ?? [H.rot.x, -H.rot.y, -H.rot.z])), left.pose(H.curl2);
     right.reach(), left.reach();
@@ -512,16 +540,16 @@ function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
     else held.position.copy(H.hang).applyEuler(right.g.rotation).add(right.g.position), held.rotation.copy(right.g.rotation);
   }
   function update(dt) {
+    (step = dt), (nod = Math.max(0, nod - dt * 3)), swingAll(dt);
     for (let i = playing.length - 1; i >= 0; i--) {
       const one = playing[i], k = Math.min(1, (one.t += dt) / one.s);
       settle({ g: one.g });
       if (k >= 1) { settle(one), playing.splice(i, 1); continue; }
       if (one.g) OBJECT[one.o[0]](one.g, k, one.o[1], one.side);
-      if (one.door) one.door.userData.leaf.rotation.y = -1.75 * hold(k, 0.3);
       if (one.toy) one.toy.rotation.set(0, 0, 0), one.toy.position.set(one.mid.x, one.top, one.mid.z), TOYS[one.m.t][1](one.toy, k, one.side);
       if (one.body) me.shift = one.body(k, one.side, one.mid);
     }
-    if (carry) drawHand((carry.t += dt) % 1, carry.gesture, carry.item, smooth(carry.t / 0.35));
+    if (carry) (carry.t += dt), drawHand(carry.k ?? carry.t % 1, carry.gesture, carry.item, smooth(carry.t / 0.35));
     else if (hand) {
       const k = (hand.t += dt) / hand.s;
       if (k >= 1) (hand = null), (arms.visible = false);
@@ -546,7 +574,14 @@ function makeMoves(scene, camera, { me, movers, still, stir, wake = {} }) {
     if (!item) held.children.forEach((g) => (g.visible = false));
     carry = { t: 0, gesture, item: item ? wield(item, color) : null };
   }
+  // Trò chơi nhỏ tự điều khiển bàn tay: đổi k (0 tới 1) để tay làm tới đâu. Gọi không có tên thì cất tay
+  let posed = null;
+  function pose(gesture, item, color) {
+    if (!gesture) return posed && ((posed = null), me.load ? keep("bung", "sot") : keep()), {};
+    if (posed?.name !== gesture + item) keep(gesture, item, color), (posed = Object.assign(carry, { name: gesture + item, k: 0 }));
+    return posed;
+  }
   // Dời qua chỗ khác thì thôi đu, thôi tuột
   const stop = () => playing.forEach((one) => { if (one.body) (one.body = null), (me.busy = false), (me.shift = null); });
-  return { play, update, stop, keep, kindOf, spray: (at, name) => spray(at, BITS[name]), get busy() { return playing.length; }, get carrying() { return !!carry; }, has: (t) => !!MOVES[kindOf(t)] || ownMove.has(kindOf(t)), last: () => playing.at(-1), arms, MOVES };
+  return { play, update, stop, keep, pose, closing, grab, kindOf, get nod() { return still.matches ? 0 : Math.sin(nod * nod * PI) * 0.014; }, spray: (at, name) => spray(at, BITS[name]), get busy() { return playing.length; }, get carrying() { return !!carry; }, has: (t) => !!MOVES[kindOf(t)] || ownMove.has(kindOf(t)), last: () => playing.at(-1), arms, MOVES };
 }

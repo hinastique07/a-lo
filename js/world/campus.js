@@ -441,8 +441,6 @@ function buildCampus(scene, { kit, sign, H, shadeTree, bench, stool, motorbike, 
     box(dye("gloss", "#1f6a8c"), px, 0.74, pz, 2.74, 0.04, 1.52), box(M.trang, px, 0.781, pz, 2.74, 0.002, 0.03), wall(px, 0, pz, 2.74, 0.8, 1.52);
     for (const s of [-1, 1]) box(M.trang, px, 0.781, pz + s * 0.74, 2.74, 0.002, 0.03), box(M.trang, px + s * 1.355, 0.781, pz, 0.03, 0.002, 1.52), box(M.sat, px + s * 0.9, 0, pz, 0.08, 0.74, 1.2);
     box(dye("cloth", "#25272a"), px, 0.78, pz, 0.02, 0.15, 1.7), box(M.trang, px, 0.92, pz, 0.024, 0.02, 1.7);
-    for (const [a, b, c] of [[-0.9, 0.3, "#c2353c"], [1, -0.35, "#25272a"]]) tube(dye("matte", c), px + a, 0.782, pz + b, 0.08, 0.08, 0.012, { sides: 20 }), box(M.goSang, px + a + 0.11, 0.782, pz + b, 0.1, 0.014, 0.028);
-    ball(M.trang, px + 0.4, 0.8, pz + 0.2, 0.02);
     thing("Đánh bóng bàn", [px, 0.6, pz], [2.8, 0.5, 1.6], "bongban");
   }
 

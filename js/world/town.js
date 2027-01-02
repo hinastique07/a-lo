@@ -195,7 +195,6 @@ function buildTown(scene, { kit, sign, stool, motorbike, H, lampAt }) {
     box(dye("gloss", "#e2607f"), gx, 0, gz, 0.95, 0.8, 0.9), box(dye("gloss", "#8d5bb0"), gx, 1.78, gz, 0.95, 0.26, 0.9), box(dye("glass", "#e9f4ff"), gx, 0.8, gz, 0.9, 0.98, 0.86), wall(gx, 0, gz, 0.95, 2, 0.9);
     for (const a of [-1, 1]) for (const b of [-1, 1]) box(dye("gloss", "#eab63a"), gx + a * 0.45, 0.8, gz + b * 0.42, 0.05, 0.98, 0.05);
     sign([["GẮP THÚ 5K", 1.2], ["Kẹp hơi yếu, tay hơi run", 0.7]], gx, 1.91, gz + 0.46, 0.9, 0.24, SOUTH, { bg: "#8d5bb0", fg: "#ffe08a", frame: false });
-    for (let i = 0; i < 14; i++) { const x = gx - 0.3 + (i % 5) * 0.15, z = gz - 0.26 + Math.floor(i / 5) * 0.24, c = dye("cloth", COLORS[(i * 5) % 9]); ball(c, x, 0.9, z, 0.09, 0.95), ball(c, x, 1.02, z + 0.02, 0.06); for (const s of [-1, 1]) ball(c, x + s * 0.042, 1.07, z + 0.02, 0.022), ball(M.than, x + s * 0.022, 1.03, z + 0.075, 0.008); }
     out.moving.claw = moving(gx, 1.7, gz, (m) => { m.rod(M.inox, [0, 0.06, 0], [0, -0.14, 0], 0.012), m.tube(M.inox, 0, -0.2, 0, 0.05, 0.06, 0.07); for (let i = 0; i < 3; i++) { const a = (i * PI * 2) / 3; m.rod(M.inox, [Math.cos(a) * 0.04, -0.2, Math.sin(a) * 0.04], [Math.cos(a) * 0.11, -0.28, Math.sin(a) * 0.11], 0.01), m.rod(M.inox, [Math.cos(a) * 0.11, -0.28, Math.sin(a) * 0.11], [Math.cos(a) * 0.04, -0.36, Math.sin(a) * 0.04], 0.01); } });
     thing("Gắp thú 5K", [gx, 0, gz], [1, 1.9, 1], "gapthu");
     motorbike(17.6, 40.05, "#c2353c", PI / 2 - 0.1);
@@ -229,7 +228,7 @@ function buildTown(scene, { kit, sign, stool, motorbike, H, lampAt }) {
     flock(dt, t, me);
     out.claw = Math.max(0, (out.claw ?? 0) - dt);
     const c = 3 - out.claw, down = Math.max(0, Math.sin(((c - 1.1) / 1.6) * PI)) * (c > 1.1 && c < 2.7 ? 1 : 0);
-    mv.claw.position.set(23.7 + (out.claw ? Math.sin(Math.min(1, c / 1.1) * PI * 0.5) * 0.22 * (c > 2.7 ? (3 - c) / 0.3 : 1) : 0), 1.7 - down * 0.42, TIEM.z1 + 0.5);
+    if (!out.clawHeld) mv.claw.position.set(23.7 + (out.claw ? Math.sin(Math.min(1, c / 1.1) * PI * 0.5) * 0.22 * (c > 2.7 ? (3 - c) / 0.3 : 1) : 0), 1.7 - down * 0.42, TIEM.z1 + 0.5);
   }
 
   const HOPS = [[-6, 57.4], [-15.6, 60.7], [-2.2, 62.4], [-13, 55.4]]; // mấy chỗ bồ câu hay đáp
